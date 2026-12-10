@@ -51,12 +51,130 @@ class IndicatorMetadata:
     """Metadata for a UNICEF indicator"""
     code: str
     name: str
-    dataflow: str
+    dataflow: Optional[str]  # primary dataflow; None for tier-2 codes
     sdg_target: Optional[str] = None
     unit: Optional[str] = None
     description: Optional[str] = None
     dimensions: Optional[List[str]] = None
     source: Optional[str] = None
+
+
+def _primary_dataflow(info: Dict[str, Any]) -> Optional[str]:
+    """First dataflow the comprehensive metadata lists for an indicator.
+
+    ``dataflows`` is a list (specific dataflows first, ``GLOBAL_DATAFLOW``
+    last) or, for a single dataflow, a plain string. Tier-2 codes have none
+    and get ``None``. Same rule as ``indicator_registry.primary_dataflow``.
+    """
+    dfs = info.get('dataflows')
+    if dfs is None:
+        dfs = info.get('dataflow')
+    if isinstance(dfs, str):
+        dfs = [dfs]
+    if isinstance(dfs, list):
+        for df in dfs:
+            if isinstance(df, str) and df.strip():
+                return df.strip()
+    return None
+
+
+# Keys of _unicefdata_indicators.yaml that only the RDM sync creates
+# (rdm_client._RDM_RECORD_KEYS, plus sdg_target, which RDM fills when the
+# codelist has none). Rebuilding the map carries them over; Stata's
+# _unicef_rdm_preserve.ado and R's .RDM_PRESERVE_KEYS use the same set and
+# also keep any aggregation_*, is_* and name_xx key.
+_RDM_PRESERVE_KEYS = frozenset((
+    'rdm_id', 'rdm_code', 'rdm_published',
+    'definition', 'numerator', 'denominator',
+    'aggregation_method', 'aggregation_population', 'additional_details',
+    'sector', 'domain', 'subdomain',
+    'indicator_type', 'custodian', 'co_custodians',
+    'data_sources', 'tags',
+    'is_sdg', 'is_sowc', 'is_covid', 'is_emergency',
+    'is_countdown2030', 'is_unicef_custodian', 'sp_indicator',
+    'related_indicators', 'name_fr', 'name_es', 'name_ar',
+    'sdg_target',
+))
+
+
+def _is_rdm_key(key: str) -> bool:
+    """True for an RDM-owned key of the indicator map."""
+    return (key in _RDM_PRESERVE_KEYS
+            or re.match(r'^(aggregation_|is_)', key) is not None
+            or re.match(r'^name_[a-z]{2}$', key) is not None)
+
+
+def _yaml_value_empty(value: Any) -> bool:
+    """True for a null, empty-string or empty-collection value."""
+    if value is None:
+        return True
+    if isinstance(value, str):
+        return value == ''
+    if isinstance(value, (list, dict)):
+        return len(value) == 0
+    return False
+
+
+def _text_empty(value: Any) -> bool:
+    """True for None or a blank string: the empty test of the RDM sync's
+    fill-only-if-empty rule (``rdm_client._is_empty``)."""
+    return value is None or (isinstance(value, str) and not value.strip())
+
+
+def _preserve_rdm_enrichment(
+    indicators: Dict[str, Dict[str, Any]], old_path: Optional[Path]
+) -> Tuple[Dict[str, Dict[str, Any]], Dict[str, Any], int]:
+    """Carry the RDM enrichment of an existing map into a rebuilt one.
+
+    Follows Stata's ``_unicef_rdm_preserve``: for each code in both, an RDM
+    key missing from the new entry is appended, an RDM key that is null or
+    empty in the new entry takes the old value, and a real new value wins.
+    Codes only in the old file are not added back. Then, as the RDM sync
+    does, an empty ``description`` takes the entry's RDM ``definition``.
+
+    Returns:
+        ``(indicators, header, preserved)``: the entries, the ``rdm_*`` keys
+        of the old ``_metadata`` header, and the number of codes that
+        received at least one key.
+    """
+    if old_path is None or not Path(old_path).is_file():
+        return indicators, {}, 0
+    try:
+        with open(old_path, 'r', encoding='utf-8') as f:
+            old = yaml.safe_load(f)
+    except Exception:
+        return indicators, {}, 0
+    if not isinstance(old, dict) or not isinstance(old.get('indicators'), dict):
+        return indicators, {}, 0
+
+    preserved = 0
+    old_indicators = old['indicators']
+    for code, entry in indicators.items():
+        old_entry = old_indicators.get(code)
+        if not isinstance(old_entry, dict):
+            continue
+        carried = False
+        for key, old_value in old_entry.items():
+            if not _is_rdm_key(key):
+                continue
+            if key in entry and not _yaml_value_empty(entry[key]):
+                continue
+            if key in entry and _yaml_value_empty(old_value):
+                continue
+            entry[key] = old_value
+            carried = True
+        # The RDM sync's fill-only-if-empty rule (rdm_client): an empty
+        # description takes the RDM definition. Without it, a rebuild empties
+        # the descriptions the RDM sync had filled.
+        if _text_empty(entry.get('description')) and not _text_empty(entry.get('definition')):
+            entry['description'] = entry['definition']
+        if carried:
+            preserved += 1
+
+    header = old.get('_metadata')
+    header = ({k: v for k, v in header.items() if str(k).startswith('rdm_')}
+              if isinstance(header, dict) else {})
+    return indicators, header, preserved
 
 
 @dataclass
@@ -68,6 +186,23 @@ class CodelistMetadata:
     codes: Dict[str, str]  # code -> description mapping
     last_updated: Optional[str] = None
     name: Optional[str] = None  # Codelist's descriptive name (e.g., "Statistical Reference Areas")
+
+
+def default_cache_dir() -> Path:
+    """Where ``MetadataSync`` writes when no ``cache_dir`` is given.
+
+    ``UNICEF_METADATA_HOME`` if set; otherwise the per-user cache
+    ``~/.unicef_data/python/metadata``, the root that ``indicator_registry.py``
+    and ``flows.py`` already use for their user caches. Never the working
+    directory: that default wrote a ``metadata/`` folder into every project a
+    call was made from, and could overwrite the shipped tree when run from the
+    repository root (dev #233). Nothing in the data call reads this cache; it
+    reads the metadata bundled with the package.
+    """
+    env_home = os.environ.get("UNICEF_METADATA_HOME")
+    if env_home:
+        return Path(env_home)
+    return Path.home() / ".unicef_data" / "python" / "metadata"
 
 
 class MetadataSync:
@@ -109,6 +244,7 @@ class MetadataSync:
     FILE_CODELISTS = "_unicefdata_codelists.yaml"
     FILE_COUNTRIES = "_unicefdata_countries.yaml"
     FILE_REGIONS = "_unicefdata_regions.yaml"
+    FILE_COUNTRY_AGGREGATES = "_unicefdata_country_aggregates.yaml"  # crm_client.py
     FILE_SYNC_HISTORY = "_unicefdata_sync_history.yaml"
     
     # XML namespaces for SDMX parsing
@@ -130,13 +266,16 @@ class MetadataSync:
         """Initialize metadata sync with vintage control.
         
         Args:
-            cache_dir: Directory for YAML cache files. Defaults to ./metadata/
+            cache_dir: Directory for YAML cache files. Defaults to
+                ``default_cache_dir()``: ``UNICEF_METADATA_HOME`` if set,
+                otherwise the per-user cache ``~/.unicef_data/python/metadata``,
+                never the working directory (dev #233).
             base_url: SDMX API base URL. Defaults to UNICEF API.
             agency: SDMX agency identifier. Defaults to 'UNICEF'.
             max_age_days: Days before metadata is considered stale. Default 30.
         """
         if cache_dir is None:
-            cache_dir = Path.cwd() / "metadata"
+            cache_dir = default_cache_dir()
         self.cache_dir = Path(cache_dir)
         self.current_dir = self.cache_dir / "current"
         self.vintages_dir = self.cache_dir / "vintages"
@@ -551,63 +690,107 @@ class MetadataSync:
 
         return regions
     
-    def sync_indicators(self, verbose: bool = True) -> Tuple[Dict[str, IndicatorMetadata], Dict[str, List[str]]]:
-        """Sync indicator catalog from comprehensive metadata.
-        
+    def sync_indicators(self, verbose: bool = True,
+                        metadata_dir: Optional[str] = None) -> Tuple[Dict[str, IndicatorMetadata], Dict[str, List[str]]]:
+        """Sync the indicator map (``_unicefdata_indicators.yaml``).
+
+        Builds one entry per code in the comprehensive indicators metadata
+        (``_unicefdata_indicators_metadata.yaml``). ``dataflow`` is the code's
+        primary dataflow, the first one the metadata lists, or ``None`` for
+        tier-2 codes, which have no data. The RDM enrichment of the existing
+        map (``rdm_id``, ``definition``, ``is_sdg``, ...) is carried over, as
+        Stata's sync does; when ``current/`` has no map yet, the copy shipped
+        with the package is used. Codes new to the map get no RDM fields
+        until the next RDM sync (``python -m unicefdata.rdm_client``).
+
+        The file is written as the RDM sync writes it, one key per line,
+        because Stata reads it line by line. If no metadata is found, the
+        existing map is left unchanged.
+
+        Args:
+            verbose: Print progress.
+            metadata_dir: Folder whose ``_unicefdata_indicators_metadata.yaml``
+                the map is built from. Default: the client's own search (the
+                package's shipped tree first). The weekly refresh passes root
+                ``metadata/current``, the live tree, since the shipped trees are
+                frozen at a release (D7, #234).
+
         Returns:
-            Tuple of (indicators dict, indicators_by_dataflow dict)
+            Tuple of (indicators dict, indicators_by_dataflow dict). Codes
+            without a dataflow are not in the second.
         """
         if verbose:
             print("  Building indicator catalog from comprehensive metadata...")
-        
+
         # Load from comprehensive indicators metadata (same source as client)
         try:
             from unicefdata.sdmx_client import UNICEFSDMXClient
-            client = UNICEFSDMXClient()
+            client = UNICEFSDMXClient(metadata_dir=metadata_dir)
             comprehensive_metadata = client._indicators_metadata
         except Exception as e:
             if verbose:
                 print(f"    Warning: Could not load comprehensive metadata: {e}")
             comprehensive_metadata = {}
-        
-        indicators = {}
-        indicators_by_dataflow = {}
-        
+
+        out_path = self.current_dir / self.FILE_INDICATORS
+        if not comprehensive_metadata:
+            import warnings
+            warnings.warn(
+                f"No comprehensive indicator metadata found; {self.FILE_INDICATORS} "
+                "left unchanged."
+            )
+            return {}, {}
+
+        indicators: Dict[str, IndicatorMetadata] = {}
+        indicators_by_dataflow: Dict[str, List[str]] = {}
         for code, info in comprehensive_metadata.items():
-            sdg_target = info.get('sdg_target')
-            dataflow = info.get('dataflow', 'GLOBAL_DATAFLOW')
-            
+            dataflow = _primary_dataflow(info)
             indicators[code] = IndicatorMetadata(
                 code=code,
                 name=info.get('name', code),
                 dataflow=dataflow,
-                sdg_target=sdg_target,
+                sdg_target=info.get('sdg_target'),
                 unit=info.get('unit'),
                 description=info.get('description'),
                 source='comprehensive_metadata'
             )
-            
-            # Track by dataflow
-            if dataflow not in indicators_by_dataflow:
-                indicators_by_dataflow[dataflow] = []
-            indicators_by_dataflow[dataflow].append(code)
-        
-        # Save with watermark
+            if dataflow is not None:
+                indicators_by_dataflow.setdefault(dataflow, []).append(code)
+
+        # RDM fields come from the existing map, else from the shipped copy.
+        old_path = out_path
+        if not old_path.is_file():
+            old_path = Path(__file__).parent / 'metadata' / 'current' / self.FILE_INDICATORS
+        entries, rdm_header, preserved = _preserve_rdm_enrichment(
+            {k: asdict(v) for k, v in indicators.items()}, old_path)
+
+        # indicators_per_dataflow goes last: Stata looks for rdm_synced_at in
+        # the first 40 lines of the file, so the rdm_* keys must come before
+        # the per-dataflow list.
         indicators_dict = self._create_watermarked_dict(
             content_type='indicators',
             source_url='unicefdata.config + SDMX API',
-            content={'indicators': {k: asdict(v) for k, v in indicators.items()}},
+            content={'indicators': entries},
             counts={
-                'total_indicators': len(indicators),
+                'total_indicators': len(entries),
                 'dataflows_covered': len(indicators_by_dataflow),
-                'indicators_per_dataflow': {k: len(v) for k, v in indicators_by_dataflow.items()}
-            }
+                'indicators_without_dataflow': sum(
+                    1 for v in indicators.values() if v.dataflow is None),
+            },
+            extra_metadata={
+                **rdm_header,
+                'indicators_per_dataflow': {
+                    k: len(indicators_by_dataflow[k]) for k in sorted(indicators_by_dataflow)
+                },
+            },
         )
-        self._save_yaml(self.FILE_INDICATORS, indicators_dict)
-        
+        from unicefdata.rdm_client import _dump_single_line_yaml
+        _dump_single_line_yaml(indicators_dict, out_path)
+
         if verbose:
-            print(f"    Cataloged {len(indicators)} indicators")
-        
+            print(f"    Cataloged {len(indicators)} indicators "
+                  f"(RDM enrichment kept for {preserved})")
+
         return indicators, indicators_by_dataflow
     
     # -------------------------------------------------------------------------
@@ -631,6 +814,7 @@ class MetadataSync:
             self.FILE_CODELISTS,
             self.FILE_COUNTRIES,
             self.FILE_REGIONS,
+            self.FILE_COUNTRY_AGGREGATES,
         ]
         for filename in vintage_files:
             src = self.current_dir / filename
@@ -1086,7 +1270,10 @@ def sync_metadata(
     """Sync all UNICEF metadata to local YAML files.
     
     Args:
-        cache_dir: Directory for cache files (default: ./metadata/)
+        cache_dir: Directory for cache files (default: ``default_cache_dir()``,
+            the per-user cache or ``UNICEF_METADATA_HOME``; never the working
+            directory). Maintainers regenerating the root tree pass ``"metadata"``
+            from the repository root.
         verbose: Print progress messages
         max_age_days: Days before auto-refresh (default: 30)
         force: Force sync even if cache is fresh

@@ -1,111 +1,73 @@
-# 02_sdg_indicators.R - SDG Indicator Examples
-# ==============================================
-#
-# Demonstrates fetching SDG-related indicators across different domains.
-# Matches: python/examples/02_sdg_indicators.py
-#
-# Examples:
-#   1. Child Mortality (SDG 3.2)
-#   2. Stunting/Wasting (SDG 2.2)
-#   3. Education Completion (SDG 4.1)
-#   4. Child Marriage (SDG 5.3)
-#   5. WASH indicators (SDG 6)
+#' # 02 SDG indicators
+#'
+#' Fetch indicators for five Sustainable Development Goals.
 
-# Source common setup (handles path resolution)
-.args <- commandArgs(trailingOnly = FALSE)
-.file_arg <- grep("^--file=", .args, value = TRUE)
-.script_dir <- if (length(.file_arg) > 0) {
-  dirname(normalizePath(sub("^--file=", "", .file_arg[1])))
-} else {
-  "."
-}
-source(file.path(.script_dir, "_setup.R"))
-data_dir <- get_validation_data_dir()
+source("_setup.R")
 
-cat("======================================================================\n")
-cat("02_sdg_indicators.R - SDG Indicator Examples\n")
-cat("======================================================================\n")
+countries <- c("AFG", "BGD", "BRA", "ETH", "IND", "NGA", "PAK")
 
-# Common parameters
-COUNTRIES <- c("AFG", "BGD", "BRA", "ETH", "IND", "NGA", "PAK")
-
-# =============================================================================
-# Example 1: Child Mortality (SDG 3.2)
-# =============================================================================
-cat("\n--- Example 1: Child Mortality (SDG 3.2) ---\n")
-cat("Under-5 and Neonatal mortality rates\n\n")
+#' ## Example 1: child mortality (SDG 3.2)
+#'
+#' Under-five (CME_MRY0T4) and neonatal (CME_MRM0) mortality.
 
 df <- unicefData(
   indicator = c("CME_MRY0T4", "CME_MRM0"),
-  countries = COUNTRIES,
+  countries = countries,
   year = "2015:2024"
 )
+cat(nrow(df), "rows,", length(unique(df$iso3)), "countries\n")
+table(df$indicator)
+save_csv(df, "02_ex1_child_mortality")
 
-cat(sprintf("Result: %d rows, %d countries\n", nrow(df), length(unique(df$iso3))))
-cat(sprintf("Indicators: %s\n", paste(unique(df$indicator), collapse = ", ")))
-write.csv(df, file.path(data_dir, "02_ex1_child_mortality.csv"), row.names = FALSE)
-
-# =============================================================================
-# Example 2: Nutrition (SDG 2.2)
-# =============================================================================
-cat("\n--- Example 2: Nutrition (SDG 2.2) ---\n")
-cat("Stunting, Wasting, Overweight\n\n")
+#' ## Example 2: nutrition (SDG 2.2)
+#'
+#' Stunting (NT_ANT_HAZ_NE2_MOD), wasting (NT_ANT_WHZ_NE2) and overweight (NT_ANT_WHZ_PO2_MOD) among children under five.
 
 df <- unicefData(
   indicator = c("NT_ANT_HAZ_NE2_MOD", "NT_ANT_WHZ_NE2", "NT_ANT_WHZ_PO2_MOD"),
-  countries = COUNTRIES,
+  countries = countries,
   year = "2015:2024"
 )
+cat(nrow(df), "rows,", length(unique(df$iso3)), "countries\n")
+table(df$indicator)
+save_csv(df, "02_ex2_nutrition")
 
-cat(sprintf("Result: %d rows, %d countries\n", nrow(df), length(unique(df$iso3))))
-write.csv(df, file.path(data_dir, "02_ex2_nutrition.csv"), row.names = FALSE)
-
-# =============================================================================
-# Example 3: Education Completion (SDG 4.1)
-# =============================================================================
-cat("\n--- Example 3: Education (SDG 4.1) ---\n")
-cat("Completion rates - Primary, Lower Secondary, Upper Secondary\n\n")
+#' ## Example 3: education completion (SDG 4.1)
+#'
+#' Completion rates for primary (ED_CR_L1_UIS_MOD), lower secondary (ED_CR_L2_UIS_MOD) and upper secondary (ED_CR_L3_UIS_MOD) education, from the EDUCATION_UIS_SDG dataflow.
 
 df <- unicefData(
   indicator = c("ED_CR_L1_UIS_MOD", "ED_CR_L2_UIS_MOD", "ED_CR_L3_UIS_MOD"),
-  countries = COUNTRIES,
-  year = "2015:2024",
-  dataflow = "EDUCATION_UIS_SDG" # Explicit dataflow for reliability
+  dataflow = "EDUCATION_UIS_SDG",
+  countries = countries,
+  year = "2015:2024"
 )
+cat(nrow(df), "rows,", length(unique(df$iso3)), "countries\n")
+table(df$indicator)
+save_csv(df, "02_ex3_education")
 
-cat(sprintf("Result: %d rows, %d countries\n", nrow(df), length(unique(df$iso3))))
-write.csv(df, file.path(data_dir, "02_ex3_education.csv"), row.names = FALSE)
-
-# =============================================================================
-# Example 4: Child Marriage (SDG 5.3)
-# =============================================================================
-cat("\n--- Example 4: Child Marriage (SDG 5.3) ---\n")
-cat("Women married before age 18\n\n")
+#' ## Example 4: child marriage (SDG 5.3)
+#'
+#' Women aged 20 to 24 who were first married or in union before age 18 (PT_F_20-24_MRD_U18_TND).
 
 df <- unicefData(
   indicator = "PT_F_20-24_MRD_U18_TND",
-  countries = COUNTRIES,
+  countries = countries,
   year = "2015:2024"
 )
+cat(nrow(df), "rows,", length(unique(df$iso3)), "countries\n")
+table(df$indicator)
+save_csv(df, "02_ex4_child_marriage")
 
-cat(sprintf("Result: %d rows, %d countries\n", nrow(df), length(unique(df$iso3))))
-write.csv(df, file.path(data_dir, "02_ex4_child_marriage.csv"), row.names = FALSE)
-
-# =============================================================================
-# Example 5: WASH (SDG 6)
-# =============================================================================
-cat("\n--- Example 5: WASH (SDG 6) ---\n")
-cat("Safely managed water and sanitation\n\n")
+#' ## Example 5: water and sanitation (SDG 6)
+#'
+#' Population using safely managed drinking water (WS_PPL_W-SM) and sanitation (WS_PPL_S-SM) services.
 
 df <- unicefData(
   indicator = c("WS_PPL_W-SM", "WS_PPL_S-SM"),
-  countries = COUNTRIES,
+  countries = countries,
   year = "2015:2024"
 )
-
-cat(sprintf("Result: %d rows, %d countries\n", nrow(df), length(unique(df$iso3))))
-write.csv(df, file.path(data_dir, "02_ex5_wash.csv"), row.names = FALSE)
-
-cat("\n======================================================================\n")
-cat("SDG Indicators Complete!\n")
-cat("======================================================================\n")
+cat(nrow(df), "rows,", length(unique(df$iso3)), "countries\n")
+table(df$indicator)
+save_csv(df, "02_ex5_wash")

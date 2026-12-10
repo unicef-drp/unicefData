@@ -23,6 +23,8 @@
 *.json text eol=lf
 *.xml text eol=lf
 *.md text eol=lf
+# the offline wide fixtures are compared byte for byte (scripts/check_spec.py)
+spec/fixtures/wide/*.csv text eol=lf
 *.txt text eol=lf
 
 # Documentation
@@ -35,6 +37,11 @@
 # CSV test fixtures should not have line ending conversions
 # to ensure byte-for-byte reproducibility across platforms
 tests/fixtures/**/*.csv binary
+r/tests/fixtures/**/*.csv binary
+# The resolver fixture is compared byte for byte too (spec/tools/make_resolver_fixture.py
+# --check; python/tests/test_resolver.py), but as LF text so its diff shows: this line
+# must stay after the tests/fixtures/**/*.csv binary rule above, which it overrides.
+tests/fixtures/resolver_sequences.csv text eol=lf -binary diff merge
 tests/fixtures/**/*.yaml text eol=lf
 tests/fixtures/**/*.xml text eol=lf
 

@@ -1,7 +1,9 @@
 *******************************************************************************
 * _unicef_search_indicators.ado
-*! v 2.1.0   18Feb2026               by Joao Pedro Azevedo (UNICEF)
+*! v 2.2.2   10Dec2026               by Joao Pedro Azevedo (UNICEF)
 * Search UNICEF indicators by keyword using YAML metadata
+* v2.2.2: showtier2 and showtier3 also show indicators with no dataflow
+*         (#284). They returned the default rows before.
 * v2.1.0: Three-channel output (screen, r-class, dataset+char)
 *         - New clear option: leaves results dataset in memory
 *         - Dataset chars record search parameters and timestamp
@@ -66,9 +68,19 @@ program define _unicef_search_indicators, rclass
         local keyword_lower = lower("`keyword'")
         local df_filter_upper = upper("`dataflow'")
         local matches ""
-        local match_dataflows ""
         local n_matches = 0
         local n_collected = 0
+
+        * Rows the tier filter removed. Stays 0 on the Stata 14-15 direct-parse
+        * path, where the footer then reports the filter without a count rather
+        * than inventing one.
+        local n_tierhidden = 0
+        * A keyword carrying a quote or a colon cannot be put inside
+        * {stata "cmd":label} - the quote ends the command and the colon splits
+        * it - so the footer offers plain wording rather than a link that would
+        * run something other than what it says.
+        local kw_linkable = 1
+        if (strpos(`"`keyword'"', `"""') | strpos(`"`keyword'"', ":")) local kw_linkable = 0
 
         local tier_mode = 1
         if ("`showall'" != "") {
@@ -80,7 +92,13 @@ program define _unicef_search_indicators, rclass
         else if ("`showtier2'" != "") {
             local tier_mode = 2
         }
-        local show_orphans = ("`showorphans'" != "" | `tier_mode' >= 999)
+        * A TIER CEILING ABOVE 1 MUST ALSO ADMIT ROWS WITH NO DATAFLOW (#284).
+        * Tier is assigned on whether an indicator has a dataflow mapping, so
+        * every tier-2 row is also one with no dataflow. With the no-dataflow
+        * filter left on, showtier2 and showtier3 admitted tier 2 and the
+        * next filter dropped all of it: both returned the default rows while
+        * r(tier_filter) said tier 2 had been searched.
+        local show_orphans = ("`showorphans'" != "" | `tier_mode' >= 2)
 
         *-----------------------------------------------------------------------
         * Version-gated routing: Stata 16+ uses cached frame, else line-by-line
@@ -110,21 +128,10 @@ program define _unicef_search_indicators, rclass
             * Normalize dataflows: replace semicolons with spaces for display
             replace field_dataflows = subinstr(field_dataflows, ";", " ", .)
 
-            * Apply tier filtering
-            gen _tier_num = real(field_tier)
-            replace _tier_num = 3 if _tier_num == .
-            if (`tier_mode' < 999) {
-                drop if _tier_num > `tier_mode'
-            }
-
-            * Apply orphan filtering
-            gen byte _is_orphan = (strtrim(field_dataflows) == "" | ///
-                strpos(field_dataflows, "nodata") > 0)
-            if (!`show_orphans') {
-                drop if _is_orphan == 1
-            }
-
-            * Apply keyword matching
+            * Apply keyword matching FIRST, so the filters below can report how
+            * many MATCHING rows they take away. Counting a filter's own drop
+            * counts the whole store instead: the first cut of this printed
+            * "316 more match" on a search that had found nothing at all.
             gen byte _match = 0
             replace _match = 1 if strpos(lower(ind_code), "`keyword_lower'") > 0
             replace _match = 1 if strpos(lower(field_name), "`keyword_lower'") > 0
@@ -133,6 +140,26 @@ program define _unicef_search_indicators, rclass
             }
             else if ("`df_filter_upper'" == "") {
                 replace _match = 1 if strpos(lower(field_dataflows), "`keyword_lower'") > 0
+            }
+
+            * Apply tier filtering
+            * THE TIER DEFAULT IS INVISIBLE IN THE OUTPUT. A keyword matching
+            * 11 rows reported 4, which reads as "the archive has little on
+            * this" rather than "you are being shown one tier". The footer
+            * needs the number to say otherwise.
+            gen _tier_num = real(field_tier)
+            replace _tier_num = 3 if _tier_num == .
+            if (`tier_mode' < 999) {
+                quietly count if _match == 1 & _tier_num > `tier_mode'
+                local n_tierhidden = r(N)
+                drop if _tier_num > `tier_mode'
+            }
+
+            * Apply orphan filtering
+            gen byte _is_orphan = (strtrim(field_dataflows) == "" | ///
+                strpos(field_dataflows, "nodata") > 0)
+            if (!`show_orphans') {
+                drop if _is_orphan == 1
             }
             keep if _match == 1
 
@@ -158,7 +185,13 @@ program define _unicef_search_indicators, rclass
 
                 local df_i = strtrim(field_dataflows[`i'])
                 if ("`df_i'" == "") local df_i = "N/A"
-                local match_dataflows "`match_dataflows' `df_i'"
+                * Indexed, exactly like match_name above. A flat
+                * space-separated list cannot work here: 356 of 796
+                * indicators carry MORE THAN ONE dataflow, so `matches'
+                * grew by one word per indicator while `match_dataflows'
+                * grew by several. Reading both with `word `i' of' then
+                * paired each row with another indicator's dataflow.
+                local match_df`n_collected' "`df_i'"
             }
 
             if ("`clear'" != "") {
@@ -186,7 +219,7 @@ program define _unicef_search_indicators, rclass
                 label variable parent "Parent category"
 
                 * Store dataset characteristics
-                char _dta[unicefdata_version]         "2.3.0"
+                char _dta[unicefdata_version]         "2.6.0"
                 char _dta[unicefdata_command]          "search"
                 char _dta[unicefdata_search_keyword]   "`keyword'"
                 char _dta[unicefdata_search_n_matches] "`n_matches'"
@@ -307,7 +340,7 @@ program define _unicef_search_indicators, rclass
                                     local match_name`n_collected' "`current_name'"
                                     local df_display = strtrim("`current_dataflows'")
                                     if ("`df_display'" == "") local df_display = "N/A"
-                                    local match_dataflows "`match_dataflows' `df_display'"
+                                    local match_df`n_collected' "`df_display'"
                                 }
                             }
                             local in_indicators = 0
@@ -367,7 +400,7 @@ program define _unicef_search_indicators, rclass
                                     local match_name`n_collected' `"`current_name'"'
                                     local df_display = strtrim("`current_dataflows'")
                                     if ("`df_display'" == "") local df_display = "N/A"
-                                    local match_dataflows "`match_dataflows' `df_display'"
+                                    local match_df`n_collected' "`df_display'"
                                 }
                             }
                         }
@@ -501,7 +534,7 @@ program define _unicef_search_indicators, rclass
                         local match_name`n_collected' `"`current_name'"'
                         local df_display = strtrim("`current_dataflows'")
                         if ("`df_display'" == "") local df_display = "N/A"
-                        local match_dataflows "`match_dataflows' `df_display'"
+                        local match_df`n_collected' "`df_display'"
                     }
                 }
             }
@@ -522,7 +555,7 @@ program define _unicef_search_indicators, rclass
                     replace indicator_code = "`ind_i'" in `i'
                     local nm_i `"`match_name`i''"'
                     replace indicator_name = `"`nm_i'"' in `i'
-                    local df_i : word `i' of `match_dataflows'
+                    local df_i "`match_df`i''"
                     replace dataflows = "`df_i'" in `i'
                 }
 
@@ -531,7 +564,7 @@ program define _unicef_search_indicators, rclass
                 label variable indicator_name "Indicator name"
                 label variable dataflows "Dataflow(s)"
 
-                char _dta[unicefdata_version]         "2.3.0"
+                char _dta[unicefdata_version]         "2.6.0"
                 char _dta[unicefdata_command]          "search"
                 char _dta[unicefdata_search_keyword]   "`keyword'"
                 char _dta[unicefdata_search_n_matches] "`n_matches'"
@@ -589,7 +622,7 @@ program define _unicef_search_indicators, rclass
         noi di ""
         noi di as text "  Tips:"
         noi di as text "  - Try a different search term"
-        noi di as text "  - Use {bf:unicefdata, categories} to see available categories"
+        noi di as text "  - Use {bf:unicefdata, flows} to see available dataflows"
         noi di as text "  - Use {bf:unicefdata, search(keyword)} without dataflow filter"
     }
     else if ("`byflow'" != "") {
@@ -597,19 +630,15 @@ program define _unicef_search_indicators, rclass
         noi di as text "Results grouped by dataflow:"
         noi di ""
         
-        * Build unique dataflows list
+        * Build unique dataflows list.
+        * An indicator may belong to SEVERAL dataflows, so the group list is
+        * the union of the TOKENS of each indicator's dataflow string. Taking
+        * the string whole would make every multi-dataflow indicator its own
+        * pseudo-group (e.g. a literal "CME GLOBAL_DATAFLOW" heading).
         local unique_dfs ""
         forvalues i = 1/`n_collected' {
-            local df : word `i' of `match_dataflows'
-            local already_found = 0
-            foreach existing_df in `unique_dfs' {
-                if ("`df'" == "`existing_df'") {
-                    local already_found = 1
-                }
-            }
-            if (!`already_found') {
-                local unique_dfs "`unique_dfs' `df'"
-            }
+            local dfs_i "`match_df`i''"
+            local unique_dfs : list unique_dfs | dfs_i
         }
         
         * Display by dataflow group
@@ -618,8 +647,13 @@ program define _unicef_search_indicators, rclass
             noi di as text _col(4) "{ul:Indicator}" _col(20) "{ul:Name}"
             
             forvalues i = 1/`n_collected' {
-                local cat : word `i' of `match_dataflows'
-                if ("`cat'" == "`df'") {
+                * Word membership, not equality: this indicator's dataflow
+                * string may hold several codes, and an equality test would
+                * drop it from every group it genuinely belongs to.
+                local dfs_i "`match_df`i''"
+                local _this_df "`df'"
+                local cat_hit : list _this_df in dfs_i
+                if (`cat_hit') {
                     local ind : word `i' of `matches'
                     local nm `"`match_name`i''"'
                     
@@ -630,8 +664,12 @@ program define _unicef_search_indicators, rclass
                         local nm = substr(`"`nm'"', 1, `display_width' - 3) + "..."
                     }
                     
-                    * Display with hyperlinks
-                    noi di as text _col(4) `"{stata unicefdata, indicator(`ind') countries(AFG BGD) clear:`ind'}"' _col(20) `"{stata unicefdata, info(`ind'):`nm'}"'
+                    * Display with hyperlinks.  The code link fetches the WHOLE
+                    * database: no countries() means all countries, and a
+                    * hardcoded subset in a one-click action silently handed the
+                    * user two countries (roadmap, "Bug - clickable Fetch/search
+                    * links suggest a 2-country subset").
+                    noi di as text _col(4) `"{stata unicefdata, indicator(`ind') clear:`ind'}"' _col(20) `"{stata unicefdata, info(`ind'):`nm'}"'
                 }
             }
             noi di ""
@@ -648,7 +686,23 @@ program define _unicef_search_indicators, rclass
         
         forvalues i = 1/`n_collected' {
             local ind : word `i' of `matches'
-            local cat : word `i' of `match_dataflows'
+
+            * An indicator can sit in several dataflows, and 52% of them do
+            * (widest string: 53 chars against a 20-char column). Printing the
+            * whole string would run into the Name column and would build an
+            * invalid link - indicators() takes one dataflow, not a list.
+            * The first token is the specific dataflow (CME, WASH_HOUSEHOLDS);
+            * GLOBAL_DATAFLOW is the catch-all and sorts last. So link the
+            * primary and mark how many more there are.
+            local cat_all "`match_df`i''"
+            local cat_n : word count `cat_all'
+            local cat : word 1 of `cat_all'
+            if ("`cat'" == "") local cat "N/A"
+            local cat_disp "`cat'"
+            if (`cat_n' > 1) {
+                local cat_more = `cat_n' - 1
+                local cat_disp "`cat' +`cat_more'"
+            }
             
             * Get name from numbered local (handles parens safely)
             local nm `"`match_name`i''"'
@@ -659,14 +713,18 @@ program define _unicef_search_indicators, rclass
             }
             
             * Hyperlinks:
-            * - Indicator: show sample usage with indicator() option
+            * - Indicator: fetch the indicator for ALL countries (omitting
+            *   countries() is the engine's documented "everything" form; a
+            *   hardcoded countries(AFG BGD) turned one click into a silent
+            *   2-country subset - roadmap, "Bug - clickable Fetch/search links
+            *   suggest a 2-country subset")
             * - Category: show indicators in category
             * - Name: show metadata with info() option
             if ("`cat'" != "" & "`cat'" != "N/A") {
-                noi di as text _col(`col_ind') `"{stata unicefdata, indicator(`ind') countries(AFG BGD) clear:`ind'}"' as text _col(`col_cat') `"{stata unicefdata, indicators(`cat'):`cat'}"' _col(`col_name') `"{stata unicefdata, info(`ind'):`nm'}"'
+                noi di as text _col(`col_ind') `"{stata unicefdata, indicator(`ind') clear:`ind'}"' as text _col(`col_cat') `"{stata unicefdata, indicators(`cat'):`cat_disp'}"' _col(`col_name') `"{stata unicefdata, info(`ind'):`nm'}"'
             }
             else {
-                noi di as text _col(`col_ind') `"{stata unicefdata, indicator(`ind') countries(AFG BGD) clear:`ind'}"' as text _col(`col_cat') "`cat'" _col(`col_name') `"{stata unicefdata, info(`ind'):`nm'}"'
+                noi di as text _col(`col_ind') `"{stata unicefdata, indicator(`ind') clear:`ind'}"' as text _col(`col_cat') "`cat_disp'" _col(`col_name') `"{stata unicefdata, info(`ind'):`nm'}"'
             }
         }
         
@@ -689,6 +747,30 @@ program define _unicef_search_indicators, rclass
     else {
         noi di as text "{it:Note: Search matches keyword in code, name, or dataflow.}"
     }
+
+    * SAY WHAT WAS WITHHELD, AND OFFER THE WAY OUT. Two things narrow this
+    * search and neither announced itself: the tier default hides rows, and the
+    * keyword never reaches a definition. "vaccination" returned 0 here while
+    * the card store held 2 - the word appears in no code or name, only in
+    * descriptions - so a reader could reasonably conclude the indicators do
+    * not exist. Both controls are links, because an instruction the reader has
+    * to retype is the thing that was already not working.
+    if (`n_tierhidden' > 0) {
+        local _tbtn "use {bf:showall}"
+        if (`kw_linkable') ///
+            local _tbtn `"{stata "unicefdata, search(`keyword') showall":[show all tiers]}"'
+        noi di as text "{it:  }" as result `n_tierhidden' as text ///
+            " more match but are hidden by the tier filter: " `"`_tbtn'"'
+    }
+    else if (`tier_mode' < 999) {
+        noi di as text "{it:  A tier filter is active; }" ///
+            "{bf:showall}" as text "{it: includes every tier.}"
+    }
+    local _dbtn "use {bf:unicefdata search, text()}"
+    if (`kw_linkable') ///
+        local _dbtn `"{stata "unicefdata search, text(`keyword')":[search definitions too]}"'
+    noi di as text "{it:  Definitions and long-form text are NOT searched here: }" `"`_dbtn'"'
+
     if ("`byflow'" != "") {
         noi di as text "{it:Results organized by dataflow. Use 'unicefdata, info(indicator)' for details.}"
     }

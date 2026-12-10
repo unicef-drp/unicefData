@@ -1,0 +1,588 @@
+id: GLOBAL_DATAFLOW
+name: Cross-sector indicators
+version: '1.0'
+agency: UNICEF
+synced_at: '2026-12-05T22:19:41.781768+00:00'
+dimensions:
+- id: REF_AREA
+  position: 1
+  codelist: CL_COUNTRY
+  values:
+  - MLI
+  - MYS
+  - BLR
+  - BRB
+  - MLT
+  - MDV
+  - BEL
+  - BEN
+  - BLZ
+  - MHL
+  is_exhaustive: false
+  total_values_count: 17
+- id: INDICATOR
+  position: 2
+  codelist: CL_UNICEF_INDICATOR
+  values:
+  - CME_MRM0
+  - CME_MRM1T11
+  - CME_MRM1T59
+  - CME_MRY0
+  - CME_MRY0T4
+  - CME_MRY10T14
+  - CME_MRY10T19
+  - CME_MRY15T19
+  - CME_MRY15T24
+  - CME_MRY1T4
+  - CME_MRY20T24
+  - CME_MRY5T14
+  - CME_MRY5T24
+  - CME_MRY5T9
+  - CME_PND
+  - CME_SB
+  - CME_SBR
+  - CME_TMM0
+  - CME_TMM1T11
+  - CME_TMM1T59
+  - CME_TMY0
+  - CME_TMY0T4
+  - CME_TMY10T14
+  - CME_TMY10T19
+  - CME_TMY15T19
+  - CME_TMY15T24
+  - CME_TMY1T4
+  - CME_TMY20T24
+  - CME_TMY5T14
+  - CME_TMY5T24
+  - CME_TMY5T9
+  - DM_BRTS
+  - DM_BRTS_SURVIVING_1
+  - DM_DPR_CHD
+  - DM_DPR_OLD
+  - DM_DPR_TOT
+  - DM_FRATE_TOT
+  - DM_LIFE_EXP
+  - DM_NET_MG_RATE
+  - DM_POP_15TO24
+  - DM_POP_ADLCNT
+  - DM_POP_ADLCNT_PROP
+  - DM_POP_CHILD_PROP
+  - DM_POP_GRT
+  - DM_POP_TOT
+  - DM_POP_U18
+  - DM_POP_U5
+  - ECD_CHLD_36-59M_EDU-PGM
+  - ECD_CHLD_LMPSL
+  - ECON_GVT_EDU_EXP_PTEXP
+  - ECON_GVT_EDU_EXP_PTGDP
+  - ECON_GVT_EXP_PTGDP
+  - ECON_GVT_HLTH_EXP_PTEXP
+  - ECON_GVT_HLTH_EXP_PTGDP
+  - ECON_GVT_REV_PTGDP
+  - ECON_ODA_INFLOW_PTGNI
+  - ECON_ODA_INFLOW_USD
+  - ECON_SOC_PRO_EXP_PTEXP
+  - ECON_SOC_PRO_EXP_PTGDP
+  - ED_15-24_LR
+  - ED_ROFST_L02_ADM
+  - ED_ROFST_L1_ADM
+  - ED_ROFST_L2_ADM
+  - ED_ROFST_L3_ADM
+  - FD_EARLY_CH_EDU
+  - FD_EARLY_STIM
+  - FD_FOUNDATIONAL_LEARNING
+  - FD_FUNC_DIFFICULTY
+  - FD_NEVER_ATTENDED
+  - FD_OOS
+  - FD_SANITATION_FACILITIES
+  - FD_SEVER_PHY_PUNISH
+  - FD_SOCIAL_TRANSFERS
+  - FD_STUNTING
+  - FD_UNDERWEIGHT
+  - GN_ANEMIA_ADOL_GRL
+  - GN_ED_ATTN
+  - GN_FB_BNK_ACCSS
+  - GN_LF_PTCPN
+  - GN_PTNTY_LV_AVL
+  - GN_SG_LGL_GENEQEMP
+  - GN_SG_LGL_GENEQLFP
+  - GN_SG_LGL_GENEQMAR
+  - GN_SG_LGL_GENEQVAW
+  - GN_UNMPLY
+  - HVA_ADO_ART_CVG
+  - HVA_ADO_ART_NUM
+  - HVA_EPI_ALHIV
+  - HVA_EPI_DTH_ANN
+  - HVA_EPI_DTH_RT
+  - HVA_EPI_INF_ANN
+  - HVA_EPI_INF_RT
+  - HVA_EPI_LHIV
+  - HVA_PED_ART_CVG
+  - HVA_PED_ART_NUM
+  - HVA_PED_EID_CVG
+  - HVA_PED_EID_NUM
+  - HVA_PED_LOST
+  - HVA_PED_LOST_AIDS
+  - HVA_PMTCT_ARV_CVG
+  - HVA_PMTCT_ARV_NUM
+  - HVA_PMTCT_MTCT
+  - HVA_PMTCT_STAT_CVG
+  - HVA_PMTCT_STAT_NUM
+  - IM_BCG
+  - IM_DTP1
+  - IM_DTP3
+  - IM_HEPB3
+  - IM_HEPBB
+  - IM_HIB3
+  - IM_HPV
+  - IM_IPV1
+  - IM_IPVC
+  - IM_MCV1
+  - IM_MCV2
+  - IM_MENGA
+  - IM_PAB
+  - IM_PCVC
+  - IM_RCV1
+  - IM_ROTAC
+  - IM_YFV
+  - MG_INTERNAL_DISP_PERS
+  - MG_INTNL_MG_CNTRY_DEST
+  - MG_NEW_INTERNAL_DISP
+  - MG_RFGS_CNTRY_ASYLM
+  - MG_RFGS_CNTRY_ASYLM_PER1000
+  - MG_RFGS_CNTRY_ASYLM_PER_USD_GNI
+  - MG_RFGS_CNTRY_ORIGIN
+  - MNCH_ABR
+  - MNCH_ANC1
+  - MNCH_ANC4
+  - MNCH_BIRTH18
+  - MNCH_CSEC
+  - MNCH_DEMAND_FP
+  - MNCH_DIARCARE
+  - MNCH_INFDEC
+  - MNCH_INSTDEL
+  - MNCH_IPTP
+  - MNCH_ITN
+  - MNCH_ITNOWN
+  - MNCH_ITNPREG
+  - MNCH_LIFE_EXPECTANCY
+  - MNCH_LTR_MATERNAL_DEATH
+  - MNCH_MATERNAL_DEATHS
+  - MNCH_MLRACT
+  - MNCH_MLRCARE
+  - MNCH_MLRDIAG
+  - MNCH_MMR
+  - MNCH_ORS
+  - MNCH_ORSZINC
+  - MNCH_ORTCF
+  - MNCH_PNCMOM
+  - MNCH_PNEUCARE
+  - MNCH_SAB
+  - MNCH_UHC
+  - MNCH_UHC_RMNCH
+  - MNCH_ZINC
+  - NT_ANE_WOM_15_49_MOD
+  - NT_ANT_HAZ_NE2
+  - NT_ANT_HAZ_NE2_MOD
+  - NT_ANT_HAZ_NE2_MOD_NUMTH
+  - NT_ANT_WAZ_NE2
+  - NT_ANT_WHZ_NE2
+  - NT_ANT_WHZ_NE3
+  - NT_ANT_WHZ_PO2
+  - NT_ANT_WHZ_PO2_MOD
+  - NT_ANT_WHZ_PO2_MOD_NUMTH
+  - NT_BF_CBF_12_23
+  - NT_BF_EBF
+  - NT_BF_EIBF
+  - NT_BF_EXBF
+  - NT_BF_EXBF_2D
+  - NT_BF_MIXMF
+  - NT_BW_LBW
+  - NT_BW_WEI
+  - NT_CF_ASF
+  - NT_CF_FG_0_T_2
+  - NT_CF_FG_3_T_4
+  - NT_CF_ISSSF_FL
+  - NT_CF_MAD
+  - NT_CF_MDD
+  - NT_CF_MMF
+  - NT_CF_ZEROFV
+  - NT_DANT_BMI_G25_MOD
+  - NT_DANT_BMI_G30_MOD_ADJ
+  - NT_DANT_BMI_L18_MOD
+  - NT_IOD_ANY_TH
+  - NT_IOD_ANY_TS
+  - NT_VAS_S1
+  - NT_VAS_S2
+  - NT_VAS_TWODOSE
+  - PT_ADLT_PS_NEC
+  - PT_CHLD_1-14_PS-PSY-V_CGVR
+  - PT_CHLD_1-14_PS-PSY-V_CGVR_TND
+  - PT_CHLD_5-17_LBR_ECON
+  - PT_CHLD_5-17_LBR_ECON-HC
+  - PT_CHLD_DN
+  - PT_CHLD_RES-CARE
+  - PT_CHLD_Y0T4_REG
+  - PT_F_0-14_FGM
+  - PT_F_15-19_FGM_TND
+  - PT_F_15-19_MRD
+  - PT_F_15-49_FGM
+  - PT_F_15-49_FGM_ELIM
+  - PT_F_15-49_W-BTNG
+  - PT_F_18-29_SX-V_AGE-18
+  - PT_F_20-24_MRD_U15
+  - PT_F_20-24_MRD_U15_TND
+  - PT_F_20-24_MRD_U18
+  - PT_F_20-24_MRD_U18_TND
+  - PT_F_45-49_MRD_U15
+  - PT_F_45-49_MRD_U18
+  - PT_F_PS-SX_V_PTNR_12MNTH
+  - PT_F_TMRD15
+  - PT_F_TMRD18
+  - PT_M_15-19_MRD
+  - PT_M_15-49_FGM_ELIM
+  - PT_M_20-24_MRD_U18
+  - PT_ST_13-15_BUL_30-DYS
+  - PV_CHLD_DPRV-AVG-HS
+  - PV_CHLD_DPRV-AVG-S-HS
+  - PV_CHLD_DPRV-E1-HS
+  - PV_CHLD_DPRV-E2-HS
+  - PV_CHLD_DPRV-E3-HS
+  - PV_CHLD_DPRV-E4-HS
+  - PV_CHLD_DPRV-E5-HS
+  - PV_CHLD_DPRV-L1-HS
+  - PV_CHLD_DPRV-S-E1-HS
+  - PV_CHLD_DPRV-S-E2-HS
+  - PV_CHLD_DPRV-S-E3-HS
+  - PV_CHLD_DPRV-S-E4-HS
+  - PV_CHLD_DPRV-S-E5-HS
+  - PV_CHLD_DPRV-S-L1-HS
+  - SPP_CHLD_SOC_PROT
+  - SPP_GDPPC
+  - SPP_GINI
+  - SPP_HSLD_INCOME_SHARE
+  - SPP_MOTHERS_CASH_BNF
+  - SPP_PALMA
+  - TRGT_2030_NT_ANE_WOM_15_49_MOD
+  - TRGT_2030_NT_ANT_HAZ_NE2_MOD
+  - TRGT_2030_NT_BW_LBW
+  - WS_HCF_C-B
+  - WS_HCF_C-L
+  - WS_HCF_C-N
+  - WS_HCF_H-B
+  - WS_HCF_H-L
+  - WS_HCF_H-N
+  - WS_HCF_S-B
+  - WS_HCF_S-L
+  - WS_HCF_S-N
+  - WS_HCF_W-B
+  - WS_HCF_W-L
+  - WS_HCF_W-N
+  - WS_HCF_WM-B
+  - WS_HCF_WM-L
+  - WS_HCF_WM-N
+  - WS_PPL_H-B
+  - WS_PPL_H-L
+  - WS_PPL_H-N
+  - WS_PPL_M-NPART_AGE_15_19
+  - WS_PPL_S-ALB
+  - WS_PPL_S-B
+  - WS_PPL_S-DIS
+  - WS_PPL_S-FST
+  - WS_PPL_S-I
+  - WS_PPL_S-L
+  - WS_PPL_S-LAT
+  - WS_PPL_S-OD
+  - WS_PPL_S-SEP
+  - WS_PPL_S-SEW
+  - WS_PPL_S-SM
+  - WS_PPL_S-UI
+  - WS_PPL_S-WWT
+  - WS_PPL_W-ALB
+  - WS_PPL_W-AVA
+  - WS_PPL_W-B
+  - WS_PPL_W-I
+  - WS_PPL_W-L
+  - WS_PPL_W-NP
+  - WS_PPL_W-P
+  - WS_PPL_W-PRE
+  - WS_PPL_W-QUA
+  - WS_PPL_W-SM
+  - WS_PPL_W-SW
+  - WS_PPL_W-UI
+  - WS_SCH_H-B
+  - WS_SCH_H-F
+  - WS_SCH_H-L
+  - WS_SCH_H-N
+  - WS_SCH_S-B
+  - WS_SCH_S-I
+  - WS_SCH_S-L
+  - WS_SCH_S-N
+  - WS_SCH_W-B
+  - WS_SCH_W-I
+  - WS_SCH_W-L
+  - WS_SCH_W-N
+  - WT_ADLS_10-17_LBR_ECON
+  - WT_ADLS_10-17_LBR_HC
+  - WT_ADLS_10-17_TIME_ECON
+  - WT_ADLS_10-17_TIME_HC
+  - WT_ADLS_15-19_ED_NEET
+  - WT_ADLS_15-19_LAB_FRC_UNEMP
+  is_exhaustive: true
+  total_values_count: 304
+- id: SEX
+  position: 3
+  codelist: CL_SEX
+  values:
+  - F
+  - M
+  - _T
+  is_exhaustive: true
+  total_values_count: 3
+time_dimension: TIME_PERIOD
+primary_measure: OBS_VALUE
+attributes:
+- id: UNIT_MULTIPLIER
+  codelist: CL_UNIT_MULT
+  values:
+  - '0'
+  - '3'
+  - '6'
+  is_exhaustive: true
+  total_values_count: 3
+- id: UNIT_MEASURE
+  codelist: CL_UNIT_MEASURE
+  values:
+  - 1_IN_X
+  - BIRTHSPER1000WOMEN
+  - D
+  - D_PER_100000_BIRTHS
+  - D_PER_1000_1
+  - D_PER_1000_10
+  - D_PER_1000_15
+  - D_PER_1000_1M
+  - D_PER_1000_20
+  - D_PER_1000_5
+  - D_PER_1000_B
+  - HRS_PER_WEEK
+  - IDX
+  - NUMBER
+  - NUMBER_1000
+  - PCNT
+  - PER1000
+  - PER1USD_GNI_CAP
+  - PS
+  - RATE_100
+  - RATE_1000
+  - RATE_100000
+  - RATIO
+  - SB_PER_1000_B
+  - STILLBIRTHS
+  - USD
+  - YR
+  is_exhaustive: true
+  total_values_count: 27
+- id: OBS_STATUS
+  codelist: CL_OBS_STATUS
+  values:
+  - A
+  - PRED
+  - E
+  - RP
+  - MD
+  - RA
+  - AD
+  is_exhaustive: true
+  total_values_count: 7
+- id: OBS_CONF
+  codelist: CL_CONF_STATUS
+  values:
+  - F
+  is_exhaustive: true
+  total_values_count: 1
+- id: LOWER_BOUND
+  codelist: null
+  values_min: 0.0
+  values_max: 1000000.0
+  total_values_count: 3547
+- id: UPPER_BOUND
+  codelist: null
+  values_min: 0.0
+  values_max: 1210000.0
+  total_values_count: 3683
+- id: WGTD_SAMPL_SIZE
+  codelist: null
+  values_min: 206.151779174805
+  values_max: 15144.2177734375
+  total_values_count: 63
+- id: OBS_FOOTNOTE
+  codelist: null
+  values:
+  - Female target population who received the last dose of HPV vaccine in the reporting
+    year
+  - Stateless and unknown origin refugees are only included in the global number.
+    Under 18 refugee population from years 2001 to 2020 is extrapolated using the
+    known number of children and the total number of refugees. Only showing countries
+    and regions with 50% or more coverage of age and sex. For years 2021 and later,
+    under 18 population is estimated using the mean value of the the hierarchical
+    Bayesian model performed by UNHCR.
+  - Including refugees under UNHCR mandate, people in refugee-like situations and
+    the category Other people in need of international protection. National population
+    from 2024 World Population Prospects
+  - Under 18 refugee population from years 2001 to 2020 is extrapolated using the
+    known number of children and the total number of refugees. Only showing countries
+    and regions with 50% or more coverage of age and sex. For years 2021 and later,
+    under 18 population is estimated using the mean value of the the hierarchical
+    Bayesian model performed by UNHCR.
+  - GNI per capita from World Bank database 2025.
+  - Use country's child percentage from UNPD as an estimate of IDP child percentage.
+    Rounded to the 2nd significant number.
+  - Calculation using country's child percentage from UNPD as an estimate of IDP child
+    percentage.
+  - Due to security concerns, only secure and accessible clusters were surveyed, especially
+    in Kidal and Ménaka.
+  - Identifies countries which are designated
+  - 2030 stunting target from number-based approach, defined as the higher of the
+    40% reduction target converted to prevalence or the 3% threshold target.
+  is_exhaustive: false
+  total_values_count: 29
+- id: SERIES_FOOTNOTE
+  codelist: null
+  values:
+  - Data from Global AIDS Monitoring and UNAIDS estimates are published by UNAIDS
+    in collaboration with UNICEF and WHO. More data can be found at http://aidsinfo.unaids.org/.
+  - UNICEF/WHO/World Bank Joint Malnutrition Estimates Databases, March 2025
+  - UNICEF Global School-Age Children and Adolescents' Nutrition Databases, August
+    2025
+  - UNICEF Global Infant and Young Child Feeding Databases  December 2025
+  - UNICEF Global Infant and Young Child Feeding Databases  November 2026
+  - UNICEF/WHO/World Bank Joint Malnutrition Estimates Databases  March 2025
+  - WHO Global Anaemia estimates, 2025 Edition
+  - Work is underway to populate the UNICEF global database with historical country-level
+    data.
+  - While trend data are available, changes in the indicator definitions, age groups
+    covered, as well as the measures and questions used to collect the information
+    have changed over time. These factors affect the comparability of available data
+    sources and require careful review and assessment in order to accurately and reliably
+    draw conclusions about trends over time for most countries. For this reason, trend
+    data for this indicator are not included in UNICEF global databases.
+  - UNICEF Global Vitamin A Supplementation Coverage Database, July 2025
+  is_exhaustive: false
+  total_values_count: 14
+- id: DATA_SOURCE
+  codelist: null
+  values:
+  - UN_IGME
+  - United Nations, Department of Economic and Social Affairs, Population Division
+    (2024). World Population Prospects 2024.
+  - WHO/UNICEF estimates of national immunization coverage, 2025 revision
+  - WHO/UNICEF Joint Monitoring Programme ()
+  - UNAIDS 2026 estimates
+  - WHO/UNICEF Joint Monitoring Programme (2026)
+  - WHO/UNICEF Joint Monitoring Programme (2026) WASH in Health Care Facilities
+  - ILO API
+  - 'United Nations High Commissioner for Refugees, Global Trends: Forced Displacement
+    in 2025. UNHCR, 2026.'
+  - UNICEF/WHO/World Bank Joint Malnutrition Estimates - Country Level Stunting Estimates
+  is_exhaustive: false
+  total_values_count: 107
+- id: SOURCE_LINK
+  codelist: null
+  values:
+  - https://population.un.org/wpp/
+  - https://data.unicef.org/topic/nutrition/malnutrition/
+  - http://aidsinfo.unaids.org/
+  - https://data.unicef.org/topic/nutrition/school-children-adolescents/
+  - https://www.unhcr.org/refugee-statistics/download/
+  - https://data.unicef.org/topic/nutrition/infant-and-young-child-feeding/
+  - https://www.internal-displacement.org/database/displacement-data
+  - https://data.unicef.org/topic/nutrition/womens-nutrition/
+  - DHS Statcompiler Data via API
+  - Joint UNICEF-WHO Database on Skilled Birth Attendance 2025 (SDG inclusion=1)
+  is_exhaustive: false
+  total_values_count: 24
+- id: CUSTODIAN
+  codelist: null
+  values:
+  - UNICEF Office of Strategy and Evidence - Innocenti; World Bank; World Health Organization
+    (WHO)
+  - NCD-RiSC
+  - World Health Organization (WHO)
+  - UNICEF Office of Strategy and Evidence - Innocenti
+  - UNICEF Office of Strategy and Evidence - Innocenti; World Health Organization
+    (WHO)
+  is_exhaustive: true
+  total_values_count: 5
+- id: TIME_PERIOD_METHOD
+  codelist: CL_TIME_PERIOD_METHOD
+  values:
+  - OTHER
+  - EOF
+  - MOF
+  is_exhaustive: true
+  total_values_count: 3
+- id: REF_PERIOD
+  codelist: null
+  values: []
+  is_exhaustive: true
+  total_values_count: 0
+- id: COVERAGE_TIME
+  codelist: null
+  values:
+  - 2000 to 2025
+  - '2020'
+  - '2022'
+  - '2021'
+  - '2023'
+  - '2024'
+  - 2010 to 2025
+  - 2023-24
+  - 2019-20
+  - 2021-22
+  is_exhaustive: true
+  total_values_count: 10
+- id: AGE
+  codelist: CL_AGE
+  values:
+  - M12T23
+  - M24T59
+  - M36T59
+  - PRY_SCHOOL_AGE
+  - Y0
+  - Y0T14
+  - Y0T16
+  - Y0T17
+  - Y0T18
+  - Y0T4
+  - Y10T14
+  - Y10T17
+  - Y10T19
+  - Y13T17
+  - Y15
+  - Y15T19
+  - Y15T49
+  - Y18T29
+  - Y1T14
+  - Y1T4
+  - Y20T24
+  - Y2T14
+  - Y2T17
+  - Y2T4
+  - Y3T4
+  - Y45T49
+  - Y5T17
+  - Y7T14
+  - Y_GE15
+  - _T
+  is_exhaustive: true
+  total_values_count: 30
+primary_measure_summary:
+  type: numerical
+  min: -5.5
+  max: 2600000.0
+  total_count: 6682
+time_dimension_summary:
+  type: numerical
+  min: 2020.0
+  max: 2030.0
+  total_count: 9

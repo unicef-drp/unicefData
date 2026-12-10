@@ -2,7 +2,7 @@ id: WT
 name: Transition to Work
 version: '1.0'
 agency: UNICEF
-synced_at: '2025-12-09T02:28:25Z'
+synced_at: '2026-12-10T18:59:03.177179+00:00'
 dimensions:
 - id: REF_AREA
   position: 1
@@ -18,7 +18,7 @@ dimensions:
   - LBR
   - TCA
   - PSE
-  is_exhaustive: no
+  is_exhaustive: false
   total_values_count: 272
 - id: INDICATOR
   position: 2
@@ -30,7 +30,7 @@ dimensions:
   - WT_ADLS_10-17_TIME_HC
   - WT_ADLS_15-19_ED_NEET
   - WT_ADLS_15-19_LAB_FRC_UNEMP
-  is_exhaustive: yes
+  is_exhaustive: false
   total_values_count: 6
 - id: SEX
   position: 3
@@ -39,7 +39,7 @@ dimensions:
   - F
   - M
   - _T
-  is_exhaustive: yes
+  is_exhaustive: false
   total_values_count: 3
 - id: AGE
   position: 4
@@ -51,35 +51,35 @@ dimensions:
   - Y15T17
   - Y15T19
   - Y16T19
-  is_exhaustive: yes
+  is_exhaustive: false
   total_values_count: 6
 - id: EDUCATION_LEVEL
   position: 5
   codelist: CL_EDU_LEVEL
   values:
   - _T
-  is_exhaustive: yes
+  is_exhaustive: false
   total_values_count: 1
 - id: WEALTH_QUINTILE
   position: 6
   codelist: CL_WEALTH_QUINTILE
   values:
   - _T
-  is_exhaustive: yes
+  is_exhaustive: false
   total_values_count: 1
 - id: RESIDENCE
   position: 7
   codelist: CL_RESIDENCE
   values:
   - _T
-  is_exhaustive: yes
+  is_exhaustive: false
   total_values_count: 1
 - id: NUMBER_CHLD
   position: 8
   codelist: CL_NUMBER_CHLD
   values:
   - _T
-  is_exhaustive: yes
+  is_exhaustive: false
   total_values_count: 1
 time_dimension: TIME_PERIOD
 primary_measure: OBS_VALUE
@@ -87,61 +87,62 @@ attributes:
 - id: SOWC_FLAG_F
   codelist: CL_OBS_SOWC_NOTES
   values: []
-  is_exhaustive: yes
-  total_values_count: 0.0
+  is_exhaustive: false
+  total_values_count: 0
 - id: SOWC_FLAG_E
   codelist: CL_OBS_SOWC_NOTES
   values:
   - v
-  is_exhaustive: yes
+  is_exhaustive: false
   total_values_count: 1
 - id: SOWC_FLAG_D
   codelist: CL_OBS_SOWC_NOTES
   values: []
-  is_exhaustive: yes
-  total_values_count: 0.0
+  is_exhaustive: false
+  total_values_count: 0
 - id: SOWC_FLAG_C
   codelist: CL_OBS_SOWC_NOTES
   values: []
-  is_exhaustive: yes
-  total_values_count: 0.0
+  is_exhaustive: false
+  total_values_count: 0
 - id: SOWC_FLAG_A
   codelist: CL_OBS_SOWC_NOTES
   values: []
-  is_exhaustive: yes
-  total_values_count: 0.0
+  is_exhaustive: false
+  total_values_count: 0
 - id: SOWC_FLAG_B
   codelist: CL_OBS_SOWC_NOTES
   values:
-  - 'y'
-  is_exhaustive: yes
+  - y
+  is_exhaustive: false
   total_values_count: 1
 - id: UNIT_MULTIPLIER
   codelist: CL_UNIT_MULT
   values: []
-  is_exhaustive: yes
-  total_values_count: 0.0
+  is_exhaustive: false
+  total_values_count: 0
 - id: UNIT_MEASURE
   codelist: CL_UNIT_MEASURE
   values:
   - HRS_PER_WEEK
   - PCNT
-  is_exhaustive: yes
+  is_exhaustive: false
   total_values_count: 2
 - id: OBS_STATUS
   codelist: CL_OBS_STATUS
   values:
   - E
   - RA
-  is_exhaustive: yes
+  is_exhaustive: false
   total_values_count: 2
 - id: OBS_CONF
   codelist: CL_CONF_STATUS
-  values_min: 0.0
-  values_max: 0.0
+  values:
+  - F
+  is_exhaustive: false
   total_values_count: 1
 - id: DATA_SOURCE
-  codelist: ~
+  codelist: null
   values:
   - 'International Labour Organization - Repository: ILO-STATISTICS - Micro data processing'
   - LFS - Labour Force Survey
@@ -153,41 +154,41 @@ attributes:
   - HIES - Harmonized Survey on Household Living Conditions
   - HIES - Household Income and Expenditure Survey
   - LFS - Continuous Employment Survey
-  is_exhaustive: no
+  is_exhaustive: false
   total_values_count: 63
 - id: LOWER_BOUND
-  codelist: ~
+  codelist: null
   values: []
-  is_exhaustive: yes
-  total_values_count: 0.0
+  is_exhaustive: false
+  total_values_count: 0
 - id: UPPER_BOUND
-  codelist: ~
+  codelist: null
   values: []
-  is_exhaustive: yes
-  total_values_count: 0.0
+  is_exhaustive: false
+  total_values_count: 0
 - id: WGTD_SAMPL_SIZE
-  codelist: ~
+  codelist: null
   values: []
-  is_exhaustive: yes
-  total_values_count: 0.0
+  is_exhaustive: false
+  total_values_count: 0
 - id: UNWGTD_SAMPL_SIZE
-  codelist: ~
+  codelist: null
   values: []
-  is_exhaustive: yes
-  total_values_count: 0.0
+  is_exhaustive: false
+  total_values_count: 0
 - id: SOURCE_LINK
-  codelist: ~
+  codelist: null
   values: []
-  is_exhaustive: yes
-  total_values_count: 0.0
+  is_exhaustive: false
+  total_values_count: 0
 - id: TIME_PERIOD_METHOD
-  codelist: ~
+  codelist: null
   values:
   - EOF
-  is_exhaustive: yes
+  is_exhaustive: false
   total_values_count: 1
 - id: COVERAGE_TIME
-  codelist: ~
+  codelist: null
   values:
   - 2016-24
   - '2023'
@@ -197,20 +198,21 @@ attributes:
   - '2024'
   - '2021'
   - '2020'
-  is_exhaustive: yes
+  is_exhaustive: false
   total_values_count: 8
 - id: FREQ_COLL
   codelist: CL_FREQ_COLL
-  values_min: 0.0
-  values_max: 0.0
+  values:
+  - '0'
+  is_exhaustive: false
   total_values_count: 1
 - id: SERIES_FOOTNOTE
-  codelist: ~
+  codelist: null
   values: []
-  is_exhaustive: yes
-  total_values_count: 0.0
+  is_exhaustive: false
+  total_values_count: 0
 - id: OBS_FOOTNOTE
-  codelist: ~
+  codelist: null
   values:
   - 'Age coverage - minimum age: 16 years old'
   - 'Data reference period: Second quarter'
@@ -227,7 +229,7 @@ attributes:
     of girls aged 15-19 years
   - 'Data reference period: First quarter'
   - 'Data reference period: First semester'
-  is_exhaustive: no
+  is_exhaustive: false
   total_values_count: 430
 primary_measure_summary:
   type: numerical
@@ -239,3 +241,9 @@ time_dimension_summary:
   min: 2020.0
   max: 2024.0
   total_count: 5
+sample:
+  start_period: '2020'
+  max_rows: 10000
+  rows_read: 1791
+  truncated: false
+  top_n: 10

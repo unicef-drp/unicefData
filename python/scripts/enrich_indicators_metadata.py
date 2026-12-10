@@ -156,8 +156,11 @@ def main():
     dataflows_added = 0
     for indicator_code, indicator_data in indicators_dict.items():
         if indicator_code in indicator_to_dataflow:
-            # Sort dataflows with GLOBAL_DATAFLOW always last
-            indicator_data['dataflows'] = sort_dataflows_global_last(indicator_to_dataflow[indicator_code])
+            # Sort dataflows (GLOBAL_DATAFLOW last) and always store as list[str]
+            # (#A1 / issue #94) so single-dataflow indicators are never bare strings.
+            indicator_data['dataflows'] = normalize_dataflows_to_list(
+                sort_dataflows_global_last(indicator_to_dataflow[indicator_code])
+            )
             dataflows_added += 1
 
     print(f"  Added dataflows to {dataflows_added} indicators")

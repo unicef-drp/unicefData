@@ -108,7 +108,9 @@
 ^tests/test_pipeline_fixtures\.R$
 ^tests/test_pipeline_mocked\.R$
 ^tests/test_prod_sdg_indicators\.R$
+^tests/conformance$
 ^tests/test_r_metadata\.R$
+^tests/quick_verification\.R$
 ^tests/output$
 ^tests/output/.*$
 ^tests/README\.md$

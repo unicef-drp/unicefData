@@ -15,6 +15,7 @@ File types:
     codelists       - _unicefdata_codelists.yaml
     countries       - _unicefdata_countries.yaml
     regions         - _unicefdata_regions.yaml
+    registry        - _unicefdata_indicators.yaml (RDM-enriched registry)
 
 Exit codes:
     0 - Validation successful
@@ -277,6 +278,97 @@ def validate_simple_list(filepath: str, expected_sections: List[str], file_type:
     return True, [f"[OK] Valid {file_type} schema: {item_count} items"]
 
 
+def validate_rdm_registry(filepath: str) -> Tuple[bool, List[str]]:
+    """
+    Validate _unicefdata_indicators.yaml - the RDM-enriched registry.
+
+    This file is what decides whether info()/describe render an RDM card:
+    __unicef_rdm_lookup reads the per-indicator rdm_id links from it. A copy
+    without them is exactly the 2026-09-01 incident (manifests shipped the
+    stores as ancillary `f` entries, installed trees kept a pre-RDM copy and
+    reported "No RDM metadata" everywhere while showing the current version).
+
+    Checks:
+    - _metadata header carries the RDM sync stamp (rdm_synced_at, rdm_source)
+    - rdm_matched is a positive int and >= MIN_RDM_LINKS
+    - the number of indicator blocks carrying rdm_id equals rdm_matched
+    - every indicator block has code and name
+    """
+    MIN_RDM_LINKS = 400  # 552 as of vintage 2026-08-19; guard against a gutted store
+
+    errors = []
+    try:
+        with open(filepath, 'r', encoding='utf-8') as f:
+            data = yaml.safe_load(f)
+    except FileNotFoundError:
+        return False, [f"File not found: {filepath}"]
+    except yaml.YAMLError as e:
+        return False, [f"YAML parse error: {e}"]
+
+    if not isinstance(data, dict):
+        return False, [f"Root must be a dict, got {type(data)}"]
+
+    meta = data.get('_metadata') or data.get('metadata') or {}
+    for field in ('rdm_synced_at', 'rdm_source', 'rdm_matched'):
+        if field not in meta:
+            errors.append(f"_metadata: missing RDM sync field '{field}' "
+                          "(pre-RDM vintage? run the Python RDM sync / sync(rdm))")
+
+    indicators = data.get('indicators')
+    if not isinstance(indicators, dict) or not indicators:
+        errors.append("Missing or empty 'indicators' section")
+        return False, errors
+
+    n_rdm = 0
+    warnings = []
+    for code, block_ in indicators.items():
+        if not isinstance(block_, dict):
+            errors.append(f"{code}: block is not a mapping")
+            continue
+        if not block_.get('code'):
+            errors.append(f"{code}: missing required field 'code'")
+        if not block_.get('name'):
+            # Known upstream data wart (5 codes as of vintage 2026-08-19, e.g.
+            # WS_PPL_W-AVA carries name: '' with a real description). A gap for
+            # the enrichment pipeline, not evidence of a gutted store - warn,
+            # do not fail the gate on it.
+            warnings.append(f"[warn] {code}: empty 'name'")
+        if block_.get('rdm_id') is not None:
+            n_rdm += 1
+
+    if n_rdm < MIN_RDM_LINKS:
+        errors.append(f"Only {n_rdm} indicators carry rdm_id "
+                      f"(expected >= {MIN_RDM_LINKS}) - stale or gutted registry")
+    elif n_rdm < 0.5 * len(indicators):
+        # The absolute floor decays as the registry grows (552/738 = 75% at
+        # vintage 2026-08-19); the ratio tracks growth so a collapsed match
+        # rate cannot hide behind an old constant.
+        errors.append(f"Only {n_rdm} of {len(indicators)} indicators carry "
+                      "rdm_id (under 50%) - coverage collapsed")
+
+    matched = meta.get('rdm_matched')
+    if isinstance(matched, bool):
+        errors.append(f"_metadata.rdm_matched is a bool ({matched}) - expected an integer count")
+    elif matched is not None:
+        # int() rather than isinstance: a YAML writer quoting the number
+        # ('552') must not silently disable the header/body agreement check.
+        try:
+            matched_n = int(matched)
+        except (TypeError, ValueError):
+            errors.append(f"_metadata.rdm_matched={matched!r} is not an integer - "
+                          "header/body agreement cannot be checked")
+        else:
+            if matched_n != n_rdm:
+                errors.append(f"_metadata.rdm_matched={matched_n} but {n_rdm} blocks "
+                              "carry rdm_id - header and body disagree")
+
+    if errors:
+        return False, errors + warnings
+    return True, warnings + [
+        f"[OK] Valid registry schema: {len(indicators)} indicators, "
+        f"{n_rdm} with RDM links"]
+
+
 VALIDATORS = {
     'indicators': validate_indicator_metadata,
     'dataflow_index': validate_dataflow_index,
@@ -284,6 +376,7 @@ VALIDATORS = {
     'codelists': lambda f: validate_simple_list(f, ['metadata'], 'codelists'),
     'countries': lambda f: validate_simple_list(f, ['metadata', 'countries'], 'countries'),
     'regions': lambda f: validate_simple_list(f, ['metadata', 'regions'], 'regions'),
+    'registry': validate_rdm_registry,
 }
 
 

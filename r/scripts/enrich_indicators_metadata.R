@@ -92,9 +92,11 @@ sort_dataflows_global_last <- function(dataflows) {
     return(dataflows)
   }
 
-  # Handle single string value
+  # A single dataflow is a list too: yaml::write_yaml writes a bare string
+  # as `dataflows: X`, which Stata's line-by-line search parser cannot read
+  # (#286, #386); the Python generator writes a list in every case.
   if (is.character(dataflows) && length(dataflows) == 1) {
-    return(dataflows)
+    return(as.list(dataflows))
   }
 
   # Convert to vector if list

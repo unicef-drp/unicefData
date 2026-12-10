@@ -1,9 +1,64 @@
 # unicefData Quality Assurance (QA) Test Suite
 
-**Status:** ✅ **100% Coverage - All 38 Tests Passing**
-**Last Updated:** February 1, 2026
+**Last Updated:** August 19, 2026
 **Branch:** develop
-**Version:** 2.0.4
+**Package version:** 2.5.0
+
+---
+
+## Read this first: how to tell whether the suites passed
+
+**Do not grep the log.** Stata's `do` echoes source text, so a sentinel string
+appears in the log even when the branch that prints it never ran. This was
+reproduced by forcing one assertion false in `test_pass3d.do`:
+
+| gate | result on a genuinely FAILING run |
+|---|---|
+| `r(<n>);` error lines | 0 |
+| grep `ALL PASS-3D TESTS PASSED` | **TRUE** ← false green |
+
+Stata batch mode also always exits 0, so the process exit code is not a gate
+either.
+
+Each suite now writes a verdict file that only execution can create:
+
+```
+stata/qa/_results/<suite>.result    suite= / nfail= / nskip= / verdict=PASS|FAIL
+```
+
+(just `_results/` when your working directory is `stata/qa`, which is where
+the suites must be run from.)
+
+Read those, via the gate script:
+
+```bash
+python check_qa_results.py --require test_country_name test_rdm_card test_rdm_describe test_pass3d test_sync_xml_entities test_sync_failure test_check_yaml
+# exit 0 = all passed;  exit 1 = any failed, missing or stale
+```
+
+A **missing** verdict counts as a failure - the likeliest reason one is absent
+is that the suite died before its summary block, which is exactly the case the
+old log-scrape scored as green.
+
+A **stale** verdict is the other trap. `_results/` is gitignored, but it still
+sits on disk, so a copy of the tree (or a re-run that dies early) can leave
+yesterday's PASS in place. Pass `--max-age-minutes` whenever the verdict is
+being read by anything other than the person who just watched the run:
+
+```bash
+python check_qa_results.py --require run_tests --max-age-minutes 30
+```
+```
+Stata QA verdicts (stata/qa/_results)
+-------------------------------------------------
+  run_tests  STALE      nfail=1    nskip=0    46 min old
+-------------------------------------------------
+FAIL: 1 of 1 suite(s) did not pass: run_tests
+```
+(exit 1)
+
+This is not hypothetical - staging a scratch copy with `tar` carried a
+46-minute-old verdict into a fresh run directory and it read as current.
 
 ---
 
@@ -11,12 +66,54 @@
 
 | Metric | Value |
 |--------|-------|
-| **Tests** | 38/38 passing |
-| **Coverage** | 100% |
-| **Duration** | ~10 minutes |
-| **Test Families** | 9 (ENV, DL, DIS, FILT, META, EDGE, REGR, SYNC, XPLAT) |
+| **Live suites** | 7 (`test_country_name`, `test_rdm_card`, `test_rdm_describe`, `test_pass3d`, `test_sync_xml_entities`, `test_sync_failure`, `test_check_yaml`) |
+| **Flagship suite** | `run_tests.do` - 92 test ids across 17 families |
+| **`run_tests.do` results** | from a gate run (`scripts/gate.py`): its `stata` step and `stata/qa/_results/` |
+| **Test Families** | 17 (CIRCA, DATA, DET, DISC, DL, EDGE, ENV, ERR, EXT, META, MULTI, PERF, REGR, SYNC, TIER, TRANS, XPLAT) |
 | **Regression Baselines** | 2 (mortality, vaccination) |
 | **Stata Version** | 14+ (tested on Stata 17 MP) |
+
+The run of 19 Aug 2026 had 2 failures and 11 skips; both causes are fixed.
+`XPLAT-01` and `XPLAT-04` read `qa/fixtures/xplat/*.yaml`, copies that existed on
+one machine only; they now compare the shipped metadata trees. The 11 skips were
+fixture-gated on CSVs inside `fixtures/fixtures.zip`, which nothing unzipped;
+`run_tests.do` now extracts it at the start of the run.
+
+---
+
+## `run_tests.do` is sandboxed
+
+The suite installs the package into `qa/_plus/`, and `SYNC-01`, `SYNC-02` and
+`SYNC-03` write their metadata to `qa/_synctmp/`; both are gitignored. Earlier
+versions synced into `stata/src/_` and could revert a metadata reconciliation,
+so if you change `metadir` back, check `git status` afterwards.
+
+Run it from `stata/qa`: it stops with `r(601)` if the working directory does not
+end in `/qa`.
+
+---
+
+## Known harness limitations
+
+Recorded so results are read with the right amount of trust. Checked against the
+code on 5 Dec 2026.
+
+- `DL-05` and `DL-09` still have lenient passes. `DL-05` passes when the age
+  disaggregation or the alternative indicator is missing; `DL-09` passes on any
+  disaggregation variable, or on more than five observations.
+- `EDGE-03` reports a missing `country` column as a skip that blames the API,
+  not as a failure.
+- No test covers the `dataflow()` search filter on indicators whose `dataflows`
+  is a single string rather than a list (109 indicators).
+- The repository path used by `META-02` and the summary is derived with
+  `subinstr(..., "/qa", "", .)`, which strips every `/qa` in the path, so a
+  checkout under a folder whose name starts with `qa` gets the wrong path.
+- `stata/tests/run_tier_examples.do` (in the development repository only; the
+  public repository does not carry `stata/tests/`) is a demonstration, not a
+  test: it has no assertions.
+- Skipped tests are reported but do not fail the run; the summary says
+  `PASSED WITH SKIPS` rather than `ALL TESTS PASSED` so a partial run cannot read
+  as full coverage.
 
 ---
 
@@ -24,14 +121,14 @@
 
 ### Full Test Suite
 ```stata
-cd C:\GitHub\myados\unicefData-dev\stata\qa
+cd "C:/path/to/unicefData/stata/qa"
 do run_tests.do
 ```
 
 ### Test Output
 - **Console:** Real-time pass/fail status
-- **Log file:** `run_tests.log` (detailed execution trace)
-- **History:** `test_history.txt` (cumulative test run summary)
+- **Log file:** `run_tests.log` (detailed execution trace; not tracked)
+- **History:** `test_history.txt` (cumulative test run summary; not tracked)
 
 ---
 
@@ -144,7 +241,7 @@ Each family addresses a distinct **failure mode**:
 
 | Test | Validates |
 |------|-----------|
-| **META-01** | Metadata-only queries (info, search, categories) |
+| **META-01** | `addmeta(region income_group)` adds metadata columns |
 | **META-02** | Local YAML metadata cache files are valid |
 
 **Why These Matter:** Ensures discovery features work for finding indicators.
@@ -173,16 +270,20 @@ Each family addresses a distinct **failure mode**:
 **Baselines Tested:**
 
 1. **Mortality Snapshot** (`fixtures/snap_mortality_baseline.csv`)
-   - Indicator: CME_MRY0T4 (Under-5 mortality rate)
-   - Countries: USA, BRA
-   - Year: 2020
-   - Values: USA: 6.4687848, BRA: 14.871896 deaths per 1000 live births
+   - Indicator: CME_MRY0T4 (Under-5 mortality rate, deaths per 1,000 live births)
+   - Countries: BRA, CHN, IND, MEX, USA
+   - Year: 2015
+   - Tolerance: 0.25 (the `tol` column)
 
 2. **Vaccination Snapshot** (`fixtures/snap_vaccination_baseline.csv`)
-   - Indicator: IM_DTP3 (DTP3 vaccination coverage)
-   - Countries: IND, ETH
-   - Year: 2020
-   - Values: IND: 85%, ETH: 62%
+   - Indicator: IM_DTP3 (DTP3 vaccination coverage, %)
+   - Countries: CHN, LKA, THA, VNM
+   - Year: 2015
+   - Tolerance: 0.5 (the `tol` column)
+
+Both were captured on 30 Aug 2026 (the `captured` column). The values are in
+the CSVs inside `fixtures/fixtures.zip`; value drift within `tol` is reported,
+not failed.
 
 **Why This Matters:** Provides early warning when UNICEF updates data or changes API behavior.
 
@@ -200,19 +301,24 @@ Each family addresses a distinct **failure mode**:
 
 ### How to Regenerate Baselines
 
+Only `fixtures/fixtures.zip` is tracked; the loose files in `fixtures/`,
+including `regenerate_baselines.do` and the baseline CSVs, are gitignored and
+come out of the archive. `run_tests.do` extracts it at the start of every run;
+on a fresh checkout, run the suite once (or unzip the archive into `fixtures/`)
+first.
+
 ```stata
-cd C:\GitHub\myados\unicefData-dev\stata\qa
+cd "C:/path/to/unicefData/stata/qa"
 do fixtures/regenerate_baselines.do
 ```
 
 ### Verification Workflow
 
-1. Review differences: `git diff qa/fixtures/`
-2. Confirm changes are expected (UNICEF API update)
-3. Document reason in commit message
-4. Commit updated baselines
-
-**Design Documentation:** See `internal/qa-design/REGR-01_PROPOSAL.md` for implementation details.
+1. Compare the regenerated CSVs with the copies in `fixtures.zip`.
+   (`git diff` shows nothing: the loose files are gitignored.)
+2. Confirm the changes are expected (a UNICEF data revision or API change).
+3. Repack `fixtures/fixtures.zip` with the new baselines.
+4. Commit the archive, with the reason in the commit message.
 
 ---
 
@@ -251,13 +357,47 @@ do fixtures/regenerate_baselines.do
 | File | Purpose |
 |------|---------|
 | `run_tests.do` | Main test suite runner |
-| `run_tests.log` | Latest test run (detailed trace) |
-| `test_history.txt` | Cumulative test run log |
+| `run_tests.log` | Latest test run (detailed trace; not tracked) |
+| `test_history.txt` | Cumulative test run log (not tracked) |
 | `fixtures/snap_mortality_baseline.csv` | Mortality regression baseline |
 | `fixtures/snap_vaccination_baseline.csv` | Vaccination regression baseline |
 | `fixtures/regenerate_baselines.do` | Baseline regeneration script |
 | `fixtures/README.md` | Fixture documentation |
+| `fixtures/python_card_CME_MRY0T4.yaml` | Real PyYAML output of `card_to_yaml()` — the cross-language parity fixture read by `test_rdm_card.do` TEST 26 (YAML literal block scalars). Tracked in git by an explicit `.gitignore` exception so a change in Python's output shows up in a diff; regenerate it after a metadata resync (command in the TEST 26 header) |
 | `COMPLETION_SUMMARY.md` | Project completion summary |
+
+---
+
+## Rendered-output tests (`test_rdm_card.do`, TESTs 28–30)
+
+Most assertions here read `r()`. TESTs 28–30 instead assert on **what the user
+sees**: the `info()` card is rendered into a named plain-text log at
+`linesize` 79, 110 and 160, and the log is scanned in Mata. They check that
+every rule spans `linesize`, that no line overruns it, that every line sits on
+the one gutter (leading spaces ∈ {0, 1, 14}), that the SDG target is
+right-aligned flush with `linesize`, that a long name wraps instead of
+truncating, that no SMCL directive leaks as literal text, that `Related` is
+deduped, that `Indicator details` appears only when there is long-form text,
+and that the URN is `verbose`-only.
+
+Two mechanics worth keeping in mind when extending them:
+
+- The scan is windowed between two printed sentinels (`QA_CARD_BEGIN` /
+  `QA_CARD_END`), **not** between the first and last rule: Stata writes its own
+  log-file header between two full-width dashed rules, and its
+  `log:  C:\…\path.log` line can be wider than `linesize`.
+- Widths are measured with `ustrlen()`, not `strlen()` — the em dash and the
+  middle dot on the card are multibyte, so byte length would over-count and
+  pass a card that actually overruns.
+
+### Two brace traps, one rule
+
+Put braces on their own lines, in Stata code *and* in Mata code:
+
+| Where | Bad | Symptom |
+|---|---|---|
+| Stata | `if (cond) { di as error "…" }` | the block is silently **skipped** — the assertion looks green because it never ran — and the do-file ends `r(198) matching close brace not found` |
+| Mata, inside a **do-file** | `if (cond) { r++ }` | `invalid expression` / `r(3000)` at compile time, even though it is legal Mata and compiles fine in an ado-file |
 
 ---
 

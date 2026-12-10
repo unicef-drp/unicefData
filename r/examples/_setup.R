@@ -1,64 +1,55 @@
-# _setup.R - Common setup for R examples
-# =========================================
+# _setup.R - shared setup for the R examples
 #
-# This file provides a common setup routine that all example scripts can source.
-# It handles finding the unicefData.R source file from various execution contexts.
+# Every example starts with source("_setup.R"), run from r/examples/. It
+#   1. loads unicefData from THIS repository (pkgload::load_all on r/), never
+#      a copy installed elsewhere, and
+#   2. defines save_csv(df, name), which writes the data behind a step to
+#      validation/data/r/<name>.csv, where scripts/compare_examples.py compares
+#      it with the Python and Stata examples.
+#
+# Needs pkgload and the packages in r/DESCRIPTION Imports.
 
-# Get script directory for proper path resolution
-get_script_dir <- function() {
-  # Try multiple methods to find script directory
-  
-  # Method 1: sys.frame - works in source()
-  tryCatch({
-    for (i in seq_len(sys.nframe())) {
-      ofile <- sys.frame(i)$ofile
-      if (!is.null(ofile) && nzchar(ofile)) {
-        return(dirname(normalizePath(ofile)))
-      }
+# The repository root: the first folder, going up from the working directory,
+# that holds r/DESCRIPTION.
+.find_repo_root <- function(start = getwd()) {
+  dir <- normalizePath(start, winslash = "/", mustWork = TRUE)
+  repeat {
+    if (file.exists(file.path(dir, "r", "DESCRIPTION"))) return(dir)
+    parent <- dirname(dir)
+    if (identical(parent, dir)) {
+      stop("_setup.R: run the examples from inside the unicefData repository ",
+           "(for example from r/examples/).", call. = FALSE)
     }
-  }, error = function(e) NULL)
-  
-  # Method 2: commandArgs - works in Rscript
-  args <- commandArgs(trailingOnly = FALSE)
-  file_arg <- grep("^--file=", args, value = TRUE)
-  if (length(file_arg) > 0) {
-    return(dirname(normalizePath(sub("^--file=", "", file_arg[1]))))
+    dir <- parent
   }
-  
-  # Method 3: Current working directory
-  return(getwd())
 }
 
-# Set up paths
-.example_script_dir <- get_script_dir()
-.r_pkg_dir <- normalizePath(file.path(.example_script_dir, ".."), mustWork = FALSE)
-.repo_root <- normalizePath(file.path(.example_script_dir, "..", ".."), mustWork = FALSE)
+.repo_root <- .find_repo_root()
 
-# Source the core module first (contains unicefData_raw and helpers)
-core_file <- file.path(.r_pkg_dir, "unicef_core.R")
-if (file.exists(core_file)) {
-  source(core_file)
+if (!requireNamespace("pkgload", quietly = TRUE)) {
+  stop("_setup.R: the examples need pkgload (install.packages('pkgload')).",
+       call. = FALSE)
 }
 
-# Source the main unicefData.R
-source_file <- file.path(.r_pkg_dir, "unicefData.R")
-if (file.exists(source_file)) {
-  source(source_file)
-} else if (file.exists("../unicefData.R")) {
-  source("../unicefData.R")
-} else if (file.exists("R/unicefData.R")) {
-  source("R/unicefData.R")
-} else {
-  stop("Could not find unicefData.R. Please run from the R/examples directory or repository root.")
-}
+# Load the package source. Only the "built under R version x.y.z" warnings of
+# already-installed dependencies are muffled; any other warning shows.
+withCallingHandlers(
+  suppressMessages(
+    pkgload::load_all(file.path(.repo_root, "r"), quiet = TRUE, export_all = FALSE)
+  ),
+  warning = function(w) {
+    if (grepl("was built under R version", conditionMessage(w), fixed = TRUE)) {
+      invokeRestart("muffleWarning")
+    }
+  }
+)
 
-# Setup data directory - centralized for cross-language validation
-.validation_data_dir <- file.path(.repo_root, "validation", "data", "r")
-if (!dir.exists(.validation_data_dir)) {
-  dir.create(.validation_data_dir, recursive = TRUE, showWarnings = FALSE)
-}
-
-# Helper function for examples to get the data directory
-get_validation_data_dir <- function() {
-  .validation_data_dir
+# Write the data behind one step to validation/data/r/<name>.csv.
+save_csv <- function(df, name) {
+  dir <- file.path(.repo_root, "validation", "data", "r")
+  dir.create(dir, recursive = TRUE, showWarnings = FALSE)
+  path <- file.path(dir, paste0(name, ".csv"))
+  utils::write.csv(as.data.frame(df), path, row.names = FALSE, na = "")
+  cat(sprintf("Saved validation/data/r/%s.csv (%d rows)\n", name, nrow(df)))
+  invisible(path)
 }

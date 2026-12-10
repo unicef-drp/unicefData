@@ -7,7 +7,7 @@
 .load_cache()
 }
 \value{
-List with 'indicators' and 'last_updated' or NULL
+List with 'indicators', 'last_updated' and 'path', or NULL
 }
 \description{
 Load cached indicator metadata

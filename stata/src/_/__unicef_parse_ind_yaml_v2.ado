@@ -1,5 +1,11 @@
 *******************************************************************************
-*! __unicef_parse_ind_yaml_v2 v1.0.2  21Feb2026
+*! __unicef_parse_ind_yaml_v2 v1.0.4  09Dec2026
+*! v1.0.4: requires yaml 3.0.1 (minversion), now that the check no longer
+*!   installs an older yaml (#422). The output is unchanged, so
+*!   _parser_version stays 1.0.3.
+*! v1.0.3: _parser_version 1.0.3, so a cache built before yaml 3.0.1 is
+*!   parsed again (3.0.1 reads names and descriptions that run over
+*!   several lines whole: 25 values changed)
 *! Parse UNICEF indicators metadata YAML using yaml.ado bulk collapse (faster)
 *! Drop-in replacement for __unicef_parse_indicators_yaml.ado
 *! 
@@ -13,7 +19,8 @@ program define __unicef_parse_ind_yaml_v2
 
     * Check yaml.ado is installed with required version (once per session)
     if "$UNICEF_yaml_checked" != "1" {
-        _unicefdata_check_yaml, minversion(1.9.0)
+        * 3.0.1 reads values written over several lines whole
+        _unicefdata_check_yaml, minversion(3.0.1)
         global UNICEF_yaml_checked 1
     }
 
@@ -62,7 +69,7 @@ program define __unicef_parse_ind_yaml_v2
         drop if ind_code == ""
         
         * Add parser version for cache invalidation
-        gen str10 _parser_version = "1.0.2"
+        gen str10 _parser_version = "1.0.3"
         
         * Keep only necessary columns
         keep ind_code field_name field_desc field_urn field_parent ///

@@ -42,8 +42,15 @@ ENV/
 
 # Logs
 *.log
-!stata/qa/run_tests.log
-!stata/qa/test_history.txt
+# The Stata QA suite rewrites these at every run; a run's verdict is in
+# stata/qa/_results/ and in the gate's logs (#229).
+stata/qa/test_history.txt
+# Extracted from stata/qa/fixtures/fixtures.zip by
+# scripts/prepare_r_test_fixtures.py, with the CSVs beside it (#229).
+r/tests/fixtures/deterministic/manifest.json
+# build_indicator_dataflow_map.py's default output when run from its own
+# folder; the map Stata ships is stata/src/_/_indicator_dataflow_map.yaml.
+stata/src/py/_indicator_dataflow_map.yaml
 logs/
 log/
 
@@ -67,9 +74,12 @@ nul
 *.csv
 !python/examples/*.csv
 !tests/fixtures/api_responses/*.csv
+!r/tests/fixtures/api_responses/*.csv
 !tests/fixtures/expected/*.csv
 !tests/fixtures/deterministic/*.csv
+!tests/fixtures/resolver_sequences.csv
 !tests/fixtures/xml_full/*.csv
+!spec/fixtures/wide/*.csv
 
 # Test fixtures — extraction artifacts
 tests/fixtures/_staging/
@@ -100,6 +110,9 @@ validation/validation_results.csv
 /unicefdata_sync_log.txt
 /_run_sync.log
 
+# RDM raw-response cache (rdm_client.py; regenerated per sync)
+metadata/.rdm_cache/
+
 # Temporary development files
 /analyze_diff.py
 /compare_outputs.py
@@ -123,8 +136,7 @@ stata/ssc/*.zip
 !wbopendata-dev/src/w/world-d.dta
 
 # stataci test output datasets (example outputs)
-!unicefData/stata/tests/stataci/output/*.dta
-!unicefData-dev/stata/tests/stataci/output/*.dta
+!stata/tests/stataci/output/*.dta
 
 # pvp project datasets (if needed - currently in separate repo)
 # !pvp/01_data/*.dta
@@ -138,11 +150,37 @@ stata/qa/run_tests_*.log
 stata/qa/*_diagnose*.log
 stata/qa/check_*.log
 stata/qa/_tmp_*.do
+# Scratch written by run_tests.do: the dataflow index is copied here only
+# to test whether -copy- succeeds, and the copy is never read back. It was
+# committed by accident, so every QA run rewrote it in the package tree.
+stata/qa/tempfile_check
+
+# QA verdict files - written by _qa_verdict.do, read by check_qa_results.py.
+# Run artifacts, never committed: a stale verdict must not look like a fresh one.
+stata/qa/_results/
+
+# SYNC sandbox - SYNC-01/02/03 regenerate metadata here instead of into
+# stata/src/_, so running the suite cannot rewrite the shipped package tree.
+stata/qa/_synctmp/
+
+# Install sandbox - net install writes here instead of the user's ado
+# directory, so a suite run cannot overwrite their installed unicefdata.
+stata/qa/_plus/
 
 # QA fixtures — only the zip archive is tracked in git.
 # All individual files (CSVs, XMLs, YAMLs, manifests, scripts) live inside the zip.
 stata/qa/fixtures/*
 !stata/qa/fixtures/fixtures.zip
+# Exception: cross-language parity fixtures written by the Python/R packages.
+# These are small, must be reviewable in a diff (a change in them is a change
+# in the other language's output), and are read directly by the QA do-files.
+!stata/qa/fixtures/python_card_*.yaml
+!stata/qa/fixtures/card_dims_parity.yaml
+# Exception: the baseline documentation. run_tests.do's REGR-01 header points
+# readers at qa/fixtures/README.md, but the rule above kept it out of the repo,
+# so the doc existed only inside the zip - unreviewable in a diff and invisible
+# to anyone browsing GitHub. Documentation about a fixture is not a fixture.
+!stata/qa/fixtures/README.md
 
 # LaTeX build artifacts
 *.aux
@@ -158,6 +196,8 @@ paper/*.pdf
 # Paper sjlogs - keep only cleaned .log.tex files
 paper/sjlogs/*.tex
 !paper/sjlogs/*.log.tex
+# the full logs make_example_logs.py cuts section 5's logs from
+!paper/sjlogs/source/*.log
 *.toc
 !**/stata.toc
 *.lof
@@ -192,6 +232,14 @@ validation/xval/metadata/
 python/tests/metadata/
 python/tests/*.csv
 
+# Metadata that a Python run syncs into its working directory (dev #233).
+# Three such folders were committed by accident; none is read by any code.
+python/examples/metadata/
+r/examples/metadata/
+stata/examples/metadata/
+paper/metadata/
+validation/scripts/**/metadata/
+
 # Dev-only test artifacts (not synced to public repo)
 tests/fixtures/test_curl_*.csv
 tests/fixtures/test_sdmx_*.csv
@@ -206,3 +254,20 @@ eb1a/
 _drafts/
 /doc/
 /Meta/
+stata/qa/_pycheck_*.txt
+
+# Examples (docs/EXAMPLES.md): the rendered pages and figures are committed;
+# the data behind each step, Stata's raw logs and its sandbox are not. (The
+# examples' metadata folders are ignored in the dev #233 block above.)
+validation/data/*/*.csv
+stata/examples/output/*.log
+stata/examples/_plus/
+
+# One-off output of scripts/package_stats.py --dashboard (J1, docs review)
+docs/dashboard_latest.html
+
+# scripts/conformance.py output (plan step A2)
+_conformance/
+
+# Editor and hand-made backups
+*.bak

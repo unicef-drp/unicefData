@@ -34,6 +34,7 @@ Example:
 """
 
 import os
+import re
 import requests
 import pandas as pd
 import yaml
@@ -41,11 +42,196 @@ from typing import List, Optional, Union, Dict, Set
 from io import StringIO
 import time
 import logging
+import warnings
 from unicefdata.metadata_manager import MetadataManager
 
-# Configure logging
-logging.basicConfig(level=logging.INFO)
+# A library does not configure logging: basicConfig(level=INFO) here set up
+# the caller's root logger at import and printed every progress line
+# ("Requesting SDMX CSV: ...") to stderr, which quiet=True could not silence.
+# Warnings and errors still reach stderr through Python's last-resort
+# handler; logging.basicConfig(level=logging.INFO) in the caller shows the
+# progress lines again.
 logger = logging.getLogger(__name__)
+
+
+# ============================================================================
+# Disaggregation selection - one rule for every dimension, shared with R
+# (r/R/unicef_core.R .select_codes) and Stata (_unicef_select_dim in unicefdata.ado)
+# ============================================================================
+#
+#   None                         -> the dimension's default (the caller's job)
+#   "Q1", "Q1 Q5", "Q1+Q5",
+#   "Q1,Q5", ["Q1", "Q5"]        -> those codes, matched in any case
+#   "ALL" (anywhere, any case)   -> every value served, the total included
+#
+# Requested codes that are not served are dropped with a warning naming the
+# values that are. If none is served the result is empty: the caller asked for
+# something specific and the honest answer is "none". Asking for the total
+# "_T" alone where there is none behaves like the default (keeps everything),
+# because the default never empties a result.
+#
+# Before 3 Dec 2026 each dimension had its own rule: sex took a list, the
+# others a single string compared with ==, so wealth_quintile="Q1+Q5" matched
+# nothing and the request was dropped silently, returning every quintile.
+#
+# With no selection, every dimension defaults to its total _T wherever _T is
+# served - whatever the indicator metadata says, so a stale
+# disaggregations_with_totals cannot change the answer. Where _T is not
+# served, age takes the first of _AGE_DEFAULTS, disability PD (persons without
+# disabilities), and any other dimension keeps every value. The cases in
+# tests/fixtures/selection_cases.txt hold R, Python and Stata to this.
+
+_AGE_DEFAULTS = ["_T", "Y0T4", "Y0T14", "Y0T17", "Y15T49", "ALLAGE"]
+
+
+class InvalidRequestError(ValueError):
+    """A request unicefData() cannot send: a malformed year, or neither an
+    indicator nor a dataflow. A ValueError, so ``except ValueError`` still
+    catches it. R signals the same as a condition of class
+    ``unicef_invalid_request``; Stata exits with r(198)."""
+
+
+class DefaultsAppliedWarning(UserWarning):
+    """The defaults note: a default (``_T``, or an age group) left out values
+    the indicator serves. unicefData() issues it through ``warnings``, so it
+    can be filtered (``warnings.simplefilter("ignore", DefaultsAppliedWarning)``)
+    or silenced with ``quiet=True``. R sends the same note with message(),
+    Stata displays it."""
+
+
+class _DefaultCode(str):
+    """A default value, told apart from the same code passed by the caller.
+
+    ``sex`` defaults to "_T". With ``raw=True`` no default applies, but a
+    caller who passes sex="_T" asked for it; the default is this subclass, so
+    ``isinstance(sex, _DefaultCode)`` tells the two apart. It is still the
+    string "_T" everywhere else. (R uses missing(sex); Stata an empty option.)
+    """
+
+
+SEX_DEFAULT = _DefaultCode("_T")
+
+# When a default drops other values the indicator serves, the user is told,
+# with the values available - the same note, in the same order, in R and
+# Stata. Option names as the user types them.
+_OPTION_NAMES = {"wealth_quintile": "wealth", "maternal_edu_lvl": "maternal_edu",
+                 "disability_status": "disability"}
+_NOTE_ORDER = ["sex", "age", "wealth", "residence", "maternal_edu", "education_level", "disability"]
+
+
+def _format_default_note(indicator: str, notes) -> str:
+    """The defaults note: one line per dimension a default narrowed.
+
+    ``notes`` holds (option, default kept, other values served) triples.
+    """
+    notes = sorted(notes, key=lambda n: (_NOTE_ORDER.index(n[0]) if n[0] in _NOTE_ORDER
+                                         else len(_NOTE_ORDER), n[0]))
+    lines = [f"Note: {indicator} - defaults applied; other values are available:"]
+    for opt, chosen, others in notes:
+        lines.append(f"  {opt}: {chosen} (default); also {' '.join(others)}")
+    with_option = [n for n in notes if n[0] in _NOTE_ORDER]
+    if with_option:
+        opt, _, others = with_option[0]
+        lines.append(f'  Select them with the option, e.g. {opt}="{others[0]}", or "ALL" for every value.')
+    no_option = [n[0] for n in notes if n[0] not in _NOTE_ORDER]
+    if no_option:
+        lines.append(f"  {', '.join(no_option)}: no option; raw=True returns every value.")
+    return "\n".join(lines)
+
+
+def _empty_message(status: str, indicator: str, countries=None) -> str:
+    """What an empty result marked ``status`` means, in words (the same
+    statuses in R's attr(x, "query_status") and Stata's r(query_status))."""
+    where = ", ".join(map(str, countries or [])) or "the requested countries"
+    if status == "country_not_found":
+        # A known code with no data in any year (an unknown code is
+        # country_unknown). The same words in R and Stata.
+        return (f"{indicator}: no data for {where} in any year; other "
+                f"countries have data for this indicator.")
+    if status == "country_unknown":
+        return (f"{indicator}: no data for {where}, which is not in the "
+                f"country list shipped with unicefdata (CL_COUNTRY). Check the "
+                f"code: ISO3, or an aggregate code (list_aggregates()).")
+    return (f"{indicator}: the data exists, but none of it matches the requested "
+            f"disaggregation values (the warning above lists the values served).")
+
+
+def _parse_selection(value) -> Optional[List[str]]:
+    """Normalise a selection to a list of codes, ["ALL"], or None."""
+    if value is None:
+        return None
+    items = value if isinstance(value, (list, tuple, set)) else [value]
+    codes: List[str] = []
+    for item in items:
+        if item is None:
+            continue
+        for tok in re.split(r"[+,\s]+", str(item).strip()):
+            if tok and tok not in codes:
+                codes.append(tok)
+    if not codes:
+        return None
+    if any(c.upper() == "ALL" for c in codes):
+        return ["ALL"]
+    return codes
+
+
+# Words users type for a dimension's codes (#239). The API serves U, R and _T
+# for residence; URBAN and RURAL were passed on unchanged and returned 0 rows
+# in all three languages. Matched in any case. R (.SELECTION_WORDS in
+# unicef_core.R) and Stata (unicefdata.ado, where it normalises the
+# selections) map the same words.
+_SELECTION_WORDS = {
+    "residence": {"URBAN": "U", "RURAL": "R", "TOTAL": "_T"},
+}
+
+
+def _words_to_codes(col: str, codes: Optional[List[str]]) -> Optional[List[str]]:
+    """Replace the words of ``_SELECTION_WORDS`` with the codes they name."""
+    words = _SELECTION_WORDS.get(str(col).lower())
+    if not words or codes is None or codes == ["ALL"]:
+        return codes
+    out: List[str] = []
+    for c in codes:
+        c = words.get(c.upper(), c)
+        if c not in out:
+            out.append(c)
+    return out
+
+
+def _select_codes(df: pd.DataFrame, col: str, requested, notes: List[str]):
+    """Apply a selection to column ``col``.
+
+    Returns ``(df, handled)``. ``handled`` is False when the caller should
+    apply the dimension's default instead (nothing requested, or only a "_T"
+    that is not served).
+    """
+    codes = _words_to_codes(col, _parse_selection(requested))
+    if codes is None:
+        return df, False
+    if codes == ["ALL"]:
+        notes.append(f"{col}=ALL")
+        return df, True
+    served = df[col].dropna().unique().tolist()
+    by_upper = {str(v).upper(): v for v in served}
+    keep = [by_upper[c.upper()] for c in codes if c.upper() in by_upper]
+    missing = [c for c in codes if c.upper() not in by_upper]
+    if not keep and all(c.upper() == "_T" for c in codes):
+        return df, False
+    if missing:
+        # A warning, as in R (Stata prints the same line). It was a log
+        # record, which warnings filters and catch_warnings did not see.
+        warnings.warn(
+            "%s: %s not in the data%s; values served: %s" % (
+                col, "+".join(missing),
+                "" if keep else " - returning 0 rows",
+                " ".join(sorted(map(str, served))) or "(none)",
+            ),
+            UserWarning, stacklevel=2,
+        )
+    if not keep:
+        return df.iloc[0:0].copy(), True
+    notes.append(f"{col}={'+'.join(map(str, keep))}")
+    return df[df[col].isin(keep)].copy(), True
 
 
 # ============================================================================
@@ -68,13 +254,58 @@ class SDMXAuthenticationError(SDMXError):
 
 
 class SDMXForbiddenError(SDMXError):
-    """HTTP 403: Access forbidden to resource"""
-    pass
+    """HTTP 403: Access forbidden to resource.
+
+    Structured attributes (v2.8.1, forensic-propagation patch for the v9 Arm B
+    HOLD investigation) let callers inspect the response envelope without
+    re-issuing the request or substring-sniffing the message:
+
+    - ``response_text``: first 500 chars of the 403 body (Cloudflare / SDMX
+      gateway pages often hide the real reason in a banner)
+    - ``response_headers``: dict copy of the response headers (CF-Ray,
+      Server, Retry-After, X-Request-Id etc. — load-bearing for triage)
+    - ``status_code``: 403 when raised by ``_handle_http_error``; defaults
+      to ``None`` on direct construction (back-compat). Kept for symmetry
+      with the envelope dicts that downstream callers build.
+    - ``last_url``: the URL of the request that was rejected
+
+    ``message`` stays the first positional argument, so ``str(err)`` and
+    ``err.args[0]`` are unchanged (back-compatible with existing callers
+    that only do ``except SDMXForbiddenError``).
+    """
+
+    def __init__(self, message, *, response_text=None, response_headers=None,
+                 status_code=None, last_url=None):
+        super().__init__(message)
+        self.response_text = response_text
+        self.response_headers = dict(response_headers) if response_headers else {}
+        self.status_code = status_code
+        self.last_url = last_url
 
 
 class SDMXNotFoundError(SDMXError):
-    """HTTP 404: Resource not found (indicator, country, or dataflow)"""
-    pass
+    """HTTP 404: Resource not found (indicator, country, or dataflow).
+
+    Structured attributes (#D9 / issue #100) let callers branch on the failure
+    without substring-sniffing the message:
+
+    - ``code``: the indicator code that was not found
+    - ``dataflow``: the primary dataflow actually attempted first (head of the
+      fallback cascade; may differ from a caller-supplied ``dataflow`` arg)
+    - ``tried_fallbacks``: the ordered list of dataflows attempted in the cascade
+    - ``last_url``: the URL of the last request made before giving up
+
+    ``message`` stays the first positional argument, so ``str(err)`` and
+    ``err.args[0]`` are unchanged (back-compatible with existing callers).
+    """
+
+    def __init__(self, message, *, code=None, dataflow=None,
+                 tried_fallbacks=None, last_url=None):
+        super().__init__(message)
+        self.code = code
+        self.dataflow = dataflow
+        self.tried_fallbacks = list(tried_fallbacks) if tried_fallbacks else []
+        self.last_url = last_url
 
 
 class SDMXServerError(SDMXError):
@@ -90,6 +321,86 @@ class SDMXUnavailableError(SDMXError):
 class SDMXTimeoutError(SDMXError):
     """Request timed out after all retries"""
     pass
+
+
+def _indicator_key_layout(dimensions) -> Optional[tuple]:
+    """Where INDICATOR sits in a dataflow's key (#226).
+
+    ``dimensions`` is the schema's list (each with ``id`` and, usually,
+    ``position``). Returns ``(n_before, n_after)``, the number of dimensions
+    before and after INDICATOR in key order, or None when the schema has no
+    INDICATOR dimension (then the caller keeps its old key). Positions are
+    the schema's when every dimension has one, else the list order.
+    """
+    dims = [d for d in (dimensions or []) if isinstance(d, dict) and d.get("id")]
+    if all(isinstance(d.get("position"), int) for d in dims):
+        dims = sorted(dims, key=lambda d: d["position"])
+    ids = [str(d["id"]).upper() for d in dims]
+    if "INDICATOR" not in ids:
+        return None
+    i = ids.index("INDICATOR")
+    return i, len(ids) - i - 1
+
+
+# The numeric columns of an SDMX CSV. Every other column is read as text.
+_SDMX_NUMERIC_COLUMNS = ("OBS_VALUE", "LOWER_BOUND", "UPPER_BOUND")
+
+
+def read_sdmx_csv(text: str) -> pd.DataFrame:
+    """Read an SDMX CSV response: every column as text, then the numbers.
+
+    ``pd.read_csv`` without ``dtype`` guesses each column's type chunk by
+    chunk, so a text column that is empty in most rows (COUNTRY_NOTES) came
+    back as floats and strings mixed, with a DtypeWarning, and its type
+    depended on the size of the response (#350). Here OBS_VALUE and the
+    bounds are numbers, as the spec says (docs/ARCHITECTURE.md, section 5);
+    TIME_PERIOD is a number when every value is one (annual periods, as
+    before), else left as served (monthly ``2020-06``); every other column
+    is a string, an empty cell missing.
+    """
+    df = pd.read_csv(StringIO(text), dtype=str)
+    for col in _SDMX_NUMERIC_COLUMNS:
+        if col in df.columns:
+            df[col] = pd.to_numeric(df[col], errors="coerce")
+    if "TIME_PERIOD" in df.columns:
+        try:
+            df["TIME_PERIOD"] = pd.to_numeric(df["TIME_PERIOD"])
+        except (ValueError, TypeError):
+            pass
+    return df
+
+
+def _country_column(columns) -> Optional[str]:
+    """The column ``countries=`` filters on: REF_AREA, or REF_AREA_ORIG in a
+    dataflow that has no REF_AREA (MG_FLOW: the country of origin; #226)."""
+    for name in ("REF_AREA", "REF_AREA_ORIG"):
+        if name in columns:
+            return name
+    return None
+
+
+def _in_countries(df: pd.DataFrame, columns, countries) -> "pd.Series":
+    """The rows ``countries=`` keeps: those whose country column holds a
+    requested code, or whose REF_AREA_PARENT does (#226).
+
+    ``columns`` are the country column and the parent column, by the names
+    the frame has (served or cleaned); those it lacks are ignored. Six
+    dataflows have REF_AREA_PARENT. In the subnational ones
+    (EDUCATION_FLS_SUBNATIONAL, CME_SUBNATIONAL, PT_CM_SUBNATIONAL,
+    WASH_HOUSEHOLD_SUBNAT) REF_AREA is the region and the parent its country,
+    so a country code found nothing. In FUNCTIONAL_DIFF the parent repeats
+    REF_AREA, except Pakistan's rows: four provincial MICS surveys
+    (PKMICS2020901428, ...) with parent PAK, which countries=["PAK"] now finds
+    (live, 6 Dec 2026; PT_CONFLICT serves no data). Codes are compared
+    upper-cased, as in R and Stata (JP, 6 Dec 2026: all six dataflows). As R's
+    .in_countries and Stata's _unicef_keep_countries.
+    """
+    wanted = {str(c).upper() for c in countries}
+    mask = pd.Series(False, index=df.index)
+    for col in columns:
+        if col and col in df.columns:
+            mask |= df[col].astype(str).str.upper().isin(wanted)
+    return mask
 
 
 # ============================================================================
@@ -129,6 +440,7 @@ class UNICEFSDMXClient:
         'indicator', 'indicator_name',
         'value', 'unit', 'unit_name',
         'sex', 'age', 'wealth_quintile', 'residence', 'maternal_edu_lvl',
+        'education_level', 'disability_status',
         'lower_bound', 'upper_bound',
         'obs_status', 'obs_status_name',
         'data_source', 'ref_period', 'country_notes',
@@ -238,7 +550,10 @@ class UNICEFSDMXClient:
                         data = yaml.safe_load(f)
                         if data and 'indicators' in data:
                             logger.info(f"Loaded comprehensive indicators metadata from: {candidate}")
-                            return data['indicators']
+                            # Coerce 'dataflows' str -> list[str] (#A1 / issue #94)
+                            # so the client cache never exposes a bare-string dataflow.
+                            from unicefdata.unicefdata import _normalize_dataflows_field
+                            return _normalize_dataflows_field(data['indicators'])
                 except Exception as e:
                     logger.warning(f"Error loading {candidate}: {e}. Trying next location...")
         
@@ -306,10 +621,10 @@ class UNICEFSDMXClient:
             "metadata/current/_dataflow_fallback_sequences.yaml exists."
         )
         return {
-            'CME': ['CME', 'CME_DF_2021_WQ', 'MORTALITY', 'GLOBAL_DATAFLOW'],
-            'COD': ['CAUSE_OF_DEATH', 'CME', 'MORTALITY', 'GLOBAL_DATAFLOW'],
+            'CME': ['CME', 'CME_DF_2021_WQ', 'GLOBAL_DATAFLOW'],
+            'COD': ['CAUSE_OF_DEATH', 'CME', 'GLOBAL_DATAFLOW'],
             'ED': ['EDUCATION_UIS_SDG', 'EDUCATION', 'GLOBAL_DATAFLOW'],
-            'PT': ['PT', 'PT_CM', 'PT_FGM', 'CHILD_PROTECTION', 'GLOBAL_DATAFLOW'],
+            'PT': ['PT', 'PT_CM', 'PT_FGM', 'GLOBAL_DATAFLOW'],
             'NT': ['NUTRITION', 'GLOBAL_DATAFLOW'],
             'WS': ['WASH_HOUSEHOLDS', 'WASH_SCHOOLS', 'WASH_HEALTHCARE_FACILITY', 'GLOBAL_DATAFLOW'],
             'HVA': ['HIV_AIDS', 'GLOBAL_DATAFLOW'],
@@ -318,11 +633,11 @@ class UNICEFSDMXClient:
             'ECD': ['ECD', 'GLOBAL_DATAFLOW'],
             'PV': ['CHLD_PVTY', 'GLOBAL_DATAFLOW'],
             'DM': ['DM', 'GLOBAL_DATAFLOW'],
-            'MG': ['MIGRATION', 'GLOBAL_DATAFLOW'],
-            'FP': ['FAMILY_PLANNING', 'GLOBAL_DATAFLOW'],
+            'MG': ['GLOBAL_DATAFLOW'],
+            'FP': ['GLOBAL_DATAFLOW'],
             'GN': ['GENDER', 'GLOBAL_DATAFLOW'],
             'SPP': ['SOC_PROTECTION', 'GLOBAL_DATAFLOW'],
-            'WT': ['PT', 'CHILD_PROTECTION', 'GLOBAL_DATAFLOW'],
+            'WT': ['PT', 'GLOBAL_DATAFLOW'],
             'FD': ['EDUCATION', 'EDUCATION_FLS', 'GLOBAL_DATAFLOW'],
             'TRGT': ['CHILD_RELATED_SDG', 'GLOBAL_DATAFLOW'],
             'ECON': ['ECONOMIC', 'GLOBAL_DATAFLOW'],
@@ -359,6 +674,7 @@ class UNICEFSDMXClient:
         except Exception:
             pass
 
+        codes: Set[str] = set()
         for candidate in candidates:
             if os.path.exists(candidate):
                 try:
@@ -367,15 +683,30 @@ class UNICEFSDMXClient:
                         if data and 'regions' in data and isinstance(data['regions'], dict):
                             codes = set(data['regions'].keys())
                             logger.info(f"Loaded aggregate/region codes from: {candidate} ({len(codes)} codes)")
-                            return codes
+                            break
                 except Exception as e:
                     logger.warning(f"Error loading {candidate}: {e}. Trying next location...")
 
-        logger.warning(
-            "Could not load _unicefdata_regions.yaml. geo_type will default to country (0). "
-            "Ensure metadata/current/_unicefdata_regions.yaml is available for parity with Stata/R."
-        )
-        return set()
+        if not codes:
+            logger.warning(
+                "Could not load _unicefdata_regions.yaml. geo_type will fall back to the "
+                "country-aggregates store and the code-shape rule. "
+                "Ensure metadata/current/_unicefdata_regions.yaml is available for parity with Stata/R."
+            )
+
+        # CL_WORLD_REGIONS misses whole families the warehouse serves (AU, AUREC,
+        # SDGRC, UNICEF_ROSA, ...). The country-aggregates store synced from the
+        # Country-and-Region-Metadata ETL carries them; union the two so the
+        # same codes are aggregates in Python, R and Stata.
+        try:
+            from unicefdata.aggregates import aggregate_codes
+            extra = aggregate_codes()
+            if extra:
+                codes |= extra
+                logger.info(f"Added {len(extra)} aggregate codes from the country-aggregates store")
+        except Exception as e:  # pragma: no cover - store always ships
+            logger.warning(f"Country-aggregates store unavailable for geo_type: {e}")
+        return codes
 
     def _get_fallback_dataflows(self, indicator_code: str, primary_dataflow: str) -> list:
         """
@@ -505,11 +836,31 @@ class UNICEFSDMXClient:
                 # Fallback: no service_type mapping found
                 return f".{indicator_code}..{hcf_part}.{res_part}"
         
+        # The indicator goes where the schema puts INDICATOR (#226). Most
+        # dataflows start REF_AREA.INDICATOR, and for them the key is what it
+        # was: .{INDICATOR}... Some put other dimensions first:
+        # EDUCATION_FLS_SUBNATIONAL (REF_AREA.REF_AREA_PARENT.INDICATOR),
+        # MG_FLOW (REF_AREA_ORIG.REF_AREA_DEST.INDICATOR), HAZARD_*
+        # (ISO3_PARENT.REF_AREA.INDICATOR). Each dimension before INDICATOR
+        # gets an empty position (all values), so the code lands third there;
+        # in the second position the API answered 404.
+        layout = _indicator_key_layout(dimensions)
+        if layout is not None:
+            n_before, n_after = layout
+            lead = "." * n_before
+            if nofilter:
+                return lead + indicator_code + "." * n_after
+            if totals:
+                return lead + indicator_code + "._T" * max(n_after, 1)
+            return lead + indicator_code + "."
+
+        # A schema with no INDICATOR dimension, or none at all: the key as
+        # before, with the indicator second.
         # Standard case: Use R's simpler approach
         # R uses: .INDICATOR. without dimension wildcards
         # This lets the server decide which dimensions to include
         # Python's schema-aware ._T._T._T approach caused 404s for some dataflows
-        
+
         # For nofilter mode, use empty strings for all dimensions (fetch all disaggregations)
         if nofilter:
             key_parts = [indicator_code]
@@ -543,7 +894,13 @@ class UNICEFSDMXClient:
         start_year: Optional[int] = None,
         end_year: Optional[int] = None,
         dataflow: Optional[str] = None,
-        sex_disaggregation: str = "_T",
+        sex_disaggregation: Optional[Union[str, List[str]]] = SEX_DEFAULT,
+        # Keyword-only from here on: age_filter is new and precedes dim_filters,
+        # so a positional dim_filters would silently bind to age_filter and
+        # filter on the wrong dimension. A TypeError is the better failure.
+        *,
+        age_filter: Optional[Union[str, List[str]]] = None,
+        dim_filters: Optional[Dict[str, Union[str, List[str]]]] = None,
         nofilter: bool = False,
         totals: bool = False,
         max_retries: int = 3,
@@ -568,6 +925,16 @@ class UNICEFSDMXClient:
                 If None, auto-detected from indicators metadata then prefix sequences.
             sex_disaggregation: Sex filter for data ('_T' for total, 'F' for female, 'M' for male)
                 Default: '_T' (total population). Ignored if nofilter=True.
+            age_filter: Age (AGE dimension) filter. None (default) runs the
+                auto-collapse heuristic that picks a total age band. Pass an
+                SDMX AGE code (e.g. 'Y0T14') or a list of codes to pin the
+                result to those bands, or the literal 'all' to skip the
+                auto-collapse and keep every AGE row.
+            dim_filters: Optional per-dimension overrides for the remaining
+                disaggregation columns (wealth_quintile, residence,
+                maternal_edu_lvl, education_level, ethnic_group,
+                disability_status), filtering to the requested value instead
+                of collapsing to the dimension total.
             nofilter: If True, fetches ALL disaggregations (50-100x more data).
                 Default: False.
             totals: If True (and nofilter=False), explicitly append _T for each known
@@ -619,6 +986,15 @@ class UNICEFSDMXClient:
             >>> df = client.fetch_indicator('NT_ANT_HAZ_NE2_MOD')
         """
         
+        # Country and aggregate codes are case-insensitive, as in R and Stata:
+        # normalise once so validation and the post-fetch REF_AREA filter agree.
+        # Normalise to the codelist's own spelling, not to upper case: a few
+        # REF_AREA codes carry lower-case letters (UNSDG_OCEANIAexAUSNZL), and an
+        # upper-cased one is neither a known code nor what the warehouse serves.
+        if isinstance(countries, list):
+            countries = [self._canonical_area_code(c) if isinstance(c, str) else c
+                         for c in countries]
+
         # Validate inputs
         self._validate_inputs(indicator_code, countries, start_year, end_year)
         
@@ -649,8 +1025,9 @@ class UNICEFSDMXClient:
         filters_to_validate = {
             'INDICATOR': indicator_code,
         }
-        if sex_disaggregation:
-            filters_to_validate['SEX'] = sex_disaggregation
+        sex_codes = _parse_selection(sex_disaggregation)
+        if sex_codes and sex_codes != ["ALL"]:
+            filters_to_validate['SEX'] = sex_codes
             
         warnings = self.metadata_manager.validate_filters(filters_to_validate, current_dataflow)
         for w in warnings:
@@ -698,6 +1075,11 @@ class UNICEFSDMXClient:
         else:
             logger.info(f"Fetching {indicator_code} for ALL countries")
         
+        # The last HTTP status other than 400/401/403/404 (those raise at
+        # once): a 429, a 5xx. When the retries run out it is raised, not
+        # returned as an empty frame. #207.
+        last_status = None
+
         # Retry loop
         for attempt in range(max_retries):
             try:
@@ -716,14 +1098,17 @@ class UNICEFSDMXClient:
                 response.raise_for_status()
                 
                 # Parse CSV response
-                df = pd.read_csv(StringIO(response.text))
+                df = read_sdmx_csv(response.text)
                 
                 # Validate against schema
                 self.metadata_manager.validate_dataframe(df, current_dataflow)
                 
                 if return_raw:
                     logger.info(f"Successfully fetched {len(df)} raw observations")
-                    return df
+                    return self._filter_raw(
+                        df, indicator_code, countries, sex_disaggregation,
+                        age_filter, dim_filters,
+                    )
                 
                 # Clean and filter data
                 df = self._clean_dataframe(
@@ -731,15 +1116,21 @@ class UNICEFSDMXClient:
                     indicator_code,
                     countries,
                     sex_disaggregation,
+                    age_filter=age_filter,
                     dropna=dropna,
-                    dataflow=current_dataflow
+                    dataflow=current_dataflow,
+                    dim_filters=dim_filters,
                 )
 
                 # Apply column filtering based on metadata parameter
                 if metadata == "light" and not df.empty:
                     # Keep only critical columns that exist in the dataframe
                     available_critical = [col for col in self.CRITICAL_COLUMNS if col in df.columns]
-                    df = df[available_critical]
+                    # ...and any other dimension that still varies: dropping it
+                    # would make distinct series look like duplicate rows.
+                    varying = [col for col in self._other_dimension_columns(current_dataflow, df)
+                               if col not in available_critical and df[col].nunique(dropna=True) > 1]
+                    df = df[available_critical + varying]
                     logger.debug(f"metadata=light: kept {len(available_critical)}/{len(self.CRITICAL_COLUMNS)} critical columns")
 
                 logger.info(
@@ -750,6 +1141,7 @@ class UNICEFSDMXClient:
                 
             except requests.exceptions.HTTPError as e:
                 self._handle_http_error(e, indicator_code, attempt, max_retries)
+                last_status = e.response.status_code
                 if attempt < max_retries - 1:
                     sleep_time = 2 ** attempt
                     logger.info(f"Retrying in {sleep_time} seconds...")
@@ -775,11 +1167,14 @@ class UNICEFSDMXClient:
                 if attempt < max_retries - 1:
                     time.sleep(2 ** attempt)
                 else:
-                    logger.error(
-                        "Failed after max retries due to connection error. "
-                        "Check internet connection and SDMX API availability."
+                    # Raised, as in R (an error) and Stata (r(631)): an
+                    # empty frame could not be told from "no data". #207.
+                    raise SDMXServerError(
+                        f"Request failed: no connection to the SDMX API after "
+                        f"{max_retries} attempts ({e}). Indicator: {indicator_code}. "
+                        f"This is not a 'not found'; check the connection and "
+                        f"try again."
                     )
-                    return pd.DataFrame()
                     
             except pd.errors.ParserError as e:
                 logger.error(
@@ -788,6 +1183,13 @@ class UNICEFSDMXClient:
                 )
                 return pd.DataFrame()
                 
+            except Warning:
+                # A warning the caller turned into an error
+                # (warnings.simplefilter("error")) is theirs, not a failed
+                # response: retrying it lost the served rows and returned an
+                # empty frame. (#203 review.)
+                raise
+
             except Exception as e:
                 logger.error(
                     f"Unexpected error processing response: {type(e).__name__}: {e}"
@@ -797,8 +1199,20 @@ class UNICEFSDMXClient:
                 else:
                     return pd.DataFrame()
         
+        if last_status is not None:
+            # A 429 (rate limit) or a 5xx after every retry: an error, as in R
+            # (httr's http_<code>) and Stata (r(631)). It returned an empty
+            # frame with no status, which a caller could not tell from a
+            # valid empty result. #207.
+            cls = SDMXUnavailableError if last_status == 503 else SDMXServerError
+            raise cls(
+                f"Request failed: HTTP {last_status} after {max_retries} attempts "
+                f"for '{indicator_code}' ({getattr(self, '_last_url', '')}). "
+                f"The server refused or failed the request; this is not a "
+                f"'not found'. Try again later."
+            )
         return pd.DataFrame()
-    
+
     def fetch_multiple_indicators(
         self,
         indicator_codes: List[str],
@@ -861,6 +1275,74 @@ class UNICEFSDMXClient:
         else:
             return results
     
+    def _other_dimension_columns(self, dataflow: Optional[str], df: pd.DataFrame) -> List[str]:
+        """Dimension columns of ``dataflow`` present in ``df``, other than area, indicator and time.
+
+        Names are as ``_clean_dataframe`` renames them (lower case). Empty when
+        the dataflow's schema is not available.
+        """
+        if not dataflow:
+            return []
+        try:
+            schema = self.metadata_manager.get_schema(dataflow) or {}
+        except Exception:  # pragma: no cover - defensive
+            return []
+        skip = {"REF_AREA", "COUNTRY", "INDICATOR", "TIME_PERIOD"}
+        cols = []
+        for dim in schema.get("dimensions", []):
+            dim_id = dim.get("id") if isinstance(dim, dict) else None
+            if dim_id and dim_id not in skip and dim_id.lower() in df.columns:
+                cols.append(dim_id.lower())
+        return cols
+
+    def _canonical_area_code(self, code: str) -> str:
+        """Return a country or aggregate code in the codelist's own spelling.
+
+        Matching is case-insensitive, as in R and Stata. Most REF_AREA codes are
+        upper case, but some are not (UNSDG_OCEANIAexAUSNZL,
+        UNSDG_SOUTHEASTERNASIAexAUSNZL), and the warehouse serves them only as
+        spelt. A code that is in no shipped list is returned upper-cased, so an
+        ISO3 code typed in lower case still works.
+        """
+        text = code.strip()
+        index = getattr(self, "_area_code_index", None)
+        if index is None:
+            known = set(self._region_codes)
+            try:
+                known |= set(self._load_countries_metadata_for_enrichment().keys())
+            except Exception:  # pragma: no cover - defensive
+                pass
+            index = {k.upper(): k for k in known if isinstance(k, str)}
+            self._area_code_index = index
+        return index.get(text.upper(), text.upper())
+
+    def unknown_area_codes(self, countries) -> List[str]:
+        """The requested codes that are not in the shipped country list.
+
+        The list is ``_unicefdata_countries.yaml`` (the warehouse's CL_COUNTRY
+        codelist, countries and aggregates) plus the region codes; matching is
+        case-insensitive. Nothing is reported when the list cannot be read.
+        An unknown code is still requested, because the warehouse adds codes
+        between syncs; R and Stata check the same list.
+        """
+        if not countries:
+            return []
+        codes = [countries] if isinstance(countries, str) else list(countries)
+        try:
+            listed = self._load_countries_metadata_for_enrichment()
+        except Exception:  # pragma: no cover - defensive
+            listed = {}
+        if not listed:
+            return []
+        self._canonical_area_code("")  # builds self._area_code_index
+        index = self._area_code_index
+        out: List[str] = []
+        for code in codes:
+            if isinstance(code, str) and code.strip() and code.strip().upper() not in index:
+                if code.strip() not in out:
+                    out.append(code.strip())
+        return out
+
     def _validate_inputs(
         self,
         indicator_code: str,
@@ -881,11 +1363,28 @@ class UNICEFSDMXClient:
                 raise SDMXBadRequestError(
                     f"countries must be a list, got {type(countries).__name__}"
                 )
+            known_ref_areas = None
             for code in countries:
-                if not isinstance(code, str) or len(code) != 3:
+                if isinstance(code, str):
+                    code = self._canonical_area_code(code)  # case-insensitive, as in R/Stata
+                # ISO3 countries, or a known aggregate code (UNICEF_SSA, WB_LMI,
+                # UNSDG_AFRICA, ...): the warehouse publishes regional rows under
+                # those REF_AREA codes and R/Stata already pass them through.
+                # CL_COUNTRY itself carries further aggregates (AUREC_*, WORLD),
+                # so the shipped countries codelist is the last word.
+                ok = isinstance(code, str) and (len(code) == 3 or code in self._region_codes)
+                if not ok and isinstance(code, str):
+                    if known_ref_areas is None:
+                        try:
+                            known_ref_areas = set(self._load_countries_metadata_for_enrichment().keys())
+                        except Exception:  # pragma: no cover - defensive
+                            known_ref_areas = set()
+                    ok = code in known_ref_areas
+                if not ok:
                     raise SDMXBadRequestError(
                         f"Invalid country code: '{code}'. "
-                        f"Country codes must be ISO 3166-1 alpha-3 codes (e.g., 'ALB', 'USA')."
+                        f"Country codes must be ISO 3166-1 alpha-3 codes (e.g., 'ALB', 'USA') "
+                        f"or a known aggregate code (e.g., 'UNICEF_SSA'; see list_aggregates())."
                     )
         
         if start_year is not None and (
@@ -949,15 +1448,28 @@ class UNICEFSDMXClient:
                 f"Access Denied (403): You do not have permission to access '{indicator_code}'."
             )
             logger.error(error_msg)
-            raise SDMXForbiddenError(error_msg)
+            raise SDMXForbiddenError(
+                error_msg,
+                response_text=response_text,
+                response_headers=error.response.headers,
+                status_code=status_code,
+                last_url=getattr(self, "_last_url", None),
+            )
             
         elif status_code == 404:
+            # One dataflow answered 404. The caller decides what it means
+            # (another dataflow, the year retry, or the final not-found
+            # error), so it is a debug record, not an ERROR claiming the
+            # indicator does not exist.
             error_msg = (
-                f"Not Found (404): Indicator '{indicator_code}' does not exist.\n"
-                f"Browse available indicators at: https://data.unicef.org/"
+                f"Not Found (404): no data for '{indicator_code}' in this request."
             )
-            logger.error(error_msg)
-            raise SDMXNotFoundError(error_msg)
+            logger.debug(error_msg)
+            raise SDMXNotFoundError(
+                error_msg,
+                code=indicator_code,
+                last_url=getattr(self, "_last_url", None),
+            )
             
         elif status_code == 500:
             error_msg = (
@@ -1074,14 +1586,66 @@ class UNICEFSDMXClient:
         logger.debug("Could not load countries metadata for enrichment")
         return {}
 
+    # The SDMX column of each selection option, for raw=True (the columns
+    # keep the names the API serves).
+    _RAW_SELECTION_COLUMNS = {
+        "wealth_quintile": "WEALTH_QUINTILE",
+        "residence": "RESIDENCE",
+        "maternal_edu_lvl": "MATERNAL_EDU_LVL",
+        "education_level": "EDUCATION_LEVEL",
+        "disability_status": "DISABILITY_STATUS",
+    }
+
+    def _filter_raw(
+        self,
+        df: pd.DataFrame,
+        indicator_code: str,
+        countries: Optional[List[str]],
+        sex_filter,
+        age_filter,
+        dim_filters: Optional[Dict[str, Union[str, List[str]]]],
+    ) -> pd.DataFrame:
+        """raw=True: the columns as served, no defaults - but the countries
+        and the selections the caller made still apply.
+
+        Before 3.0.0, raw=True ignored both: countries=["BGD"] returned every
+        country (67,210 rows for CME_MRY0T4). R applied them, and Stata's raw
+        failed with r(110). The same rule in all three now.
+        """
+        status = None
+        country_col = _country_column(df.columns)
+        if countries and country_col:
+            before = len(df)
+            df = df[_in_countries(df, (country_col, "REF_AREA_PARENT"), countries)]
+            if before > 0 and df.empty:
+                status = "country_not_found"
+        requested = {"SEX": None if isinstance(sex_filter, _DefaultCode) else sex_filter,
+                     "AGE": age_filter}
+        for opt, col in self._RAW_SELECTION_COLUMNS.items():
+            requested[col] = (dim_filters or {}).get(opt)
+        rows_before = len(df)
+        applied: List[str] = []
+        for col, val in requested.items():
+            if col in df.columns:
+                df, _ = _select_codes(df, col, val, applied)
+        if status is None and rows_before > 0 and df.empty:
+            status = "filtered_to_empty"
+        if status:
+            df = df.copy()
+            df.attrs["query_status"] = status
+            df.attrs["message"] = _empty_message(status, indicator_code, countries)
+        return df
+
     def _clean_dataframe(
         self,
         df: pd.DataFrame,
         indicator_code: str,
         countries: Optional[List[str]] = None,
         sex_filter: Union[str, List[str]] = "_T",
+        age_filter: Optional[Union[str, List[str]]] = None,
         dropna: bool = True,
         dataflow: Optional[str] = None,
+        dim_filters: Optional[Dict[str, Union[str, List[str]]]] = None,
     ) -> pd.DataFrame:
         """
         Clean and standardize the CSV dataframe
@@ -1118,6 +1682,8 @@ class UNICEFSDMXClient:
                 "Wealth Quintile": "wealth_quintile_name",
                 "RESIDENCE": "residence",
                 "MATERNAL_EDU_LVL": "maternal_edu_lvl",
+                "EDUCATION_LEVEL": "education_level",
+                "DISABILITY_STATUS": "disability_status",
                 "LOWER_BOUND": "lower_bound",
                 "UPPER_BOUND": "upper_bound",
                 "OBS_STATUS": "obs_status",
@@ -1132,7 +1698,13 @@ class UNICEFSDMXClient:
                 schema_mapping = self.metadata_manager.get_column_mapping(dataflow)
                 # We want schema mapping to take precedence for dimensions
                 column_mapping.update(schema_mapping)
-            
+
+            # MG_FLOW has no REF_AREA: iso3 is the country of origin
+            # (REF_AREA_ORIG), the column countries= filters; REF_AREA_DEST
+            # stays as ref_area_dest (#226). As in R and Stata.
+            if _country_column(df.columns) == "REF_AREA_ORIG":
+                column_mapping["REF_AREA_ORIG"] = "iso3"
+
             df = df.rename(columns=column_mapping)
 
             # geo_type: 1 for aggregates in YAML, 0 otherwise (numeric)
@@ -1144,7 +1716,11 @@ class UNICEFSDMXClient:
                 def classify_geo_type(code):
                     if pd.isna(code):
                         return None
-                    return 1 if str(code) in self._region_codes else 0
+                    # Known aggregate (CL_WORLD_REGIONS or the country-aggregates
+                    # store), or a REF_AREA that is not a 3-letter ISO code
+                    # (e.g. WORLD) - SDMX never uses such codes for countries.
+                    text = str(code)
+                    return 1 if (text in self._region_codes or len(text) != 3) else 0
                 df["geo_type"] = df["iso3"].apply(classify_geo_type)
             elif "geo_type" in df.columns:
                 df["geo_type"] = pd.to_numeric(df["geo_type"], errors="coerce")
@@ -1152,8 +1728,16 @@ class UNICEFSDMXClient:
                 df["geo_type"] = None
             
             # Filter by country if specified
+            country_not_found = False
+            # The country column: iso3 (REF_AREA, or REF_AREA_ORIG in MG_FLOW,
+            # renamed above), or the region's country, ref_area_parent (#226).
             if countries and len(countries) > 0 and "iso3" in df.columns:
-                df = df[df["iso3"].isin(countries)]
+                rows_before_countries = len(df)
+                df = df[_in_countries(df, ("iso3", "ref_area_parent"), countries)]
+                # The indicator is served, just not for these countries: said
+                # on the frame (query_status), so the dataflow cascade does not
+                # end in "indicator not found" - it did for countries=["ZZZ"].
+                country_not_found = rows_before_countries > 0 and df.empty
                 logger.debug(
                     f"Filtered to {len(df)} observations for {len(countries)} countries"
                 )
@@ -1222,32 +1806,22 @@ class UNICEFSDMXClient:
                     )
             
             # =================================================================
-            # Filter to totals by default using metadata-driven logic
-            # Uses disaggregations_with_totals from indicator metadata
+            # Select: the caller's codes, else each dimension's default - _T
+            # wherever it is served (see _AGE_DEFAULTS at the top of the file)
             # =================================================================
 
             available_disaggregations = []
             defaults_applied = []
+            default_notes = []  # (option, default kept, other values served)
 
-            # Get indicator metadata for smart filtering
-            indicator_meta = self._indicators_metadata.get(indicator_code, {})
-            dims_with_totals = indicator_meta.get('disaggregations_with_totals', [])
-            all_disaggregations = indicator_meta.get('disaggregations', [])
+            def _note_default(col, served, chosen):
+                others = sorted(set(map(str, served)) - {chosen})
+                if others:
+                    default_notes.append((_OPTION_NAMES.get(col, col), chosen, others))
 
-            # Map SDMX dimension names to lowercase column names
-            dim_name_map = {
-                'SEX': 'sex',
-                'AGE': 'age',
-                'WEALTH_QUINTILE': 'wealth_quintile',
-                'RESIDENCE': 'residence',
-                'MATERNAL_EDU_LVL': 'maternal_edu_lvl',
-                'DISABILITY_STATUS': 'disability_status',
-                'EDUCATION_LEVEL': 'education_level',
-                'ETHNIC_GROUP': 'ethnic_group',
-            }
-
-            # Convert dims_with_totals to lowercase column names
-            cols_with_totals = [dim_name_map.get(d, d.lower()) for d in dims_with_totals]
+            # Defaults only ever keep values that are served, so if the frame is
+            # empty after this section, a selection the caller made emptied it.
+            rows_before_selection = len(df)
 
             # Special handling for sex (user can override with sex_filter parameter)
             if "sex" in df.columns:
@@ -1255,81 +1829,138 @@ class UNICEFSDMXClient:
                 if len(sex_values) > 1 or (len(sex_values) == 1 and sex_values[0] != "_T"):
                     available_disaggregations.append(f"sex: {sex_values}")
 
+                # None (or "") keeps every sex; the default "_T" is passed in
+                # by the caller and, like any total, never empties a result.
                 if sex_filter:
-                    if isinstance(sex_filter, list):
-                        if any(s in sex_values for s in sex_filter):
-                            df = df[df["sex"].isin(sex_filter)].copy()
-                            defaults_applied.append(f"sex={sex_filter}")
-                    elif sex_filter in sex_values:
-                        df = df[df["sex"] == sex_filter].copy()
-                        defaults_applied.append(f"sex='{sex_filter}'")
+                    df, _ = _select_codes(df, "sex", sex_filter, defaults_applied)
+                    if _parse_selection(sex_filter) == ["_T"] and "_T" in sex_values:
+                        _note_default("sex", sex_values, "_T")
 
-            # Special handling for age (multiple possible totals)
-            # NUTRITION dataflow uses Y0T4 (0-4 years) as default since _T doesn't exist
+            # Age: _T, else the first of _AGE_DEFAULTS served (Y0T4 for the
+            # NUTRITION under-5 indicators, which serve no _T).
+            # Caller-supplied age_filter overrides the auto-collapse:
+            #   - age_filter='all' (or 'ALL') skips the collapse and keeps every AGE row
+            #     (mirrors Stata `wide(age)` — needed for series like HVA_EPI_INF_RT
+            #     where the AGE dim carries only specific bands like Y0T14, Y15T19 and
+            #     the heuristic would otherwise silently keep one band as the "total")
+            #   - age_filter='Y0T14' / ['Y15T19', 'Y20T24'] pins the result to that band(s)
             if "age" in df.columns:
                 age_values = df["age"].dropna().unique().tolist()
                 if len(age_values) > 1:
                     available_disaggregations.append(f"age: {age_values}")
 
-                    # Special case: NUTRITION dataflow uses Y0T4 instead of _T
-                    # The AGE dimension in NUTRITION has specific age groups but no _T total
-                    df_upper = dataflow.upper() if dataflow else ""
-                    if df_upper == "NUTRITION" and "Y0T4" in age_values and "_T" not in age_values:
-                        df = df[df["age"] == "Y0T4"].copy()
-                        defaults_applied.append("age='Y0T4' (NUTRITION default)")
-                        logger.info("Note: NUTRITION dataflow uses age=Y0T4 (0-4 years) as default instead of _T")
-                    else:
-                        total_ages = ["_T", "Y0T4", "Y0T14", "Y0T17", "Y15T49", "ALLAGE"]
-                        age_totals = [a for a in total_ages if a in age_values]
-                        if age_totals:
-                            # Prefer _T if available, otherwise use first available total
-                            if "_T" in age_totals:
-                                df = df[df["age"] == "_T"].copy()
-                                defaults_applied.append("age='_T'")
-                            else:
-                                preferred_age = age_totals[0]
-                                df = df[df["age"] == preferred_age].copy()
-                                defaults_applied.append(f"age='{preferred_age}' (_T not available)")
+                age_done = False
+                if age_filter is not None:
+                    df, age_done = _select_codes(df, "age", age_filter, defaults_applied)
+                if not age_done and len(age_values) > 1:
+                    # Default: _T; where it is not served, the first of the
+                    # age groups below (Y0T4 is the whole population of the
+                    # NUTRITION under-5 indicators); else every age is kept.
+                    # The same list in R and Stata.
+                    age_totals = [a for a in _AGE_DEFAULTS if a in age_values]
+                    if age_totals:
+                        df = df[df["age"] == age_totals[0]].copy()
+                        _note_default("age", age_values, age_totals[0])
+                        defaults_applied.append(
+                            f"age='{age_totals[0]}'" + ("" if age_totals[0] == "_T" else " (_T not served)")
+                        )
 
-            # Dynamic filtering for dimensions WITH totals (from metadata)
-            # These dimensions have _T values and should be filtered to _T
+            # Named dimensions: the caller's codes, else _T where it is served
             for col in ['wealth_quintile', 'residence', 'maternal_edu_lvl', 'education_level', 'ethnic_group']:
                 if col in df.columns:
                     col_values = df[col].dropna().unique().tolist()
                     if len(col_values) > 1 or (len(col_values) == 1 and col_values[0] != "_T"):
                         available_disaggregations.append(f"{col}: {col_values}")
 
-                    # Only filter to _T if this dimension is in disaggregations_with_totals
-                    # OR if no metadata available (fallback to safe default)
-                    if (col in cols_with_totals or not dims_with_totals) and "_T" in col_values:
+                    # First-class user selection (#C4): one code, several, or ALL
+                    # (see _select_codes); otherwise collapse to the total.
+                    df, done = _select_codes(df, col, (dim_filters or {}).get(col), defaults_applied)
+                    if done:
+                        continue
+
+                    # Default: the total wherever it is served, whatever the
+                    # metadata says (a stale disaggregations_with_totals must
+                    # not change the answer); else every value is kept.
+                    if "_T" in col_values:
                         df = df[df[col] == "_T"].copy()
                         defaults_applied.append(f"{col}='_T'")
+                        _note_default(col, col_values, "_T")
 
-            # Special handling for dimensions WITHOUT totals (not in disaggregations_with_totals)
-            # DISABILITY_STATUS: no _T exists, use PD (without disabilities) as baseline
+            # Every other dimension with a total (SCH_TYPE and HCF_TYPE in the WASH
+            # dataflows, ...) defaults to it too. Before, only the dimensions named
+            # above were collapsed: WASH_SCHOOLS returned primary, secondary and
+            # all schools as three rows per year with the school type column
+            # dropped, so they read as duplicates. Whether a dimension has a total
+            # is read from the codes actually served, not from the metadata.
+            handled = {"sex", "age", "wealth_quintile", "residence", "maternal_edu_lvl",
+                       "education_level", "ethnic_group", "disability_status"}
+            for col in self._other_dimension_columns(dataflow, df):
+                if col in handled:
+                    continue
+                col_values = df[col].dropna().unique().tolist()
+                if len(col_values) > 1 or (len(col_values) == 1 and col_values[0] != "_T"):
+                    available_disaggregations.append(f"{col}: {col_values}")
+                df, done = _select_codes(df, col, (dim_filters or {}).get(col), defaults_applied)
+                if done:
+                    continue
+                if "_T" in col_values:
+                    df = df[df[col] == "_T"].copy()
+                    defaults_applied.append(f"{col}='_T'")
+                    _note_default(col, col_values, "_T")
+
+            # DISABILITY_STATUS: _T where served, else PD (persons without
+            # disabilities) as the baseline
             if "disability_status" in df.columns:
                 dis_values = df["disability_status"].dropna().unique().tolist()
                 if len(dis_values) > 1 or (len(dis_values) == 1 and dis_values[0] not in ["_T", "PD"]):
                     available_disaggregations.append(f"disability_status: {dis_values}")
 
-                # Check if DISABILITY_STATUS has totals according to metadata
-                has_totals = 'disability_status' in cols_with_totals or 'DISABILITY_STATUS' in dims_with_totals
+                df, done = _select_codes(
+                    df, "disability_status", (dim_filters or {}).get("disability_status"), defaults_applied
+                )
+                if not done:
+                    # Default: _T where served; else PD (persons without
+                    # disabilities), the baseline; else every value is kept.
+                    if "_T" in dis_values:
+                        df = df[df["disability_status"] == "_T"].copy()
+                        defaults_applied.append("disability_status='_T'")
+                        _note_default("disability_status", dis_values, "_T")
+                    elif "PD" in dis_values:
+                        df = df[df["disability_status"] == "PD"].copy()
+                        defaults_applied.append("disability_status='PD' (_T not served)")
+                        _note_default("disability_status", dis_values, "PD")
 
-                if has_totals and "_T" in dis_values:
-                    df = df[df["disability_status"] == "_T"].copy()
-                    defaults_applied.append("disability_status='_T'")
-                elif not has_totals and "PD" in dis_values and len(dis_values) > 1:
-                    # PD = "People without Disabilities" - baseline when no total exists
-                    df = df[df["disability_status"] == "PD"].copy()
-                    defaults_applied.append("disability_status='PD' (no _T available)")
+            # A selection on a dimension this indicator does not have is ignored,
+            # as in Stata and R - but said, not dropped in silence.
+            requested = {k: v for k, v in (dim_filters or {}).items()}
+            requested["age"] = age_filter
+            requested["sex"] = sex_filter
+            for col, val in requested.items():
+                codes = _words_to_codes(col, _parse_selection(val))
+                if codes and codes not in (["ALL"], ["_T"]) and col not in df.columns:
+                    # A UserWarning, as R's warning() and Stata's note: it was
+                    # a log line, which callers filtering warnings never saw.
+                    warnings.warn(
+                        f"{indicator_code} has no {col} dimension; the selection "
+                        f"{'+'.join(codes)} is ignored",
+                        UserWarning, stacklevel=2,
+                    )
 
-            # Log available disaggregations
+            filtered_to_empty = rows_before_selection > 0 and df.empty
+
+            # Tell the user when a default dropped values the indicator serves,
+            # and which. Kept on the frame (attrs["defaults_note"]) for
+            # unicefData() to issue as a DefaultsAppliedWarning, which the
+            # caller can filter or silence with quiet=True. It was printed
+            # with no switch; before that it went to logger.info, among many
+            # other INFO lines, and listed only some values.
+            defaults_note = (_format_default_note(indicator_code, default_notes)
+                             if default_notes else None)
             if available_disaggregations:
-                msg = f"Note: Disaggregated data available for {indicator_code}: {', '.join(available_disaggregations)}."
-                if defaults_applied:
-                    msg += f"\nDefaults used: {', '.join(defaults_applied)}."
-                msg += "\nUse raw=True or adjust filters to access."
-                logger.info(msg)
+                logger.debug(
+                    "Disaggregations served for %s: %s; defaults used: %s",
+                    indicator_code, ", ".join(available_disaggregations), ", ".join(defaults_applied),
+                )
             
             # =================================================================
             # METADATA ENRICHMENT: Add indicator_name and country name
@@ -1392,9 +2023,26 @@ class UNICEFSDMXClient:
             # Sort by country and period
             if "iso3" in df.columns and "period" in df.columns:
                 df = df.sort_values(["iso3", "period"]).reset_index(drop=True)
-            
+
+            # Said on the frame, so the dataflow cascade does not read "none of
+            # the requested values is served" as "this dataflow lacks the
+            # indicator" and walk every fallback to a misleading not-found.
+            if country_not_found:
+                df.attrs["query_status"] = "country_not_found"
+                df.attrs["message"] = _empty_message("country_not_found", indicator_code, countries)
+            elif filtered_to_empty:
+                df.attrs["query_status"] = "filtered_to_empty"
+                df.attrs["message"] = _empty_message("filtered_to_empty", indicator_code)
+            if defaults_note:
+                df.attrs["defaults_note"] = defaults_note
+
             return df
-            
+
+        except Warning:
+            # A warning the caller turned into an error is raised to them,
+            # not logged as a cleaning error with the unfiltered frame
+            # returned. (#203 review.)
+            raise
         except Exception as e:
             logger.error(f"Error cleaning dataframe: {e}")
             return df

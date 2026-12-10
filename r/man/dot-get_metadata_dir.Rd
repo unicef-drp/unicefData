@@ -2,14 +2,17 @@
 % Please edit documentation in R/metadata_sync.R
 \name{.get_metadata_dir}
 \alias{.get_metadata_dir}
-\title{Get metadata directory path}
+\title{Where the sync functions write by default: the per-user cache}
 \usage{
 .get_metadata_dir()
 }
 \value{
-Path to R/metadata/current/
+Path to the user cache's \verb{metadata/current/}, created if needed.
 }
 \description{
-Get metadata directory path
+Never the package's own tree, not even in a source checkout: that tree is
+frozen from a vintage of the repository's root \verb{metadata/} at a release
+(D7, #234; \code{scripts/freeze_metadata.py}), and only Python's generator
+writes root. Pass \code{output_dir} to write elsewhere.
 }
 \keyword{internal}

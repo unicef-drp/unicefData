@@ -1,0 +1,182 @@
+id: CME
+name: Child Mortality
+version: '1.0'
+agency: UNICEF
+synced_at: '2026-12-10T18:56:34.336718+00:00'
+dimensions:
+- id: REF_AREA
+  position: 1
+  codelist: CL_COUNTRY
+  values:
+  - AGO
+  - BDI
+  - COG
+  - FJI
+  - KHM
+  - LSO
+  - MKD
+  - PSE
+  - STP
+  - THA
+  is_exhaustive: false
+  total_values_count: 269
+- id: INDICATOR
+  position: 2
+  codelist: CL_UNICEF_INDICATOR
+  values:
+  - CME_ARR_10T19
+  - CME_ARR_SBR
+  - CME_ARR_U5MR
+  - CME_MRM0
+  - CME_MRM1T11
+  - CME_MRM1T59
+  - CME_MRY0
+  - CME_MRY0T4
+  - CME_MRY10T14
+  - CME_MRY10T19
+  - CME_MRY15T19
+  - CME_MRY15T24
+  - CME_MRY1T4
+  - CME_MRY20T24
+  - CME_MRY5T14
+  - CME_MRY5T24
+  - CME_MRY5T9
+  - CME_PND
+  - CME_SB
+  - CME_SBR
+  - CME_TMM0
+  - CME_TMM1T11
+  - CME_TMM1T59
+  - CME_TMY0
+  - CME_TMY0T4
+  - CME_TMY10T14
+  - CME_TMY10T19
+  - CME_TMY15T19
+  - CME_TMY15T24
+  - CME_TMY1T4
+  - CME_TMY20T24
+  - CME_TMY5T14
+  - CME_TMY5T24
+  - CME_TMY5T9
+  is_exhaustive: false
+  total_values_count: 34
+- id: SEX
+  position: 3
+  codelist: CL_SEX
+  values:
+  - F
+  - M
+  - _T
+  is_exhaustive: false
+  total_values_count: 3
+- id: WEALTH_QUINTILE
+  position: 4
+  codelist: CL_WEALTH_QUINTILE
+  values:
+  - Q1
+  - Q2
+  - Q3
+  - Q4
+  - Q5
+  - _T
+  is_exhaustive: false
+  total_values_count: 6
+time_dimension: TIME_PERIOD
+primary_measure: OBS_VALUE
+attributes:
+- id: DATA_SOURCE
+  codelist: null
+  values:
+  - UN_IGME
+  is_exhaustive: false
+  total_values_count: 1
+- id: COUNTRY_NOTES
+  codelist: null
+  values:
+  - 'Some UN IGME indicators are calculated using population and live birth numbers
+    from the World Population Prospects: The 2024 revision (WPP). The WPP numbers
+    for Cyprus refer to the entire country. However, the underlying data used to calculate
+    mortality rates estimates, provided by the Health Monitoring Unit of the Cyprus
+    Ministry of Health, cover only the government-controlled areas, whereas according
+    to Eurostat, the number of live births in 2024 was 9,766 (https://doi.org/10.2908/DEMO_FASEC).
+    The population on 1 January 2024 was 966,365 (https://doi.org/10.2908/DEMO_PJAN),
+    the population under 5 was 51,042, the adolescent population was 95,884, and the
+    number of women of reproductive age was 233,867 (https://doi.org/10.2908/DEMO_PJANGROUP).'
+  - The UN IGME estimates are not the official statistics of Nicaragua. The most recent
+    national official estimates of neonatal, infant and under-five mortality rates
+    available to the UN IGME come from the Ministerio de Salud (MINSA) for 2024.
+  - 'All references to Kosovo in the UN IGME estimates should be understood in the
+    context of United Nations Security Council resolution 1244 (1999). '
+  - The UN IGME estimates are not the official statistics of the Democratic People's
+    Republic of Korea.
+  - The UN IGME estimates are not the official statistics of India. The Sample Registration
+    System (SRS) of ORGI is the official data source of India for all mortality estimates.
+  - The most recent official national estimates of neonatal, infant and under-five
+    mortality rates in Uzbekistan are from the vital registration system, with a rate
+    of 5.8, 8.5 and 12.3 deaths per 1,000 live births for both sexes, respectively,
+    in 2023. The most recent official sex-specific estimates from the vital registration
+    system for infant and under-five mortality for males are 9.5 and 13.6 deaths per
+    1,000 live births and 7.5 and 10.8 deaths per 1,000 live births for females, respectively,
+    in 2023.
+  - The UN IGME estimates are not the official statistics of India. The Sample Registration
+    System (SRS) of ORGI is the official data source of India for all mortality and
+    stillbirth estimates. The most recent national official estimates of the stillbirth
+    rate in India are from the India SRS, with a rate of 3 stillbirths per 1,000 total
+    births in 2020.
+  is_exhaustive: false
+  total_values_count: 7
+- id: REF_PERIOD
+  codelist: null
+  values:
+  - 2015-2024
+  - 2000-2023
+  is_exhaustive: false
+  total_values_count: 2
+- id: UNIT_MEASURE
+  codelist: CL_UNIT_MEASURE
+  values:
+  - D
+  - D_PER_1000_1
+  - D_PER_1000_10
+  - D_PER_1000_15
+  - D_PER_1000_1M
+  - D_PER_1000_20
+  - D_PER_1000_5
+  - D_PER_1000_B
+  - PCNT
+  - SB_PER_1000_B
+  - STILLBIRTHS
+  is_exhaustive: false
+  total_values_count: 11
+- id: LOWER_BOUND
+  codelist: null
+  values_min: -4.1
+  values_max: 2833066.0
+  total_values_count: 7130
+- id: UPPER_BOUND
+  codelist: null
+  values_min: 0.0
+  values_max: 3186909.0
+  total_values_count: 7454
+- id: OBS_STATUS
+  codelist: CL_OBS_STATUS
+  values:
+  - A
+  is_exhaustive: false
+  total_values_count: 1
+primary_measure_summary:
+  type: numerical
+  min: -27.9
+  max: 2968934.0
+  total_count: 7928
+time_dimension_summary:
+  type: numerical
+  min: 2020.0
+  max: 2024.0
+  total_count: 5
+sample:
+  start_period: '2020'
+  max_rows: 10000
+  rows_read: 10000
+  truncated: true
+  top_n: 10

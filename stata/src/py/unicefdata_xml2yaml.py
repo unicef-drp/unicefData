@@ -20,6 +20,7 @@ Options:
 
 import xml.etree.ElementTree as ET
 import argparse
+import re
 import sys
 import os
 from datetime import datetime
@@ -37,6 +38,7 @@ NAMESPACES = {
     'mes': 'http://www.sdmx.org/resources/sdmxml/schemas/v2_1/message',
     'str': 'http://www.sdmx.org/resources/sdmxml/schemas/v2_1/structure',
     'com': 'http://www.sdmx.org/resources/sdmxml/schemas/v2_1/common',
+    'xml': 'http://www.w3.org/XML/1998/namespace',
 }
 
 # Type configuration registry
@@ -83,13 +85,28 @@ def escape_yaml_string(s: str) -> str:
     """Escape special characters for YAML string values."""
     if not s:
         return ''
-    # Replace backslashes first
-    s = s.replace('\\', '\\\\')
-    # Replace single quotes
+    # Single-quoted YAML has one escape, '' for '. A backslash is literal,
+    # so it is not doubled: it used to be, which changed the text and made
+    # this parser's files differ from the Stata parser's (dev #225).
     s = s.replace("'", "''")
     # Replace newlines
     s = s.replace('\n', ' ').replace('\r', '')
     return s
+
+
+_NON_LATIN = re.compile(r'[؀-ۿЀ-ӿ一-鿿]')
+
+# Known misspellings in the upstream SDMX source labels, corrected on extraction
+# so they don't propagate into the generated snapshots (Copilot #118). Keyed by
+# exact source string; keep this minimal and source-faithful (only clear typos).
+_LABEL_CORRECTIONS = {
+    'SDS Susceptiblity': 'SDS Susceptibility',  # codes HAZARD_(EXPOSURE_)SDS_SUSCEPTIBILITY
+}
+
+
+def _correct_label(text: str) -> str:
+    """Apply known upstream-label corrections (exact-match)."""
+    return _LABEL_CORRECTIONS.get(text, text)
 
 
 def get_text(element: ET.Element, xpath: str, namespaces: dict) -> str:
@@ -100,11 +117,37 @@ def get_text(element: ET.Element, xpath: str, namespaces: dict) -> str:
     return ''
 
 
+_XML_LANG = '{http://www.w3.org/XML/1998/namespace}lang'
+
+
+def get_text_en(element: ET.Element, xpath: str, fallback_id: str = '') -> str:
+    """Get English text, preferring xml:lang="en", falling back to the first Latin-script name then fallback_id."""
+    en_text = latin_text = None
+    for child in element.findall(xpath, NAMESPACES):
+        text = child.text.strip() if child.text else ''
+        if not text:
+            continue
+        if child.get(_XML_LANG) == 'en':
+            en_text = text
+            break
+        # Remember the first *Latin-script* sibling, not merely the first one:
+        # an Arabic/Cyrillic/CJK name appearing before a later Latin name must
+        # not shadow it and force the id fallback (Copilot #112).
+        if latin_text is None and not _NON_LATIN.search(text):
+            latin_text = text
+    return _correct_label(en_text or latin_text or fallback_id)
+
+
 def parse_dataflow(element: ET.Element) -> Dict[str, Any]:
     """Parse a Dataflow element."""
+    df_id = element.get('id', '')
     return {
-        'id': element.get('id', ''),
-        'name': escape_yaml_string(get_text(element, 'com:Name', NAMESPACES)),
+        'id': df_id,
+        'name': escape_yaml_string(get_text_en(element, 'com:Name', df_id)),
+        # The description by the same rule, with no fallback. It was never
+        # read, so a dataflow's description was always empty here while the
+        # Stata parser wrote it (dev #225).
+        'description': escape_yaml_string(get_text_en(element, 'com:Description', '')),
         'version': element.get('version', ''),
         'agency_id': element.get('agencyID', '')
     }
@@ -115,8 +158,8 @@ def parse_code(element: ET.Element, include_category: bool = False, codelist_id:
     code_id = element.get('id', '')
     result = {
         'id': code_id,
-        'name': escape_yaml_string(get_text(element, 'com:Name', NAMESPACES)),
-        'description': escape_yaml_string(get_text(element, 'com:Description', NAMESPACES))
+        'name': escape_yaml_string(get_text_en(element, 'com:Name', code_id)),
+        'description': escape_yaml_string(get_text_en(element, 'com:Description'))
     }
     
     # Add category for indicators - use full code for dynamic pattern matching
@@ -462,9 +505,10 @@ def generate_fallback_sequences(indicator_to_dataflows: Dict[str, List[str]], ou
 
 def parse_attribute(element: ET.Element) -> Dict[str, Any]:
     """Parse an Attribute element."""
+    attr_id = element.get('id', '')
     result = {
-        'id': element.get('id', ''),
-        'name': escape_yaml_string(get_text(element, 'com:Name', NAMESPACES))
+        'id': attr_id,
+        'name': escape_yaml_string(get_text_en(element, 'com:Name', attr_id))
     }
     
     # Look for codelist reference

@@ -1,29 +1,32 @@
 id: HIV_AIDS
-name: HIV/AIDS
+name: HIV AIDS
 version: '1.0'
 agency: UNICEF
-synced_at: '2025-12-09T02:27:36Z'
+synced_at: '2026-12-10T18:58:15.892948+00:00'
 dimensions:
 - id: REF_AREA
   position: 1
   codelist: CL_COUNTRY
   values:
-  - BFA
-  - CIV
+  - MDG
+  - NER
+  - SLV
+  - BGD
   - ARM
-  - AU_AFRICA
-  - BDI
-  - BEN
-  - BWA
-  - CAF
-  - CMR
-  - AFG
-  is_exhaustive: no
-  total_values_count: 44
+  - EGY
+  - MEX
+  - VEN
+  - ZWE
+  - THA
+  is_exhaustive: false
+  total_values_count: 159
 - id: INDICATOR
   position: 2
   codelist: CL_UNICEF_INDICATOR
   values:
+  - HVA_ADO_ART_CVG
+  - HVA_ADO_ART_NUM
+  - HVA_EPI_ALHIV
   - HVA_EPI_DTH_ANN
   - HVA_EPI_DTH_RT
   - HVA_EPI_INF_ANN
@@ -35,17 +38,17 @@ dimensions:
   - HVA_PED_EID_NUM
   - HVA_PED_LOST
   - HVA_PED_LOST_AIDS
-  - HVA_PMTCT_ART_CVG
-  - HVA_PMTCT_ART_NUM
   - HVA_PMTCT_ARV_CVG
   - HVA_PMTCT_ARV_NUM
   - HVA_PMTCT_MTCT
   - HVA_PMTCT_STAT_CVG
   - HVA_PMTCT_STAT_NUM
   - HVA_PREV_KNOW
+  - HVA_PREV_KNOW_TEST
   - HVA_PREV_TEST_RES
-  is_exhaustive: yes
-  total_values_count: 20
+  - HVA_PREV_TEST_RES_12
+  is_exhaustive: false
+  total_values_count: 23
 - id: AGE
   position: 3
   codelist: CL_AGE
@@ -63,7 +66,7 @@ dimensions:
   - Y20T24
   - Y5T9
   - _T
-  is_exhaustive: yes
+  is_exhaustive: false
   total_values_count: 13
 - id: SEX
   position: 4
@@ -72,7 +75,7 @@ dimensions:
   - F
   - M
   - _T
-  is_exhaustive: yes
+  is_exhaustive: false
   total_values_count: 3
 - id: WEALTH_QUINTILE
   position: 5
@@ -84,7 +87,7 @@ dimensions:
   - Q4
   - Q5
   - _T
-  is_exhaustive: yes
+  is_exhaustive: false
   total_values_count: 6
 - id: RESIDENCE
   position: 6
@@ -93,25 +96,32 @@ dimensions:
   - R
   - U
   - _T
-  is_exhaustive: yes
+  is_exhaustive: false
   total_values_count: 3
 - id: DATA_SOURCE
   position: 7
-  codelist: ~
+  codelist: null
   values:
-  - UNAIDS 2025 estimates
+  - UNAIDS 2026 estimates
   - Global AIDS Monitoring
-  - Global AIDS Monitoring and UNAIDS 2025 estimates
+  - Global AIDS Monitoring and UNAIDS 2026 estimates
+  - Demographic and Health Survey 2019-20
   - Demographic and Health Survey 2021
-  is_exhaustive: yes
-  total_values_count: 4
+  - Demographic and Health Survey 2019-21
+  - Multiple Indicator Cluster Survey 2021
+  - Multiple Indicator Cluster Survey 2022
+  - Demographic and Health Survey 2022
+  - Demographic and Health Survey 2021-22
+  is_exhaustive: false
+  total_values_count: 11
 time_dimension: TIME_PERIOD
 primary_measure: OBS_VALUE
 attributes:
 - id: UNIT_MULTIPLIER
   codelist: CL_UNIT_MULT
-  values_min: 0.0
-  values_max: 0.0
+  values:
+  - '0'
+  is_exhaustive: false
   total_values_count: 1
 - id: UNIT_MEASURE
   codelist: CL_UNIT_MEASURE
@@ -121,89 +131,97 @@ attributes:
   - RATE_100
   - RATE_1000
   - RATE_100000
-  is_exhaustive: yes
+  is_exhaustive: false
   total_values_count: 5
 - id: OBS_STATUS
   codelist: CL_OBS_STATUS
   values:
   - E
   - RP
-  is_exhaustive: yes
+  is_exhaustive: false
   total_values_count: 2
 - id: OBS_CONF
   codelist: CL_CONF_STATUS
-  values_min: 0.0
-  values_max: 0.0
+  values:
+  - F
+  is_exhaustive: false
   total_values_count: 1
 - id: LOWER_BOUND
-  codelist: ~
+  codelist: null
   values_min: 1.0
-  values_max: 5.91e+07
-  total_values_count: 908
+  values_max: 26300000.0
+  total_values_count: 827
 - id: UPPER_BOUND
-  codelist: ~
+  codelist: null
   values_min: 1.0
-  values_max: 5.91e+07
-  total_values_count: 908
+  values_max: 31100000.0
+  total_values_count: 975
 - id: N_CASES
-  codelist: ~
+  codelist: null
   values: []
-  is_exhaustive: yes
-  total_values_count: 0.0
+  is_exhaustive: false
+  total_values_count: 0
 - id: STD_ERR
-  codelist: ~
+  codelist: null
   values: []
-  is_exhaustive: yes
-  total_values_count: 0.0
+  is_exhaustive: false
+  total_values_count: 0
 - id: CONF_INTVAL
-  codelist: ~
+  codelist: null
   values: []
-  is_exhaustive: yes
-  total_values_count: 0.0
+  is_exhaustive: false
+  total_values_count: 0
 - id: SOURCE_LINK
-  codelist: ~
+  codelist: null
   values:
   - http://aidsinfo.unaids.org/
-  is_exhaustive: yes
+  is_exhaustive: false
   total_values_count: 1
 - id: TIME_PERIOD_METHOD
-  codelist: ~
+  codelist: null
   values:
   - EOF
-  is_exhaustive: yes
+  is_exhaustive: false
   total_values_count: 1
 - id: COVERAGE_TIME
-  codelist: ~
+  codelist: null
   values:
-  - 2000 to 2024
-  - 2010 to 2024
+  - 2000 to 2025
+  - 2010 to 2025
   - 2020 to 2024
-  is_exhaustive: yes
+  is_exhaustive: false
   total_values_count: 3
 - id: FREQ_COLL
   codelist: CL_FREQ_COLL
-  values_min: 1.0
-  values_max: 1.0
+  values:
+  - '1'
+  is_exhaustive: false
   total_values_count: 1
 - id: SERIES_FOOTNOTE
-  codelist: ~
+  codelist: null
   values:
   - Data from Global AIDS Monitoring and UNAIDS estimates are published by UNAIDS
     in collaboration with UNICEF and WHO. More data can be found at http://aidsinfo.unaids.org/.
-  is_exhaustive: yes
+  is_exhaustive: false
   total_values_count: 1
 - id: OBS_FOOTNOTE
-  codelist: ~
+  codelist: null
   values: []
-  is_exhaustive: yes
-  total_values_count: 0.0
+  is_exhaustive: false
+  total_values_count: 0
 primary_measure_summary:
   type: numerical
   min: 0.0
-  max: 6.13e+07
-  total_count: 1222
+  max: 28000000.0
+  total_count: 1099
 time_dimension_summary:
   type: numerical
   min: 2020.0
-  max: 2024.0
-  total_count: 5
+  max: 2025.0
+  total_count: 6
+sample:
+  start_period: '2020'
+  max_rows: 10000
+  rows_read: 10000
+  truncated: true
+  top_n: 10

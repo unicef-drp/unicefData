@@ -92,3 +92,41 @@ class TestListDataflows:
         if len(df) > 0:
             duplicates = df[df.duplicated(subset=["id"], keep=False)]
             assert len(duplicates) == 0, f"Found duplicate dataflow IDs: {duplicates['id'].values}"
+
+
+MULTILINGUAL_XML = """<?xml version="1.0" encoding="UTF-8"?>
+<message:Structure xmlns:message="http://www.sdmx.org/resources/sdmxml/schemas/v2_1/message"
+                   xmlns:structure="http://www.sdmx.org/resources/sdmxml/schemas/v2_1/structure"
+                   xmlns:common="http://www.sdmx.org/resources/sdmxml/schemas/v2_1/common">
+  <message:Structures><structure:Dataflows>
+    <structure:Dataflow id="CME" agencyID="UNICEF" version="1.0">
+      <common:Name xml:lang="fr">Estimations de la mortalite</common:Name>
+      <common:Name xml:lang="en">Child Mortality Estimates</common:Name>
+    </structure:Dataflow>
+  </structure:Dataflows></message:Structures>
+</message:Structure>"""
+
+
+class TestDataflowNames:
+    """Names are in SDMX's common namespace; they used to come back empty."""
+
+    @responses.activate
+    def test_every_name_is_filled(self, mock_sdmx_api):
+        mock_sdmx_api()
+        df = list_dataflows()
+        assert (df["name"].str.len() > 0).all(), df[["id", "name"]].to_dict("records")
+        assert df.set_index("id").loc["CME", "name"] == "Child Mortality Estimates"
+
+    @responses.activate
+    def test_the_english_name_is_chosen(self):
+        responses.add(responses.GET,
+                      "https://sdmx.data.unicef.org/ws/public/sdmxapi/rest/dataflow/UNICEF",
+                      body=MULTILINGUAL_XML, status=200, content_type="application/xml")
+        df = list_dataflows(max_retries=1)
+        assert df.loc[0, "name"] == "Child Mortality Estimates"
+
+    @responses.activate
+    def test_a_user_agent_is_sent(self, mock_sdmx_api):
+        mock_sdmx_api()
+        list_dataflows(max_retries=1)
+        assert responses.calls[0].request.headers.get("User-Agent", "").startswith("unicefData")

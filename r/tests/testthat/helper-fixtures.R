@@ -4,7 +4,11 @@
 # Place this file in tests/testthat/ and source it from tests that need fixtures.
 # Uses testthat::test_path() which works correctly during R CMD check.
 #
-# Fixture files are tracked directly in git — no ZIP extraction needed.
+# The deterministic fixtures (fixtures/deterministic/*.csv) are NOT in git:
+# run `python scripts/prepare_r_test_fixtures.py` from the repo root to
+# unpack them from stata/qa/fixtures/fixtures.zip (the local gate and CI's
+# R CMD check do). Without them the regression tests error wherever
+# NOT_CRAN is "true", and skip on CRAN (see missing_fixture() below).
 # =============================================================================
 
 #' Get the path to the deterministic fixtures directory
@@ -80,9 +84,28 @@ get_yaml_fixtures_dir <- function() {
 read_fixture <- function(filename) {
   path <- file.path(get_fixtures_dir(), filename)
   if (!file.exists(path)) {
-    testthat::skip(paste("Fixture not found:", path))
+    missing_fixture(path)
   }
   read.csv(path, stringsAsFactors = FALSE)
+}
+
+#' A missing fixture fails the test, except on CRAN
+#'
+#' The deterministic fixtures are unpacked from stata/qa/fixtures/fixtures.zip
+#' by scripts/prepare_r_test_fixtures.py and are not in the package tarball.
+#' Until 3.0.1 a missing one SKIPPED, so a local run that had not unpacked
+#' them skipped 51 regression tests without saying so (dev #223). Now it is
+#' an error wherever NOT_CRAN is "true" (devtools, the local gate, CI); on
+#' CRAN, where the files cannot exist, it still skips.
+#'
+#' @param path Character. The path that was not found
+missing_fixture <- function(path) {
+  msg <- paste0("Fixture not found: ", path,
+                ". Run python scripts/prepare_r_test_fixtures.py first.")
+  if (identical(Sys.getenv("NOT_CRAN"), "true")) {
+    stop(msg, call. = FALSE)
+  }
+  testthat::skip(msg)
 }
 
 #' Skip test if fixture directory is missing
@@ -90,6 +113,30 @@ read_fixture <- function(filename) {
 #' @param fixtures_dir Character. Path to fixtures directory to check
 skip_if_no_fixtures <- function(fixtures_dir = get_fixtures_dir()) {
   if (!dir.exists(fixtures_dir)) {
-    testthat::skip(paste("Fixtures directory not found:", fixtures_dir))
+    missing_fixture(fixtures_dir)
   }
+}
+
+#' Require a file that lives in the source repository, outside the package
+#'
+#' Some checks read shared fixtures from the repository (the selection cases,
+#' the dims parity fixture). In a source checkout - devtools, the local gate -
+#' a missing one is an error. R CMD check and CRAN run from the package
+#' tarball, which cannot include them, so there the test skips, and says that
+#' the local gate runs it (dev #223).
+#'
+#' @param path Character. The repo-level file
+#' @param what Character. What the test checks, for the message
+need_repo_file <- function(path, what) {
+  if (file.exists(path)) return(invisible(TRUE))
+  repo_root <- testthat::test_path("..", "..", "..")
+  in_source_repo <- dir.exists(file.path(repo_root, "stata")) &&
+    dir.exists(file.path(repo_root, "python"))
+  if (in_source_repo) {
+    stop(sprintf("%s: %s is missing from the source tree", what, path), call. = FALSE)
+  }
+  testthat::skip(sprintf(paste0(
+    "%s needs %s from the source repository; R CMD check runs from the package ",
+    "tarball, which does not include it. The local gate (scripts/gate.py) runs ",
+    "it from the source tree."), what, basename(path)))
 }

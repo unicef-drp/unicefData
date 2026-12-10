@@ -7,7 +7,7 @@ knitr::opts_chunk$set(
 
 ## ----install------------------------------------------------------------------
 # # install.packages("devtools")
-# devtools::install_github("unicef-drp/unicefData")
+# devtools::install_github("unicef-drp/unicefData", subdir = "r")
 
 ## ----library------------------------------------------------------------------
 # library(unicefData)

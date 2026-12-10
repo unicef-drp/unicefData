@@ -3,6 +3,8 @@ import requests
 import xml.etree.ElementTree as ET
 import time
 
+from unicefdata.indicator_registry import _best_english, _collect_langs
+
 def list_dataflows(max_retries: int = 3) -> pd.DataFrame:
     """
     List all available UNICEF SDMX dataflows.
@@ -20,23 +22,25 @@ def list_dataflows(max_retries: int = 3) -> pd.DataFrame:
     
     for attempt in range(max_retries):
         try:
-            response = requests.get(url, timeout=60)
+            from unicefdata import _build_user_agent  # at call time: no import cycle
+            response = requests.get(url, timeout=60, headers={'User-Agent': _build_user_agent()})
             response.raise_for_status()
             
             # Parse XML response
             root = ET.fromstring(response.content)
             
-            # Extract dataflows
+            # Extract dataflows. Name is in SDMX's *common* namespace, once
+            # per language; it used to be looked up in the structure
+            # namespace, which never matched, so every name came back empty.
             ns = {'s': 'http://www.sdmx.org/resources/sdmxml/schemas/v2_1/structure'}
             dataflows = []
-            
+
             for df in root.findall('.//s:Dataflow', ns):
-                name_elem = df.find('.//s:Name', ns)
                 dataflows.append({
                     'id': df.get('id'),
                     'agency': df.get('agencyID'),
                     'version': df.get('version'),
-                    'name': name_elem.text if name_elem is not None else ''
+                    'name': _best_english(_collect_langs(df, 'common:Name')),
                 })
             
             return pd.DataFrame(dataflows)
@@ -116,7 +120,7 @@ def dataflow_schema(dataflow: str, metadata_dir: str = None) -> dict:
         'dimensions': dimensions,
         'attributes': attributes,
         'time_dimension': schema.get('time_dimension', 'TIME_PERIOD'),
-        'primary_measure': schema.get('primary_measure', 'OBS_VALUE'),
+        'primary_measure': schema.get('primary_measure') or 'OBS_VALUE',
     }
 
 

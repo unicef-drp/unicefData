@@ -93,6 +93,18 @@ class TestPipelineBasic:
         # Raw mode should keep original SDMX column names
         assert "REF_AREA" in df.columns or "INDICATOR" in df.columns
 
+    @responses.activate
+    def test_retrieved_at_travels_with_the_data(self, mock_pipeline_endpoints):
+        """attrs['retrieved_at'] is the UTC time the data came back, tidy or raw"""
+        import re
+
+        for kwargs in ({}, {"raw": True}, {"latest": True}):
+            responses.reset()
+            mock_pipeline_endpoints()
+            df = unicefData(indicator="CME_MRY0T4", countries=["ALB"], **kwargs)
+            stamp = df.attrs.get("retrieved_at", "")
+            assert re.fullmatch(r"\d{4}-\d\d-\d\dT\d\d:\d\d:\d\dZ", stamp), (kwargs, stamp)
+
 
 class TestPipelineFiltering:
     """Tests for disaggregation filtering through the pipeline"""

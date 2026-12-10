@@ -2,7 +2,7 @@ id: NUTRITION
 name: 'Nutrition'
 version: '1.0'
 agency: UNICEF
-synced_at: '2026-02-15T15:06:47Z'
+synced_at: '2026-12-10T18:58:30.908491+00:00'
 dimensions:
 - id: REF_AREA
   position: 1
@@ -35,7 +35,7 @@ attributes:
 - id: SOWC_FLAG_A
   codelist: CL_OBS_SOWC_NOTES
 - id: REPORTING_LVL
-  codelist: REPORTING_LVL
+  codelist: CL_REPORTING_LVL
 - id: INDICATOR_METADATA
 - id: UNIT_MULTIPLIER
   codelist: CL_UNIT_MULT

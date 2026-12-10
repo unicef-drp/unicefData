@@ -1,0 +1,2321 @@
+_metadata:
+  platform: python
+  version: 2.0.0
+  synced_at: '2026-10-20T17:48:28.271285+00:00'
+  source: https://github.com/unicef-drp/Country-and-Region-Metadata-API-DB/blob/staging/country_region.csv
+  source_kind: db_repo
+  upstream: https://github.com/unicef-drp/Country-and-Region-Metadata-API
+  upstream_generated_at: '2026-10-17T00:19:55Z'
+  upstream_commit: 9e6891bf163c081afcd2eaf58d596b3b41c31ae5
+  upstream_rows: 4574
+  agency: UNICEF
+  content_type: country_aggregates
+  total_aggregates: 155
+  total_countries: 249
+  total_memberships: 3852
+  agencies: AU FAO OECD SDGRC UNFPA UNICEF UNICEF_NT UNSD WHO WORLD_BANK WORLD_MALARIA_REPORT
+  aggregate_types: AU_AFRICA FAO_LIFDC OECD_FRAGILEANY UNFPA_REP_REG_GLOBAL UNICEF_PROG_REG_GLOBAL UNICEF_REP_REG_GLOBAL UNICEF_SP_HIGHBURDEN UNICEF_SP_HUMANITARIAN UNSDG_REGION_GLOBAL VAS_PRIORITY WB_INCOME WB_REG_GLOBAL WHO_REG_GLOBAL WMR_MALARIA WORLD_UNICEF sdgrc_regional_commission
+  roots_dropped: UNICEF_PROGRAMME_REGIONS UNICEF_REPORTING_REGIONS
+  rows_skipped_not_latest: 0
+  rows_skipped_blank_iso3: 80
+  rows_skipped_blank_code: 4
+  note: members/memberships are space-separated and sorted; label is the CL_WORLD_REGIONS name for UNICEF codes, else the native name without its trailing parenthetical; parent is inferred as the smallest strict superset within the same agency and type
+aggregates:
+  AU_CENTRAL_AFRICA:
+    agency: AU
+    type: AU_AFRICA
+    type_name: African Union Regions
+    name: Central Africa
+    label: Central Africa
+    native_code: Central Africa
+    parent: ''
+    n_members: 9
+    members: BDI CAF CMR COD COG GAB GNQ STP TCD
+  AU_EASTERN_AFRICA:
+    agency: AU
+    type: AU_AFRICA
+    type_name: African Union Regions
+    name: Eastern Africa
+    label: Eastern Africa
+    native_code: Eastern Africa
+    parent: ''
+    n_members: 14
+    members: COM DJI ERI ETH KEN MDG MUS RWA SDN SOM SSD SYC TZA UGA
+  AU_NORTHERN_AFRICA:
+    agency: AU
+    type: AU_AFRICA
+    type_name: African Union Regions
+    name: Northern Africa
+    label: Northern Africa
+    native_code: Northern Africa
+    parent: ''
+    n_members: 6
+    members: DZA EGY LBY MAR MRT TUN
+  AU_SOUTHERN_AFRICA:
+    agency: AU
+    type: AU_AFRICA
+    type_name: African Union Regions
+    name: Southern Africa
+    label: Southern Africa
+    native_code: Southern Africa
+    parent: ''
+    n_members: 10
+    members: AGO BWA LSO MOZ MWI NAM SWZ ZAF ZMB ZWE
+  AU_WESTERN_AFRICA:
+    agency: AU
+    type: AU_AFRICA
+    type_name: African Union Regions
+    name: Western Africa
+    label: Western Africa
+    native_code: Western Africa
+    parent: ''
+    n_members: 15
+    members: BEN BFA CIV CPV GHA GIN GMB GNB LBR MLI NER NGA SEN SLE TGO
+  FAO_LIFDC:
+    agency: FAO
+    type: FAO_LIFDC
+    type_name: Low Income Food Deficit Countries (LIFDCs)
+    name: Low Income Food Deficit Countries (LIFDCs)
+    label: Low Income Food Deficit Countries
+    native_code: '5815'
+    parent: ''
+    n_members: 39
+    members: AFG BDI BEN BFA CAF CMR COD COG COM ERI ETH GIN GMB GNB HTI KEN KGZ LBR LSO MDG MLI MOZ MRT MWI NER NPL PRK RWA SDN SEN SLE SOM SSD SYR TCD TGO TJK UGA YEM
+  OECD_FRAGILEANY:
+    agency: OECD
+    type: OECD_FRAGILEANY
+    type_name: OECD Fragile Contexts
+    name: OECD Fragile Contexts
+    label: OECD Fragile Contexts
+    native_code: FSCAC
+    parent: ''
+    n_members: 61
+    members: AFG AGO BDI BFA BGD CAF CIV CMR COD COG COM DJI ERI ETH GAB GIN GMB GNB GNQ GTM HTI IRN IRQ KEN KHM LAO LBN LBR LBY MDG MLI MMR MOZ MRT MWI NER NGA NIC PAK PNG PRK PSE RWA SDN SLB SLE SOM SSD SWZ SYR TCD TGO TJK TKM TLS TZA UGA VEN YEM ZMB ZWE
+  SDGRC_AUC:
+    agency: SDGRC
+    type: sdgrc_regional_commission
+    type_name: Regional Commission
+    name: AUC
+    label: AUC
+    native_code: AUC
+    parent: ''
+    n_members: 55
+    members: AGO BDI BEN BFA BWA CAF CIV CMR COD COG COM CPV DJI DZA EGY ERI ESH ETH GAB GHA GIN GMB GNB GNQ KEN LBR LBY LSO MAR MDG MLI MOZ MRT MUS MWI NAM NER NGA RWA SDN SEN SLE SOM SSD STP SWZ SYC TCD TGO TUN TZA UGA ZAF ZMB ZWE
+  SDGRC_ECA_ALL:
+    agency: SDGRC
+    type: sdgrc_regional_commission
+    type_name: Regional Commission
+    name: 'ECA: All countries'
+    label: 'ECA: All countries'
+    native_code: ECA_ALL
+    parent: SDGRC_AUC
+    n_members: 54
+    members: AGO BDI BEN BFA BWA CAF CIV CMR COD COG COM CPV DJI DZA EGY ERI ETH GAB GHA GIN GMB GNB GNQ KEN LBR LBY LSO MAR MDG MLI MOZ MRT MUS MWI NAM NER NGA RWA SDN SEN SLE SOM SSD STP SWZ SYC TCD TGO TUN TZA UGA ZAF ZMB ZWE
+  SDGRC_ECA_AMU:
+    agency: SDGRC
+    type: sdgrc_regional_commission
+    type_name: Regional Commission
+    name: 'ECA: AMU'
+    label: 'ECA: AMU'
+    native_code: ECA_AMU
+    parent: SDGRC_ECA_NA
+    n_members: 5
+    members: DZA LBY MAR MRT TUN
+  SDGRC_ECA_CA:
+    agency: SDGRC
+    type: sdgrc_regional_commission
+    type_name: Regional Commission
+    name: ECA_CA
+    label: ECA_CA
+    native_code: ECA_CA
+    parent: SDGRC_ECA_ECCAS
+    n_members: 7
+    members: CAF CMR COG GAB GNQ STP TCD
+  SDGRC_ECA_CEN_SAD:
+    agency: SDGRC
+    type: sdgrc_regional_commission
+    type_name: Regional Commission
+    name: 'ECA: CEN-SAD'
+    label: 'ECA: CEN-SAD'
+    native_code: ECA_CEN_SAD
+    parent: SDGRC_ECA_ALL
+    n_members: 24
+    members: BEN BFA CAF CIV COM DJI EGY ERI GHA GMB GNB LBY MAR MLI MRT NER NGA SDN SEN SLE SOM TCD TGO TUN
+  SDGRC_ECA_COMESA:
+    agency: SDGRC
+    type: sdgrc_regional_commission
+    type_name: Regional Commission
+    name: 'ECA: COMESA'
+    label: 'ECA: COMESA'
+    native_code: ECA_COMESA
+    parent: SDGRC_ECA_ALL
+    n_members: 21
+    members: BDI COD COM DJI EGY ERI ETH KEN LBY MDG MUS MWI RWA SDN SOM SWZ SYC TUN UGA ZMB ZWE
+  SDGRC_ECA_EA:
+    agency: SDGRC
+    type: sdgrc_regional_commission
+    type_name: Regional Commission
+    name: ECA_EA
+    label: ECA_EA
+    native_code: ECA_EA
+    parent: SDGRC_ECA_SSA
+    n_members: 14
+    members: BDI COD COM DJI ERI ETH KEN MDG RWA SOM SSD SYC TZA UGA
+  SDGRC_ECA_EAC:
+    agency: SDGRC
+    type: sdgrc_regional_commission
+    type_name: Regional Commission
+    name: 'ECA: EAC'
+    label: 'ECA: EAC'
+    native_code: ECA_EAC
+    parent: SDGRC_ECA_EA
+    n_members: 7
+    members: BDI COD KEN RWA SSD TZA UGA
+  SDGRC_ECA_ECCAS:
+    agency: SDGRC
+    type: sdgrc_regional_commission
+    type_name: Regional Commission
+    name: 'ECA: ECCAS'
+    label: 'ECA: ECCAS'
+    native_code: ECA_ECCAS
+    parent: SDGRC_ECA_SSA
+    n_members: 11
+    members: AGO BDI CAF CMR COD COG GAB GNQ RWA STP TCD
+  SDGRC_ECA_ECOWAS:
+    agency: SDGRC
+    type: sdgrc_regional_commission
+    type_name: Regional Commission
+    name: 'ECA: ECOWAS'
+    label: 'ECA: ECOWAS'
+    native_code: ECA_ECOWAS
+    parent: SDGRC_ECA_WA
+    n_members: 12
+    members: BEN CIV CPV GHA GIN GMB GNB LBR NGA SEN SLE TGO
+  SDGRC_ECA_IE:
+    agency: SDGRC
+    type: sdgrc_regional_commission
+    type_name: Regional Commission
+    name: 'ECA: Island economies'
+    label: 'ECA: Island economies'
+    native_code: ECA_IE
+    parent: SDGRC_ECA_NOP
+    n_members: 6
+    members: COM CPV MDG MUS STP SYC
+  SDGRC_ECA_IGAD:
+    agency: SDGRC
+    type: sdgrc_regional_commission
+    type_name: Regional Commission
+    name: 'ECA: IGAD'
+    label: 'ECA: IGAD'
+    native_code: ECA_IGAD
+    parent: SDGRC_ECA_SSA
+    n_members: 8
+    members: DJI ERI ETH KEN SDN SOM SSD UGA
+  SDGRC_ECA_LDC:
+    agency: SDGRC
+    type: sdgrc_regional_commission
+    type_name: Regional Commission
+    name: 'ECA: Least developed countries'
+    label: 'ECA: Least developed countries'
+    native_code: ECA_LDC
+    parent: SDGRC_ECA_ALL
+    n_members: 32
+    members: AGO BDI BEN BFA CAF COD COM DJI ERI ETH GIN GMB GNB LBR LSO MDG MLI MOZ MRT MWI NER RWA SDN SEN SLE SOM SSD TCD TGO TZA UGA ZMB
+  SDGRC_ECA_LLC:
+    agency: SDGRC
+    type: sdgrc_regional_commission
+    type_name: Regional Commission
+    name: 'ECA: Land-locked countries'
+    label: 'ECA: Land-locked countries'
+    native_code: ECA_LLC
+    parent: SDGRC_ECA_SSA
+    n_members: 16
+    members: BDI BFA BWA CAF ETH LSO MLI MWI NER RWA SSD SWZ TCD UGA ZMB ZWE
+  SDGRC_ECA_LL_LDC:
+    agency: SDGRC
+    type: sdgrc_regional_commission
+    type_name: Regional Commission
+    name: 'ECA: Land-locked LDCs'
+    label: 'ECA: Land-locked LDCs'
+    native_code: ECA_LL_LDC
+    parent: SDGRC_ECA_LLC
+    n_members: 13
+    members: BDI BFA CAF ETH LSO MLI MWI NER RWA SSD TCD UGA ZMB
+  SDGRC_ECA_MRC:
+    agency: SDGRC
+    type: sdgrc_regional_commission
+    type_name: Regional Commission
+    name: 'ECA: Mineral-rich countries'
+    label: 'ECA: Mineral-rich countries'
+    native_code: ECA_MRC
+    parent: SDGRC_ECA_ALL
+    n_members: 26
+    members: BEN BFA BWA CAF COD DJI DZA GHA GIN GNQ LBR LSO MDG MLI MOZ MRT NAM NER RWA SDN SLE TGO TZA ZAF ZMB ZWE
+  SDGRC_ECA_NA:
+    agency: SDGRC
+    type: sdgrc_regional_commission
+    type_name: Regional Commission
+    name: ECA_NA
+    label: ECA_NA
+    native_code: ECA_NA
+    parent: SDGRC_ESCWA_ARAB
+    n_members: 7
+    members: DZA EGY LBY MAR MRT SDN TUN
+  SDGRC_ECA_NOP:
+    agency: SDGRC
+    type: sdgrc_regional_commission
+    type_name: Regional Commission
+    name: 'ECA: Non-Oil Producing'
+    label: 'ECA: Non-Oil Producing'
+    native_code: ECA_NOP
+    parent: SDGRC_ECA_ALL
+    n_members: 37
+    members: BDI BEN BFA BWA CAF COM CPV DJI ERI ETH GIN GMB GNB KEN LBR LSO MAR MDG MLI MOZ MRT MUS MWI NAM RWA SEN SLE SOM STP SWZ SYC TGO TZA UGA ZAF ZMB ZWE
+  SDGRC_ECA_NO_LDC:
+    agency: SDGRC
+    type: sdgrc_regional_commission
+    type_name: Regional Commission
+    name: 'ECA: Non-Oil LDCs'
+    label: 'ECA: Non-Oil LDCs'
+    native_code: ECA_NO_LDC
+    parent: SDGRC_ECA_LDC
+    n_members: 26
+    members: BDI BEN BFA CAF COM DJI ERI ETH GIN GMB GNB LBR LSO MDG MLI MOZ MRT MWI RWA SEN SLE SOM TGO TZA UGA ZMB
+  SDGRC_ECA_OP:
+    agency: SDGRC
+    type: sdgrc_regional_commission
+    type_name: Regional Commission
+    name: 'ECA: Oil producing economies'
+    label: 'ECA: Oil producing economies'
+    native_code: ECA_OP
+    parent: SDGRC_ECA_ALL
+    n_members: 17
+    members: AGO CIV CMR COD COG DZA EGY GAB GHA GNQ LBY NER NGA SDN SSD TCD TUN
+  SDGRC_ECA_O_LDC:
+    agency: SDGRC
+    type: sdgrc_regional_commission
+    type_name: Regional Commission
+    name: 'ECA: Oil LDCs'
+    label: 'ECA: Oil LDCs'
+    native_code: ECA_O_LDC
+    parent: SDGRC_ECA_OP
+    n_members: 6
+    members: AGO COD NER SDN SSD TCD
+  SDGRC_ECA_SA:
+    agency: SDGRC
+    type: sdgrc_regional_commission
+    type_name: Regional Commission
+    name: ECA_SA
+    label: ECA_SA
+    native_code: ECA_SA
+    parent: SDGRC_ECA_SADC
+    n_members: 11
+    members: AGO BWA LSO MOZ MUS MWI NAM SWZ ZAF ZMB ZWE
+  SDGRC_ECA_SACU:
+    agency: SDGRC
+    type: sdgrc_regional_commission
+    type_name: Regional Commission
+    name: 'ECA: Southern Africa Customs Union (SACU)'
+    label: 'ECA: Southern Africa Customs Union'
+    native_code: ECA_SACU
+    parent: SDGRC_ECA_SA
+    n_members: 5
+    members: BWA LSO NAM SWZ ZAF
+  SDGRC_ECA_SADC:
+    agency: SDGRC
+    type: sdgrc_regional_commission
+    type_name: Regional Commission
+    name: 'ECA: SADC'
+    label: 'ECA: SADC'
+    native_code: ECA_SADC
+    parent: SDGRC_ECA_SSA
+    n_members: 16
+    members: AGO BWA COD COM LSO MDG MOZ MUS MWI NAM SWZ SYC TZA ZAF ZMB ZWE
+  SDGRC_ECA_SAHEL:
+    agency: SDGRC
+    type: sdgrc_regional_commission
+    type_name: Regional Commission
+    name: 'ECA: Sahel'
+    label: 'ECA: Sahel'
+    native_code: ECA_SAHEL
+    parent: SDGRC_ECA_ALL
+    n_members: 10
+    members: BFA CMR GIN GMB MLI MRT NER NGA SEN TCD
+  SDGRC_ECA_SIS:
+    agency: SDGRC
+    type: sdgrc_regional_commission
+    type_name: Regional Commission
+    name: 'ECA: Small Island states'
+    label: 'ECA: Small Island states'
+    native_code: ECA_SIS
+    parent: SDGRC_ECA_IE
+    n_members: 5
+    members: COM CPV MUS STP SYC
+  SDGRC_ECA_SSA:
+    agency: SDGRC
+    type: sdgrc_regional_commission
+    type_name: Regional Commission
+    name: 'ECA: Sub-Saharan Africa'
+    label: 'ECA: Sub-Saharan Africa'
+    native_code: ECA_SSA
+    parent: SDGRC_ECA_ALL
+    n_members: 48
+    members: AGO BDI BEN BFA BWA CAF CIV CMR COD COG COM CPV DJI ERI ETH GAB GHA GIN GMB GNB GNQ KEN LBR LSO MDG MLI MOZ MUS MWI NAM NER NGA RWA SDN SEN SLE SOM SSD STP SWZ SYC TCD TGO TZA UGA ZAF ZMB ZWE
+  SDGRC_ECA_WA:
+    agency: SDGRC
+    type: sdgrc_regional_commission
+    type_name: Regional Commission
+    name: ECA_WA
+    label: ECA_WA
+    native_code: ECA_WA
+    parent: SDGRC_ECA_SSA
+    n_members: 15
+    members: BEN BFA CIV CPV GHA GIN GMB GNB LBR MLI NER NGA SEN SLE TGO
+  SDGRC_ECE_ALL:
+    agency: SDGRC
+    type: sdgrc_regional_commission
+    type_name: Regional Commission
+    name: 'ECE: All countries'
+    label: 'ECE: All countries'
+    native_code: ECE_ALL
+    parent: ''
+    n_members: 56
+    members: ALB AND ARM AUT AZE BEL BGR BIH BLR CAN CHE CYP CZE DEU DNK ESP EST FIN FRA GBR GEO GRC HRV HUN IRL ISL ISR ITA KAZ KGZ LIE LTU LUX LVA MCO MDA MKD MLT MNE NLD NOR POL PRT ROU RUS SMR SRB SVK SVN SWE TJK TKM TUR UKR USA UZB
+  SDGRC_ECE_CIS11:
+    agency: SDGRC
+    type: sdgrc_regional_commission
+    type_name: Regional Commission
+    name: 'ECE: CIS (CWG)'
+    label: 'ECE: CIS'
+    native_code: ECE_CIS11
+    parent: SDGRC_ECE_EECCA
+    n_members: 11
+    members: ARM AZE BLR KAZ KGZ MDA RUS TJK TKM UKR UZB
+  SDGRC_ECE_EAEU:
+    agency: SDGRC
+    type: sdgrc_regional_commission
+    type_name: Regional Commission
+    name: 'ECE: Eurasian Economic Union (EAEU)'
+    label: 'ECE: Eurasian Economic Union'
+    native_code: ECE_EAEU
+    parent: SDGRC_ECE_CIS11
+    n_members: 5
+    members: ARM BLR KAZ KGZ RUS
+  SDGRC_ECE_EECCA:
+    agency: SDGRC
+    type: sdgrc_regional_commission
+    type_name: Regional Commission
+    name: 'ECE: Eastern Europe, Caucasus and Central Asia (CIS)'
+    label: 'ECE: Eastern Europe, Caucasus and Central Asia'
+    native_code: ECE_EECCA
+    parent: SDGRC_ECE_ALL
+    n_members: 12
+    members: ARM AZE BLR GEO KAZ KGZ MDA RUS TJK TKM UKR UZB
+  SDGRC_ECE_EU27:
+    agency: SDGRC
+    type: sdgrc_regional_commission
+    type_name: Regional Commission
+    name: 'ECE: European Union (E25)'
+    label: 'ECE: European Union'
+    native_code: ECE_EU27
+    parent: SDGRC_ECE_ALL
+    n_members: 27
+    members: AUT BEL BGR CYP CZE DEU DNK ESP EST FIN FRA GRC HRV HUN IRL ITA LTU LUX LVA MLT NLD POL PRT ROU SVK SVN SWE
+  SDGRC_ECE_EU_EUROAREA:
+    agency: SDGRC
+    type: sdgrc_regional_commission
+    type_name: Regional Commission
+    name: 'ECE: Euro area (EMU)'
+    label: 'ECE: Euro area'
+    native_code: ECE_EU_EuroArea
+    parent: SDGRC_ECE_EU27
+    n_members: 19
+    members: AUT BEL CYP DEU ESP EST FIN FRA GRC IRL ITA LTU LUX LVA MLT NLD PRT SVK SVN
+  SDGRC_ECE_WESTBALKANS:
+    agency: SDGRC
+    type: sdgrc_regional_commission
+    type_name: Regional Commission
+    name: 'ECE: West Balkans (ST7)'
+    label: 'ECE: West Balkans'
+    native_code: ECE_WestBalkans
+    parent: SDGRC_ECE_ALL
+    n_members: 6
+    members: ALB BIH HRV MKD MNE SRB
+  SDGRC_ECLAC_ALL:
+    agency: SDGRC
+    type: sdgrc_regional_commission
+    type_name: Regional Commission
+    name: 'ECLAC: All countries'
+    label: 'ECLAC: All countries'
+    native_code: ECLAC_ALL
+    parent: ''
+    n_members: 50
+    members: ABW AIA ARG ATG BES BHS BLM BLZ BOL BRA BRB CHL COL CRI CUB CUW CYM DMA DOM ECU GLP GRD GTM GUF GUY HND HTI JAM KNA LCA MAF MEX MSR MTQ NIC PAN PER PRI PRY SGS SLV SUR SXM TCA TTO URY VCT VEN VGB VIR
+  SDGRC_ECLAC_CARIBBEAN:
+    agency: SDGRC
+    type: sdgrc_regional_commission
+    type_name: Regional Commission
+    name: 'ECLAC: Caribbean'
+    label: 'ECLAC: Caribbean'
+    native_code: ECLAC-Caribbean
+    parent: SDGRC_ECLAC_ALL
+    n_members: 29
+    members: ABW AIA ATG BES BHS BLM BLZ BRB CUW CYM DMA GLP GRD GUF GUY JAM KNA LCA MAF MSR MTQ PRI SUR SXM TCA TTO VCT VGB VIR
+  SDGRC_ECLAC_LA:
+    agency: SDGRC
+    type: sdgrc_regional_commission
+    type_name: Regional Commission
+    name: 'ECLAC: Latin America'
+    label: 'ECLAC: Latin America'
+    native_code: ECLAC-LA
+    parent: SDGRC_ECLAC_ALL
+    n_members: 21
+    members: ARG BOL BRA CHL COL CRI CUB DOM ECU GTM HND HTI MEX NIC PAN PER PRY SGS SLV URY VEN
+  SDGRC_ESCAP_ALL:
+    agency: SDGRC
+    type: sdgrc_regional_commission
+    type_name: Regional Commission
+    name: 'ESCAP: All countries'
+    label: 'ESCAP: All countries'
+    native_code: ESCAP_ALL
+    parent: ''
+    n_members: 58
+    members: AFG ARM ASM AUS AZE BGD BRN BTN CHN COK FJI FSM GEO GUM HKG IDN IND IRN JPN KAZ KGZ KHM KIR KOR LAO LKA MAC MDV MHL MMR MNG MNP MYS NCL NIU NPL NRU NZL PAK PHL PLW PNG PRK PYF RUS SGP SLB THA TJK TKM TLS TON TUR TUV UZB VNM VUT WSM
+  SDGRC_ESCAP_ASEAN:
+    agency: SDGRC
+    type: sdgrc_regional_commission
+    type_name: Regional Commission
+    name: 'ESCAP: ASEAN (ASEAN)'
+    label: 'ESCAP: ASEAN'
+    native_code: ESCAP_ASEAN
+    parent: SDGRC_ESCAP_ALL
+    n_members: 11
+    members: BRN IDN KHM LAO MMR MYS PHL SGP THA TLS VNM
+  SDGRC_ESCAP_CSN:
+    agency: SDGRC
+    type: sdgrc_regional_commission
+    type_name: Regional Commission
+    name: 'ESCAP: Countries with Special Needs'
+    label: 'ESCAP: Countries with Special Needs'
+    native_code: ESCAP_CSN
+    parent: SDGRC_ESCAP_ALL
+    n_members: 37
+    members: AFG ARM ASM AZE BGD BTN COK FJI FSM GUM KAZ KGZ KHM KIR LAO MDV MHL MMR MNG MNP NCL NIU NPL NRU PLW PNG PYF SGP SLB TJK TKM TLS TON TUV UZB VUT WSM
+  SDGRC_ESCAP_ENEA:
+    agency: SDGRC
+    type: sdgrc_regional_commission
+    type_name: Regional Commission
+    name: 'ESCAP: East and North-East Asia (ENEA)'
+    label: 'ESCAP: East and North-East Asia'
+    native_code: ESCAP_ENEA
+    parent: SDGRC_ESCAP_ALL
+    n_members: 7
+    members: CHN HKG JPN KOR MAC MNG PRK
+  SDGRC_ESCAP_LDC:
+    agency: SDGRC
+    type: sdgrc_regional_commission
+    type_name: Regional Commission
+    name: 'ESCAP: LDC (LDC_E)'
+    label: 'ESCAP: LDC'
+    native_code: ESCAP_LDC
+    parent: SDGRC_ESCAP_CSN
+    n_members: 10
+    members: AFG BGD KHM KIR LAO MMR NPL SLB TLS TUV
+  SDGRC_ESCAP_LLDC:
+    agency: SDGRC
+    type: sdgrc_regional_commission
+    type_name: Regional Commission
+    name: 'ESCAP: LLDC (LLDC_E)'
+    label: 'ESCAP: LLDC'
+    native_code: ESCAP_LLDC
+    parent: SDGRC_ESCAP_CSN
+    n_members: 12
+    members: AFG ARM AZE BTN KAZ KGZ LAO MNG NPL TJK TKM UZB
+  SDGRC_ESCAP_NCA:
+    agency: SDGRC
+    type: sdgrc_regional_commission
+    type_name: Regional Commission
+    name: 'ESCAP: North and Central Asia (NCA)'
+    label: 'ESCAP: North and Central Asia'
+    native_code: ESCAP_NCA
+    parent: SDGRC_ECE_EECCA
+    n_members: 9
+    members: ARM AZE GEO KAZ KGZ RUS TJK TKM UZB
+  SDGRC_ESCAP_OTHER_AREA:
+    agency: SDGRC
+    type: sdgrc_regional_commission
+    type_name: Regional Commission
+    name: 'ESCAP: Other Area (OTH_REGION)'
+    label: 'ESCAP: Other Area'
+    native_code: ESCAP_OTHER_AREA
+    parent: ''
+    n_members: 26
+    members: ARE ATA ATF BHR BVT CCK CXR HMD IOT IRQ ISR JOR KWT LBN NFK OMN PCN PSE QAT SAU SGS SYR TKL UMI WLF YEM
+  SDGRC_ESCAP_PACIFIC:
+    agency: SDGRC
+    type: sdgrc_regional_commission
+    type_name: Regional Commission
+    name: 'ESCAP: PACIFIC (PAC)'
+    label: 'ESCAP: PACIFIC'
+    native_code: ESCAP_PACIFIC
+    parent: SDGRC_ESCAP_ALL
+    n_members: 21
+    members: ASM AUS COK FJI FSM GUM KIR MHL MNP NCL NIU NRU NZL PLW PNG PYF SLB TON TUV VUT WSM
+  SDGRC_ESCAP_PIDE:
+    agency: SDGRC
+    type: sdgrc_regional_commission
+    type_name: Regional Commission
+    name: 'ESCAP: Pacific island developing economies (PIDE)'
+    label: 'ESCAP: Pacific island developing economies'
+    native_code: ESCAP_PIDE
+    parent: SDGRC_ESCAP_PACIFIC
+    n_members: 19
+    members: ASM COK FJI FSM GUM KIR MHL MNP NCL NIU NRU PLW PNG PYF SLB TON TUV VUT WSM
+  SDGRC_ESCAP_SAARC:
+    agency: SDGRC
+    type: sdgrc_regional_commission
+    type_name: Regional Commission
+    name: 'ESCAP: SAARC (SAARC)'
+    label: 'ESCAP: SAARC'
+    native_code: ESCAP_SAARC
+    parent: SDGRC_ESCAP_SSWA
+    n_members: 8
+    members: AFG BGD BTN IND LKA MDV NPL PAK
+  SDGRC_ESCAP_SEA:
+    agency: SDGRC
+    type: sdgrc_regional_commission
+    type_name: Regional Commission
+    name: 'ESCAP: South-East Asia (SEA)'
+    label: 'ESCAP: South-East Asia'
+    native_code: ESCAP_SEA
+    parent: SDGRC_ESCAP_ALL
+    n_members: 11
+    members: BRN IDN KHM LAO MMR MYS PHL SGP THA TLS VNM
+  SDGRC_ESCAP_SIDS:
+    agency: SDGRC
+    type: sdgrc_regional_commission
+    type_name: Regional Commission
+    name: 'ESCAP: Small Islands Developing States'
+    label: 'ESCAP: Small Islands Developing States'
+    native_code: ESCAP_SIDS
+    parent: SDGRC_ESCAP_CSN
+    n_members: 22
+    members: ASM COK FJI FSM GUM KIR MDV MHL MNP NCL NIU NRU PLW PNG PYF SGP SLB TLS TON TUV VUT WSM
+  SDGRC_ESCAP_SSWA:
+    agency: SDGRC
+    type: sdgrc_regional_commission
+    type_name: Regional Commission
+    name: 'ESCAP: South and South-West Asia (SSWA)'
+    label: 'ESCAP: South and South-West Asia'
+    native_code: ESCAP_SSWA
+    parent: SDGRC_ESCAP_ALL
+    n_members: 10
+    members: AFG BGD BTN IND IRN LKA MDV NPL PAK TUR
+  SDGRC_ESCAP_WB_HIGH:
+    agency: SDGRC
+    type: sdgrc_regional_commission
+    type_name: Regional Commission
+    name: 'ESCAP: WB High Income Economies'
+    label: 'ESCAP: WB High Income Economies'
+    native_code: ESCAP_WB_HIGH
+    parent: SDGRC_ESCAP_ALL
+    n_members: 16
+    members: ASM AUS BRN GUM HKG JPN KOR MAC MNP NCL NRU NZL PLW PYF RUS SGP
+  SDGRC_ESCAP_WB_LOW:
+    agency: SDGRC
+    type: sdgrc_regional_commission
+    type_name: Regional Commission
+    name: 'ESCAP: WB Low Income Economies'
+    label: 'ESCAP: WB Low Income Economies'
+    native_code: ESCAP_WB_LOW
+    parent: SDGRC_ESCAP_ALL
+    n_members: 2
+    members: AFG PRK
+  SDGRC_ESCAP_WB_LOWER_MID:
+    agency: SDGRC
+    type: sdgrc_regional_commission
+    type_name: Regional Commission
+    name: 'ESCAP: WB Lower Middle Income Economies'
+    label: 'ESCAP: WB Lower Middle Income Economies'
+    native_code: ESCAP_WB_LOWER_MID
+    parent: SDGRC_ESCAP_ALL
+    n_members: 20
+    members: BGD BTN FSM IND KGZ KHM KIR LAO LKA MMR NPL PAK PHL PNG SLB TJK TLS UZB VNM VUT
+  SDGRC_ESCAP_WB_UPPER_MID:
+    agency: SDGRC
+    type: sdgrc_regional_commission
+    type_name: Regional Commission
+    name: 'ESCAP: WB Upper Middle Income Economies'
+    label: 'ESCAP: WB Upper Middle Income Economies'
+    native_code: ESCAP_WB_UPPER_MID
+    parent: SDGRC_ESCAP_ALL
+    n_members: 18
+    members: ARM AZE CHN FJI GEO IDN IRN KAZ MDV MHL MNG MYS THA TKM TON TUR TUV WSM
+  SDGRC_ESCWA_ARAB:
+    agency: SDGRC
+    type: sdgrc_regional_commission
+    type_name: Regional Commission
+    name: 'ESCWA: Arab countries'
+    label: 'ESCWA: Arab countries'
+    native_code: Arab
+    parent: ''
+    n_members: 22
+    members: ARE BHR COM DJI DZA EGY IRQ JOR KWT LBN LBY MAR MRT OMN PSE QAT SAU SDN SOM SYR TUN YEM
+  SDGRC_ESCWA_ARAB_HIGH:
+    agency: SDGRC
+    type: sdgrc_regional_commission
+    type_name: Regional Commission
+    name: 'ESCWA: Arab High-Income Countries (HICs)'
+    label: 'ESCWA: Arab High-Income Countries'
+    native_code: ESCWA_ARAB_HIGH
+    parent: SDGRC_ESCWA_ARAB
+    n_members: 6
+    members: ARE BHR KWT OMN QAT SAU
+  SDGRC_ESCWA_ARAB_LOW:
+    agency: SDGRC
+    type: sdgrc_regional_commission
+    type_name: Regional Commission
+    name: 'ESCWA: Arab Low-Income Countries (LICs)'
+    label: 'ESCWA: Arab Low-Income Countries'
+    native_code: ESCWA_ARAB_LOW
+    parent: SDGRC_ESCWA_CONFLICT
+    n_members: 4
+    members: SDN SOM SYR YEM
+  SDGRC_ESCWA_ARAB_MID:
+    agency: SDGRC
+    type: sdgrc_regional_commission
+    type_name: Regional Commission
+    name: 'ESCWA: Arab Middle-Income Countries (MICs)'
+    label: 'ESCWA: Arab Middle-Income Countries'
+    native_code: ESCWA_ARAB_MID
+    parent: SDGRC_ESCWA_ARAB
+    n_members: 12
+    members: COM DJI DZA EGY IRQ JOR LBN LBY MAR MRT PSE TUN
+  SDGRC_ESCWA_CONFLICT:
+    agency: SDGRC
+    type: sdgrc_regional_commission
+    type_name: Regional Commission
+    name: 'ESCWA: Arab countries in-conflict'
+    label: 'ESCWA: Arab countries in-conflict'
+    native_code: ESCWA_CONFLICT
+    parent: SDGRC_ESCWA_ARAB
+    n_members: 7
+    members: IRQ LBY PSE SDN SOM SYR YEM
+  SDGRC_ESCWA_GCC:
+    agency: SDGRC
+    type: sdgrc_regional_commission
+    type_name: Regional Commission
+    name: 'ESCWA: Gulf Cooperation Council (GCC)'
+    label: 'ESCWA: Gulf Cooperation Council'
+    native_code: ESCWA_GCC
+    parent: SDGRC_ESCWA_ARAB
+    n_members: 6
+    members: ARE BHR KWT OMN QAT SAU
+  SDGRC_ESCWA_LDC:
+    agency: SDGRC
+    type: sdgrc_regional_commission
+    type_name: Regional Commission
+    name: 'ESCWA: Arab LDCs subregion'
+    label: 'ESCWA: Arab LDCs subregion'
+    native_code: ESCWA_LDC
+    parent: SDGRC_ESCWA_ARAB
+    n_members: 6
+    members: COM DJI MRT SDN SOM YEM
+  SDGRC_ESCWA_MAGHREB:
+    agency: SDGRC
+    type: sdgrc_regional_commission
+    type_name: Regional Commission
+    name: 'ESCWA: Maghreb subregion'
+    label: 'ESCWA: Maghreb subregion'
+    native_code: ESCWA_MAGHREB
+    parent: SDGRC_ECA_AMU
+    n_members: 4
+    members: DZA LBY MAR TUN
+  SDGRC_ESCWA_MASHREQ:
+    agency: SDGRC
+    type: sdgrc_regional_commission
+    type_name: Regional Commission
+    name: 'ESCWA: Mashreq subregion'
+    label: 'ESCWA: Mashreq subregion'
+    native_code: ESCWA_MASHREQ
+    parent: SDGRC_ESCWA_ARAB
+    n_members: 6
+    members: EGY IRQ JOR LBN PSE SYR
+  SDGRC_ESCWA_NOCONFLICT_MID:
+    agency: SDGRC
+    type: sdgrc_regional_commission
+    type_name: Regional Commission
+    name: 'ESCWA: Arab non-conflict and non-LDC middle income countries'
+    label: 'ESCWA: Arab non-conflict and non-LDC middle income countries'
+    native_code: ESCWA_NOCONFLICT_MID
+    parent: SDGRC_ESCWA_ARAB_MID
+    n_members: 6
+    members: DZA EGY JOR LBN MAR TUN
+  UNFPA_ARAB:
+    agency: UNFPA
+    type: UNFPA_REP_REG_GLOBAL
+    type_name: UNFPA Regions
+    name: Arab States
+    label: Arab States
+    native_code: UNFPA_ARAB
+    parent: ''
+    n_members: 15
+    members: DJI DZA EGY IRQ JOR LBN LBY MAR OMN PSE SDN SOM SYR TUN YEM
+  UNFPA_EAP:
+    agency: UNFPA
+    type: UNFPA_REP_REG_GLOBAL
+    type_name: UNFPA Regions
+    name: Asia and Pacific
+    label: Asia and Pacific
+    native_code: UNFPA_EAP
+    parent: ''
+    n_members: 36
+    members: AFG BGD BTN CHN COK FJI FSM IDN IND IRN KHM KIR LAO LKA MDV MHL MMR MNG MYS NIU NPL NRU PAK PHL PLW PNG PRK SLB THA TKL TLS TON TUV VNM VUT WSM
+  UNFPA_EECA:
+    agency: UNFPA
+    type: UNFPA_REP_REG_GLOBAL
+    type_name: UNFPA Regions
+    name: Eastern Europe and Central Asia
+    label: Eastern Europe and Central Asia
+    native_code: UNFPA_EECA
+    parent: ''
+    n_members: 16
+    members: ALB ARM AZE BIH BLR GEO KAZ KGZ MDA MKD SRB TJK TKM TUR UKR UZB
+  UNFPA_ESA:
+    agency: UNFPA
+    type: UNFPA_REP_REG_GLOBAL
+    type_name: UNFPA Regions
+    name: East and Southern Africa
+    label: East and Southern Africa
+    native_code: UNFPA_ESA
+    parent: ''
+    n_members: 22
+    members: AGO BDI BWA COD COM ERI ETH KEN LSO MDG MOZ MUS MWI NAM RWA SSD SWZ TZA UGA ZAF ZMB ZWE
+  UNFPA_LAC:
+    agency: UNFPA
+    type: UNFPA_REP_REG_GLOBAL
+    type_name: UNFPA Regions
+    name: Latin America and Caribbean
+    label: Latin America and Caribbean
+    native_code: UNFPA_LAC
+    parent: ''
+    n_members: 42
+    members: ABW AIA ARG ATG BHS BLZ BMU BOL BRA BRB CHL COL CRI CUB CUW CYM DMA DOM ECU GRD GTM GUY HND HTI JAM KNA LCA MEX MSR NIC PAN PER PRY SLV SUR SXM TCA TTO URY VCT VEN VGB
+  UNFPA_WCA:
+    agency: UNFPA
+    type: UNFPA_REP_REG_GLOBAL
+    type_name: UNFPA Regions
+    name: West and Central Africa
+    label: West and Central Africa
+    native_code: UNFPA_WCA
+    parent: ''
+    n_members: 23
+    members: BEN BFA CAF CIV CMR COG CPV GAB GHA GIN GMB GNB GNQ LBR MLI MRT NER NGA SEN SLE STP TCD TGO
+  UNICEF_EAP:
+    agency: UNICEF
+    type: UNICEF_REP_REG_GLOBAL
+    type_name: Reporting Region
+    name: East Asia and Pacific (UNICEF Rep.Regions)
+    label: East Asia and Pacific
+    native_code: UNICEF_EAP
+    parent: ''
+    n_members: 33
+    members: AUS BRN CHN COK FJI FSM IDN JPN KHM KIR KOR LAO MHL MMR MNG MYS NIU NRU NZL PHL PLW PNG PRK SGP SLB THA TKL TLS TON TUV VNM VUT WSM
+  UNICEF_EAPRO:
+    agency: UNICEF
+    type: UNICEF_PROG_REG_GLOBAL
+    type_name: Programme Region
+    name: East Asia and Pacific (UNICEF Prog.regions)
+    label: East Asia and Pacific
+    native_code: UNICEF_EAPRO
+    parent: ''
+    n_members: 27
+    members: CHN COK FJI FSM IDN KHM KIR LAO MHL MMR MNG MYS NIU NRU PHL PLW PNG PRK SLB THA TKL TLS TON TUV VNM VUT WSM
+  UNICEF_ECA:
+    agency: UNICEF
+    type: UNICEF_REP_REG_GLOBAL
+    type_name: Reporting Region
+    name: Europe and Central Asia (UNICEF Rep.Regions)
+    label: Europe and Central Asia
+    native_code: UNICEF_ECA
+    parent: ''
+    n_members: 55
+    members: ALB AND ARM AUT AZE BEL BGR BIH BLR CHE CYP CZE DEU DNK ESP EST FIN FRA GBR GEO GRC HRV HUN IRL ISL ITA KAZ KGZ LIE LTU LUX LVA MCO MDA MKD MLT MNE NLD NOR POL PRT ROU RUS SMR SRB SVK SVN SWE TJK TKM TUR UKR UZB VAT XKX
+  UNICEF_ECARO:
+    agency: UNICEF
+    type: UNICEF_PROG_REG_GLOBAL
+    type_name: Programme Region
+    name: Europe and Central Asia (UNICEF Prog.regions)
+    label: Europe and Central Asia
+    native_code: UNICEF_ECARO
+    parent: ''
+    n_members: 22
+    members: ALB ARM AZE BGR BIH BLR GEO GRC HRV KAZ KGZ MDA MKD MNE ROU SRB TJK TKM TUR UKR UZB XKX
+  UNICEF_EECA:
+    agency: UNICEF
+    type: UNICEF_REP_REG_GLOBAL
+    type_name: Reporting Region
+    name: Eastern Europe and Central Asia (UNICEF Rep.Regions)
+    label: Eastern Europe and Central Asia
+    native_code: UNICEF_EECA
+    parent: UNICEF_ECA
+    n_members: 22
+    members: ALB ARM AZE BGR BIH BLR GEO HRV KAZ KGZ MDA MKD MNE ROU RUS SRB TJK TKM TUR UKR UZB XKX
+  UNICEF_ESA:
+    agency: UNICEF
+    type: UNICEF_REP_REG_GLOBAL
+    type_name: Reporting Region
+    name: Eastern and Southern Africa (UNICEF Rep.Regions)
+    label: Eastern and Southern Africa
+    native_code: UNICEF_ESA
+    parent: UNICEF_SSA
+    n_members: 25
+    members: AGO BDI BWA COM DJI ERI ETH KEN LSO MDG MOZ MUS MWI NAM RWA SDN SOM SSD SWZ SYC TZA UGA ZAF ZMB ZWE
+  UNICEF_ESARO:
+    agency: UNICEF
+    type: UNICEF_PROG_REG_GLOBAL
+    type_name: Programme Region
+    name: Eastern and Southern Africa (UNICEF Prog.regions)
+    label: Eastern and Southern Africa
+    native_code: UNICEF_ESARO
+    parent: ''
+    n_members: 21
+    members: AGO BDI BWA COM ERI ETH KEN LSO MDG MOZ MWI NAM RWA SOM SSD SWZ TZA UGA ZAF ZMB ZWE
+  UNICEF_LAC:
+    agency: UNICEF
+    type: UNICEF_REP_REG_GLOBAL
+    type_name: Reporting Region
+    name: Latin America and the Caribbean (UNICEF Rep.Regions)
+    label: Latin America and Caribbean
+    native_code: UNICEF_LAC
+    parent: ''
+    n_members: 37
+    members: AIA ARG ATG BHS BLZ BOL BRA BRB CHL COL CRI CUB DMA DOM ECU GRD GTM GUY HND HTI JAM KNA LCA MEX MSR NIC PAN PER PRY SLV SUR TCA TTO URY VCT VEN VGB
+  UNICEF_LACRO:
+    agency: UNICEF
+    type: UNICEF_PROG_REG_GLOBAL
+    type_name: Programme Region
+    name: Latin America and the Caribbean (UNICEF Prog.regions)
+    label: Latin America and Caribbean
+    native_code: UNICEF_LACRO
+    parent: ''
+    n_members: 36
+    members: AIA ARG ATG BLZ BOL BRA BRB CHL COL CRI CUB DMA DOM ECU GRD GTM GUY HND HTI JAM KNA LCA MEX MSR NIC PAN PER PRY SLV SUR TCA TTO URY VCT VEN VGB
+  UNICEF_MENA:
+    agency: UNICEF
+    type: UNICEF_REP_REG_GLOBAL
+    type_name: Reporting Region
+    name: Middle East and North Africa (UNICEF Rep.Regions)
+    label: Middle East and North Africa
+    native_code: UNICEF_MENA
+    parent: ''
+    n_members: 19
+    members: ARE BHR DZA EGY IRN IRQ ISR JOR KWT LBN LBY MAR OMN PSE QAT SAU SYR TUN YEM
+  UNICEF_MENARO:
+    agency: UNICEF
+    type: UNICEF_PROG_REG_GLOBAL
+    type_name: Programme Region
+    name: Middle East and North Africa (UNICEF Prog.regions)
+    label: Middle East and North Africa
+    native_code: UNICEF_MENARO
+    parent: ''
+    n_members: 20
+    members: ARE BHR DJI DZA EGY IRN IRQ JOR KWT LBN LBY MAR OMN PSE QAT SAU SDN SYR TUN YEM
+  UNICEF_NA:
+    agency: UNICEF
+    type: UNICEF_REP_REG_GLOBAL
+    type_name: Reporting Region
+    name: North America (UNICEF Rep.Regions)
+    label: North America
+    native_code: UNICEF_NA
+    parent: ''
+    n_members: 2
+    members: CAN USA
+  UNICEF_ROSA:
+    agency: UNICEF
+    type: UNICEF_PROG_REG_GLOBAL
+    type_name: Programme Region
+    name: South Asia (UNICEF Prog.regions)
+    label: South Asia
+    native_code: UNICEF_ROSA
+    parent: ''
+    n_members: 8
+    members: AFG BGD BTN IND LKA MDV NPL PAK
+  UNICEF_SA:
+    agency: UNICEF
+    type: UNICEF_REP_REG_GLOBAL
+    type_name: Reporting Region
+    name: South Asia (UNICEF Rep.Regions)
+    label: South Asia
+    native_code: UNICEF_SA
+    parent: ''
+    n_members: 8
+    members: AFG BGD BTN IND LKA MDV NPL PAK
+  UNICEF_SP_HIGHBURDEN:
+    agency: UNICEF
+    type: UNICEF_SP_HIGHBURDEN
+    type_name: UNICEF SP High burden
+    name: UNICEF SP High burden
+    label: UNICEF SP High burden
+    native_code: UNICEF_SP_HIGHBURDEN
+    parent: ''
+    n_members: 19
+    members: BEN BFA BGD CIV CMR GIN HTI LBN MLI MMR NER NGA PSE SDN SOM SSD TCD UKR YEM
+  UNICEF_SP_HUMANITARIAN:
+    agency: UNICEF
+    type: UNICEF_SP_HUMANITARIAN
+    type_name: UNICEF SP Humanitarian
+    name: UNICEF SP Humanitarian
+    label: UNICEF SP Humanitarian
+    native_code: UNICEF_SP_HUMANITARIAN
+    parent: ''
+    n_members: 34
+    members: AFG BFA BGD CAF CMR COD COL CRI ETH HND HTI JOR LBN MDA MDG MLI MMR MOZ NER NGA PAK PAN POL PSE SDN SOM SSD SYR TCD TUR UKR VEN YEM ZWE
+  UNICEF_SSA:
+    agency: UNICEF
+    type: UNICEF_REP_REG_GLOBAL
+    type_name: Reporting Region
+    name: Sub-Saharan Africa (UNICEF Rep.Regions)
+    label: Sub-Saharan Africa
+    native_code: UNICEF_SSA
+    parent: ''
+    n_members: 49
+    members: AGO BDI BEN BFA BWA CAF CIV CMR COD COG COM CPV DJI ERI ETH GAB GHA GIN GMB GNB GNQ KEN LBR LSO MDG MLI MOZ MRT MUS MWI NAM NER NGA RWA SDN SEN SLE SOM SSD STP SWZ SYC TCD TGO TZA UGA ZAF ZMB ZWE
+  UNICEF_WCA:
+    agency: UNICEF
+    type: UNICEF_REP_REG_GLOBAL
+    type_name: Reporting Region
+    name: West and Central Africa (UNICEF Rep.Regions)
+    label: West and Central Africa
+    native_code: UNICEF_WCA
+    parent: UNICEF_SSA
+    n_members: 24
+    members: BEN BFA CAF CIV CMR COD COG CPV GAB GHA GIN GMB GNB GNQ LBR MLI MRT NER NGA SEN SLE STP TCD TGO
+  UNICEF_WCARO:
+    agency: UNICEF
+    type: UNICEF_PROG_REG_GLOBAL
+    type_name: Programme Region
+    name: West and Central Africa (UNICEF Prog.regions)
+    label: West and Central Africa
+    native_code: UNICEF_WCARO
+    parent: ''
+    n_members: 24
+    members: BEN BFA CAF CIV CMR COD COG CPV GAB GHA GIN GMB GNB GNQ LBR MLI MRT NER NGA SEN SLE STP TCD TGO
+  UNICEF_WE:
+    agency: UNICEF
+    type: UNICEF_REP_REG_GLOBAL
+    type_name: Reporting Region
+    name: Western Europe (UNICEF Rep.Regions)
+    label: Western Europe
+    native_code: UNICEF_WE
+    parent: UNICEF_ECA
+    n_members: 33
+    members: AND AUT BEL CHE CYP CZE DEU DNK ESP EST FIN FRA GBR GRC HUN IRL ISL ITA LIE LTU LUX LVA MCO MLT NLD NOR POL PRT SMR SVK SVN SWE VAT
+  UNSDG_AFRICA:
+    agency: UNSD
+    type: UNSDG_REGION_GLOBAL
+    type_name: World (total) by continental regions
+    name: Africa
+    label: Africa
+    native_code: '2'
+    parent: ''
+    n_members: 60
+    members: AGO ATF BDI BEN BFA BWA CAF CIV CMR COD COG COM CPV DJI DZA EGY ERI ESH ETH GAB GHA GIN GMB GNB GNQ IOT KEN LBR LBY LSO MAR MDG MLI MOZ MRT MUS MWI MYT NAM NER NGA REU RWA SDN SEN SHN SLE SOM SSD STP SWZ SYC TCD TGO TUN TZA UGA ZAF ZMB ZWE
+  UNSDG_AMERICAS:
+    agency: UNSD
+    type: UNSDG_REGION_GLOBAL
+    type_name: World (total) by continental regions
+    name: Americas
+    label: Americas
+    native_code: '19'
+    parent: ''
+    n_members: 57
+    members: ABW AIA ARG ATG BES BHS BLM BLZ BMU BOL BRA BRB BVT CAN CHL COL CRI CUB CUW CYM DMA DOM ECU FLK GLP GRD GRL GTM GUF GUY HND HTI JAM KNA LCA MAF MEX MSR MTQ NIC PAN PER PRI PRY SGS SLV SPM SUR SXM TCA TTO URY USA VCT VEN VGB VIR
+  UNSDG_ASIA:
+    agency: UNSD
+    type: UNSDG_REGION_GLOBAL
+    type_name: World (total) by continental regions
+    name: Asia
+    label: Asia
+    native_code: '142'
+    parent: ''
+    n_members: 50
+    members: AFG ARE ARM AZE BGD BHR BRN BTN CHN CYP GEO HKG IDN IND IRN IRQ ISR JOR JPN KAZ KGZ KHM KOR KWT LAO LBN LKA MAC MDV MMR MNG MYS NPL OMN PAK PHL PRK PSE QAT SAU SGP SYR THA TJK TKM TLS TUR UZB VNM YEM
+  UNSDG_AUSTRALIANEWZEALAND:
+    agency: UNSD
+    type: UNSDG_REGION_GLOBAL
+    type_name: World (total) by SDG regions; World (total) by continental regions
+    name: Australia and New Zealand
+    label: Australia and New Zealand
+    native_code: '53'
+    parent: UNSDG_OCEANIA
+    n_members: 6
+    members: AUS CCK CXR HMD NFK NZL
+  UNSDG_CARIBBEAN:
+    agency: UNSD
+    type: UNSDG_REGION_GLOBAL
+    type_name: World (total) by SDG regions
+    name: Caribbean
+    label: Caribbean
+    native_code: '29'
+    parent: UNSDG_LAC
+    n_members: 28
+    members: ABW AIA ATG BES BHS BLM BRB CUB CUW CYM DMA DOM GLP GRD HTI JAM KNA LCA MAF MSR MTQ PRI SXM TCA TTO VCT VGB VIR
+  UNSDG_CENTRALAMR:
+    agency: UNSD
+    type: UNSDG_REGION_GLOBAL
+    type_name: World (total) by SDG regions
+    name: Central America
+    label: Central America
+    native_code: '13'
+    parent: UNSDG_LAC
+    n_members: 8
+    members: BLZ CRI GTM HND MEX NIC PAN SLV
+  UNSDG_CENTRALASIA:
+    agency: UNSD
+    type: UNSDG_REGION_GLOBAL
+    type_name: World (total) by SDG regions; World (total) by continental regions
+    name: Central Asia
+    label: Central Asia
+    native_code: '143'
+    parent: UNSDG_CENTRALASIASOUTHERNASIA
+    n_members: 5
+    members: KAZ KGZ TJK TKM UZB
+  UNSDG_CENTRALASIASOUTHERNASIA:
+    agency: UNSD
+    type: UNSDG_REGION_GLOBAL
+    type_name: World (total) by SDG regions
+    name: Central and Southern Asia
+    label: Central and Southern Asia
+    native_code: '62'
+    parent: UNSDG_ASIA
+    n_members: 14
+    members: AFG BGD BTN IND IRN KAZ KGZ LKA MDV NPL PAK TJK TKM UZB
+  UNSDG_EASTERNAFR:
+    agency: UNSD
+    type: UNSDG_REGION_GLOBAL
+    type_name: World (total) by SDG regions
+    name: Eastern Africa
+    label: Eastern Africa
+    native_code: '14'
+    parent: UNSDG_SUBSAHARANAFRICA
+    n_members: 22
+    members: ATF BDI COM DJI ERI ETH IOT KEN MDG MOZ MUS MWI MYT REU RWA SOM SSD SYC TZA UGA ZMB ZWE
+  UNSDG_EASTERNASIA:
+    agency: UNSD
+    type: UNSDG_REGION_GLOBAL
+    type_name: World (total) by SDG regions; World (total) by continental regions
+    name: Eastern Asia
+    label: Eastern Asia
+    native_code: '30'
+    parent: UNSDG_EASTERNASIASOUTHEASTERNASIA
+    n_members: 7
+    members: CHN HKG JPN KOR MAC MNG PRK
+  UNSDG_EASTERNASIASOUTHEASTERNASIA:
+    agency: UNSD
+    type: UNSDG_REGION_GLOBAL
+    type_name: World (total) by SDG regions
+    name: Eastern and South-Eastern Asia
+    label: Eastern and South-Eastern Asia
+    native_code: '753'
+    parent: UNSDG_ASIA
+    n_members: 18
+    members: BRN CHN HKG IDN JPN KHM KOR LAO MAC MMR MNG MYS PHL PRK SGP THA TLS VNM
+  UNSDG_EASTERNEUROPE:
+    agency: UNSD
+    type: UNSDG_REGION_GLOBAL
+    type_name: World (total) by continental regions
+    name: Eastern Europe
+    label: Eastern Europe
+    native_code: '151'
+    parent: UNSDG_EUROPE
+    n_members: 10
+    members: BGR BLR CZE HUN MDA POL ROU RUS SVK UKR
+  UNSDG_EUROPE:
+    agency: UNSD
+    type: UNSDG_REGION_GLOBAL
+    type_name: World (total) by SDG regions; World (total) by continental regions
+    name: Europe
+    label: Europe
+    native_code: '150'
+    parent: UNSDG_EUROPENORTHERNAMR
+    n_members: 52
+    members: ALA ALB AND AUT BEL BGR BIH BLR CHE CZE DEU DNK ESP EST FIN FRA FRO GBR GGY GIB GRC HRV HUN IMN IRL ISL ITA JEY LIE LTU LUX LVA MCO MDA MKD MLT MNE NLD NOR POL PRT ROU RUS SJM SMR SRB SVK SVN SWE UKR VAT XKX
+  UNSDG_EUROPENORTHERNAMR:
+    agency: UNSD
+    type: UNSDG_REGION_GLOBAL
+    type_name: World (total) by SDG regions
+    name: Europe and Northern America
+    label: Europe and Northern America
+    native_code: '513'
+    parent: ''
+    n_members: 57
+    members: ALA ALB AND AUT BEL BGR BIH BLR BMU CAN CHE CZE DEU DNK ESP EST FIN FRA FRO GBR GGY GIB GRC GRL HRV HUN IMN IRL ISL ITA JEY LIE LTU LUX LVA MCO MDA MKD MLT MNE NLD NOR POL PRT ROU RUS SJM SMR SPM SRB SVK SVN SWE UKR USA VAT XKX
+  UNSDG_LAC:
+    agency: UNSD
+    type: UNSDG_REGION_GLOBAL
+    type_name: World (total) by SDG regions; World (total) by continental regions
+    name: Latin America and the Caribbean
+    label: Latin America and the Caribbean
+    native_code: '419'
+    parent: UNSDG_AMERICAS
+    n_members: 52
+    members: ABW AIA ARG ATG BES BHS BLM BLZ BOL BRA BRB BVT CHL COL CRI CUB CUW CYM DMA DOM ECU FLK GLP GRD GTM GUF GUY HND HTI JAM KNA LCA MAF MEX MSR MTQ NIC PAN PER PRI PRY SGS SLV SUR SXM TCA TTO URY VCT VEN VGB VIR
+  UNSDG_LDC:
+    agency: UNSD
+    type: UNSDG_REGION_GLOBAL
+    type_name: Least Developed Countries (LDC)
+    name: LDC Africa
+    label: LDC Africa
+    native_code: '927'
+    parent: ''
+    n_members: 44
+    members: AFG AGO BDI BEN BFA BGD CAF COD COM DJI ERI ETH GIN GMB GNB HTI KHM KIR LAO LBR LSO MDG MLI MMR MOZ MRT MWI NER NPL RWA SDN SEN SLB SLE SOM SSD TCD TGO TLS TUV TZA UGA YEM ZMB
+  UNSDG_LLDC:
+    agency: UNSD
+    type: UNSDG_REGION_GLOBAL
+    type_name: Land Locked Developing Countries (LLDC)
+    name: LLDC Africa
+    label: LLDC Africa
+    native_code: '923'
+    parent: ''
+    n_members: 32
+    members: AFG ARM AZE BDI BFA BOL BTN BWA CAF ETH KAZ KGZ LAO LSO MDA MKD MLI MNG MWI NER NPL PRY RWA SSD SWZ TCD TJK TKM UGA UZB ZMB ZWE
+  UNSDG_MELANESIA:
+    agency: UNSD
+    type: UNSDG_REGION_GLOBAL
+    type_name: World (total) by SDG regions; World (total) by continental regions
+    name: Melanesia
+    label: Melanesia
+    native_code: '54'
+    parent: UNSDG_OCEANIA
+    n_members: 5
+    members: FJI NCL PNG SLB VUT
+  UNSDG_MICRONESIA:
+    agency: UNSD
+    type: UNSDG_REGION_GLOBAL
+    type_name: World (total) by SDG regions; World (total) by continental regions
+    name: Micronesia
+    label: Micronesia
+    native_code: '57'
+    parent: UNSDG_OCEANIA
+    n_members: 8
+    members: FSM GUM KIR MHL MNP NRU PLW UMI
+  UNSDG_MIDDLEAFR:
+    agency: UNSD
+    type: UNSDG_REGION_GLOBAL
+    type_name: World (total) by SDG regions
+    name: Middle Africa
+    label: Middle Africa
+    native_code: '17'
+    parent: UNSDG_SUBSAHARANAFRICA
+    n_members: 9
+    members: AGO CAF CMR COD COG GAB GNQ STP TCD
+  UNSDG_NORTHAFR:
+    agency: UNSD
+    type: UNSDG_REGION_GLOBAL
+    type_name: World (total) by SDG regions; World (total) by continental regions
+    name: Northern Africa
+    label: Northern Africa
+    native_code: '15'
+    parent: UNSDG_WESTERNASIANORTHERNAFR
+    n_members: 7
+    members: DZA EGY ESH LBY MAR SDN TUN
+  UNSDG_NORTHERNAMR:
+    agency: UNSD
+    type: UNSDG_REGION_GLOBAL
+    type_name: World (total) by SDG regions; World (total) by continental regions
+    name: Northern America
+    label: Northern America
+    native_code: '21'
+    parent: UNSDG_EUROPENORTHERNAMR
+    n_members: 5
+    members: BMU CAN GRL SPM USA
+  UNSDG_NORTHERNEUROPE:
+    agency: UNSD
+    type: UNSDG_REGION_GLOBAL
+    type_name: World (total) by continental regions
+    name: Northern Europe
+    label: Northern Europe
+    native_code: '154'
+    parent: UNSDG_EUROPE
+    n_members: 16
+    members: ALA DNK EST FIN FRO GBR GGY IMN IRL ISL JEY LTU LVA NOR SJM SWE
+  UNSDG_OCEANIA:
+    agency: UNSD
+    type: UNSDG_REGION_GLOBAL
+    type_name: World (total) by SDG regions; World (total) by continental regions
+    name: Oceania
+    label: Oceania
+    native_code: '9'
+    parent: ''
+    n_members: 29
+    members: ASM AUS CCK COK CXR FJI FSM GUM HMD KIR MHL MNP NCL NFK NIU NRU NZL PCN PLW PNG PYF SLB TKL TON TUV UMI VUT WLF WSM
+  UNSDG_POLYNESIA:
+    agency: UNSD
+    type: UNSDG_REGION_GLOBAL
+    type_name: World (total) by SDG regions; World (total) by continental regions
+    name: Polynesia
+    label: Polynesia
+    native_code: '61'
+    parent: UNSDG_OCEANIA
+    n_members: 10
+    members: ASM COK NIU PCN PYF TKL TON TUV WLF WSM
+  UNSDG_SIDS:
+    agency: UNSD
+    type: UNSDG_REGION_GLOBAL
+    type_name: Small Island Developing States (SIDS)
+    name: SIDS Africa
+    label: SIDS Africa
+    native_code: '931'
+    parent: ''
+    n_members: 53
+    members: ABW AIA ASM ATG BES BHS BLZ BRB COK COM CPV CUB CUW DMA DOM FJI FSM GNB GRD GUM GUY HTI JAM KIR KNA LCA MDV MHL MNP MSR MUS NCL NIU NRU PLW PNG PRI PYF SGP SLB STP SUR SXM SYC TLS TON TTO TUV VCT VGB VIR VUT WSM
+  UNSDG_SOUTHAMR:
+    agency: UNSD
+    type: UNSDG_REGION_GLOBAL
+    type_name: World (total) by SDG regions
+    name: South America
+    label: South America
+    native_code: '5'
+    parent: UNSDG_LAC
+    n_members: 16
+    members: ARG BOL BRA BVT CHL COL ECU FLK GUF GUY PER PRY SGS SUR URY VEN
+  UNSDG_SOUTHASIA:
+    agency: UNSD
+    type: UNSDG_REGION_GLOBAL
+    type_name: World (total) by SDG regions; World (total) by continental regions
+    name: Southern Asia
+    label: Southern Asia
+    native_code: '34'
+    parent: UNSDG_CENTRALASIASOUTHERNASIA
+    n_members: 9
+    members: AFG BGD BTN IND IRN LKA MDV NPL PAK
+  UNSDG_SOUTHEASTERNASIA:
+    agency: UNSD
+    type: UNSDG_REGION_GLOBAL
+    type_name: World (total) by SDG regions; World (total) by continental regions
+    name: South-Eastern Asia
+    label: South-Eastern Asia
+    native_code: '35'
+    parent: UNSDG_EASTERNASIASOUTHEASTERNASIA
+    n_members: 11
+    members: BRN IDN KHM LAO MMR MYS PHL SGP THA TLS VNM
+  UNSDG_SOUTHERNAFR:
+    agency: UNSD
+    type: UNSDG_REGION_GLOBAL
+    type_name: World (total) by SDG regions
+    name: Southern Africa
+    label: Southern Africa
+    native_code: '18'
+    parent: UNSDG_SUBSAHARANAFRICA
+    n_members: 5
+    members: BWA LSO NAM SWZ ZAF
+  UNSDG_SOUTHERNEUROPE:
+    agency: UNSD
+    type: UNSDG_REGION_GLOBAL
+    type_name: World (total) by continental regions
+    name: Southern Europe
+    label: Southern Europe
+    native_code: '39'
+    parent: UNSDG_EUROPE
+    n_members: 17
+    members: ALB AND BIH ESP GIB GRC HRV ITA MKD MLT MNE PRT SMR SRB SVN VAT XKX
+  UNSDG_SUBSAHARANAFRICA:
+    agency: UNSD
+    type: UNSDG_REGION_GLOBAL
+    type_name: World (total) by SDG regions; World (total) by continental regions
+    name: Sub-Saharan Africa
+    label: Sub-Saharan Africa
+    native_code: '202'
+    parent: UNSDG_AFRICA
+    n_members: 53
+    members: AGO ATF BDI BEN BFA BWA CAF CIV CMR COD COG COM CPV DJI ERI ETH GAB GHA GIN GMB GNB GNQ IOT KEN LBR LSO MDG MLI MOZ MRT MUS MWI MYT NAM NER NGA REU RWA SEN SHN SLE SOM SSD STP SWZ SYC TCD TGO TZA UGA ZAF ZMB ZWE
+  UNSDG_WESTERNAFR:
+    agency: UNSD
+    type: UNSDG_REGION_GLOBAL
+    type_name: World (total) by SDG regions
+    name: Western Africa
+    label: Western Africa
+    native_code: '11'
+    parent: UNSDG_SUBSAHARANAFRICA
+    n_members: 17
+    members: BEN BFA CIV CPV GHA GIN GMB GNB LBR MLI MRT NER NGA SEN SHN SLE TGO
+  UNSDG_WESTERNASIA:
+    agency: UNSD
+    type: UNSDG_REGION_GLOBAL
+    type_name: World (total) by SDG regions; World (total) by continental regions
+    name: Western Asia
+    label: Western Asia
+    native_code: '145'
+    parent: UNSDG_WESTERNASIANORTHERNAFR
+    n_members: 18
+    members: ARE ARM AZE BHR CYP GEO IRQ ISR JOR KWT LBN OMN PSE QAT SAU SYR TUR YEM
+  UNSDG_WESTERNASIANORTHERNAFR:
+    agency: UNSD
+    type: UNSDG_REGION_GLOBAL
+    type_name: World (total) by SDG regions
+    name: Northern Africa and Western Asia
+    label: Northern Africa and Western Asia
+    native_code: '747'
+    parent: ''
+    n_members: 25
+    members: ARE ARM AZE BHR CYP DZA EGY ESH GEO IRQ ISR JOR KWT LBN LBY MAR OMN PSE QAT SAU SDN SYR TUN TUR YEM
+  UNSDG_WESTERNEUROPE:
+    agency: UNSD
+    type: UNSDG_REGION_GLOBAL
+    type_name: World (total) by continental regions
+    name: Western Europe
+    label: Western Europe
+    native_code: '155'
+    parent: UNSDG_EUROPE
+    n_members: 9
+    members: AUT BEL CHE DEU FRA LIE LUX MCO NLD
+  VAS_PRIORITY:
+    agency: UNICEF_NT
+    type: VAS_PRIORITY
+    type_name: VAS priority
+    name: VAS_PRIORITY
+    label: VAS_PRIORITY
+    native_code: VAS_PRIORITY
+    parent: ''
+    n_members: 64
+    members: AFG AGO BDI BEN BFA BGD BOL BWA CAF CIV CMR COD COG COM DJI ERI ETH GAB GHA GIN GMB GNB GNQ HTI IND KEN KHM KIR LAO LBR LSO MDG MLI MMR MOZ MRT MWI NAM NER NGA NPL PAK PHL PNG PRK RWA SDN SEN SLE SOM SSD STP SWZ TCD TGO TJK TKM TLS TZA UGA YEM ZAF ZMB ZWE
+  WB_EAP:
+    agency: WORLD_BANK
+    type: WB_REG_GLOBAL
+    type_name: Region
+    name: East Asia & Pacific
+    label: East Asia & Pacific
+    native_code: EAS
+    parent: ''
+    n_members: 37
+    members: ASM AUS BRN CHN FJI FSM GUM HKG IDN JPN KHM KIR KOR LAO MAC MHL MMR MNG MNP MYS NCL NRU NZL PHL PLW PNG PRK PYF SGP SLB THA TLS TON TUV VNM VUT WSM
+  WB_ECA:
+    agency: WORLD_BANK
+    type: WB_REG_GLOBAL
+    type_name: Region
+    name: Europe & Central Asia
+    label: Europe & Central Asia
+    native_code: ECS
+    parent: ''
+    n_members: 57
+    members: ALB AND ARM AUT AZE BEL BGR BIH BLR CHE CYP CZE DEU DNK ESP EST FIN FRA FRO GBR GEO GIB GRC GRL HRV HUN IMN IRL ISL ITA KAZ KGZ LIE LTU LUX LVA MCO MDA MKD MNE NLD NOR POL PRT ROU RUS SMR SRB SVK SVN SWE TJK TKM TUR UKR UZB XKX
+  WB_HI:
+    agency: WORLD_BANK
+    type: WB_INCOME
+    type_name: Income Level
+    name: High income
+    label: High income
+    native_code: HIC
+    parent: ''
+    n_members: 85
+    members: ABW AND ARE ASM ATG AUS AUT BEL BGR BHR BHS BMU BRB BRN CAN CHE CHL CRI CUW CYM CYP CZE DEU DNK ESP EST FIN FRA FRO GBR GIB GRC GRL GUM GUY HKG HRV HUN IMN IRL ISL ISR ITA JPN KNA KOR KWT LIE LTU LUX LVA MAC MAF MCO MLT MNP NCL NLD NOR NRU NZL OMN PAN PLW POL PRI PRT PYF QAT ROU RUS SAU SGP SMR SVK SVN SWE SXM SYC TCA TTO URY USA VGB VIR
+  WB_LAC:
+    agency: WORLD_BANK
+    type: WB_REG_GLOBAL
+    type_name: Region
+    name: Latin America & Caribbean
+    label: Latin America & Caribbean
+    native_code: LCN
+    parent: ''
+    n_members: 42
+    members: ABW ARG ATG BHS BLZ BOL BRA BRB CHL COL CRI CUB CUW CYM DMA DOM ECU GRD GTM GUY HND HTI JAM KNA LCA MAF MEX NIC PAN PER PRI PRY SLV SUR SXM TCA TTO URY VCT VEN VGB VIR
+  WB_LI:
+    agency: WORLD_BANK
+    type: WB_INCOME
+    type_name: Income Level
+    name: Low income
+    label: Low income
+    native_code: LIC
+    parent: ''
+    n_members: 25
+    members: AFG BDI BFA CAF COD ERI ETH GMB GNB LBR MDG MLI MOZ MWI NER PRK RWA SDN SLE SOM SSD SYR TCD UGA YEM
+  WB_LMI:
+    agency: WORLD_BANK
+    type: WB_INCOME
+    type_name: Income Level
+    name: Lower middle income
+    label: Lower middle income
+    native_code: LMC
+    parent: ''
+    n_members: 47
+    members: AGO BEN BGD BOL BTN CIV CMR COG COM DJI EGY GHA GIN HND HTI IND KEN KGZ KHM KIR LAO LBN LSO MAR MMR MRT NAM NGA NIC NPL PAK PNG PSE SEN SLB STP SWZ TGO TJK TLS TUN TZA UZB VEN VUT ZMB ZWE
+  WB_MNA:
+    agency: WORLD_BANK
+    type: WB_REG_GLOBAL
+    type_name: Region
+    name: Middle East, North Africa, Afghanistan & Pakistan
+    label: Middle East, North Africa, Afghanistan & Pakistan
+    native_code: MEA
+    parent: ''
+    n_members: 23
+    members: AFG ARE BHR DJI DZA EGY IRN IRQ ISR JOR KWT LBN LBY MAR MLT OMN PAK PSE QAT SAU SYR TUN YEM
+  WB_NAR:
+    agency: WORLD_BANK
+    type: WB_REG_GLOBAL
+    type_name: Region
+    name: North America
+    label: North America
+    native_code: NAC
+    parent: ''
+    n_members: 3
+    members: BMU CAN USA
+  WB_SAR:
+    agency: WORLD_BANK
+    type: WB_REG_GLOBAL
+    type_name: Region
+    name: South Asia
+    label: South Asia
+    native_code: SAS
+    parent: ''
+    n_members: 6
+    members: BGD BTN IND LKA MDV NPL
+  WB_SSA:
+    agency: WORLD_BANK
+    type: WB_REG_GLOBAL
+    type_name: Region
+    name: Sub-Saharan Africa
+    label: Sub-Saharan Africa
+    native_code: SSF
+    parent: ''
+    n_members: 48
+    members: AGO BDI BEN BFA BWA CAF CIV CMR COD COG COM CPV ERI ETH GAB GHA GIN GMB GNB GNQ KEN LBR LSO MDG MLI MOZ MRT MUS MWI NAM NER NGA RWA SDN SEN SLE SOM SSD STP SWZ SYC TCD TGO TZA UGA ZAF ZMB ZWE
+  WB_UMI:
+    agency: WORLD_BANK
+    type: WB_INCOME
+    type_name: Income Level
+    name: Upper middle income
+    label: Upper middle income
+    native_code: UMC
+    parent: ''
+    n_members: 59
+    members: ALB ARG ARM AZE BIH BLR BLZ BRA BWA CHN COL CPV CUB DMA DOM DZA ECU FJI FSM GAB GEO GNQ GRD GTM IDN IRN IRQ JAM JOR KAZ LBY LCA LKA MDA MDV MEX MHL MKD MNE MNG MUS MYS PER PHL PRY SLV SRB SUR THA TKM TON TUR TUV UKR VCT VNM WSM XKX ZAF
+  WHO_AFRO:
+    agency: WHO
+    type: WHO_REG_GLOBAL
+    type_name: WHO regions
+    name: Africa
+    label: Africa
+    native_code: AFR
+    parent: ''
+    n_members: 50
+    members: AGO BDI BEN BFA BWA CAF CIV CMR COD COG COM CPV DZA ERI ETH GAB GHA GIN GMB GNB GNQ KEN LBR LSO MDG MLI MOZ MRT MUS MWI MYT NAM NER NGA REU RWA SEN SHN SLE SSD STP SWZ SYC TCD TGO TZA UGA ZAF ZMB ZWE
+  WHO_AMRO:
+    agency: WHO
+    type: WHO_REG_GLOBAL
+    type_name: WHO regions
+    name: Americas
+    label: Americas
+    native_code: AMR
+    parent: ''
+    n_members: 52
+    members: ABW AIA ARG ATG BES BHS BLZ BMU BOL BRA BRB CAN CHL COL CRI CUB CUW CYM DMA DOM ECU FLK GLP GRD GTM GUF GUY HND HTI JAM KNA LCA MEX MSR MTQ NIC PAN PER PRI PRY SLV SPM SUR SXM TCA TTO URY USA VCT VEN VGB VIR
+  WHO_EMRO:
+    agency: WHO
+    type: WHO_REG_GLOBAL
+    type_name: WHO regions
+    name: Eastern Mediterranean
+    label: Eastern Mediterranean
+    native_code: EMR
+    parent: ''
+    n_members: 22
+    members: AFG ARE BHR DJI EGY IRN IRQ JOR KWT LBN LBY MAR OMN PAK PSE QAT SAU SDN SOM SYR TUN YEM
+  WHO_EURO:
+    agency: WHO
+    type: WHO_REG_GLOBAL
+    type_name: WHO regions
+    name: Europe
+    label: Europe
+    native_code: EUR
+    parent: ''
+    n_members: 58
+    members: ALB AND ARM AUT AZE BEL BGR BIH BLR CHE CYP CZE DEU DNK ESP EST FIN FRA FRO GBR GEO GIB GRC GRL HRV HUN IMN IRL ISL ISR ITA KAZ KGZ LIE LTU LUX LVA MCO MDA MKD MLT MNE NLD NOR POL PRT ROU RUS SMR SRB SVK SVN SWE TJK TKM TUR UKR UZB
+  WHO_SEARO:
+    agency: WHO
+    type: WHO_REG_GLOBAL
+    type_name: WHO regions
+    name: South-East Asia
+    label: South-East Asia
+    native_code: SEAR
+    parent: ''
+    n_members: 10
+    members: BGD BTN IND LKA MDV MMR NPL PRK THA TLS
+  WHO_WPRO:
+    agency: WHO
+    type: WHO_REG_GLOBAL
+    type_name: WHO regions
+    name: Western Pacific
+    label: Western Pacific
+    native_code: WPR
+    parent: ''
+    n_members: 35
+    members: ASM AUS BRN CHN COK FJI FSM GUM IDN JPN KHM KIR KOR LAO MHL MNG MNP MYS NCL NIU NRU NZL PHL PLW PNG PYF SGP SLB TKL TON TUV VNM VUT WLF WSM
+  WMR_MALARIA:
+    agency: WORLD_MALARIA_REPORT
+    type: WMR_MALARIA
+    type_name: World Malaria Report
+    name: World Malaria Report
+    label: World Malaria Report
+    native_code: WMR_MALARIA
+    parent: ''
+    n_members: 80
+    members: AFG AGO BDI BEN BFA BGD BOL BRA BWA CAF CIV CMR COD COG COL COM CRI DJI DOM ECU ERI ETH GAB GHA GIN GMB GNB GNQ GTM GUF GUY HND HTI IDN IND IRN KEN KHM KOR LAO LBR MDG MEX MLI MMR MOZ MRT MWI NAM NER NGA NIC NPL PAK PAN PER PHL PNG PRK RWA SDN SEN SLB SLE SOM SSD STP SWZ TCD TGO THA TZA UGA VEN VNM VUT YEM ZAF ZMB ZWE
+  WORLD_UNICEF:
+    agency: UNICEF
+    type: WORLD_UNICEF
+    type_name: WORLD_UNICEF
+    name: World UNICEF
+    label: World UNICEF
+    native_code: WORLD_UNICEF
+    parent: ''
+    n_members: 233
+    members: ABW AFG AGO AIA ALB AND ARE ARG ARM ASM ATG AUS AUT AZE BDI BEL BEN BES BFA BGD BGR BHR BHS BIH BLM BLR BLZ BMU BOL BRA BRB BRN BTN BWA CAF CAN CHE CHL CHN CIV CMR COD COG COK COL COM CPV CRI CUB CUW CYM CYP CZE DEU DJI DMA DNK DOM DZA ECU EGY ERI ESP EST ETH FIN FJI FLK FRA FRO FSM GAB GBR GEO GHA GIB GIN GLP GMB GNB GNQ GRC GRD GRL GTM GUF GUM GUY HKG HND HRV HTI HUN IDN IMN IND IRL IRN IRQ ISL ISR ITA JAM JOR JPN KAZ KEN KGZ KHM KIR KNA KOR KWT LAO LBN LBR LBY LCA LIE LKA LSO LTU LUX LVA MAC MAF MAR MCO MDA MDG MDV MEX MHL MKD MLI MLT MMR MNE MNG MNP MOZ MRT MSR MTQ MUS MWI MYS MYT NAM NCL NER NGA NIC NIU NLD NOR NPL NRU NZL OMN PAK PAN PER PHL PLW PNG POL PRI PRK PRT PRY PSE PYF QAT REU ROU RUS RWA SAU SDN SEN SGP SHN SLB SLE SLV SMR SOM SPM SRB SSD STP SUR SVK SVN SWE SWZ SXM SYC SYR TCA TCD TGO THA TJK TKL TKM TLS TON TTO TUN TUR TUV TZA UGA UKR URY USA UZB VAT VCT VEN VGB VIR VNM VUT WLF WSM XKX YEM ZAF ZMB ZWE
+countries:
+  ABW:
+    name: Aruba
+    memberships: SDGRC_ECLAC_ALL SDGRC_ECLAC_CARIBBEAN UNFPA_LAC UNSDG_AMERICAS UNSDG_CARIBBEAN UNSDG_LAC UNSDG_SIDS WB_HI WB_LAC WHO_AMRO WORLD_UNICEF
+  AFG:
+    name: Afghanistan
+    memberships: FAO_LIFDC OECD_FRAGILEANY SDGRC_ESCAP_ALL SDGRC_ESCAP_CSN SDGRC_ESCAP_LDC SDGRC_ESCAP_LLDC SDGRC_ESCAP_SAARC SDGRC_ESCAP_SSWA SDGRC_ESCAP_WB_LOW UNFPA_EAP UNICEF_ROSA UNICEF_SA UNICEF_SP_HUMANITARIAN UNSDG_ASIA UNSDG_CENTRALASIASOUTHERNASIA UNSDG_LDC UNSDG_LLDC UNSDG_SOUTHASIA VAS_PRIORITY WB_LI WB_MNA WHO_EMRO WMR_MALARIA WORLD_UNICEF
+  AGO:
+    name: Angola
+    memberships: AU_SOUTHERN_AFRICA OECD_FRAGILEANY SDGRC_AUC SDGRC_ECA_ALL SDGRC_ECA_ECCAS SDGRC_ECA_LDC SDGRC_ECA_OP SDGRC_ECA_O_LDC SDGRC_ECA_SA SDGRC_ECA_SADC SDGRC_ECA_SSA UNFPA_ESA UNICEF_ESA UNICEF_ESARO UNICEF_SSA UNSDG_AFRICA UNSDG_LDC UNSDG_MIDDLEAFR UNSDG_SUBSAHARANAFRICA VAS_PRIORITY WB_LMI WB_SSA WHO_AFRO WMR_MALARIA WORLD_UNICEF
+  AIA:
+    name: Anguilla
+    memberships: SDGRC_ECLAC_ALL SDGRC_ECLAC_CARIBBEAN UNFPA_LAC UNICEF_LAC UNICEF_LACRO UNSDG_AMERICAS UNSDG_CARIBBEAN UNSDG_LAC UNSDG_SIDS WHO_AMRO WORLD_UNICEF
+  ALA:
+    name: Åland Islands
+    memberships: UNSDG_EUROPE UNSDG_EUROPENORTHERNAMR UNSDG_NORTHERNEUROPE
+  ALB:
+    name: Albania
+    memberships: SDGRC_ECE_ALL SDGRC_ECE_WESTBALKANS UNFPA_EECA UNICEF_ECA UNICEF_ECARO UNICEF_EECA UNSDG_EUROPE UNSDG_EUROPENORTHERNAMR UNSDG_SOUTHERNEUROPE WB_ECA WB_UMI WHO_EURO WORLD_UNICEF
+  AND:
+    name: Andorra
+    memberships: SDGRC_ECE_ALL UNICEF_ECA UNICEF_WE UNSDG_EUROPE UNSDG_EUROPENORTHERNAMR UNSDG_SOUTHERNEUROPE WB_ECA WB_HI WHO_EURO WORLD_UNICEF
+  ARE:
+    name: United Arab Emirates
+    memberships: SDGRC_ESCAP_OTHER_AREA SDGRC_ESCWA_ARAB SDGRC_ESCWA_ARAB_HIGH SDGRC_ESCWA_GCC UNICEF_MENA UNICEF_MENARO UNSDG_ASIA UNSDG_WESTERNASIA UNSDG_WESTERNASIANORTHERNAFR WB_HI WB_MNA WHO_EMRO WORLD_UNICEF
+  ARG:
+    name: Argentina
+    memberships: SDGRC_ECLAC_ALL SDGRC_ECLAC_LA UNFPA_LAC UNICEF_LAC UNICEF_LACRO UNSDG_AMERICAS UNSDG_LAC UNSDG_SOUTHAMR WB_LAC WB_UMI WHO_AMRO WORLD_UNICEF
+  ARM:
+    name: Armenia
+    memberships: SDGRC_ECE_ALL SDGRC_ECE_CIS11 SDGRC_ECE_EAEU SDGRC_ECE_EECCA SDGRC_ESCAP_ALL SDGRC_ESCAP_CSN SDGRC_ESCAP_LLDC SDGRC_ESCAP_NCA SDGRC_ESCAP_WB_UPPER_MID UNFPA_EECA UNICEF_ECA UNICEF_ECARO UNICEF_EECA UNSDG_ASIA UNSDG_LLDC UNSDG_WESTERNASIA UNSDG_WESTERNASIANORTHERNAFR WB_ECA WB_UMI WHO_EURO WORLD_UNICEF
+  ASM:
+    name: American Samoa
+    memberships: SDGRC_ESCAP_ALL SDGRC_ESCAP_CSN SDGRC_ESCAP_PACIFIC SDGRC_ESCAP_PIDE SDGRC_ESCAP_SIDS SDGRC_ESCAP_WB_HIGH UNSDG_OCEANIA UNSDG_POLYNESIA UNSDG_SIDS WB_EAP WB_HI WHO_WPRO WORLD_UNICEF
+  ATA:
+    name: Antarctica
+    memberships: SDGRC_ESCAP_OTHER_AREA
+  ATF:
+    name: French Southern Territories
+    memberships: SDGRC_ESCAP_OTHER_AREA UNSDG_AFRICA UNSDG_EASTERNAFR UNSDG_SUBSAHARANAFRICA
+  ATG:
+    name: Antigua and Barbuda
+    memberships: SDGRC_ECLAC_ALL SDGRC_ECLAC_CARIBBEAN UNFPA_LAC UNICEF_LAC UNICEF_LACRO UNSDG_AMERICAS UNSDG_CARIBBEAN UNSDG_LAC UNSDG_SIDS WB_HI WB_LAC WHO_AMRO WORLD_UNICEF
+  AUS:
+    name: Australia
+    memberships: SDGRC_ESCAP_ALL SDGRC_ESCAP_PACIFIC SDGRC_ESCAP_WB_HIGH UNICEF_EAP UNSDG_AUSTRALIANEWZEALAND UNSDG_OCEANIA WB_EAP WB_HI WHO_WPRO WORLD_UNICEF
+  AUT:
+    name: Austria
+    memberships: SDGRC_ECE_ALL SDGRC_ECE_EU27 SDGRC_ECE_EU_EUROAREA UNICEF_ECA UNICEF_WE UNSDG_EUROPE UNSDG_EUROPENORTHERNAMR UNSDG_WESTERNEUROPE WB_ECA WB_HI WHO_EURO WORLD_UNICEF
+  AZE:
+    name: Azerbaijan
+    memberships: SDGRC_ECE_ALL SDGRC_ECE_CIS11 SDGRC_ECE_EECCA SDGRC_ESCAP_ALL SDGRC_ESCAP_CSN SDGRC_ESCAP_LLDC SDGRC_ESCAP_NCA SDGRC_ESCAP_WB_UPPER_MID UNFPA_EECA UNICEF_ECA UNICEF_ECARO UNICEF_EECA UNSDG_ASIA UNSDG_LLDC UNSDG_WESTERNASIA UNSDG_WESTERNASIANORTHERNAFR WB_ECA WB_UMI WHO_EURO WORLD_UNICEF
+  BDI:
+    name: Burundi
+    memberships: AU_CENTRAL_AFRICA FAO_LIFDC OECD_FRAGILEANY SDGRC_AUC SDGRC_ECA_ALL SDGRC_ECA_COMESA SDGRC_ECA_EA SDGRC_ECA_EAC SDGRC_ECA_ECCAS SDGRC_ECA_LDC SDGRC_ECA_LLC SDGRC_ECA_LL_LDC SDGRC_ECA_NOP SDGRC_ECA_NO_LDC SDGRC_ECA_SSA UNFPA_ESA UNICEF_ESA UNICEF_ESARO UNICEF_SSA UNSDG_AFRICA UNSDG_EASTERNAFR UNSDG_LDC UNSDG_LLDC UNSDG_SUBSAHARANAFRICA VAS_PRIORITY WB_LI WB_SSA WHO_AFRO WMR_MALARIA WORLD_UNICEF
+  BEL:
+    name: Belgium
+    memberships: SDGRC_ECE_ALL SDGRC_ECE_EU27 SDGRC_ECE_EU_EUROAREA UNICEF_ECA UNICEF_WE UNSDG_EUROPE UNSDG_EUROPENORTHERNAMR UNSDG_WESTERNEUROPE WB_ECA WB_HI WHO_EURO WORLD_UNICEF
+  BEN:
+    name: Benin
+    memberships: AU_WESTERN_AFRICA FAO_LIFDC SDGRC_AUC SDGRC_ECA_ALL SDGRC_ECA_CEN_SAD SDGRC_ECA_ECOWAS SDGRC_ECA_LDC SDGRC_ECA_MRC SDGRC_ECA_NOP SDGRC_ECA_NO_LDC SDGRC_ECA_SSA SDGRC_ECA_WA UNFPA_WCA UNICEF_SP_HIGHBURDEN UNICEF_SSA UNICEF_WCA UNICEF_WCARO UNSDG_AFRICA UNSDG_LDC UNSDG_SUBSAHARANAFRICA UNSDG_WESTERNAFR VAS_PRIORITY WB_LMI WB_SSA WHO_AFRO WMR_MALARIA WORLD_UNICEF
+  BES:
+    name: Bonaire, Sint Eustatius and Saba
+    memberships: SDGRC_ECLAC_ALL SDGRC_ECLAC_CARIBBEAN UNSDG_AMERICAS UNSDG_CARIBBEAN UNSDG_LAC UNSDG_SIDS WHO_AMRO WORLD_UNICEF
+  BFA:
+    name: Burkina Faso
+    memberships: AU_WESTERN_AFRICA FAO_LIFDC OECD_FRAGILEANY SDGRC_AUC SDGRC_ECA_ALL SDGRC_ECA_CEN_SAD SDGRC_ECA_LDC SDGRC_ECA_LLC SDGRC_ECA_LL_LDC SDGRC_ECA_MRC SDGRC_ECA_NOP SDGRC_ECA_NO_LDC SDGRC_ECA_SAHEL SDGRC_ECA_SSA SDGRC_ECA_WA UNFPA_WCA UNICEF_SP_HIGHBURDEN UNICEF_SP_HUMANITARIAN UNICEF_SSA UNICEF_WCA UNICEF_WCARO UNSDG_AFRICA UNSDG_LDC UNSDG_LLDC UNSDG_SUBSAHARANAFRICA UNSDG_WESTERNAFR VAS_PRIORITY WB_LI WB_SSA WHO_AFRO WMR_MALARIA WORLD_UNICEF
+  BGD:
+    name: Bangladesh
+    memberships: OECD_FRAGILEANY SDGRC_ESCAP_ALL SDGRC_ESCAP_CSN SDGRC_ESCAP_LDC SDGRC_ESCAP_SAARC SDGRC_ESCAP_SSWA SDGRC_ESCAP_WB_LOWER_MID UNFPA_EAP UNICEF_ROSA UNICEF_SA UNICEF_SP_HIGHBURDEN UNICEF_SP_HUMANITARIAN UNSDG_ASIA UNSDG_CENTRALASIASOUTHERNASIA UNSDG_LDC UNSDG_SOUTHASIA VAS_PRIORITY WB_LMI WB_SAR WHO_SEARO WMR_MALARIA WORLD_UNICEF
+  BGR:
+    name: Bulgaria
+    memberships: SDGRC_ECE_ALL SDGRC_ECE_EU27 UNICEF_ECA UNICEF_ECARO UNICEF_EECA UNSDG_EASTERNEUROPE UNSDG_EUROPE UNSDG_EUROPENORTHERNAMR WB_ECA WB_HI WHO_EURO WORLD_UNICEF
+  BHR:
+    name: Bahrain
+    memberships: SDGRC_ESCAP_OTHER_AREA SDGRC_ESCWA_ARAB SDGRC_ESCWA_ARAB_HIGH SDGRC_ESCWA_GCC UNICEF_MENA UNICEF_MENARO UNSDG_ASIA UNSDG_WESTERNASIA UNSDG_WESTERNASIANORTHERNAFR WB_HI WB_MNA WHO_EMRO WORLD_UNICEF
+  BHS:
+    name: Bahamas
+    memberships: SDGRC_ECLAC_ALL SDGRC_ECLAC_CARIBBEAN UNFPA_LAC UNICEF_LAC UNSDG_AMERICAS UNSDG_CARIBBEAN UNSDG_LAC UNSDG_SIDS WB_HI WB_LAC WHO_AMRO WORLD_UNICEF
+  BIH:
+    name: Bosnia and Herzegovina
+    memberships: SDGRC_ECE_ALL SDGRC_ECE_WESTBALKANS UNFPA_EECA UNICEF_ECA UNICEF_ECARO UNICEF_EECA UNSDG_EUROPE UNSDG_EUROPENORTHERNAMR UNSDG_SOUTHERNEUROPE WB_ECA WB_UMI WHO_EURO WORLD_UNICEF
+  BLM:
+    name: Saint Barthélemy
+    memberships: SDGRC_ECLAC_ALL SDGRC_ECLAC_CARIBBEAN UNSDG_AMERICAS UNSDG_CARIBBEAN UNSDG_LAC WORLD_UNICEF
+  BLR:
+    name: Belarus
+    memberships: SDGRC_ECE_ALL SDGRC_ECE_CIS11 SDGRC_ECE_EAEU SDGRC_ECE_EECCA UNFPA_EECA UNICEF_ECA UNICEF_ECARO UNICEF_EECA UNSDG_EASTERNEUROPE UNSDG_EUROPE UNSDG_EUROPENORTHERNAMR WB_ECA WB_UMI WHO_EURO WORLD_UNICEF
+  BLZ:
+    name: Belize
+    memberships: SDGRC_ECLAC_ALL SDGRC_ECLAC_CARIBBEAN UNFPA_LAC UNICEF_LAC UNICEF_LACRO UNSDG_AMERICAS UNSDG_CENTRALAMR UNSDG_LAC UNSDG_SIDS WB_LAC WB_UMI WHO_AMRO WORLD_UNICEF
+  BMU:
+    name: Bermuda
+    memberships: UNFPA_LAC UNSDG_AMERICAS UNSDG_EUROPENORTHERNAMR UNSDG_NORTHERNAMR WB_HI WB_NAR WHO_AMRO WORLD_UNICEF
+  BOL:
+    name: Bolivia (Plurinational State of)
+    memberships: SDGRC_ECLAC_ALL SDGRC_ECLAC_LA UNFPA_LAC UNICEF_LAC UNICEF_LACRO UNSDG_AMERICAS UNSDG_LAC UNSDG_LLDC UNSDG_SOUTHAMR VAS_PRIORITY WB_LAC WB_LMI WHO_AMRO WMR_MALARIA WORLD_UNICEF
+  BRA:
+    name: Brazil
+    memberships: SDGRC_ECLAC_ALL SDGRC_ECLAC_LA UNFPA_LAC UNICEF_LAC UNICEF_LACRO UNSDG_AMERICAS UNSDG_LAC UNSDG_SOUTHAMR WB_LAC WB_UMI WHO_AMRO WMR_MALARIA WORLD_UNICEF
+  BRB:
+    name: Barbados
+    memberships: SDGRC_ECLAC_ALL SDGRC_ECLAC_CARIBBEAN UNFPA_LAC UNICEF_LAC UNICEF_LACRO UNSDG_AMERICAS UNSDG_CARIBBEAN UNSDG_LAC UNSDG_SIDS WB_HI WB_LAC WHO_AMRO WORLD_UNICEF
+  BRN:
+    name: Brunei Darussalam
+    memberships: SDGRC_ESCAP_ALL SDGRC_ESCAP_ASEAN SDGRC_ESCAP_SEA SDGRC_ESCAP_WB_HIGH UNICEF_EAP UNSDG_ASIA UNSDG_EASTERNASIASOUTHEASTERNASIA UNSDG_SOUTHEASTERNASIA WB_EAP WB_HI WHO_WPRO WORLD_UNICEF
+  BTN:
+    name: Bhutan
+    memberships: SDGRC_ESCAP_ALL SDGRC_ESCAP_CSN SDGRC_ESCAP_LLDC SDGRC_ESCAP_SAARC SDGRC_ESCAP_SSWA SDGRC_ESCAP_WB_LOWER_MID UNFPA_EAP UNICEF_ROSA UNICEF_SA UNSDG_ASIA UNSDG_CENTRALASIASOUTHERNASIA UNSDG_LLDC UNSDG_SOUTHASIA WB_LMI WB_SAR WHO_SEARO WORLD_UNICEF
+  BVT:
+    name: Bouvet Island
+    memberships: SDGRC_ESCAP_OTHER_AREA UNSDG_AMERICAS UNSDG_LAC UNSDG_SOUTHAMR
+  BWA:
+    name: Botswana
+    memberships: AU_SOUTHERN_AFRICA SDGRC_AUC SDGRC_ECA_ALL SDGRC_ECA_LLC SDGRC_ECA_MRC SDGRC_ECA_NOP SDGRC_ECA_SA SDGRC_ECA_SACU SDGRC_ECA_SADC SDGRC_ECA_SSA UNFPA_ESA UNICEF_ESA UNICEF_ESARO UNICEF_SSA UNSDG_AFRICA UNSDG_LLDC UNSDG_SOUTHERNAFR UNSDG_SUBSAHARANAFRICA VAS_PRIORITY WB_SSA WB_UMI WHO_AFRO WMR_MALARIA WORLD_UNICEF
+  CAF:
+    name: Central African Republic
+    memberships: AU_CENTRAL_AFRICA FAO_LIFDC OECD_FRAGILEANY SDGRC_AUC SDGRC_ECA_ALL SDGRC_ECA_CA SDGRC_ECA_CEN_SAD SDGRC_ECA_ECCAS SDGRC_ECA_LDC SDGRC_ECA_LLC SDGRC_ECA_LL_LDC SDGRC_ECA_MRC SDGRC_ECA_NOP SDGRC_ECA_NO_LDC SDGRC_ECA_SSA UNFPA_WCA UNICEF_SP_HUMANITARIAN UNICEF_SSA UNICEF_WCA UNICEF_WCARO UNSDG_AFRICA UNSDG_LDC UNSDG_LLDC UNSDG_MIDDLEAFR UNSDG_SUBSAHARANAFRICA VAS_PRIORITY WB_LI WB_SSA WHO_AFRO WMR_MALARIA WORLD_UNICEF
+  CAN:
+    name: Canada
+    memberships: SDGRC_ECE_ALL UNICEF_NA UNSDG_AMERICAS UNSDG_EUROPENORTHERNAMR UNSDG_NORTHERNAMR WB_HI WB_NAR WHO_AMRO WORLD_UNICEF
+  CCK:
+    name: Cocos (Keeling) Islands
+    memberships: SDGRC_ESCAP_OTHER_AREA UNSDG_AUSTRALIANEWZEALAND UNSDG_OCEANIA
+  CHE:
+    name: Switzerland
+    memberships: SDGRC_ECE_ALL UNICEF_ECA UNICEF_WE UNSDG_EUROPE UNSDG_EUROPENORTHERNAMR UNSDG_WESTERNEUROPE WB_ECA WB_HI WHO_EURO WORLD_UNICEF
+  CHL:
+    name: Chile
+    memberships: SDGRC_ECLAC_ALL SDGRC_ECLAC_LA UNFPA_LAC UNICEF_LAC UNICEF_LACRO UNSDG_AMERICAS UNSDG_LAC UNSDG_SOUTHAMR WB_HI WB_LAC WHO_AMRO WORLD_UNICEF
+  CHN:
+    name: China
+    memberships: SDGRC_ESCAP_ALL SDGRC_ESCAP_ENEA SDGRC_ESCAP_WB_UPPER_MID UNFPA_EAP UNICEF_EAP UNICEF_EAPRO UNSDG_ASIA UNSDG_EASTERNASIA UNSDG_EASTERNASIASOUTHEASTERNASIA WB_EAP WB_UMI WHO_WPRO WORLD_UNICEF
+  CIV:
+    name: Côte d'Ivoire
+    memberships: AU_WESTERN_AFRICA OECD_FRAGILEANY SDGRC_AUC SDGRC_ECA_ALL SDGRC_ECA_CEN_SAD SDGRC_ECA_ECOWAS SDGRC_ECA_OP SDGRC_ECA_SSA SDGRC_ECA_WA UNFPA_WCA UNICEF_SP_HIGHBURDEN UNICEF_SSA UNICEF_WCA UNICEF_WCARO UNSDG_AFRICA UNSDG_SUBSAHARANAFRICA UNSDG_WESTERNAFR VAS_PRIORITY WB_LMI WB_SSA WHO_AFRO WMR_MALARIA WORLD_UNICEF
+  CMR:
+    name: Cameroon
+    memberships: AU_CENTRAL_AFRICA FAO_LIFDC OECD_FRAGILEANY SDGRC_AUC SDGRC_ECA_ALL SDGRC_ECA_CA SDGRC_ECA_ECCAS SDGRC_ECA_OP SDGRC_ECA_SAHEL SDGRC_ECA_SSA UNFPA_WCA UNICEF_SP_HIGHBURDEN UNICEF_SP_HUMANITARIAN UNICEF_SSA UNICEF_WCA UNICEF_WCARO UNSDG_AFRICA UNSDG_MIDDLEAFR UNSDG_SUBSAHARANAFRICA VAS_PRIORITY WB_LMI WB_SSA WHO_AFRO WMR_MALARIA WORLD_UNICEF
+  COD:
+    name: Democratic Republic of the Congo
+    memberships: AU_CENTRAL_AFRICA FAO_LIFDC OECD_FRAGILEANY SDGRC_AUC SDGRC_ECA_ALL SDGRC_ECA_COMESA SDGRC_ECA_EA SDGRC_ECA_EAC SDGRC_ECA_ECCAS SDGRC_ECA_LDC SDGRC_ECA_MRC SDGRC_ECA_OP SDGRC_ECA_O_LDC SDGRC_ECA_SADC SDGRC_ECA_SSA UNFPA_ESA UNICEF_SP_HUMANITARIAN UNICEF_SSA UNICEF_WCA UNICEF_WCARO UNSDG_AFRICA UNSDG_LDC UNSDG_MIDDLEAFR UNSDG_SUBSAHARANAFRICA VAS_PRIORITY WB_LI WB_SSA WHO_AFRO WMR_MALARIA WORLD_UNICEF
+  COG:
+    name: Congo
+    memberships: AU_CENTRAL_AFRICA FAO_LIFDC OECD_FRAGILEANY SDGRC_AUC SDGRC_ECA_ALL SDGRC_ECA_CA SDGRC_ECA_ECCAS SDGRC_ECA_OP SDGRC_ECA_SSA UNFPA_WCA UNICEF_SSA UNICEF_WCA UNICEF_WCARO UNSDG_AFRICA UNSDG_MIDDLEAFR UNSDG_SUBSAHARANAFRICA VAS_PRIORITY WB_LMI WB_SSA WHO_AFRO WMR_MALARIA WORLD_UNICEF
+  COK:
+    name: Cook Islands
+    memberships: SDGRC_ESCAP_ALL SDGRC_ESCAP_CSN SDGRC_ESCAP_PACIFIC SDGRC_ESCAP_PIDE SDGRC_ESCAP_SIDS UNFPA_EAP UNICEF_EAP UNICEF_EAPRO UNSDG_OCEANIA UNSDG_POLYNESIA UNSDG_SIDS WHO_WPRO WORLD_UNICEF
+  COL:
+    name: Colombia
+    memberships: SDGRC_ECLAC_ALL SDGRC_ECLAC_LA UNFPA_LAC UNICEF_LAC UNICEF_LACRO UNICEF_SP_HUMANITARIAN UNSDG_AMERICAS UNSDG_LAC UNSDG_SOUTHAMR WB_LAC WB_UMI WHO_AMRO WMR_MALARIA WORLD_UNICEF
+  COM:
+    name: Comoros
+    memberships: AU_EASTERN_AFRICA FAO_LIFDC OECD_FRAGILEANY SDGRC_AUC SDGRC_ECA_ALL SDGRC_ECA_CEN_SAD SDGRC_ECA_COMESA SDGRC_ECA_EA SDGRC_ECA_IE SDGRC_ECA_LDC SDGRC_ECA_NOP SDGRC_ECA_NO_LDC SDGRC_ECA_SADC SDGRC_ECA_SIS SDGRC_ECA_SSA SDGRC_ESCWA_ARAB SDGRC_ESCWA_ARAB_MID SDGRC_ESCWA_LDC UNFPA_ESA UNICEF_ESA UNICEF_ESARO UNICEF_SSA UNSDG_AFRICA UNSDG_EASTERNAFR UNSDG_LDC UNSDG_SIDS UNSDG_SUBSAHARANAFRICA VAS_PRIORITY WB_LMI WB_SSA WHO_AFRO WMR_MALARIA WORLD_UNICEF
+  CPV:
+    name: Cabo Verde
+    memberships: AU_WESTERN_AFRICA SDGRC_AUC SDGRC_ECA_ALL SDGRC_ECA_ECOWAS SDGRC_ECA_IE SDGRC_ECA_NOP SDGRC_ECA_SIS SDGRC_ECA_SSA SDGRC_ECA_WA UNFPA_WCA UNICEF_SSA UNICEF_WCA UNICEF_WCARO UNSDG_AFRICA UNSDG_SIDS UNSDG_SUBSAHARANAFRICA UNSDG_WESTERNAFR WB_SSA WB_UMI WHO_AFRO WORLD_UNICEF
+  CRI:
+    name: Costa Rica
+    memberships: SDGRC_ECLAC_ALL SDGRC_ECLAC_LA UNFPA_LAC UNICEF_LAC UNICEF_LACRO UNICEF_SP_HUMANITARIAN UNSDG_AMERICAS UNSDG_CENTRALAMR UNSDG_LAC WB_HI WB_LAC WHO_AMRO WMR_MALARIA WORLD_UNICEF
+  CUB:
+    name: Cuba
+    memberships: SDGRC_ECLAC_ALL SDGRC_ECLAC_LA UNFPA_LAC UNICEF_LAC UNICEF_LACRO UNSDG_AMERICAS UNSDG_CARIBBEAN UNSDG_LAC UNSDG_SIDS WB_LAC WB_UMI WHO_AMRO WORLD_UNICEF
+  CUW:
+    name: Curaçao
+    memberships: SDGRC_ECLAC_ALL SDGRC_ECLAC_CARIBBEAN UNFPA_LAC UNSDG_AMERICAS UNSDG_CARIBBEAN UNSDG_LAC UNSDG_SIDS WB_HI WB_LAC WHO_AMRO WORLD_UNICEF
+  CXR:
+    name: Christmas Island
+    memberships: SDGRC_ESCAP_OTHER_AREA UNSDG_AUSTRALIANEWZEALAND UNSDG_OCEANIA
+  CYM:
+    name: Cayman Islands
+    memberships: SDGRC_ECLAC_ALL SDGRC_ECLAC_CARIBBEAN UNFPA_LAC UNSDG_AMERICAS UNSDG_CARIBBEAN UNSDG_LAC WB_HI WB_LAC WHO_AMRO WORLD_UNICEF
+  CYP:
+    name: Cyprus
+    memberships: SDGRC_ECE_ALL SDGRC_ECE_EU27 SDGRC_ECE_EU_EUROAREA UNICEF_ECA UNICEF_WE UNSDG_ASIA UNSDG_WESTERNASIA UNSDG_WESTERNASIANORTHERNAFR WB_ECA WB_HI WHO_EURO WORLD_UNICEF
+  CZE:
+    name: Czechia
+    memberships: SDGRC_ECE_ALL SDGRC_ECE_EU27 UNICEF_ECA UNICEF_WE UNSDG_EASTERNEUROPE UNSDG_EUROPE UNSDG_EUROPENORTHERNAMR WB_ECA WB_HI WHO_EURO WORLD_UNICEF
+  DEU:
+    name: Germany
+    memberships: SDGRC_ECE_ALL SDGRC_ECE_EU27 SDGRC_ECE_EU_EUROAREA UNICEF_ECA UNICEF_WE UNSDG_EUROPE UNSDG_EUROPENORTHERNAMR UNSDG_WESTERNEUROPE WB_ECA WB_HI WHO_EURO WORLD_UNICEF
+  DJI:
+    name: Djibouti
+    memberships: AU_EASTERN_AFRICA OECD_FRAGILEANY SDGRC_AUC SDGRC_ECA_ALL SDGRC_ECA_CEN_SAD SDGRC_ECA_COMESA SDGRC_ECA_EA SDGRC_ECA_IGAD SDGRC_ECA_LDC SDGRC_ECA_MRC SDGRC_ECA_NOP SDGRC_ECA_NO_LDC SDGRC_ECA_SSA SDGRC_ESCWA_ARAB SDGRC_ESCWA_ARAB_MID SDGRC_ESCWA_LDC UNFPA_ARAB UNICEF_ESA UNICEF_MENARO UNICEF_SSA UNSDG_AFRICA UNSDG_EASTERNAFR UNSDG_LDC UNSDG_SUBSAHARANAFRICA VAS_PRIORITY WB_LMI WB_MNA WHO_EMRO WMR_MALARIA WORLD_UNICEF
+  DMA:
+    name: Dominica
+    memberships: SDGRC_ECLAC_ALL SDGRC_ECLAC_CARIBBEAN UNFPA_LAC UNICEF_LAC UNICEF_LACRO UNSDG_AMERICAS UNSDG_CARIBBEAN UNSDG_LAC UNSDG_SIDS WB_LAC WB_UMI WHO_AMRO WORLD_UNICEF
+  DNK:
+    name: Denmark
+    memberships: SDGRC_ECE_ALL SDGRC_ECE_EU27 UNICEF_ECA UNICEF_WE UNSDG_EUROPE UNSDG_EUROPENORTHERNAMR UNSDG_NORTHERNEUROPE WB_ECA WB_HI WHO_EURO WORLD_UNICEF
+  DOM:
+    name: Dominican Republic
+    memberships: SDGRC_ECLAC_ALL SDGRC_ECLAC_LA UNFPA_LAC UNICEF_LAC UNICEF_LACRO UNSDG_AMERICAS UNSDG_CARIBBEAN UNSDG_LAC UNSDG_SIDS WB_LAC WB_UMI WHO_AMRO WMR_MALARIA WORLD_UNICEF
+  DZA:
+    name: Algeria
+    memberships: AU_NORTHERN_AFRICA SDGRC_AUC SDGRC_ECA_ALL SDGRC_ECA_AMU SDGRC_ECA_MRC SDGRC_ECA_NA SDGRC_ECA_OP SDGRC_ESCWA_ARAB SDGRC_ESCWA_ARAB_MID SDGRC_ESCWA_MAGHREB SDGRC_ESCWA_NOCONFLICT_MID UNFPA_ARAB UNICEF_MENA UNICEF_MENARO UNSDG_AFRICA UNSDG_NORTHAFR UNSDG_WESTERNASIANORTHERNAFR WB_MNA WB_UMI WHO_AFRO WORLD_UNICEF
+  ECU:
+    name: Ecuador
+    memberships: SDGRC_ECLAC_ALL SDGRC_ECLAC_LA UNFPA_LAC UNICEF_LAC UNICEF_LACRO UNSDG_AMERICAS UNSDG_LAC UNSDG_SOUTHAMR WB_LAC WB_UMI WHO_AMRO WMR_MALARIA WORLD_UNICEF
+  EGY:
+    name: Egypt
+    memberships: AU_NORTHERN_AFRICA SDGRC_AUC SDGRC_ECA_ALL SDGRC_ECA_CEN_SAD SDGRC_ECA_COMESA SDGRC_ECA_NA SDGRC_ECA_OP SDGRC_ESCWA_ARAB SDGRC_ESCWA_ARAB_MID SDGRC_ESCWA_MASHREQ SDGRC_ESCWA_NOCONFLICT_MID UNFPA_ARAB UNICEF_MENA UNICEF_MENARO UNSDG_AFRICA UNSDG_NORTHAFR UNSDG_WESTERNASIANORTHERNAFR WB_LMI WB_MNA WHO_EMRO WORLD_UNICEF
+  ERI:
+    name: Eritrea
+    memberships: AU_EASTERN_AFRICA FAO_LIFDC OECD_FRAGILEANY SDGRC_AUC SDGRC_ECA_ALL SDGRC_ECA_CEN_SAD SDGRC_ECA_COMESA SDGRC_ECA_EA SDGRC_ECA_IGAD SDGRC_ECA_LDC SDGRC_ECA_NOP SDGRC_ECA_NO_LDC SDGRC_ECA_SSA UNFPA_ESA UNICEF_ESA UNICEF_ESARO UNICEF_SSA UNSDG_AFRICA UNSDG_EASTERNAFR UNSDG_LDC UNSDG_SUBSAHARANAFRICA VAS_PRIORITY WB_LI WB_SSA WHO_AFRO WMR_MALARIA WORLD_UNICEF
+  ESH:
+    name: Western Sahara
+    memberships: SDGRC_AUC UNSDG_AFRICA UNSDG_NORTHAFR UNSDG_WESTERNASIANORTHERNAFR
+  ESP:
+    name: Spain
+    memberships: SDGRC_ECE_ALL SDGRC_ECE_EU27 SDGRC_ECE_EU_EUROAREA UNICEF_ECA UNICEF_WE UNSDG_EUROPE UNSDG_EUROPENORTHERNAMR UNSDG_SOUTHERNEUROPE WB_ECA WB_HI WHO_EURO WORLD_UNICEF
+  EST:
+    name: Estonia
+    memberships: SDGRC_ECE_ALL SDGRC_ECE_EU27 SDGRC_ECE_EU_EUROAREA UNICEF_ECA UNICEF_WE UNSDG_EUROPE UNSDG_EUROPENORTHERNAMR UNSDG_NORTHERNEUROPE WB_ECA WB_HI WHO_EURO WORLD_UNICEF
+  ETH:
+    name: Ethiopia
+    memberships: AU_EASTERN_AFRICA FAO_LIFDC OECD_FRAGILEANY SDGRC_AUC SDGRC_ECA_ALL SDGRC_ECA_COMESA SDGRC_ECA_EA SDGRC_ECA_IGAD SDGRC_ECA_LDC SDGRC_ECA_LLC SDGRC_ECA_LL_LDC SDGRC_ECA_NOP SDGRC_ECA_NO_LDC SDGRC_ECA_SSA UNFPA_ESA UNICEF_ESA UNICEF_ESARO UNICEF_SP_HUMANITARIAN UNICEF_SSA UNSDG_AFRICA UNSDG_EASTERNAFR UNSDG_LDC UNSDG_LLDC UNSDG_SUBSAHARANAFRICA VAS_PRIORITY WB_LI WB_SSA WHO_AFRO WMR_MALARIA WORLD_UNICEF
+  FIN:
+    name: Finland
+    memberships: SDGRC_ECE_ALL SDGRC_ECE_EU27 SDGRC_ECE_EU_EUROAREA UNICEF_ECA UNICEF_WE UNSDG_EUROPE UNSDG_EUROPENORTHERNAMR UNSDG_NORTHERNEUROPE WB_ECA WB_HI WHO_EURO WORLD_UNICEF
+  FJI:
+    name: Fiji
+    memberships: SDGRC_ESCAP_ALL SDGRC_ESCAP_CSN SDGRC_ESCAP_PACIFIC SDGRC_ESCAP_PIDE SDGRC_ESCAP_SIDS SDGRC_ESCAP_WB_UPPER_MID UNFPA_EAP UNICEF_EAP UNICEF_EAPRO UNSDG_MELANESIA UNSDG_OCEANIA UNSDG_SIDS WB_EAP WB_UMI WHO_WPRO WORLD_UNICEF
+  FLK:
+    name: Falkland Islands (Malvinas)
+    memberships: UNSDG_AMERICAS UNSDG_LAC UNSDG_SOUTHAMR WHO_AMRO WORLD_UNICEF
+  FRA:
+    name: France
+    memberships: SDGRC_ECE_ALL SDGRC_ECE_EU27 SDGRC_ECE_EU_EUROAREA UNICEF_ECA UNICEF_WE UNSDG_EUROPE UNSDG_EUROPENORTHERNAMR UNSDG_WESTERNEUROPE WB_ECA WB_HI WHO_EURO WORLD_UNICEF
+  FRO:
+    name: Faroe Islands
+    memberships: UNSDG_EUROPE UNSDG_EUROPENORTHERNAMR UNSDG_NORTHERNEUROPE WB_ECA WB_HI WHO_EURO WORLD_UNICEF
+  FSM:
+    name: Micronesia (Federated States of)
+    memberships: SDGRC_ESCAP_ALL SDGRC_ESCAP_CSN SDGRC_ESCAP_PACIFIC SDGRC_ESCAP_PIDE SDGRC_ESCAP_SIDS SDGRC_ESCAP_WB_LOWER_MID UNFPA_EAP UNICEF_EAP UNICEF_EAPRO UNSDG_MICRONESIA UNSDG_OCEANIA UNSDG_SIDS WB_EAP WB_UMI WHO_WPRO WORLD_UNICEF
+  GAB:
+    name: Gabon
+    memberships: AU_CENTRAL_AFRICA OECD_FRAGILEANY SDGRC_AUC SDGRC_ECA_ALL SDGRC_ECA_CA SDGRC_ECA_ECCAS SDGRC_ECA_OP SDGRC_ECA_SSA UNFPA_WCA UNICEF_SSA UNICEF_WCA UNICEF_WCARO UNSDG_AFRICA UNSDG_MIDDLEAFR UNSDG_SUBSAHARANAFRICA VAS_PRIORITY WB_SSA WB_UMI WHO_AFRO WMR_MALARIA WORLD_UNICEF
+  GBR:
+    name: United Kingdom
+    memberships: SDGRC_ECE_ALL UNICEF_ECA UNICEF_WE UNSDG_EUROPE UNSDG_EUROPENORTHERNAMR UNSDG_NORTHERNEUROPE WB_ECA WB_HI WHO_EURO WORLD_UNICEF
+  GEO:
+    name: Georgia
+    memberships: SDGRC_ECE_ALL SDGRC_ECE_EECCA SDGRC_ESCAP_ALL SDGRC_ESCAP_NCA SDGRC_ESCAP_WB_UPPER_MID UNFPA_EECA UNICEF_ECA UNICEF_ECARO UNICEF_EECA UNSDG_ASIA UNSDG_WESTERNASIA UNSDG_WESTERNASIANORTHERNAFR WB_ECA WB_UMI WHO_EURO WORLD_UNICEF
+  GGY:
+    name: Guernsey
+    memberships: UNSDG_EUROPE UNSDG_EUROPENORTHERNAMR UNSDG_NORTHERNEUROPE
+  GHA:
+    name: Ghana
+    memberships: AU_WESTERN_AFRICA SDGRC_AUC SDGRC_ECA_ALL SDGRC_ECA_CEN_SAD SDGRC_ECA_ECOWAS SDGRC_ECA_MRC SDGRC_ECA_OP SDGRC_ECA_SSA SDGRC_ECA_WA UNFPA_WCA UNICEF_SSA UNICEF_WCA UNICEF_WCARO UNSDG_AFRICA UNSDG_SUBSAHARANAFRICA UNSDG_WESTERNAFR VAS_PRIORITY WB_LMI WB_SSA WHO_AFRO WMR_MALARIA WORLD_UNICEF
+  GIB:
+    name: Gibraltar
+    memberships: UNSDG_EUROPE UNSDG_EUROPENORTHERNAMR UNSDG_SOUTHERNEUROPE WB_ECA WB_HI WHO_EURO WORLD_UNICEF
+  GIN:
+    name: Guinea
+    memberships: AU_WESTERN_AFRICA FAO_LIFDC OECD_FRAGILEANY SDGRC_AUC SDGRC_ECA_ALL SDGRC_ECA_ECOWAS SDGRC_ECA_LDC SDGRC_ECA_MRC SDGRC_ECA_NOP SDGRC_ECA_NO_LDC SDGRC_ECA_SAHEL SDGRC_ECA_SSA SDGRC_ECA_WA UNFPA_WCA UNICEF_SP_HIGHBURDEN UNICEF_SSA UNICEF_WCA UNICEF_WCARO UNSDG_AFRICA UNSDG_LDC UNSDG_SUBSAHARANAFRICA UNSDG_WESTERNAFR VAS_PRIORITY WB_LMI WB_SSA WHO_AFRO WMR_MALARIA WORLD_UNICEF
+  GLP:
+    name: Guadeloupe
+    memberships: SDGRC_ECLAC_ALL SDGRC_ECLAC_CARIBBEAN UNSDG_AMERICAS UNSDG_CARIBBEAN UNSDG_LAC WHO_AMRO WORLD_UNICEF
+  GMB:
+    name: Gambia
+    memberships: AU_WESTERN_AFRICA FAO_LIFDC OECD_FRAGILEANY SDGRC_AUC SDGRC_ECA_ALL SDGRC_ECA_CEN_SAD SDGRC_ECA_ECOWAS SDGRC_ECA_LDC SDGRC_ECA_NOP SDGRC_ECA_NO_LDC SDGRC_ECA_SAHEL SDGRC_ECA_SSA SDGRC_ECA_WA UNFPA_WCA UNICEF_SSA UNICEF_WCA UNICEF_WCARO UNSDG_AFRICA UNSDG_LDC UNSDG_SUBSAHARANAFRICA UNSDG_WESTERNAFR VAS_PRIORITY WB_LI WB_SSA WHO_AFRO WMR_MALARIA WORLD_UNICEF
+  GNB:
+    name: Guinea-Bissau
+    memberships: AU_WESTERN_AFRICA FAO_LIFDC OECD_FRAGILEANY SDGRC_AUC SDGRC_ECA_ALL SDGRC_ECA_CEN_SAD SDGRC_ECA_ECOWAS SDGRC_ECA_LDC SDGRC_ECA_NOP SDGRC_ECA_NO_LDC SDGRC_ECA_SSA SDGRC_ECA_WA UNFPA_WCA UNICEF_SSA UNICEF_WCA UNICEF_WCARO UNSDG_AFRICA UNSDG_LDC UNSDG_SIDS UNSDG_SUBSAHARANAFRICA UNSDG_WESTERNAFR VAS_PRIORITY WB_LI WB_SSA WHO_AFRO WMR_MALARIA WORLD_UNICEF
+  GNQ:
+    name: Equatorial Guinea
+    memberships: AU_CENTRAL_AFRICA OECD_FRAGILEANY SDGRC_AUC SDGRC_ECA_ALL SDGRC_ECA_CA SDGRC_ECA_ECCAS SDGRC_ECA_MRC SDGRC_ECA_OP SDGRC_ECA_SSA UNFPA_WCA UNICEF_SSA UNICEF_WCA UNICEF_WCARO UNSDG_AFRICA UNSDG_MIDDLEAFR UNSDG_SUBSAHARANAFRICA VAS_PRIORITY WB_SSA WB_UMI WHO_AFRO WMR_MALARIA WORLD_UNICEF
+  GRC:
+    name: Greece
+    memberships: SDGRC_ECE_ALL SDGRC_ECE_EU27 SDGRC_ECE_EU_EUROAREA UNICEF_ECA UNICEF_ECARO UNICEF_WE UNSDG_EUROPE UNSDG_EUROPENORTHERNAMR UNSDG_SOUTHERNEUROPE WB_ECA WB_HI WHO_EURO WORLD_UNICEF
+  GRD:
+    name: Grenada
+    memberships: SDGRC_ECLAC_ALL SDGRC_ECLAC_CARIBBEAN UNFPA_LAC UNICEF_LAC UNICEF_LACRO UNSDG_AMERICAS UNSDG_CARIBBEAN UNSDG_LAC UNSDG_SIDS WB_LAC WB_UMI WHO_AMRO WORLD_UNICEF
+  GRL:
+    name: Greenland
+    memberships: UNSDG_AMERICAS UNSDG_EUROPENORTHERNAMR UNSDG_NORTHERNAMR WB_ECA WB_HI WHO_EURO WORLD_UNICEF
+  GTM:
+    name: Guatemala
+    memberships: OECD_FRAGILEANY SDGRC_ECLAC_ALL SDGRC_ECLAC_LA UNFPA_LAC UNICEF_LAC UNICEF_LACRO UNSDG_AMERICAS UNSDG_CENTRALAMR UNSDG_LAC WB_LAC WB_UMI WHO_AMRO WMR_MALARIA WORLD_UNICEF
+  GUF:
+    name: French Guiana
+    memberships: SDGRC_ECLAC_ALL SDGRC_ECLAC_CARIBBEAN UNSDG_AMERICAS UNSDG_LAC UNSDG_SOUTHAMR WHO_AMRO WMR_MALARIA WORLD_UNICEF
+  GUM:
+    name: Guam
+    memberships: SDGRC_ESCAP_ALL SDGRC_ESCAP_CSN SDGRC_ESCAP_PACIFIC SDGRC_ESCAP_PIDE SDGRC_ESCAP_SIDS SDGRC_ESCAP_WB_HIGH UNSDG_MICRONESIA UNSDG_OCEANIA UNSDG_SIDS WB_EAP WB_HI WHO_WPRO WORLD_UNICEF
+  GUY:
+    name: Guyana
+    memberships: SDGRC_ECLAC_ALL SDGRC_ECLAC_CARIBBEAN UNFPA_LAC UNICEF_LAC UNICEF_LACRO UNSDG_AMERICAS UNSDG_LAC UNSDG_SIDS UNSDG_SOUTHAMR WB_HI WB_LAC WHO_AMRO WMR_MALARIA WORLD_UNICEF
+  HKG:
+    name: China, Hong Kong Special Administrative Region
+    memberships: SDGRC_ESCAP_ALL SDGRC_ESCAP_ENEA SDGRC_ESCAP_WB_HIGH UNSDG_ASIA UNSDG_EASTERNASIA UNSDG_EASTERNASIASOUTHEASTERNASIA WB_EAP WB_HI WORLD_UNICEF
+  HMD:
+    name: Heard Island and McDonald Islands
+    memberships: SDGRC_ESCAP_OTHER_AREA UNSDG_AUSTRALIANEWZEALAND UNSDG_OCEANIA
+  HND:
+    name: Honduras
+    memberships: SDGRC_ECLAC_ALL SDGRC_ECLAC_LA UNFPA_LAC UNICEF_LAC UNICEF_LACRO UNICEF_SP_HUMANITARIAN UNSDG_AMERICAS UNSDG_CENTRALAMR UNSDG_LAC WB_LAC WB_LMI WHO_AMRO WMR_MALARIA WORLD_UNICEF
+  HRV:
+    name: Croatia
+    memberships: SDGRC_ECE_ALL SDGRC_ECE_EU27 SDGRC_ECE_WESTBALKANS UNICEF_ECA UNICEF_ECARO UNICEF_EECA UNSDG_EUROPE UNSDG_EUROPENORTHERNAMR UNSDG_SOUTHERNEUROPE WB_ECA WB_HI WHO_EURO WORLD_UNICEF
+  HTI:
+    name: Haiti
+    memberships: FAO_LIFDC OECD_FRAGILEANY SDGRC_ECLAC_ALL SDGRC_ECLAC_LA UNFPA_LAC UNICEF_LAC UNICEF_LACRO UNICEF_SP_HIGHBURDEN UNICEF_SP_HUMANITARIAN UNSDG_AMERICAS UNSDG_CARIBBEAN UNSDG_LAC UNSDG_LDC UNSDG_SIDS VAS_PRIORITY WB_LAC WB_LMI WHO_AMRO WMR_MALARIA WORLD_UNICEF
+  HUN:
+    name: Hungary
+    memberships: SDGRC_ECE_ALL SDGRC_ECE_EU27 UNICEF_ECA UNICEF_WE UNSDG_EASTERNEUROPE UNSDG_EUROPE UNSDG_EUROPENORTHERNAMR WB_ECA WB_HI WHO_EURO WORLD_UNICEF
+  IDN:
+    name: Indonesia
+    memberships: SDGRC_ESCAP_ALL SDGRC_ESCAP_ASEAN SDGRC_ESCAP_SEA SDGRC_ESCAP_WB_UPPER_MID UNFPA_EAP UNICEF_EAP UNICEF_EAPRO UNSDG_ASIA UNSDG_EASTERNASIASOUTHEASTERNASIA UNSDG_SOUTHEASTERNASIA WB_EAP WB_UMI WHO_WPRO WMR_MALARIA WORLD_UNICEF
+  IMN:
+    name: Isle of Man
+    memberships: UNSDG_EUROPE UNSDG_EUROPENORTHERNAMR UNSDG_NORTHERNEUROPE WB_ECA WB_HI WHO_EURO WORLD_UNICEF
+  IND:
+    name: India
+    memberships: SDGRC_ESCAP_ALL SDGRC_ESCAP_SAARC SDGRC_ESCAP_SSWA SDGRC_ESCAP_WB_LOWER_MID UNFPA_EAP UNICEF_ROSA UNICEF_SA UNSDG_ASIA UNSDG_CENTRALASIASOUTHERNASIA UNSDG_SOUTHASIA VAS_PRIORITY WB_LMI WB_SAR WHO_SEARO WMR_MALARIA WORLD_UNICEF
+  IOT:
+    name: British Indian Ocean Territory
+    memberships: SDGRC_ESCAP_OTHER_AREA UNSDG_AFRICA UNSDG_EASTERNAFR UNSDG_SUBSAHARANAFRICA
+  IRL:
+    name: Ireland
+    memberships: SDGRC_ECE_ALL SDGRC_ECE_EU27 SDGRC_ECE_EU_EUROAREA UNICEF_ECA UNICEF_WE UNSDG_EUROPE UNSDG_EUROPENORTHERNAMR UNSDG_NORTHERNEUROPE WB_ECA WB_HI WHO_EURO WORLD_UNICEF
+  IRN:
+    name: Iran (Islamic Republic of)
+    memberships: OECD_FRAGILEANY SDGRC_ESCAP_ALL SDGRC_ESCAP_SSWA SDGRC_ESCAP_WB_UPPER_MID UNFPA_EAP UNICEF_MENA UNICEF_MENARO UNSDG_ASIA UNSDG_CENTRALASIASOUTHERNASIA UNSDG_SOUTHASIA WB_MNA WB_UMI WHO_EMRO WMR_MALARIA WORLD_UNICEF
+  IRQ:
+    name: Iraq
+    memberships: OECD_FRAGILEANY SDGRC_ESCAP_OTHER_AREA SDGRC_ESCWA_ARAB SDGRC_ESCWA_ARAB_MID SDGRC_ESCWA_CONFLICT SDGRC_ESCWA_MASHREQ UNFPA_ARAB UNICEF_MENA UNICEF_MENARO UNSDG_ASIA UNSDG_WESTERNASIA UNSDG_WESTERNASIANORTHERNAFR WB_MNA WB_UMI WHO_EMRO WORLD_UNICEF
+  ISL:
+    name: Iceland
+    memberships: SDGRC_ECE_ALL UNICEF_ECA UNICEF_WE UNSDG_EUROPE UNSDG_EUROPENORTHERNAMR UNSDG_NORTHERNEUROPE WB_ECA WB_HI WHO_EURO WORLD_UNICEF
+  ISR:
+    name: Israel
+    memberships: SDGRC_ECE_ALL SDGRC_ESCAP_OTHER_AREA UNICEF_MENA UNSDG_ASIA UNSDG_WESTERNASIA UNSDG_WESTERNASIANORTHERNAFR WB_HI WB_MNA WHO_EURO WORLD_UNICEF
+  ITA:
+    name: Italy
+    memberships: SDGRC_ECE_ALL SDGRC_ECE_EU27 SDGRC_ECE_EU_EUROAREA UNICEF_ECA UNICEF_WE UNSDG_EUROPE UNSDG_EUROPENORTHERNAMR UNSDG_SOUTHERNEUROPE WB_ECA WB_HI WHO_EURO WORLD_UNICEF
+  JAM:
+    name: Jamaica
+    memberships: SDGRC_ECLAC_ALL SDGRC_ECLAC_CARIBBEAN UNFPA_LAC UNICEF_LAC UNICEF_LACRO UNSDG_AMERICAS UNSDG_CARIBBEAN UNSDG_LAC UNSDG_SIDS WB_LAC WB_UMI WHO_AMRO WORLD_UNICEF
+  JEY:
+    name: Jersey
+    memberships: UNSDG_EUROPE UNSDG_EUROPENORTHERNAMR UNSDG_NORTHERNEUROPE
+  JOR:
+    name: Jordan
+    memberships: SDGRC_ESCAP_OTHER_AREA SDGRC_ESCWA_ARAB SDGRC_ESCWA_ARAB_MID SDGRC_ESCWA_MASHREQ SDGRC_ESCWA_NOCONFLICT_MID UNFPA_ARAB UNICEF_MENA UNICEF_MENARO UNICEF_SP_HUMANITARIAN UNSDG_ASIA UNSDG_WESTERNASIA UNSDG_WESTERNASIANORTHERNAFR WB_MNA WB_UMI WHO_EMRO WORLD_UNICEF
+  JPN:
+    name: Japan
+    memberships: SDGRC_ESCAP_ALL SDGRC_ESCAP_ENEA SDGRC_ESCAP_WB_HIGH UNICEF_EAP UNSDG_ASIA UNSDG_EASTERNASIA UNSDG_EASTERNASIASOUTHEASTERNASIA WB_EAP WB_HI WHO_WPRO WORLD_UNICEF
+  KAZ:
+    name: Kazakhstan
+    memberships: SDGRC_ECE_ALL SDGRC_ECE_CIS11 SDGRC_ECE_EAEU SDGRC_ECE_EECCA SDGRC_ESCAP_ALL SDGRC_ESCAP_CSN SDGRC_ESCAP_LLDC SDGRC_ESCAP_NCA SDGRC_ESCAP_WB_UPPER_MID UNFPA_EECA UNICEF_ECA UNICEF_ECARO UNICEF_EECA UNSDG_ASIA UNSDG_CENTRALASIA UNSDG_CENTRALASIASOUTHERNASIA UNSDG_LLDC WB_ECA WB_UMI WHO_EURO WORLD_UNICEF
+  KEN:
+    name: Kenya
+    memberships: AU_EASTERN_AFRICA FAO_LIFDC OECD_FRAGILEANY SDGRC_AUC SDGRC_ECA_ALL SDGRC_ECA_COMESA SDGRC_ECA_EA SDGRC_ECA_EAC SDGRC_ECA_IGAD SDGRC_ECA_NOP SDGRC_ECA_SSA UNFPA_ESA UNICEF_ESA UNICEF_ESARO UNICEF_SSA UNSDG_AFRICA UNSDG_EASTERNAFR UNSDG_SUBSAHARANAFRICA VAS_PRIORITY WB_LMI WB_SSA WHO_AFRO WMR_MALARIA WORLD_UNICEF
+  KGZ:
+    name: Kyrgyzstan
+    memberships: FAO_LIFDC SDGRC_ECE_ALL SDGRC_ECE_CIS11 SDGRC_ECE_EAEU SDGRC_ECE_EECCA SDGRC_ESCAP_ALL SDGRC_ESCAP_CSN SDGRC_ESCAP_LLDC SDGRC_ESCAP_NCA SDGRC_ESCAP_WB_LOWER_MID UNFPA_EECA UNICEF_ECA UNICEF_ECARO UNICEF_EECA UNSDG_ASIA UNSDG_CENTRALASIA UNSDG_CENTRALASIASOUTHERNASIA UNSDG_LLDC WB_ECA WB_LMI WHO_EURO WORLD_UNICEF
+  KHM:
+    name: Cambodia
+    memberships: OECD_FRAGILEANY SDGRC_ESCAP_ALL SDGRC_ESCAP_ASEAN SDGRC_ESCAP_CSN SDGRC_ESCAP_LDC SDGRC_ESCAP_SEA SDGRC_ESCAP_WB_LOWER_MID UNFPA_EAP UNICEF_EAP UNICEF_EAPRO UNSDG_ASIA UNSDG_EASTERNASIASOUTHEASTERNASIA UNSDG_LDC UNSDG_SOUTHEASTERNASIA VAS_PRIORITY WB_EAP WB_LMI WHO_WPRO WMR_MALARIA WORLD_UNICEF
+  KIR:
+    name: Kiribati
+    memberships: SDGRC_ESCAP_ALL SDGRC_ESCAP_CSN SDGRC_ESCAP_LDC SDGRC_ESCAP_PACIFIC SDGRC_ESCAP_PIDE SDGRC_ESCAP_SIDS SDGRC_ESCAP_WB_LOWER_MID UNFPA_EAP UNICEF_EAP UNICEF_EAPRO UNSDG_LDC UNSDG_MICRONESIA UNSDG_OCEANIA UNSDG_SIDS VAS_PRIORITY WB_EAP WB_LMI WHO_WPRO WORLD_UNICEF
+  KNA:
+    name: Saint Kitts and Nevis
+    memberships: SDGRC_ECLAC_ALL SDGRC_ECLAC_CARIBBEAN UNFPA_LAC UNICEF_LAC UNICEF_LACRO UNSDG_AMERICAS UNSDG_CARIBBEAN UNSDG_LAC UNSDG_SIDS WB_HI WB_LAC WHO_AMRO WORLD_UNICEF
+  KOR:
+    name: Republic of Korea
+    memberships: SDGRC_ESCAP_ALL SDGRC_ESCAP_ENEA SDGRC_ESCAP_WB_HIGH UNICEF_EAP UNSDG_ASIA UNSDG_EASTERNASIA UNSDG_EASTERNASIASOUTHEASTERNASIA WB_EAP WB_HI WHO_WPRO WMR_MALARIA WORLD_UNICEF
+  KWT:
+    name: Kuwait
+    memberships: SDGRC_ESCAP_OTHER_AREA SDGRC_ESCWA_ARAB SDGRC_ESCWA_ARAB_HIGH SDGRC_ESCWA_GCC UNICEF_MENA UNICEF_MENARO UNSDG_ASIA UNSDG_WESTERNASIA UNSDG_WESTERNASIANORTHERNAFR WB_HI WB_MNA WHO_EMRO WORLD_UNICEF
+  LAO:
+    name: Lao People's Democratic Republic
+    memberships: OECD_FRAGILEANY SDGRC_ESCAP_ALL SDGRC_ESCAP_ASEAN SDGRC_ESCAP_CSN SDGRC_ESCAP_LDC SDGRC_ESCAP_LLDC SDGRC_ESCAP_SEA SDGRC_ESCAP_WB_LOWER_MID UNFPA_EAP UNICEF_EAP UNICEF_EAPRO UNSDG_ASIA UNSDG_EASTERNASIASOUTHEASTERNASIA UNSDG_LDC UNSDG_LLDC UNSDG_SOUTHEASTERNASIA VAS_PRIORITY WB_EAP WB_LMI WHO_WPRO WMR_MALARIA WORLD_UNICEF
+  LBN:
+    name: Lebanon
+    memberships: OECD_FRAGILEANY SDGRC_ESCAP_OTHER_AREA SDGRC_ESCWA_ARAB SDGRC_ESCWA_ARAB_MID SDGRC_ESCWA_MASHREQ SDGRC_ESCWA_NOCONFLICT_MID UNFPA_ARAB UNICEF_MENA UNICEF_MENARO UNICEF_SP_HIGHBURDEN UNICEF_SP_HUMANITARIAN UNSDG_ASIA UNSDG_WESTERNASIA UNSDG_WESTERNASIANORTHERNAFR WB_LMI WB_MNA WHO_EMRO WORLD_UNICEF
+  LBR:
+    name: Liberia
+    memberships: AU_WESTERN_AFRICA FAO_LIFDC OECD_FRAGILEANY SDGRC_AUC SDGRC_ECA_ALL SDGRC_ECA_ECOWAS SDGRC_ECA_LDC SDGRC_ECA_MRC SDGRC_ECA_NOP SDGRC_ECA_NO_LDC SDGRC_ECA_SSA SDGRC_ECA_WA UNFPA_WCA UNICEF_SSA UNICEF_WCA UNICEF_WCARO UNSDG_AFRICA UNSDG_LDC UNSDG_SUBSAHARANAFRICA UNSDG_WESTERNAFR VAS_PRIORITY WB_LI WB_SSA WHO_AFRO WMR_MALARIA WORLD_UNICEF
+  LBY:
+    name: Libya
+    memberships: AU_NORTHERN_AFRICA OECD_FRAGILEANY SDGRC_AUC SDGRC_ECA_ALL SDGRC_ECA_AMU SDGRC_ECA_CEN_SAD SDGRC_ECA_COMESA SDGRC_ECA_NA SDGRC_ECA_OP SDGRC_ESCWA_ARAB SDGRC_ESCWA_ARAB_MID SDGRC_ESCWA_CONFLICT SDGRC_ESCWA_MAGHREB UNFPA_ARAB UNICEF_MENA UNICEF_MENARO UNSDG_AFRICA UNSDG_NORTHAFR UNSDG_WESTERNASIANORTHERNAFR WB_MNA WB_UMI WHO_EMRO WORLD_UNICEF
+  LCA:
+    name: Saint Lucia
+    memberships: SDGRC_ECLAC_ALL SDGRC_ECLAC_CARIBBEAN UNFPA_LAC UNICEF_LAC UNICEF_LACRO UNSDG_AMERICAS UNSDG_CARIBBEAN UNSDG_LAC UNSDG_SIDS WB_LAC WB_UMI WHO_AMRO WORLD_UNICEF
+  LIE:
+    name: Liechtenstein
+    memberships: SDGRC_ECE_ALL UNICEF_ECA UNICEF_WE UNSDG_EUROPE UNSDG_EUROPENORTHERNAMR UNSDG_WESTERNEUROPE WB_ECA WB_HI WHO_EURO WORLD_UNICEF
+  LKA:
+    name: Sri Lanka
+    memberships: SDGRC_ESCAP_ALL SDGRC_ESCAP_SAARC SDGRC_ESCAP_SSWA SDGRC_ESCAP_WB_LOWER_MID UNFPA_EAP UNICEF_ROSA UNICEF_SA UNSDG_ASIA UNSDG_CENTRALASIASOUTHERNASIA UNSDG_SOUTHASIA WB_SAR WB_UMI WHO_SEARO WORLD_UNICEF
+  LSO:
+    name: Lesotho
+    memberships: AU_SOUTHERN_AFRICA FAO_LIFDC SDGRC_AUC SDGRC_ECA_ALL SDGRC_ECA_LDC SDGRC_ECA_LLC SDGRC_ECA_LL_LDC SDGRC_ECA_MRC SDGRC_ECA_NOP SDGRC_ECA_NO_LDC SDGRC_ECA_SA SDGRC_ECA_SACU SDGRC_ECA_SADC SDGRC_ECA_SSA UNFPA_ESA UNICEF_ESA UNICEF_ESARO UNICEF_SSA UNSDG_AFRICA UNSDG_LDC UNSDG_LLDC UNSDG_SOUTHERNAFR UNSDG_SUBSAHARANAFRICA VAS_PRIORITY WB_LMI WB_SSA WHO_AFRO WORLD_UNICEF
+  LTU:
+    name: Lithuania
+    memberships: SDGRC_ECE_ALL SDGRC_ECE_EU27 SDGRC_ECE_EU_EUROAREA UNICEF_ECA UNICEF_WE UNSDG_EUROPE UNSDG_EUROPENORTHERNAMR UNSDG_NORTHERNEUROPE WB_ECA WB_HI WHO_EURO WORLD_UNICEF
+  LUX:
+    name: Luxembourg
+    memberships: SDGRC_ECE_ALL SDGRC_ECE_EU27 SDGRC_ECE_EU_EUROAREA UNICEF_ECA UNICEF_WE UNSDG_EUROPE UNSDG_EUROPENORTHERNAMR UNSDG_WESTERNEUROPE WB_ECA WB_HI WHO_EURO WORLD_UNICEF
+  LVA:
+    name: Latvia
+    memberships: SDGRC_ECE_ALL SDGRC_ECE_EU27 SDGRC_ECE_EU_EUROAREA UNICEF_ECA UNICEF_WE UNSDG_EUROPE UNSDG_EUROPENORTHERNAMR UNSDG_NORTHERNEUROPE WB_ECA WB_HI WHO_EURO WORLD_UNICEF
+  MAC:
+    name: China, Macao Special Administrative Region
+    memberships: SDGRC_ESCAP_ALL SDGRC_ESCAP_ENEA SDGRC_ESCAP_WB_HIGH UNSDG_ASIA UNSDG_EASTERNASIA UNSDG_EASTERNASIASOUTHEASTERNASIA WB_EAP WB_HI WORLD_UNICEF
+  MAF:
+    name: Saint Martin (French part)
+    memberships: SDGRC_ECLAC_ALL SDGRC_ECLAC_CARIBBEAN UNSDG_AMERICAS UNSDG_CARIBBEAN UNSDG_LAC WB_HI WB_LAC WORLD_UNICEF
+  MAR:
+    name: Morocco
+    memberships: AU_NORTHERN_AFRICA SDGRC_AUC SDGRC_ECA_ALL SDGRC_ECA_AMU SDGRC_ECA_CEN_SAD SDGRC_ECA_NA SDGRC_ECA_NOP SDGRC_ESCWA_ARAB SDGRC_ESCWA_ARAB_MID SDGRC_ESCWA_MAGHREB SDGRC_ESCWA_NOCONFLICT_MID UNFPA_ARAB UNICEF_MENA UNICEF_MENARO UNSDG_AFRICA UNSDG_NORTHAFR UNSDG_WESTERNASIANORTHERNAFR WB_LMI WB_MNA WHO_EMRO WORLD_UNICEF
+  MCO:
+    name: Monaco
+    memberships: SDGRC_ECE_ALL UNICEF_ECA UNICEF_WE UNSDG_EUROPE UNSDG_EUROPENORTHERNAMR UNSDG_WESTERNEUROPE WB_ECA WB_HI WHO_EURO WORLD_UNICEF
+  MDA:
+    name: Republic of Moldova
+    memberships: SDGRC_ECE_ALL SDGRC_ECE_CIS11 SDGRC_ECE_EECCA UNFPA_EECA UNICEF_ECA UNICEF_ECARO UNICEF_EECA UNICEF_SP_HUMANITARIAN UNSDG_EASTERNEUROPE UNSDG_EUROPE UNSDG_EUROPENORTHERNAMR UNSDG_LLDC WB_ECA WB_UMI WHO_EURO WORLD_UNICEF
+  MDG:
+    name: Madagascar
+    memberships: AU_EASTERN_AFRICA FAO_LIFDC OECD_FRAGILEANY SDGRC_AUC SDGRC_ECA_ALL SDGRC_ECA_COMESA SDGRC_ECA_EA SDGRC_ECA_IE SDGRC_ECA_LDC SDGRC_ECA_MRC SDGRC_ECA_NOP SDGRC_ECA_NO_LDC SDGRC_ECA_SADC SDGRC_ECA_SSA UNFPA_ESA UNICEF_ESA UNICEF_ESARO UNICEF_SP_HUMANITARIAN UNICEF_SSA UNSDG_AFRICA UNSDG_EASTERNAFR UNSDG_LDC UNSDG_SUBSAHARANAFRICA VAS_PRIORITY WB_LI WB_SSA WHO_AFRO WMR_MALARIA WORLD_UNICEF
+  MDV:
+    name: Maldives
+    memberships: SDGRC_ESCAP_ALL SDGRC_ESCAP_CSN SDGRC_ESCAP_SAARC SDGRC_ESCAP_SIDS SDGRC_ESCAP_SSWA SDGRC_ESCAP_WB_UPPER_MID UNFPA_EAP UNICEF_ROSA UNICEF_SA UNSDG_ASIA UNSDG_CENTRALASIASOUTHERNASIA UNSDG_SIDS UNSDG_SOUTHASIA WB_SAR WB_UMI WHO_SEARO WORLD_UNICEF
+  MEX:
+    name: Mexico
+    memberships: SDGRC_ECLAC_ALL SDGRC_ECLAC_LA UNFPA_LAC UNICEF_LAC UNICEF_LACRO UNSDG_AMERICAS UNSDG_CENTRALAMR UNSDG_LAC WB_LAC WB_UMI WHO_AMRO WMR_MALARIA WORLD_UNICEF
+  MHL:
+    name: Marshall Islands
+    memberships: SDGRC_ESCAP_ALL SDGRC_ESCAP_CSN SDGRC_ESCAP_PACIFIC SDGRC_ESCAP_PIDE SDGRC_ESCAP_SIDS SDGRC_ESCAP_WB_UPPER_MID UNFPA_EAP UNICEF_EAP UNICEF_EAPRO UNSDG_MICRONESIA UNSDG_OCEANIA UNSDG_SIDS WB_EAP WB_UMI WHO_WPRO WORLD_UNICEF
+  MKD:
+    name: North Macedonia
+    memberships: SDGRC_ECE_ALL SDGRC_ECE_WESTBALKANS UNFPA_EECA UNICEF_ECA UNICEF_ECARO UNICEF_EECA UNSDG_EUROPE UNSDG_EUROPENORTHERNAMR UNSDG_LLDC UNSDG_SOUTHERNEUROPE WB_ECA WB_UMI WHO_EURO WORLD_UNICEF
+  MLI:
+    name: Mali
+    memberships: AU_WESTERN_AFRICA FAO_LIFDC OECD_FRAGILEANY SDGRC_AUC SDGRC_ECA_ALL SDGRC_ECA_CEN_SAD SDGRC_ECA_LDC SDGRC_ECA_LLC SDGRC_ECA_LL_LDC SDGRC_ECA_MRC SDGRC_ECA_NOP SDGRC_ECA_NO_LDC SDGRC_ECA_SAHEL SDGRC_ECA_SSA SDGRC_ECA_WA UNFPA_WCA UNICEF_SP_HIGHBURDEN UNICEF_SP_HUMANITARIAN UNICEF_SSA UNICEF_WCA UNICEF_WCARO UNSDG_AFRICA UNSDG_LDC UNSDG_LLDC UNSDG_SUBSAHARANAFRICA UNSDG_WESTERNAFR VAS_PRIORITY WB_LI WB_SSA WHO_AFRO WMR_MALARIA WORLD_UNICEF
+  MLT:
+    name: Malta
+    memberships: SDGRC_ECE_ALL SDGRC_ECE_EU27 SDGRC_ECE_EU_EUROAREA UNICEF_ECA UNICEF_WE UNSDG_EUROPE UNSDG_EUROPENORTHERNAMR UNSDG_SOUTHERNEUROPE WB_HI WB_MNA WHO_EURO WORLD_UNICEF
+  MMR:
+    name: Myanmar
+    memberships: OECD_FRAGILEANY SDGRC_ESCAP_ALL SDGRC_ESCAP_ASEAN SDGRC_ESCAP_CSN SDGRC_ESCAP_LDC SDGRC_ESCAP_SEA SDGRC_ESCAP_WB_LOWER_MID UNFPA_EAP UNICEF_EAP UNICEF_EAPRO UNICEF_SP_HIGHBURDEN UNICEF_SP_HUMANITARIAN UNSDG_ASIA UNSDG_EASTERNASIASOUTHEASTERNASIA UNSDG_LDC UNSDG_SOUTHEASTERNASIA VAS_PRIORITY WB_EAP WB_LMI WHO_SEARO WMR_MALARIA WORLD_UNICEF
+  MNE:
+    name: Montenegro
+    memberships: SDGRC_ECE_ALL SDGRC_ECE_WESTBALKANS UNICEF_ECA UNICEF_ECARO UNICEF_EECA UNSDG_EUROPE UNSDG_EUROPENORTHERNAMR UNSDG_SOUTHERNEUROPE WB_ECA WB_UMI WHO_EURO WORLD_UNICEF
+  MNG:
+    name: Mongolia
+    memberships: SDGRC_ESCAP_ALL SDGRC_ESCAP_CSN SDGRC_ESCAP_ENEA SDGRC_ESCAP_LLDC SDGRC_ESCAP_WB_UPPER_MID UNFPA_EAP UNICEF_EAP UNICEF_EAPRO UNSDG_ASIA UNSDG_EASTERNASIA UNSDG_EASTERNASIASOUTHEASTERNASIA UNSDG_LLDC WB_EAP WB_UMI WHO_WPRO WORLD_UNICEF
+  MNP:
+    name: Northern Mariana Islands
+    memberships: SDGRC_ESCAP_ALL SDGRC_ESCAP_CSN SDGRC_ESCAP_PACIFIC SDGRC_ESCAP_PIDE SDGRC_ESCAP_SIDS SDGRC_ESCAP_WB_HIGH UNSDG_MICRONESIA UNSDG_OCEANIA UNSDG_SIDS WB_EAP WB_HI WHO_WPRO WORLD_UNICEF
+  MOZ:
+    name: Mozambique
+    memberships: AU_SOUTHERN_AFRICA FAO_LIFDC OECD_FRAGILEANY SDGRC_AUC SDGRC_ECA_ALL SDGRC_ECA_LDC SDGRC_ECA_MRC SDGRC_ECA_NOP SDGRC_ECA_NO_LDC SDGRC_ECA_SA SDGRC_ECA_SADC SDGRC_ECA_SSA UNFPA_ESA UNICEF_ESA UNICEF_ESARO UNICEF_SP_HUMANITARIAN UNICEF_SSA UNSDG_AFRICA UNSDG_EASTERNAFR UNSDG_LDC UNSDG_SUBSAHARANAFRICA VAS_PRIORITY WB_LI WB_SSA WHO_AFRO WMR_MALARIA WORLD_UNICEF
+  MRT:
+    name: Mauritania
+    memberships: AU_NORTHERN_AFRICA FAO_LIFDC OECD_FRAGILEANY SDGRC_AUC SDGRC_ECA_ALL SDGRC_ECA_AMU SDGRC_ECA_CEN_SAD SDGRC_ECA_LDC SDGRC_ECA_MRC SDGRC_ECA_NA SDGRC_ECA_NOP SDGRC_ECA_NO_LDC SDGRC_ECA_SAHEL SDGRC_ESCWA_ARAB SDGRC_ESCWA_ARAB_MID SDGRC_ESCWA_LDC UNFPA_WCA UNICEF_SSA UNICEF_WCA UNICEF_WCARO UNSDG_AFRICA UNSDG_LDC UNSDG_SUBSAHARANAFRICA UNSDG_WESTERNAFR VAS_PRIORITY WB_LMI WB_SSA WHO_AFRO WMR_MALARIA WORLD_UNICEF
+  MSR:
+    name: Montserrat
+    memberships: SDGRC_ECLAC_ALL SDGRC_ECLAC_CARIBBEAN UNFPA_LAC UNICEF_LAC UNICEF_LACRO UNSDG_AMERICAS UNSDG_CARIBBEAN UNSDG_LAC UNSDG_SIDS WHO_AMRO WORLD_UNICEF
+  MTQ:
+    name: Martinique
+    memberships: SDGRC_ECLAC_ALL SDGRC_ECLAC_CARIBBEAN UNSDG_AMERICAS UNSDG_CARIBBEAN UNSDG_LAC WHO_AMRO WORLD_UNICEF
+  MUS:
+    name: Mauritius
+    memberships: AU_EASTERN_AFRICA SDGRC_AUC SDGRC_ECA_ALL SDGRC_ECA_COMESA SDGRC_ECA_IE SDGRC_ECA_NOP SDGRC_ECA_SA SDGRC_ECA_SADC SDGRC_ECA_SIS SDGRC_ECA_SSA UNFPA_ESA UNICEF_ESA UNICEF_SSA UNSDG_AFRICA UNSDG_EASTERNAFR UNSDG_SIDS UNSDG_SUBSAHARANAFRICA WB_SSA WB_UMI WHO_AFRO WORLD_UNICEF
+  MWI:
+    name: Malawi
+    memberships: AU_SOUTHERN_AFRICA FAO_LIFDC OECD_FRAGILEANY SDGRC_AUC SDGRC_ECA_ALL SDGRC_ECA_COMESA SDGRC_ECA_LDC SDGRC_ECA_LLC SDGRC_ECA_LL_LDC SDGRC_ECA_NOP SDGRC_ECA_NO_LDC SDGRC_ECA_SA SDGRC_ECA_SADC SDGRC_ECA_SSA UNFPA_ESA UNICEF_ESA UNICEF_ESARO UNICEF_SSA UNSDG_AFRICA UNSDG_EASTERNAFR UNSDG_LDC UNSDG_LLDC UNSDG_SUBSAHARANAFRICA VAS_PRIORITY WB_LI WB_SSA WHO_AFRO WMR_MALARIA WORLD_UNICEF
+  MYS:
+    name: Malaysia
+    memberships: SDGRC_ESCAP_ALL SDGRC_ESCAP_ASEAN SDGRC_ESCAP_SEA SDGRC_ESCAP_WB_UPPER_MID UNFPA_EAP UNICEF_EAP UNICEF_EAPRO UNSDG_ASIA UNSDG_EASTERNASIASOUTHEASTERNASIA UNSDG_SOUTHEASTERNASIA WB_EAP WB_UMI WHO_WPRO WORLD_UNICEF
+  MYT:
+    name: Mayotte
+    memberships: UNSDG_AFRICA UNSDG_EASTERNAFR UNSDG_SUBSAHARANAFRICA WHO_AFRO WORLD_UNICEF
+  NAM:
+    name: Namibia
+    memberships: AU_SOUTHERN_AFRICA SDGRC_AUC SDGRC_ECA_ALL SDGRC_ECA_MRC SDGRC_ECA_NOP SDGRC_ECA_SA SDGRC_ECA_SACU SDGRC_ECA_SADC SDGRC_ECA_SSA UNFPA_ESA UNICEF_ESA UNICEF_ESARO UNICEF_SSA UNSDG_AFRICA UNSDG_SOUTHERNAFR UNSDG_SUBSAHARANAFRICA VAS_PRIORITY WB_LMI WB_SSA WHO_AFRO WMR_MALARIA WORLD_UNICEF
+  NCL:
+    name: New Caledonia
+    memberships: SDGRC_ESCAP_ALL SDGRC_ESCAP_CSN SDGRC_ESCAP_PACIFIC SDGRC_ESCAP_PIDE SDGRC_ESCAP_SIDS SDGRC_ESCAP_WB_HIGH UNSDG_MELANESIA UNSDG_OCEANIA UNSDG_SIDS WB_EAP WB_HI WHO_WPRO WORLD_UNICEF
+  NER:
+    name: Niger
+    memberships: AU_WESTERN_AFRICA FAO_LIFDC OECD_FRAGILEANY SDGRC_AUC SDGRC_ECA_ALL SDGRC_ECA_CEN_SAD SDGRC_ECA_LDC SDGRC_ECA_LLC SDGRC_ECA_LL_LDC SDGRC_ECA_MRC SDGRC_ECA_OP SDGRC_ECA_O_LDC SDGRC_ECA_SAHEL SDGRC_ECA_SSA SDGRC_ECA_WA UNFPA_WCA UNICEF_SP_HIGHBURDEN UNICEF_SP_HUMANITARIAN UNICEF_SSA UNICEF_WCA UNICEF_WCARO UNSDG_AFRICA UNSDG_LDC UNSDG_LLDC UNSDG_SUBSAHARANAFRICA UNSDG_WESTERNAFR VAS_PRIORITY WB_LI WB_SSA WHO_AFRO WMR_MALARIA WORLD_UNICEF
+  NFK:
+    name: Norfolk Island
+    memberships: SDGRC_ESCAP_OTHER_AREA UNSDG_AUSTRALIANEWZEALAND UNSDG_OCEANIA
+  NGA:
+    name: Nigeria
+    memberships: AU_WESTERN_AFRICA OECD_FRAGILEANY SDGRC_AUC SDGRC_ECA_ALL SDGRC_ECA_CEN_SAD SDGRC_ECA_ECOWAS SDGRC_ECA_OP SDGRC_ECA_SAHEL SDGRC_ECA_SSA SDGRC_ECA_WA UNFPA_WCA UNICEF_SP_HIGHBURDEN UNICEF_SP_HUMANITARIAN UNICEF_SSA UNICEF_WCA UNICEF_WCARO UNSDG_AFRICA UNSDG_SUBSAHARANAFRICA UNSDG_WESTERNAFR VAS_PRIORITY WB_LMI WB_SSA WHO_AFRO WMR_MALARIA WORLD_UNICEF
+  NIC:
+    name: Nicaragua
+    memberships: OECD_FRAGILEANY SDGRC_ECLAC_ALL SDGRC_ECLAC_LA UNFPA_LAC UNICEF_LAC UNICEF_LACRO UNSDG_AMERICAS UNSDG_CENTRALAMR UNSDG_LAC WB_LAC WB_LMI WHO_AMRO WMR_MALARIA WORLD_UNICEF
+  NIU:
+    name: Niue
+    memberships: SDGRC_ESCAP_ALL SDGRC_ESCAP_CSN SDGRC_ESCAP_PACIFIC SDGRC_ESCAP_PIDE SDGRC_ESCAP_SIDS UNFPA_EAP UNICEF_EAP UNICEF_EAPRO UNSDG_OCEANIA UNSDG_POLYNESIA UNSDG_SIDS WHO_WPRO WORLD_UNICEF
+  NLD:
+    name: Netherlands (Kingdom of the)
+    memberships: SDGRC_ECE_ALL SDGRC_ECE_EU27 SDGRC_ECE_EU_EUROAREA UNICEF_ECA UNICEF_WE UNSDG_EUROPE UNSDG_EUROPENORTHERNAMR UNSDG_WESTERNEUROPE WB_ECA WB_HI WHO_EURO WORLD_UNICEF
+  NOR:
+    name: Norway
+    memberships: SDGRC_ECE_ALL UNICEF_ECA UNICEF_WE UNSDG_EUROPE UNSDG_EUROPENORTHERNAMR UNSDG_NORTHERNEUROPE WB_ECA WB_HI WHO_EURO WORLD_UNICEF
+  NPL:
+    name: Nepal
+    memberships: FAO_LIFDC SDGRC_ESCAP_ALL SDGRC_ESCAP_CSN SDGRC_ESCAP_LDC SDGRC_ESCAP_LLDC SDGRC_ESCAP_SAARC SDGRC_ESCAP_SSWA SDGRC_ESCAP_WB_LOWER_MID UNFPA_EAP UNICEF_ROSA UNICEF_SA UNSDG_ASIA UNSDG_CENTRALASIASOUTHERNASIA UNSDG_LDC UNSDG_LLDC UNSDG_SOUTHASIA VAS_PRIORITY WB_LMI WB_SAR WHO_SEARO WMR_MALARIA WORLD_UNICEF
+  NRU:
+    name: Nauru
+    memberships: SDGRC_ESCAP_ALL SDGRC_ESCAP_CSN SDGRC_ESCAP_PACIFIC SDGRC_ESCAP_PIDE SDGRC_ESCAP_SIDS SDGRC_ESCAP_WB_HIGH UNFPA_EAP UNICEF_EAP UNICEF_EAPRO UNSDG_MICRONESIA UNSDG_OCEANIA UNSDG_SIDS WB_EAP WB_HI WHO_WPRO WORLD_UNICEF
+  NZL:
+    name: New Zealand
+    memberships: SDGRC_ESCAP_ALL SDGRC_ESCAP_PACIFIC SDGRC_ESCAP_WB_HIGH UNICEF_EAP UNSDG_AUSTRALIANEWZEALAND UNSDG_OCEANIA WB_EAP WB_HI WHO_WPRO WORLD_UNICEF
+  OMN:
+    name: Oman
+    memberships: SDGRC_ESCAP_OTHER_AREA SDGRC_ESCWA_ARAB SDGRC_ESCWA_ARAB_HIGH SDGRC_ESCWA_GCC UNFPA_ARAB UNICEF_MENA UNICEF_MENARO UNSDG_ASIA UNSDG_WESTERNASIA UNSDG_WESTERNASIANORTHERNAFR WB_HI WB_MNA WHO_EMRO WORLD_UNICEF
+  PAK:
+    name: Pakistan
+    memberships: OECD_FRAGILEANY SDGRC_ESCAP_ALL SDGRC_ESCAP_SAARC SDGRC_ESCAP_SSWA SDGRC_ESCAP_WB_LOWER_MID UNFPA_EAP UNICEF_ROSA UNICEF_SA UNICEF_SP_HUMANITARIAN UNSDG_ASIA UNSDG_CENTRALASIASOUTHERNASIA UNSDG_SOUTHASIA VAS_PRIORITY WB_LMI WB_MNA WHO_EMRO WMR_MALARIA WORLD_UNICEF
+  PAN:
+    name: Panama
+    memberships: SDGRC_ECLAC_ALL SDGRC_ECLAC_LA UNFPA_LAC UNICEF_LAC UNICEF_LACRO UNICEF_SP_HUMANITARIAN UNSDG_AMERICAS UNSDG_CENTRALAMR UNSDG_LAC WB_HI WB_LAC WHO_AMRO WMR_MALARIA WORLD_UNICEF
+  PCN:
+    name: Pitcairn
+    memberships: SDGRC_ESCAP_OTHER_AREA UNSDG_OCEANIA UNSDG_POLYNESIA
+  PER:
+    name: Peru
+    memberships: SDGRC_ECLAC_ALL SDGRC_ECLAC_LA UNFPA_LAC UNICEF_LAC UNICEF_LACRO UNSDG_AMERICAS UNSDG_LAC UNSDG_SOUTHAMR WB_LAC WB_UMI WHO_AMRO WMR_MALARIA WORLD_UNICEF
+  PHL:
+    name: Philippines
+    memberships: SDGRC_ESCAP_ALL SDGRC_ESCAP_ASEAN SDGRC_ESCAP_SEA SDGRC_ESCAP_WB_LOWER_MID UNFPA_EAP UNICEF_EAP UNICEF_EAPRO UNSDG_ASIA UNSDG_EASTERNASIASOUTHEASTERNASIA UNSDG_SOUTHEASTERNASIA VAS_PRIORITY WB_EAP WB_UMI WHO_WPRO WMR_MALARIA WORLD_UNICEF
+  PLW:
+    name: Palau
+    memberships: SDGRC_ESCAP_ALL SDGRC_ESCAP_CSN SDGRC_ESCAP_PACIFIC SDGRC_ESCAP_PIDE SDGRC_ESCAP_SIDS SDGRC_ESCAP_WB_HIGH UNFPA_EAP UNICEF_EAP UNICEF_EAPRO UNSDG_MICRONESIA UNSDG_OCEANIA UNSDG_SIDS WB_EAP WB_HI WHO_WPRO WORLD_UNICEF
+  PNG:
+    name: Papua New Guinea
+    memberships: OECD_FRAGILEANY SDGRC_ESCAP_ALL SDGRC_ESCAP_CSN SDGRC_ESCAP_PACIFIC SDGRC_ESCAP_PIDE SDGRC_ESCAP_SIDS SDGRC_ESCAP_WB_LOWER_MID UNFPA_EAP UNICEF_EAP UNICEF_EAPRO UNSDG_MELANESIA UNSDG_OCEANIA UNSDG_SIDS VAS_PRIORITY WB_EAP WB_LMI WHO_WPRO WMR_MALARIA WORLD_UNICEF
+  POL:
+    name: Poland
+    memberships: SDGRC_ECE_ALL SDGRC_ECE_EU27 UNICEF_ECA UNICEF_SP_HUMANITARIAN UNICEF_WE UNSDG_EASTERNEUROPE UNSDG_EUROPE UNSDG_EUROPENORTHERNAMR WB_ECA WB_HI WHO_EURO WORLD_UNICEF
+  PRI:
+    name: Puerto Rico
+    memberships: SDGRC_ECLAC_ALL SDGRC_ECLAC_CARIBBEAN UNSDG_AMERICAS UNSDG_CARIBBEAN UNSDG_LAC UNSDG_SIDS WB_HI WB_LAC WHO_AMRO WORLD_UNICEF
+  PRK:
+    name: Democratic People's Republic of Korea
+    memberships: FAO_LIFDC OECD_FRAGILEANY SDGRC_ESCAP_ALL SDGRC_ESCAP_ENEA SDGRC_ESCAP_WB_LOW UNFPA_EAP UNICEF_EAP UNICEF_EAPRO UNSDG_ASIA UNSDG_EASTERNASIA UNSDG_EASTERNASIASOUTHEASTERNASIA VAS_PRIORITY WB_EAP WB_LI WHO_SEARO WMR_MALARIA WORLD_UNICEF
+  PRT:
+    name: Portugal
+    memberships: SDGRC_ECE_ALL SDGRC_ECE_EU27 SDGRC_ECE_EU_EUROAREA UNICEF_ECA UNICEF_WE UNSDG_EUROPE UNSDG_EUROPENORTHERNAMR UNSDG_SOUTHERNEUROPE WB_ECA WB_HI WHO_EURO WORLD_UNICEF
+  PRY:
+    name: Paraguay
+    memberships: SDGRC_ECLAC_ALL SDGRC_ECLAC_LA UNFPA_LAC UNICEF_LAC UNICEF_LACRO UNSDG_AMERICAS UNSDG_LAC UNSDG_LLDC UNSDG_SOUTHAMR WB_LAC WB_UMI WHO_AMRO WORLD_UNICEF
+  PSE:
+    name: State of Palestine
+    memberships: OECD_FRAGILEANY SDGRC_ESCAP_OTHER_AREA SDGRC_ESCWA_ARAB SDGRC_ESCWA_ARAB_MID SDGRC_ESCWA_CONFLICT SDGRC_ESCWA_MASHREQ UNFPA_ARAB UNICEF_MENA UNICEF_MENARO UNICEF_SP_HIGHBURDEN UNICEF_SP_HUMANITARIAN UNSDG_ASIA UNSDG_WESTERNASIA UNSDG_WESTERNASIANORTHERNAFR WB_LMI WB_MNA WHO_EMRO WORLD_UNICEF
+  PYF:
+    name: French Polynesia
+    memberships: SDGRC_ESCAP_ALL SDGRC_ESCAP_CSN SDGRC_ESCAP_PACIFIC SDGRC_ESCAP_PIDE SDGRC_ESCAP_SIDS SDGRC_ESCAP_WB_HIGH UNSDG_OCEANIA UNSDG_POLYNESIA UNSDG_SIDS WB_EAP WB_HI WHO_WPRO WORLD_UNICEF
+  QAT:
+    name: Qatar
+    memberships: SDGRC_ESCAP_OTHER_AREA SDGRC_ESCWA_ARAB SDGRC_ESCWA_ARAB_HIGH SDGRC_ESCWA_GCC UNICEF_MENA UNICEF_MENARO UNSDG_ASIA UNSDG_WESTERNASIA UNSDG_WESTERNASIANORTHERNAFR WB_HI WB_MNA WHO_EMRO WORLD_UNICEF
+  REU:
+    name: Réunion
+    memberships: UNSDG_AFRICA UNSDG_EASTERNAFR UNSDG_SUBSAHARANAFRICA WHO_AFRO WORLD_UNICEF
+  ROU:
+    name: Romania
+    memberships: SDGRC_ECE_ALL SDGRC_ECE_EU27 UNICEF_ECA UNICEF_ECARO UNICEF_EECA UNSDG_EASTERNEUROPE UNSDG_EUROPE UNSDG_EUROPENORTHERNAMR WB_ECA WB_HI WHO_EURO WORLD_UNICEF
+  RUS:
+    name: Russian Federation
+    memberships: SDGRC_ECE_ALL SDGRC_ECE_CIS11 SDGRC_ECE_EAEU SDGRC_ECE_EECCA SDGRC_ESCAP_ALL SDGRC_ESCAP_NCA SDGRC_ESCAP_WB_HIGH UNICEF_ECA UNICEF_EECA UNSDG_EASTERNEUROPE UNSDG_EUROPE UNSDG_EUROPENORTHERNAMR WB_ECA WB_HI WHO_EURO WORLD_UNICEF
+  RWA:
+    name: Rwanda
+    memberships: AU_EASTERN_AFRICA FAO_LIFDC OECD_FRAGILEANY SDGRC_AUC SDGRC_ECA_ALL SDGRC_ECA_COMESA SDGRC_ECA_EA SDGRC_ECA_EAC SDGRC_ECA_ECCAS SDGRC_ECA_LDC SDGRC_ECA_LLC SDGRC_ECA_LL_LDC SDGRC_ECA_MRC SDGRC_ECA_NOP SDGRC_ECA_NO_LDC SDGRC_ECA_SSA UNFPA_ESA UNICEF_ESA UNICEF_ESARO UNICEF_SSA UNSDG_AFRICA UNSDG_EASTERNAFR UNSDG_LDC UNSDG_LLDC UNSDG_SUBSAHARANAFRICA VAS_PRIORITY WB_LI WB_SSA WHO_AFRO WMR_MALARIA WORLD_UNICEF
+  SAU:
+    name: Saudi Arabia
+    memberships: SDGRC_ESCAP_OTHER_AREA SDGRC_ESCWA_ARAB SDGRC_ESCWA_ARAB_HIGH SDGRC_ESCWA_GCC UNICEF_MENA UNICEF_MENARO UNSDG_ASIA UNSDG_WESTERNASIA UNSDG_WESTERNASIANORTHERNAFR WB_HI WB_MNA WHO_EMRO WORLD_UNICEF
+  SDN:
+    name: Sudan
+    memberships: AU_EASTERN_AFRICA FAO_LIFDC OECD_FRAGILEANY SDGRC_AUC SDGRC_ECA_ALL SDGRC_ECA_CEN_SAD SDGRC_ECA_COMESA SDGRC_ECA_IGAD SDGRC_ECA_LDC SDGRC_ECA_MRC SDGRC_ECA_NA SDGRC_ECA_OP SDGRC_ECA_O_LDC SDGRC_ECA_SSA SDGRC_ESCWA_ARAB SDGRC_ESCWA_ARAB_LOW SDGRC_ESCWA_CONFLICT SDGRC_ESCWA_LDC UNFPA_ARAB UNICEF_ESA UNICEF_MENARO UNICEF_SP_HIGHBURDEN UNICEF_SP_HUMANITARIAN UNICEF_SSA UNSDG_AFRICA UNSDG_LDC UNSDG_NORTHAFR UNSDG_WESTERNASIANORTHERNAFR VAS_PRIORITY WB_LI WB_SSA WHO_EMRO WMR_MALARIA WORLD_UNICEF
+  SEN:
+    name: Senegal
+    memberships: AU_WESTERN_AFRICA FAO_LIFDC SDGRC_AUC SDGRC_ECA_ALL SDGRC_ECA_CEN_SAD SDGRC_ECA_ECOWAS SDGRC_ECA_LDC SDGRC_ECA_NOP SDGRC_ECA_NO_LDC SDGRC_ECA_SAHEL SDGRC_ECA_SSA SDGRC_ECA_WA UNFPA_WCA UNICEF_SSA UNICEF_WCA UNICEF_WCARO UNSDG_AFRICA UNSDG_LDC UNSDG_SUBSAHARANAFRICA UNSDG_WESTERNAFR VAS_PRIORITY WB_LMI WB_SSA WHO_AFRO WMR_MALARIA WORLD_UNICEF
+  SGP:
+    name: Singapore
+    memberships: SDGRC_ESCAP_ALL SDGRC_ESCAP_ASEAN SDGRC_ESCAP_CSN SDGRC_ESCAP_SEA SDGRC_ESCAP_SIDS SDGRC_ESCAP_WB_HIGH UNICEF_EAP UNSDG_ASIA UNSDG_EASTERNASIASOUTHEASTERNASIA UNSDG_SIDS UNSDG_SOUTHEASTERNASIA WB_EAP WB_HI WHO_WPRO WORLD_UNICEF
+  SGS:
+    name: South Georgia and the South Sandwich Islands
+    memberships: SDGRC_ECLAC_ALL SDGRC_ECLAC_LA SDGRC_ESCAP_OTHER_AREA UNSDG_AMERICAS UNSDG_LAC UNSDG_SOUTHAMR
+  SHN:
+    name: Saint Helena, Ascension and Tristan da Cunha
+    memberships: UNSDG_AFRICA UNSDG_SUBSAHARANAFRICA UNSDG_WESTERNAFR WHO_AFRO WORLD_UNICEF
+  SJM:
+    name: Svalbard and Jan Mayen Islands
+    memberships: UNSDG_EUROPE UNSDG_EUROPENORTHERNAMR UNSDG_NORTHERNEUROPE
+  SLB:
+    name: Solomon Islands
+    memberships: OECD_FRAGILEANY SDGRC_ESCAP_ALL SDGRC_ESCAP_CSN SDGRC_ESCAP_LDC SDGRC_ESCAP_PACIFIC SDGRC_ESCAP_PIDE SDGRC_ESCAP_SIDS SDGRC_ESCAP_WB_LOWER_MID UNFPA_EAP UNICEF_EAP UNICEF_EAPRO UNSDG_LDC UNSDG_MELANESIA UNSDG_OCEANIA UNSDG_SIDS WB_EAP WB_LMI WHO_WPRO WMR_MALARIA WORLD_UNICEF
+  SLE:
+    name: Sierra Leone
+    memberships: AU_WESTERN_AFRICA FAO_LIFDC OECD_FRAGILEANY SDGRC_AUC SDGRC_ECA_ALL SDGRC_ECA_CEN_SAD SDGRC_ECA_ECOWAS SDGRC_ECA_LDC SDGRC_ECA_MRC SDGRC_ECA_NOP SDGRC_ECA_NO_LDC SDGRC_ECA_SSA SDGRC_ECA_WA UNFPA_WCA UNICEF_SSA UNICEF_WCA UNICEF_WCARO UNSDG_AFRICA UNSDG_LDC UNSDG_SUBSAHARANAFRICA UNSDG_WESTERNAFR VAS_PRIORITY WB_LI WB_SSA WHO_AFRO WMR_MALARIA WORLD_UNICEF
+  SLV:
+    name: El Salvador
+    memberships: SDGRC_ECLAC_ALL SDGRC_ECLAC_LA UNFPA_LAC UNICEF_LAC UNICEF_LACRO UNSDG_AMERICAS UNSDG_CENTRALAMR UNSDG_LAC WB_LAC WB_UMI WHO_AMRO WORLD_UNICEF
+  SMR:
+    name: San Marino
+    memberships: SDGRC_ECE_ALL UNICEF_ECA UNICEF_WE UNSDG_EUROPE UNSDG_EUROPENORTHERNAMR UNSDG_SOUTHERNEUROPE WB_ECA WB_HI WHO_EURO WORLD_UNICEF
+  SOM:
+    name: Somalia
+    memberships: AU_EASTERN_AFRICA FAO_LIFDC OECD_FRAGILEANY SDGRC_AUC SDGRC_ECA_ALL SDGRC_ECA_CEN_SAD SDGRC_ECA_COMESA SDGRC_ECA_EA SDGRC_ECA_IGAD SDGRC_ECA_LDC SDGRC_ECA_NOP SDGRC_ECA_NO_LDC SDGRC_ECA_SSA SDGRC_ESCWA_ARAB SDGRC_ESCWA_ARAB_LOW SDGRC_ESCWA_CONFLICT SDGRC_ESCWA_LDC UNFPA_ARAB UNICEF_ESA UNICEF_ESARO UNICEF_SP_HIGHBURDEN UNICEF_SP_HUMANITARIAN UNICEF_SSA UNSDG_AFRICA UNSDG_EASTERNAFR UNSDG_LDC UNSDG_SUBSAHARANAFRICA VAS_PRIORITY WB_LI WB_SSA WHO_EMRO WMR_MALARIA WORLD_UNICEF
+  SPM:
+    name: Saint Pierre and Miquelon
+    memberships: UNSDG_AMERICAS UNSDG_EUROPENORTHERNAMR UNSDG_NORTHERNAMR WHO_AMRO WORLD_UNICEF
+  SRB:
+    name: Serbia
+    memberships: SDGRC_ECE_ALL SDGRC_ECE_WESTBALKANS UNFPA_EECA UNICEF_ECA UNICEF_ECARO UNICEF_EECA UNSDG_EUROPE UNSDG_EUROPENORTHERNAMR UNSDG_SOUTHERNEUROPE WB_ECA WB_UMI WHO_EURO WORLD_UNICEF
+  SSD:
+    name: South Sudan
+    memberships: AU_EASTERN_AFRICA FAO_LIFDC OECD_FRAGILEANY SDGRC_AUC SDGRC_ECA_ALL SDGRC_ECA_EA SDGRC_ECA_EAC SDGRC_ECA_IGAD SDGRC_ECA_LDC SDGRC_ECA_LLC SDGRC_ECA_LL_LDC SDGRC_ECA_OP SDGRC_ECA_O_LDC SDGRC_ECA_SSA UNFPA_ESA UNICEF_ESA UNICEF_ESARO UNICEF_SP_HIGHBURDEN UNICEF_SP_HUMANITARIAN UNICEF_SSA UNSDG_AFRICA UNSDG_EASTERNAFR UNSDG_LDC UNSDG_LLDC UNSDG_SUBSAHARANAFRICA VAS_PRIORITY WB_LI WB_SSA WHO_AFRO WMR_MALARIA WORLD_UNICEF
+  STP:
+    name: Sao Tome and Principe
+    memberships: AU_CENTRAL_AFRICA SDGRC_AUC SDGRC_ECA_ALL SDGRC_ECA_CA SDGRC_ECA_ECCAS SDGRC_ECA_IE SDGRC_ECA_NOP SDGRC_ECA_SIS SDGRC_ECA_SSA UNFPA_WCA UNICEF_SSA UNICEF_WCA UNICEF_WCARO UNSDG_AFRICA UNSDG_MIDDLEAFR UNSDG_SIDS UNSDG_SUBSAHARANAFRICA VAS_PRIORITY WB_LMI WB_SSA WHO_AFRO WMR_MALARIA WORLD_UNICEF
+  SUR:
+    name: Suriname
+    memberships: SDGRC_ECLAC_ALL SDGRC_ECLAC_CARIBBEAN UNFPA_LAC UNICEF_LAC UNICEF_LACRO UNSDG_AMERICAS UNSDG_LAC UNSDG_SIDS UNSDG_SOUTHAMR WB_LAC WB_UMI WHO_AMRO WORLD_UNICEF
+  SVK:
+    name: Slovakia
+    memberships: SDGRC_ECE_ALL SDGRC_ECE_EU27 SDGRC_ECE_EU_EUROAREA UNICEF_ECA UNICEF_WE UNSDG_EASTERNEUROPE UNSDG_EUROPE UNSDG_EUROPENORTHERNAMR WB_ECA WB_HI WHO_EURO WORLD_UNICEF
+  SVN:
+    name: Slovenia
+    memberships: SDGRC_ECE_ALL SDGRC_ECE_EU27 SDGRC_ECE_EU_EUROAREA UNICEF_ECA UNICEF_WE UNSDG_EUROPE UNSDG_EUROPENORTHERNAMR UNSDG_SOUTHERNEUROPE WB_ECA WB_HI WHO_EURO WORLD_UNICEF
+  SWE:
+    name: Sweden
+    memberships: SDGRC_ECE_ALL SDGRC_ECE_EU27 UNICEF_ECA UNICEF_WE UNSDG_EUROPE UNSDG_EUROPENORTHERNAMR UNSDG_NORTHERNEUROPE WB_ECA WB_HI WHO_EURO WORLD_UNICEF
+  SWZ:
+    name: Eswatini
+    memberships: AU_SOUTHERN_AFRICA OECD_FRAGILEANY SDGRC_AUC SDGRC_ECA_ALL SDGRC_ECA_COMESA SDGRC_ECA_LLC SDGRC_ECA_NOP SDGRC_ECA_SA SDGRC_ECA_SACU SDGRC_ECA_SADC SDGRC_ECA_SSA UNFPA_ESA UNICEF_ESA UNICEF_ESARO UNICEF_SSA UNSDG_AFRICA UNSDG_LLDC UNSDG_SOUTHERNAFR UNSDG_SUBSAHARANAFRICA VAS_PRIORITY WB_LMI WB_SSA WHO_AFRO WMR_MALARIA WORLD_UNICEF
+  SXM:
+    name: Sint Maarten
+    memberships: SDGRC_ECLAC_ALL SDGRC_ECLAC_CARIBBEAN UNFPA_LAC UNSDG_AMERICAS UNSDG_CARIBBEAN UNSDG_LAC UNSDG_SIDS WB_HI WB_LAC WHO_AMRO WORLD_UNICEF
+  SYC:
+    name: Seychelles
+    memberships: AU_EASTERN_AFRICA SDGRC_AUC SDGRC_ECA_ALL SDGRC_ECA_COMESA SDGRC_ECA_EA SDGRC_ECA_IE SDGRC_ECA_NOP SDGRC_ECA_SADC SDGRC_ECA_SIS SDGRC_ECA_SSA UNICEF_ESA UNICEF_SSA UNSDG_AFRICA UNSDG_EASTERNAFR UNSDG_SIDS UNSDG_SUBSAHARANAFRICA WB_HI WB_SSA WHO_AFRO WORLD_UNICEF
+  SYR:
+    name: Syrian Arab Republic
+    memberships: FAO_LIFDC OECD_FRAGILEANY SDGRC_ESCAP_OTHER_AREA SDGRC_ESCWA_ARAB SDGRC_ESCWA_ARAB_LOW SDGRC_ESCWA_CONFLICT SDGRC_ESCWA_MASHREQ UNFPA_ARAB UNICEF_MENA UNICEF_MENARO UNICEF_SP_HUMANITARIAN UNSDG_ASIA UNSDG_WESTERNASIA UNSDG_WESTERNASIANORTHERNAFR WB_LI WB_MNA WHO_EMRO WORLD_UNICEF
+  TCA:
+    name: Turks and Caicos Islands
+    memberships: SDGRC_ECLAC_ALL SDGRC_ECLAC_CARIBBEAN UNFPA_LAC UNICEF_LAC UNICEF_LACRO UNSDG_AMERICAS UNSDG_CARIBBEAN UNSDG_LAC WB_HI WB_LAC WHO_AMRO WORLD_UNICEF
+  TCD:
+    name: Chad
+    memberships: AU_CENTRAL_AFRICA FAO_LIFDC OECD_FRAGILEANY SDGRC_AUC SDGRC_ECA_ALL SDGRC_ECA_CA SDGRC_ECA_CEN_SAD SDGRC_ECA_ECCAS SDGRC_ECA_LDC SDGRC_ECA_LLC SDGRC_ECA_LL_LDC SDGRC_ECA_OP SDGRC_ECA_O_LDC SDGRC_ECA_SAHEL SDGRC_ECA_SSA UNFPA_WCA UNICEF_SP_HIGHBURDEN UNICEF_SP_HUMANITARIAN UNICEF_SSA UNICEF_WCA UNICEF_WCARO UNSDG_AFRICA UNSDG_LDC UNSDG_LLDC UNSDG_MIDDLEAFR UNSDG_SUBSAHARANAFRICA VAS_PRIORITY WB_LI WB_SSA WHO_AFRO WMR_MALARIA WORLD_UNICEF
+  TGO:
+    name: Togo
+    memberships: AU_WESTERN_AFRICA FAO_LIFDC OECD_FRAGILEANY SDGRC_AUC SDGRC_ECA_ALL SDGRC_ECA_CEN_SAD SDGRC_ECA_ECOWAS SDGRC_ECA_LDC SDGRC_ECA_MRC SDGRC_ECA_NOP SDGRC_ECA_NO_LDC SDGRC_ECA_SSA SDGRC_ECA_WA UNFPA_WCA UNICEF_SSA UNICEF_WCA UNICEF_WCARO UNSDG_AFRICA UNSDG_LDC UNSDG_SUBSAHARANAFRICA UNSDG_WESTERNAFR VAS_PRIORITY WB_LMI WB_SSA WHO_AFRO WMR_MALARIA WORLD_UNICEF
+  THA:
+    name: Thailand
+    memberships: SDGRC_ESCAP_ALL SDGRC_ESCAP_ASEAN SDGRC_ESCAP_SEA SDGRC_ESCAP_WB_UPPER_MID UNFPA_EAP UNICEF_EAP UNICEF_EAPRO UNSDG_ASIA UNSDG_EASTERNASIASOUTHEASTERNASIA UNSDG_SOUTHEASTERNASIA WB_EAP WB_UMI WHO_SEARO WMR_MALARIA WORLD_UNICEF
+  TJK:
+    name: Tajikistan
+    memberships: FAO_LIFDC OECD_FRAGILEANY SDGRC_ECE_ALL SDGRC_ECE_CIS11 SDGRC_ECE_EECCA SDGRC_ESCAP_ALL SDGRC_ESCAP_CSN SDGRC_ESCAP_LLDC SDGRC_ESCAP_NCA SDGRC_ESCAP_WB_LOWER_MID UNFPA_EECA UNICEF_ECA UNICEF_ECARO UNICEF_EECA UNSDG_ASIA UNSDG_CENTRALASIA UNSDG_CENTRALASIASOUTHERNASIA UNSDG_LLDC VAS_PRIORITY WB_ECA WB_LMI WHO_EURO WORLD_UNICEF
+  TKL:
+    name: Tokelau
+    memberships: SDGRC_ESCAP_OTHER_AREA UNFPA_EAP UNICEF_EAP UNICEF_EAPRO UNSDG_OCEANIA UNSDG_POLYNESIA WHO_WPRO WORLD_UNICEF
+  TKM:
+    name: Turkmenistan
+    memberships: OECD_FRAGILEANY SDGRC_ECE_ALL SDGRC_ECE_CIS11 SDGRC_ECE_EECCA SDGRC_ESCAP_ALL SDGRC_ESCAP_CSN SDGRC_ESCAP_LLDC SDGRC_ESCAP_NCA SDGRC_ESCAP_WB_UPPER_MID UNFPA_EECA UNICEF_ECA UNICEF_ECARO UNICEF_EECA UNSDG_ASIA UNSDG_CENTRALASIA UNSDG_CENTRALASIASOUTHERNASIA UNSDG_LLDC VAS_PRIORITY WB_ECA WB_UMI WHO_EURO WORLD_UNICEF
+  TLS:
+    name: Timor-Leste
+    memberships: OECD_FRAGILEANY SDGRC_ESCAP_ALL SDGRC_ESCAP_ASEAN SDGRC_ESCAP_CSN SDGRC_ESCAP_LDC SDGRC_ESCAP_SEA SDGRC_ESCAP_SIDS SDGRC_ESCAP_WB_LOWER_MID UNFPA_EAP UNICEF_EAP UNICEF_EAPRO UNSDG_ASIA UNSDG_EASTERNASIASOUTHEASTERNASIA UNSDG_LDC UNSDG_SIDS UNSDG_SOUTHEASTERNASIA VAS_PRIORITY WB_EAP WB_LMI WHO_SEARO WORLD_UNICEF
+  TON:
+    name: Tonga
+    memberships: SDGRC_ESCAP_ALL SDGRC_ESCAP_CSN SDGRC_ESCAP_PACIFIC SDGRC_ESCAP_PIDE SDGRC_ESCAP_SIDS SDGRC_ESCAP_WB_UPPER_MID UNFPA_EAP UNICEF_EAP UNICEF_EAPRO UNSDG_OCEANIA UNSDG_POLYNESIA UNSDG_SIDS WB_EAP WB_UMI WHO_WPRO WORLD_UNICEF
+  TTO:
+    name: Trinidad and Tobago
+    memberships: SDGRC_ECLAC_ALL SDGRC_ECLAC_CARIBBEAN UNFPA_LAC UNICEF_LAC UNICEF_LACRO UNSDG_AMERICAS UNSDG_CARIBBEAN UNSDG_LAC UNSDG_SIDS WB_HI WB_LAC WHO_AMRO WORLD_UNICEF
+  TUN:
+    name: Tunisia
+    memberships: AU_NORTHERN_AFRICA SDGRC_AUC SDGRC_ECA_ALL SDGRC_ECA_AMU SDGRC_ECA_CEN_SAD SDGRC_ECA_COMESA SDGRC_ECA_NA SDGRC_ECA_OP SDGRC_ESCWA_ARAB SDGRC_ESCWA_ARAB_MID SDGRC_ESCWA_MAGHREB SDGRC_ESCWA_NOCONFLICT_MID UNFPA_ARAB UNICEF_MENA UNICEF_MENARO UNSDG_AFRICA UNSDG_NORTHAFR UNSDG_WESTERNASIANORTHERNAFR WB_LMI WB_MNA WHO_EMRO WORLD_UNICEF
+  TUR:
+    name: Türkiye
+    memberships: SDGRC_ECE_ALL SDGRC_ESCAP_ALL SDGRC_ESCAP_SSWA SDGRC_ESCAP_WB_UPPER_MID UNFPA_EECA UNICEF_ECA UNICEF_ECARO UNICEF_EECA UNICEF_SP_HUMANITARIAN UNSDG_ASIA UNSDG_WESTERNASIA UNSDG_WESTERNASIANORTHERNAFR WB_ECA WB_UMI WHO_EURO WORLD_UNICEF
+  TUV:
+    name: Tuvalu
+    memberships: SDGRC_ESCAP_ALL SDGRC_ESCAP_CSN SDGRC_ESCAP_LDC SDGRC_ESCAP_PACIFIC SDGRC_ESCAP_PIDE SDGRC_ESCAP_SIDS SDGRC_ESCAP_WB_UPPER_MID UNFPA_EAP UNICEF_EAP UNICEF_EAPRO UNSDG_LDC UNSDG_OCEANIA UNSDG_POLYNESIA UNSDG_SIDS WB_EAP WB_UMI WHO_WPRO WORLD_UNICEF
+  TZA:
+    name: United Republic of Tanzania
+    memberships: AU_EASTERN_AFRICA OECD_FRAGILEANY SDGRC_AUC SDGRC_ECA_ALL SDGRC_ECA_EA SDGRC_ECA_EAC SDGRC_ECA_LDC SDGRC_ECA_MRC SDGRC_ECA_NOP SDGRC_ECA_NO_LDC SDGRC_ECA_SADC SDGRC_ECA_SSA UNFPA_ESA UNICEF_ESA UNICEF_ESARO UNICEF_SSA UNSDG_AFRICA UNSDG_EASTERNAFR UNSDG_LDC UNSDG_SUBSAHARANAFRICA VAS_PRIORITY WB_LMI WB_SSA WHO_AFRO WMR_MALARIA WORLD_UNICEF
+  UGA:
+    name: Uganda
+    memberships: AU_EASTERN_AFRICA FAO_LIFDC OECD_FRAGILEANY SDGRC_AUC SDGRC_ECA_ALL SDGRC_ECA_COMESA SDGRC_ECA_EA SDGRC_ECA_EAC SDGRC_ECA_IGAD SDGRC_ECA_LDC SDGRC_ECA_LLC SDGRC_ECA_LL_LDC SDGRC_ECA_NOP SDGRC_ECA_NO_LDC SDGRC_ECA_SSA UNFPA_ESA UNICEF_ESA UNICEF_ESARO UNICEF_SSA UNSDG_AFRICA UNSDG_EASTERNAFR UNSDG_LDC UNSDG_LLDC UNSDG_SUBSAHARANAFRICA VAS_PRIORITY WB_LI WB_SSA WHO_AFRO WMR_MALARIA WORLD_UNICEF
+  UKR:
+    name: Ukraine
+    memberships: SDGRC_ECE_ALL SDGRC_ECE_CIS11 SDGRC_ECE_EECCA UNFPA_EECA UNICEF_ECA UNICEF_ECARO UNICEF_EECA UNICEF_SP_HIGHBURDEN UNICEF_SP_HUMANITARIAN UNSDG_EASTERNEUROPE UNSDG_EUROPE UNSDG_EUROPENORTHERNAMR WB_ECA WB_UMI WHO_EURO WORLD_UNICEF
+  UMI:
+    name: United States Minor Outlying Islands
+    memberships: SDGRC_ESCAP_OTHER_AREA UNSDG_MICRONESIA UNSDG_OCEANIA
+  URY:
+    name: Uruguay
+    memberships: SDGRC_ECLAC_ALL SDGRC_ECLAC_LA UNFPA_LAC UNICEF_LAC UNICEF_LACRO UNSDG_AMERICAS UNSDG_LAC UNSDG_SOUTHAMR WB_HI WB_LAC WHO_AMRO WORLD_UNICEF
+  USA:
+    name: United States
+    memberships: SDGRC_ECE_ALL UNICEF_NA UNSDG_AMERICAS UNSDG_EUROPENORTHERNAMR UNSDG_NORTHERNAMR WB_HI WB_NAR WHO_AMRO WORLD_UNICEF
+  UZB:
+    name: Uzbekistan
+    memberships: SDGRC_ECE_ALL SDGRC_ECE_CIS11 SDGRC_ECE_EECCA SDGRC_ESCAP_ALL SDGRC_ESCAP_CSN SDGRC_ESCAP_LLDC SDGRC_ESCAP_NCA SDGRC_ESCAP_WB_LOWER_MID UNFPA_EECA UNICEF_ECA UNICEF_ECARO UNICEF_EECA UNSDG_ASIA UNSDG_CENTRALASIA UNSDG_CENTRALASIASOUTHERNASIA UNSDG_LLDC WB_ECA WB_LMI WHO_EURO WORLD_UNICEF
+  VAT:
+    name: Holy See
+    memberships: UNICEF_ECA UNICEF_WE UNSDG_EUROPE UNSDG_EUROPENORTHERNAMR UNSDG_SOUTHERNEUROPE WORLD_UNICEF
+  VCT:
+    name: Saint Vincent and the Grenadines
+    memberships: SDGRC_ECLAC_ALL SDGRC_ECLAC_CARIBBEAN UNFPA_LAC UNICEF_LAC UNICEF_LACRO UNSDG_AMERICAS UNSDG_CARIBBEAN UNSDG_LAC UNSDG_SIDS WB_LAC WB_UMI WHO_AMRO WORLD_UNICEF
+  VEN:
+    name: Venezuela (Bolivarian Republic of)
+    memberships: OECD_FRAGILEANY SDGRC_ECLAC_ALL SDGRC_ECLAC_LA UNFPA_LAC UNICEF_LAC UNICEF_LACRO UNICEF_SP_HUMANITARIAN UNSDG_AMERICAS UNSDG_LAC UNSDG_SOUTHAMR WB_LAC WB_LMI WHO_AMRO WMR_MALARIA WORLD_UNICEF
+  VGB:
+    name: British Virgin Islands
+    memberships: SDGRC_ECLAC_ALL SDGRC_ECLAC_CARIBBEAN UNFPA_LAC UNICEF_LAC UNICEF_LACRO UNSDG_AMERICAS UNSDG_CARIBBEAN UNSDG_LAC UNSDG_SIDS WB_HI WB_LAC WHO_AMRO WORLD_UNICEF
+  VIR:
+    name: Virgin Islands U.S.
+    memberships: SDGRC_ECLAC_ALL SDGRC_ECLAC_CARIBBEAN UNSDG_AMERICAS UNSDG_CARIBBEAN UNSDG_LAC UNSDG_SIDS WB_HI WB_LAC WHO_AMRO WORLD_UNICEF
+  VNM:
+    name: Viet Nam
+    memberships: SDGRC_ESCAP_ALL SDGRC_ESCAP_ASEAN SDGRC_ESCAP_SEA SDGRC_ESCAP_WB_LOWER_MID UNFPA_EAP UNICEF_EAP UNICEF_EAPRO UNSDG_ASIA UNSDG_EASTERNASIASOUTHEASTERNASIA UNSDG_SOUTHEASTERNASIA WB_EAP WB_UMI WHO_WPRO WMR_MALARIA WORLD_UNICEF
+  VUT:
+    name: Vanuatu
+    memberships: SDGRC_ESCAP_ALL SDGRC_ESCAP_CSN SDGRC_ESCAP_PACIFIC SDGRC_ESCAP_PIDE SDGRC_ESCAP_SIDS SDGRC_ESCAP_WB_LOWER_MID UNFPA_EAP UNICEF_EAP UNICEF_EAPRO UNSDG_MELANESIA UNSDG_OCEANIA UNSDG_SIDS WB_EAP WB_LMI WHO_WPRO WMR_MALARIA WORLD_UNICEF
+  WLF:
+    name: Wallis and Futuna
+    memberships: SDGRC_ESCAP_OTHER_AREA UNSDG_OCEANIA UNSDG_POLYNESIA WHO_WPRO WORLD_UNICEF
+  WSM:
+    name: Samoa
+    memberships: SDGRC_ESCAP_ALL SDGRC_ESCAP_CSN SDGRC_ESCAP_PACIFIC SDGRC_ESCAP_PIDE SDGRC_ESCAP_SIDS SDGRC_ESCAP_WB_UPPER_MID UNFPA_EAP UNICEF_EAP UNICEF_EAPRO UNSDG_OCEANIA UNSDG_POLYNESIA UNSDG_SIDS WB_EAP WB_UMI WHO_WPRO WORLD_UNICEF
+  XKX:
+    name: Kosovo (UNSCR 1244)
+    memberships: UNICEF_ECA UNICEF_ECARO UNICEF_EECA UNSDG_EUROPE UNSDG_EUROPENORTHERNAMR UNSDG_SOUTHERNEUROPE WB_ECA WB_UMI WORLD_UNICEF
+  YEM:
+    name: Yemen
+    memberships: FAO_LIFDC OECD_FRAGILEANY SDGRC_ESCAP_OTHER_AREA SDGRC_ESCWA_ARAB SDGRC_ESCWA_ARAB_LOW SDGRC_ESCWA_CONFLICT SDGRC_ESCWA_LDC UNFPA_ARAB UNICEF_MENA UNICEF_MENARO UNICEF_SP_HIGHBURDEN UNICEF_SP_HUMANITARIAN UNSDG_ASIA UNSDG_LDC UNSDG_WESTERNASIA UNSDG_WESTERNASIANORTHERNAFR VAS_PRIORITY WB_LI WB_MNA WHO_EMRO WMR_MALARIA WORLD_UNICEF
+  ZAF:
+    name: South Africa
+    memberships: AU_SOUTHERN_AFRICA SDGRC_AUC SDGRC_ECA_ALL SDGRC_ECA_MRC SDGRC_ECA_NOP SDGRC_ECA_SA SDGRC_ECA_SACU SDGRC_ECA_SADC SDGRC_ECA_SSA UNFPA_ESA UNICEF_ESA UNICEF_ESARO UNICEF_SSA UNSDG_AFRICA UNSDG_SOUTHERNAFR UNSDG_SUBSAHARANAFRICA VAS_PRIORITY WB_SSA WB_UMI WHO_AFRO WMR_MALARIA WORLD_UNICEF
+  ZMB:
+    name: Zambia
+    memberships: AU_SOUTHERN_AFRICA OECD_FRAGILEANY SDGRC_AUC SDGRC_ECA_ALL SDGRC_ECA_COMESA SDGRC_ECA_LDC SDGRC_ECA_LLC SDGRC_ECA_LL_LDC SDGRC_ECA_MRC SDGRC_ECA_NOP SDGRC_ECA_NO_LDC SDGRC_ECA_SA SDGRC_ECA_SADC SDGRC_ECA_SSA UNFPA_ESA UNICEF_ESA UNICEF_ESARO UNICEF_SSA UNSDG_AFRICA UNSDG_EASTERNAFR UNSDG_LDC UNSDG_LLDC UNSDG_SUBSAHARANAFRICA VAS_PRIORITY WB_LMI WB_SSA WHO_AFRO WMR_MALARIA WORLD_UNICEF
+  ZWE:
+    name: Zimbabwe
+    memberships: AU_SOUTHERN_AFRICA OECD_FRAGILEANY SDGRC_AUC SDGRC_ECA_ALL SDGRC_ECA_COMESA SDGRC_ECA_LLC SDGRC_ECA_MRC SDGRC_ECA_NOP SDGRC_ECA_SA SDGRC_ECA_SADC SDGRC_ECA_SSA UNFPA_ESA UNICEF_ESA UNICEF_ESARO UNICEF_SP_HUMANITARIAN UNICEF_SSA UNSDG_AFRICA UNSDG_EASTERNAFR UNSDG_LLDC UNSDG_SUBSAHARANAFRICA VAS_PRIORITY WB_LMI WB_SSA WHO_AFRO WMR_MALARIA WORLD_UNICEF

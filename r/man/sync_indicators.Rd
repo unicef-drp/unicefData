@@ -2,12 +2,12 @@
 % Please edit documentation in R/metadata_sync.R
 \name{sync_indicators}
 \alias{sync_indicators}
-\title{Sync indicator mappings (indicator -> dataflow)}
+\title{Sync the indicator catalog (_unicefdata_indicators.yaml)}
 \usage{
 sync_indicators(dataflows = NULL, verbose = TRUE, output_dir = NULL)
 }
 \arguments{
-\item{dataflows}{List of dataflows (from sync_dataflows)}
+\item{dataflows}{Unused; kept for compatibility}
 
 \item{verbose}{Print progress}
 
@@ -17,6 +17,21 @@ sync_indicators(dataflows = NULL, verbose = TRUE, output_dir = NULL)
 List with indicators and indicators_by_dataflow
 }
 \description{
-Uses the shared common_indicators.yaml config file to ensure consistency
-across Python, R, and Stata platforms.
+Builds one entry per indicator in the comprehensive indicator metadata
+(\verb{_unicefdata_indicators_metadata.yaml}), as Python's \code{sync_indicators()}
+does, then carries over the RDM enrichment (\code{rdm_id}, \code{definition},
+\code{is_sdg}, ...) of the existing file, which only the Python RDM sync can
+create. Until 3.0.1 the catalog was rebuilt from the 25 curated indicators
+in \code{config/common_indicators.yaml} and the RDM keys were dropped.
+}
+\details{
+Each entry's \code{dataflow} is the indicator's primary dataflow, the first one
+the metadata lists, or \code{null} for tier-2 indicators, which have no data.
+Until 3.0.1 it was \code{GLOBAL_DATAFLOW} for every entry. When \code{output_dir}
+has no catalog yet, the RDM fields are taken from the copy shipped with
+the package.
+
+The metadata is read from \code{output_dir} first, then from the usual
+locations. If none is found and a catalog already exists, it is left
+unchanged; if there is no catalog either, the curated list is used.
 }

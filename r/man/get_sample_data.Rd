@@ -8,21 +8,28 @@ get_sample_data(
   dataflow_id,
   max_rows = 10000,
   max_retries = 3,
-  exhaustive_cols = NULL
+  exhaustive_cols = NULL,
+  categorical_cols = NULL
 )
 }
 \arguments{
 \item{dataflow_id}{Dataflow ID}
 
-\item{max_rows}{Maximum rows to fetch}
+\item{max_rows}{Maximum data records to read}
 
 \item{max_retries}{Number of retries}
 
-\item{exhaustive_cols}{Columns to extract ALL values for}
+\item{exhaustive_cols}{Columns to list ALL sampled values for, instead of
+the top 10 (default SAMPLE_EXHAUSTIVE_COLS)}
+
+\item{categorical_cols}{Columns that are always categorical, normally the
+dimensions and attributes with a codelist}
 }
 \value{
-Named list mapping column names to value statistics
+\code{list(sample = ..., columns = ...)} (see .summarise_sample), or NULL
 }
 \description{
-Get sample data from a dataflow to extract values
+The request asks for data from SAMPLE_START_PERIOD onwards, so no
+\code{is_exhaustive} it returns is TRUE (#305).
 }
+\keyword{internal}

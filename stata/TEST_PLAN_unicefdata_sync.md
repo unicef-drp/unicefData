@@ -2,7 +2,7 @@
 
 **Date**: 2026-01-24
 **Purpose**: Verify YAML file generation in correct output directory
-**Target Directory**: `C:\GitHub\myados\unicefData-dev\stata\src\_\`
+**Target Directory**: `<repo>\stata\src\_\`
 
 ---
 
@@ -82,14 +82,14 @@ attributes:                          ✓ Attributes list
 
 **Command**:
 ```stata
-cd C:\GitHub\myados\unicefData-dev
+cd <repo>
 unicefdata_sync, dataflows verbose
 ```
 
 **Expected Output**:
 ```
 Syncing UNICEF metadata...
-  Auto-detected metadata directory: C:\GitHub\myados\unicefData-dev\stata\src\_\
+  Auto-detected metadata directory: <repo>\stata\src\_\
 
   Syncing dataflows...
     URL: https://sdmx.data.unicef.org/ws/public/sdmxapi/rest/dataflow/UNICEF?references=none&detail=full
@@ -99,7 +99,7 @@ Syncing UNICEF metadata...
 
   Summary:
     Dataflows: XX
-    Output: C:\GitHub\myados\unicefData-dev\stata\src\_\_unicefdata_dataflows.yaml
+    Output: <repo>\stata\src\_\_unicefdata_dataflows.yaml
 ```
 
 **Verification**:
@@ -141,7 +141,7 @@ unicefdata_sync, verbose
 **Expected Output**:
 ```
 Syncing UNICEF metadata...
-  Auto-detected metadata directory: C:\GitHub\myados\unicefData-dev\stata\src\_\
+  Auto-detected metadata directory: <repo>\stata\src\_\
 
   Syncing dataflows...
     ✓ Synced 70 dataflows
@@ -158,7 +158,7 @@ Syncing UNICEF metadata...
   Syncing indicators...
     ✓ Synced 733 indicators
 
-  Creating vintage snapshot: C:\GitHub\myados\unicefData-dev\stata\src\_\vintages\20260124\
+  Creating vintage snapshot: <repo>\stata\src\_\vintages\20260124\
     Copied 5 files to vintage
 
   Updating sync history...
@@ -307,18 +307,46 @@ unicefdata_sync, force verbose
 
 #### Test 6a: Force Python Parser
 ```stata
-unicefdata_sync, forcepython verbose
+unicefdata_sync, all forcepython verbose
 ```
 
 **Expected**: Uses Python scripts for all parsing (recommended)
 
 #### Test 6b: Force Stata Parser
 ```stata
-unicefdata_sync, forcestata verbose
+unicefdata_sync, dataflows codelists countries regions forcestata verbose
 ```
 
 **Expected**: Uses pure Stata parsing
-**Warning**: May fail on large files due to macro length limits (~730+ indicators)
+**Warning**: May fail on large files due to macro length limits
+
+#### Test 6c: A parser a step does not have (D1, #225)
+```stata
+unicefdata_sync, forcestata verbose       // the indicator steps have no Stata one
+```
+
+**Expected**: r(198) before anything is fetched or written. Offline test DET-25.
+
+#### Test 6d: Codelists, both parsers
+```stata
+unicefdata_sync, codelists forcestata path("a")
+unicefdata_sync, codelists forcepython path("b")
+```
+
+**Expected**: the two `_unicefdata_codelists.yaml` files are the same apart
+from `synced_at`. Offline test DET-26 does this on local XML.
+
+#### Test 6e: Dataflows list, countries and regions, both parsers
+```stata
+unicefdata_sync, countries regions forcestata path("a")
+unicefdata_sync, countries regions forcepython path("b")
+unicefdata_sync, dataflows forcestata     // refused: the index has no Stata parser
+```
+
+**Expected**: the countries and regions files are the same apart from
+`synced_at`, with one line per code; the third call stops with r(198) and
+writes nothing. Offline test DET-27 does this, and compares the dataflow
+list written by each parser, on the fixture XML in `tests/fixtures/xml_full`.
 
 ---
 
@@ -402,7 +430,7 @@ After running `unicefdata_sync, verbose`:
 
 ## Continuous Integration Note
 
-**GitHub Actions Workflow**: [`.github/workflows/metadata-sync.yml`](../.github/workflows/metadata-sync.yml)
+**GitHub Actions Workflow**: `.github/workflows/metadata-sync.yml` (in the development repository)
 
 Currently calls:
 ```yaml

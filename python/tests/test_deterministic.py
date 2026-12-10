@@ -286,19 +286,33 @@ class TestDET11:
 # ===========================================================================
 
 class TestREGR01Mortality:
-    """snap_mortality_baseline.csv — pinned values for USA and BRA."""
+    """snap_mortality_baseline.csv - structure and range, deliberately not values.
 
-    def test_usa_mortality(self):
-        df = load_fixture("snap_mortality_baseline.csv")
-        usa = df[df["iso3"] == "USA"]
-        assert len(usa) == 1
-        assert abs(usa["value"].iloc[0] - 6.4688) < 0.01
+    The baselines are shared with the Stata suite, which re-pins them whenever
+    UNICEF publishes a revision. Pinning the numbers here too meant three copies
+    of USA 6.4688 / BRA 14.8719 / IND 85 / ETH 62 across three languages, and a
+    re-pin broke R CMD check while Stata stayed green.
 
-    def test_bra_mortality(self):
+    Stata REGR-01 is where value drift belongs - it carries the per-series
+    tolerance, measures drift and raises a staleness advisory. What Python needs
+    from the shared fixture is that it is readable and sane from this side, and
+    neither property moves when an estimate is revised.
+    """
+
+    def test_mortality_structure(self):
         df = load_fixture("snap_mortality_baseline.csv")
-        bra = df[df["iso3"] == "BRA"]
-        assert len(bra) == 1
-        assert abs(bra["value"].iloc[0] - 14.8719) < 0.01
+        for col in ("iso3", "period", "indicator", "value", "unit"):
+            assert col in df.columns
+        assert len(df) > 0
+        assert (df["indicator"] == "CME_MRY0T4").all()
+        assert (df["unit"] == "D_PER_1000_B").all()
+
+    def test_mortality_values_are_plausible_rates(self):
+        # Under-five deaths per 1,000 live births. A decimal shift or a unit
+        # swap to a percentage lands far outside this band; a revision does not.
+        df = load_fixture("snap_mortality_baseline.csv")
+        assert (df["value"] > 0).all()
+        assert (df["value"] < 300).all()
 
 
 # ===========================================================================
@@ -306,19 +320,21 @@ class TestREGR01Mortality:
 # ===========================================================================
 
 class TestREGR01Vaccination:
-    """snap_vaccination_baseline.csv — pinned values for IND and ETH."""
+    """snap_vaccination_baseline.csv - structure and range. See the note above."""
 
-    def test_ind_vaccination(self):
+    def test_vaccination_structure(self):
         df = load_fixture("snap_vaccination_baseline.csv")
-        ind = df[df["iso3"] == "IND"]
-        assert len(ind) == 1
-        assert abs(ind["value"].iloc[0] - 85) < 1
+        for col in ("iso3", "period", "indicator", "value", "unit"):
+            assert col in df.columns
+        assert len(df) > 0
+        assert (df["indicator"] == "IM_DTP3").all()
+        assert (df["unit"] == "PCNT").all()
 
-    def test_eth_vaccination(self):
+    def test_vaccination_values_are_plausible_percentages(self):
+        # A percentage outside 0-100 is a parse or unit error, never a revision.
         df = load_fixture("snap_vaccination_baseline.csv")
-        eth = df[df["iso3"] == "ETH"]
-        assert len(eth) == 1
-        assert abs(eth["value"].iloc[0] - 62) < 1
+        assert (df["value"] >= 0).all()
+        assert (df["value"] <= 100).all()
 
 
 # ===========================================================================

@@ -1,111 +1,97 @@
-"""02_sdg_indicators.py - SDG Indicator Examples
-==============================================
+# %% [markdown]
+# # 02 SDG indicators
+#
+# Fetch indicators for five Sustainable Development Goals.
 
-Demonstrates fetching SDG-related indicators across different domains.
-Matches: R/examples/02_sdg_indicators.R
+# %%
+import pandas as pd
 
-Examples:
-  1. Child Mortality (SDG 3.2)
-  2. Stunting/Wasting (SDG 2.2)
-  3. Education Completion (SDG 4.1)
-  4. Child Marriage (SDG 5.3)
-  5. WASH indicators (SDG 6)
-"""
-import sys
-import os
-sys.path.insert(0, '..')
-
+from _helpers import save_csv
 from unicefdata import unicefData
 
-# Setup data directory - centralized for cross-language validation
-DATA_DIR = os.path.join(os.path.dirname(__file__), '..', '..', 'validation', 'data', 'python')
-if not os.path.exists(DATA_DIR):
-    os.makedirs(DATA_DIR)
+pd.set_option("display.width", 120)
+pd.set_option("display.max_columns", 10)
 
-print("=" * 70)
-print("02_sdg_indicators.py - SDG Indicator Examples")
-print("=" * 70)
+countries = ["AFG", "BGD", "BRA", "ETH", "IND", "NGA", "PAK"]
+years = "2015:2024"
 
-# Common parameters
-COUNTRIES = ["AFG", "BGD", "BRA", "ETH", "IND", "NGA", "PAK"]
+# %% [markdown]
+# ## Example 1: child mortality (SDG 3.2)
+#
+# Under-five mortality (CME_MRY0T4) and neonatal mortality (CME_MRM0).
 
-# =============================================================================
-# Example 1: Child Mortality (SDG 3.2)
-# =============================================================================
-print("\n--- Example 1: Child Mortality (SDG 3.2) ---")
-print("Under-5 and Neonatal mortality rates\n")
-
+# %%
 df = unicefData(
     indicator=["CME_MRY0T4", "CME_MRM0"],
-    countries=COUNTRIES,
-    year="2015:2024"
+    countries=countries,
+    year=years,
 )
+print(f"{len(df)} rows, {df['iso3'].nunique()} countries")
+print(df.groupby("indicator").size().to_string())
+print(df[["iso3", "country", "indicator", "period", "value"]].head())
+save_csv(df, "02_ex1_child_mortality")
 
-print(f"Result: {len(df)} rows, {df['iso3'].nunique()} countries")
-print(f"Indicators: {df['indicator'].unique().tolist()}")
-df.to_csv(os.path.join(DATA_DIR, '02_ex1_child_mortality.csv'), index=False)
+# %% [markdown]
+# ## Example 2: nutrition (SDG 2.2)
+#
+# Stunting (NT_ANT_HAZ_NE2_MOD), wasting (NT_ANT_WHZ_NE2) and overweight (NT_ANT_WHZ_PO2_MOD).
 
-# =============================================================================
-# Example 2: Nutrition (SDG 2.2)
-# =============================================================================
-print("\n--- Example 2: Nutrition (SDG 2.2) ---")
-print("Stunting, Wasting, Overweight\n")
-
+# %%
 df = unicefData(
     indicator=["NT_ANT_HAZ_NE2_MOD", "NT_ANT_WHZ_NE2", "NT_ANT_WHZ_PO2_MOD"],
-    countries=COUNTRIES,
-    year="2015:2024"
+    countries=countries,
+    year=years,
 )
+print(f"{len(df)} rows, {df['iso3'].nunique()} countries")
+print(df.groupby("indicator").size().to_string())
+print(df[["iso3", "country", "indicator", "period", "value"]].head())
+save_csv(df, "02_ex2_nutrition")
 
-print(f"Result: {len(df)} rows, {df['iso3'].nunique()} countries")
-df.to_csv(os.path.join(DATA_DIR, '02_ex2_nutrition.csv'), index=False)
+# %% [markdown]
+# ## Example 3: education completion (SDG 4.1)
+#
+# Completion rates for primary (ED_CR_L1_UIS_MOD), lower secondary (ED_CR_L2_UIS_MOD) and upper secondary (ED_CR_L3_UIS_MOD) education, from the EDUCATION_UIS_SDG dataflow.
 
-# =============================================================================
-# Example 3: Education Completion (SDG 4.1)
-# =============================================================================
-print("\n--- Example 3: Education (SDG 4.1) ---")
-print("Completion rates - Primary, Lower Secondary, Upper Secondary\n")
-
+# %%
 df = unicefData(
     indicator=["ED_CR_L1_UIS_MOD", "ED_CR_L2_UIS_MOD", "ED_CR_L3_UIS_MOD"],
-    countries=COUNTRIES,
-    year="2015:2024",
-    dataflow="EDUCATION_UIS_SDG"  # Explicit dataflow for reliability
+    countries=countries,
+    year=years,
+    dataflow="EDUCATION_UIS_SDG",
 )
+print(f"{len(df)} rows, {df['iso3'].nunique()} countries")
+print(df.groupby("indicator").size().to_string())
+print(df[["iso3", "country", "indicator", "period", "value"]].head())
+save_csv(df, "02_ex3_education")
 
-print(f"Result: {len(df)} rows, {df['iso3'].nunique()} countries")
-df.to_csv(os.path.join(DATA_DIR, '02_ex3_education.csv'), index=False)
+# %% [markdown]
+# ## Example 4: child marriage (SDG 5.3)
+#
+# Women aged 20 to 24 who were first married or in union before age 18 (PT_F_20-24_MRD_U18_TND).
 
-# =============================================================================
-# Example 4: Child Marriage (SDG 5.3)
-# =============================================================================
-print("\n--- Example 4: Child Marriage (SDG 5.3) ---")
-print("Women married before age 18\n")
-
+# %%
 df = unicefData(
     indicator="PT_F_20-24_MRD_U18_TND",
-    countries=COUNTRIES,
-    year="2015:2024"
+    countries=countries,
+    year=years,
 )
+print(f"{len(df)} rows, {df['iso3'].nunique()} countries")
+print(df.groupby("indicator").size().to_string())
+print(df[["iso3", "country", "indicator", "period", "value"]].head())
+save_csv(df, "02_ex4_child_marriage")
 
-print(f"Result: {len(df)} rows, {df['iso3'].nunique()} countries")
-df.to_csv(os.path.join(DATA_DIR, '02_ex4_child_marriage.csv'), index=False)
+# %% [markdown]
+# ## Example 5: water and sanitation (SDG 6)
+#
+# Safely managed drinking water (WS_PPL_W-SM) and safely managed sanitation (WS_PPL_S-SM).
 
-# =============================================================================
-# Example 5: WASH (SDG 6)
-# =============================================================================
-print("\n--- Example 5: WASH (SDG 6) ---")
-print("Safely managed water and sanitation\n")
-
+# %%
 df = unicefData(
     indicator=["WS_PPL_W-SM", "WS_PPL_S-SM"],
-    countries=COUNTRIES,
-    year="2015:2024"
+    countries=countries,
+    year=years,
 )
-
-print(f"Result: {len(df)} rows, {df['iso3'].nunique()} countries")
-df.to_csv(os.path.join(DATA_DIR, '02_ex5_wash.csv'), index=False)
-
-print("\n" + "=" * 70)
-print("SDG Indicators Complete!")
-print("=" * 70)
+print(f"{len(df)} rows, {df['iso3'].nunique()} countries")
+print(df.groupby("indicator").size().to_string())
+print(df[["iso3", "country", "indicator", "period", "value"]].head())
+save_csv(df, "02_ex5_wash")

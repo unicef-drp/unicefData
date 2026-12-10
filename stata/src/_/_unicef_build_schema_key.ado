@@ -1,4 +1,4 @@
-*! version 2.0.1  13Feb2026
+*! version 2.2.0  06Dec2026
 program define _unicef_build_schema_key, rclass
 * Build SDMX data key using schema-aware dimension construction
 * 
@@ -28,7 +28,11 @@ program define _unicef_build_schema_key, rclass
 *   local mykey_all = r(key)
 
   version 11
-  syntax anything, [NOFilter VERbose BULK SEX(string) AGE(string) WEALTH(string) RESIDENCE(string) MATERNAL_EDU(string) FILTERDISAGG]
+  * MATEDU, not MATERNAL_EDU: Stata cannot bind an all-caps option name that
+* contains an underscore - `maternal_edu()' raises "option not allowed".
+* That went unnoticed while the callers omitted the comma and no option was
+* parsed at all; restoring the comma made it fatal immediately.
+  syntax anything, [NOFilter VERbose BULK SEX(string) AGE(string) WEALTH(string) RESIDENCE(string) MATEDU(string) FILTERDISAGG]
   
   local indicator_code : word 1 of `anything'
   local dataflow : word 2 of `anything'
@@ -50,8 +54,9 @@ program define _unicef_build_schema_key, rclass
     display "  (schema_key) Building key for `indicator_code' in `dataflow'"
   }
   
-  // Extract dimension structure using helper
-  capture {
+  // Extract dimension structure using helper (noisily: its setup note and
+  // its error message must reach the user)
+  capture noisily {
     __unicef_get_indicator_filters, dataflow("`dataflow'") `verbose'
     if _rc == 0 {
       local num_dimensions = r(num_dimensions)
@@ -74,25 +79,43 @@ program define _unicef_build_schema_key, rclass
   }
   
   if _rc != 0 {
-    if "`verbose'" != "" {
-      display "    Schema lookup failed; using fallback"
-    }
-    // Fallback: conservative assumption
-    // Bulk mode: return "all" as-is (SDMX REST standard: /all means entire dataflow)
+    // Bulk mode needs no dimension order: "all" is the whole dataflow.
     if (lower("`indicator_code'") == "all") {
       return local key "all"
+      exit
     }
-    else if (`nofilter' == 1) {
-      return local key ".`indicator_code'"
-    }
-    else {
-      return local key ".`indicator_code'._T._T._T._T._T"
-    }
-    exit
+    // Anything else would be a guess. The old fallback key
+    // ".IND._T._T._T._T._T" pinned every dimension to _T, so requested
+    // breakdowns (wealth(Q1 Q5)) came back as totals with no error, and
+    // dataflows with another number of dimensions answered 404. The lookup
+    // has already tried to install the schema and said why it failed.
+    exit 601
   }
   
   // Build key respecting dimension order
   // Strategy: Create position-aware filter vector
+
+  // The indicator goes where the schema puts INDICATOR (#226): one empty
+  // position per dimension before it, then the code, then the dimensions
+  // after it. Most dataflows start REF_AREA.INDICATOR, and for them the key
+  // is what it was (.INDICATOR...). EDUCATION_FLS_SUBNATIONAL
+  // (REF_AREA.REF_AREA_PARENT.INDICATOR), MG_FLOW
+  // (REF_AREA_ORIG.REF_AREA_DEST.INDICATOR) and HAZARD_*
+  // (ISO3_PARENT.REF_AREA.INDICATOR) put the code third, where the old
+  // key's second position got a 404. A schema with no INDICATOR keeps the
+  // old key. get_sdmx puts a country at REF_AREA's position (ISO3_PARENT's
+  // in HAZARD_*; the first with neither, REF_AREA_ORIG in MG_FLOW; #209).
+  local lead "."
+  local first_dim 1
+  local after_count = `num_dimensions' - 3
+  capture confirm number `indicator_pos'
+  if (_rc == 0) {
+    if (`indicator_pos' >= 1) {
+      local lead = "." * (`indicator_pos' - 1)
+      local first_dim = `indicator_pos' + 1
+      local after_count = `num_dimensions' - `indicator_pos' - 1
+    }
+  }
   
   // Bulk mode with successful schema: still return "all" — get_sdmx handles the URL
   if (lower("`indicator_code'") == "all") {
@@ -105,10 +128,11 @@ program define _unicef_build_schema_key, rclass
   if (`nofilter' == 1) {
     // No filter: pad with dots based on dimension count
     // Output: .INDICATOR. . . . . (one dot per non-fixed dimension)
-    local key ".`indicator_code'"
+    local key "`lead'`indicator_code'"
     
-    // Count non-fixed dimensions to pad appropriately
-    local non_fixed_count = `num_dimensions' - 3  // Subtract REF_AREA, INDICATOR, TIME_PERIOD
+    // Count non-fixed dimensions to pad appropriately (those after
+    // INDICATOR; num_dimensions - 3 for a REF_AREA.INDICATOR schema)
+    local non_fixed_count = `after_count'
     if `non_fixed_count' > 0 {
       local dotpad ""
       forvalues i = 1/`non_fixed_count' {
@@ -128,8 +152,8 @@ program define _unicef_build_schema_key, rclass
     
     // Build key starting with indicator position
     if (`filter_disagg' == 0) {
-      // Include indicator in the key
-      local key ".`indicator_code'"
+      // Include indicator in the key, at its position
+      local key "`lead'`indicator_code'"
     }
     else {
       // Filter only disaggregation dimensions (skip indicator)
@@ -139,7 +163,8 @@ program define _unicef_build_schema_key, rclass
     
     // Loop over schema dimensions in order and append filter values
     // Skip fixed dimensions: REF_AREA, INDICATOR, TIME_PERIOD, UNIT_MEASURE
-    forvalues i = 1/`num_dimensions' {
+    // The dimensions after INDICATOR (all of them when it has no position)
+    forvalues i = `first_dim'/`num_dimensions' {
       local dim_id = upper("`dimension_`i''")
       
       // When filter_disagg=1, skip INDICATOR dimension entirely
@@ -166,7 +191,7 @@ program define _unicef_build_schema_key, rclass
         local f_val "`residence'"
       }
       else if (substr("`dim_id'",1,7) == "MATERNAL") {
-        local f_val "`maternal_edu'"
+        local f_val "`matedu'"
       }
       else {
         // Unknown dimension: leave empty to request all
@@ -184,7 +209,7 @@ program define _unicef_build_schema_key, rclass
     
     if "`verbose'" != "" {
       display "    User filters mode: `key'"
-      display "      sex=`sex', age=`age', wealth=`wealth', residence=`residence', maternal_edu=`maternal_edu'"
+      display "      sex=`sex', age=`age', wealth=`wealth', residence=`residence', matedu=`matedu'"
     }
     return local key "`key'"
   }

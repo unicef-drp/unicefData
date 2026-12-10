@@ -1,7 +1,7 @@
 * =============================================================================
 * get_sdmx.ado - Low-level SDMX data fetcher for any agency
 * =============================================================================
-*! version 1.3.3  20Jan2026
+*! version 1.5.0  08Dec2026
 *! Author: João Pedro Azevedo (https://jpazvd.github.io)
 *! License: MIT
 *
@@ -16,6 +16,8 @@
 *   4. Tidy Helper - _get_sdmx_tidy (column cleanup)
 *
 * CHANGELOG:
+*! v1.5.0: version() option: the dataflow version in the URL (was always 1.0; #254);
+*!         labels() reaches the paged request, which always asked for id (#274)
 *! v1.3.3: Wide format now reorders variables: context/dimension columns before year columns
 *! v1.3.0: Added bulk download support: indicator(all) fetches entire dataflow
 *! v1.2.0: Added filename() parameter for flexible data handling
@@ -115,6 +117,8 @@ nofilter:   If specified, fetch all disaggregations (slow)
 
 retry:      Number of retry attempts on failure. Default: 3
 
+version:    Dataflow version in the URL. Default: 1.0
+
 cache:      If specified, enable schema caching for speed
 
 country_names:  If specified, add country name column (default: on)
@@ -198,6 +202,7 @@ program define get_sdmx, rclass
            CLEar ///
            NOFilter ///
            RETry(integer 3) ///
+           VERSion(string) ///
            CAChe ///
            COUNtry_names ///
            VERbose ///
@@ -385,11 +390,17 @@ program define get_sdmx, rclass
   
   local query_mode ""
   local dataflow_for_query ""
+  local ref_area_pos ""
   
   if "`manual_dataflow'" != "" {
     // Mode 2: BYPASS (user specified dataflow explicitly)
     local query_mode "bypass"
     local dataflow_for_query = word("`manual_dataflow'", 1)
+    // The schema is filed under the dataflow's own id: UNICEF.CME is CME.
+    // Looked up as UNICEF.CME it was never found, so the key's lead (#226)
+    // fell back to "." and the lookup ran the mid-call _unicefdata_setup
+    // (#329), which in QA (MULTI-02) left later tests without schemas.
+    if ustrregexm("`dataflow_for_query'", "^[A-Z0-9]+\.(.+)$") local dataflow_for_query = ustrregexs(1)
     if "`verbose'" != "" {
       display as text "  Query mode: BYPASS (user specified dataflow)"
       display as text "  Dataflow: `dataflow_for_query'"
@@ -416,6 +427,13 @@ program define get_sdmx, rclass
     if _rc == 0 {
       local dimensions_extracted = r(dimensions)
       local num_dimensions = r(num_dimensions)
+      local indicator_pos = r(indicator_position)
+      local ref_area_pos = r(ref_area_position)
+      // HAZARD_*: the country is ISO3_PARENT (CL_COUNTRY); REF_AREA there
+      // holds admin units (CL_GEO_REPO), so a country goes to ISO3_PARENT
+      forvalues _d = 1/`num_dimensions' {
+        if ("`r(dimension_`_d')'" == "ISO3_PARENT") local ref_area_pos = `_d'
+      }
       if "`verbose'" != "" {
         display as text "  ✓ Dimension metadata: `num_dimensions' dimensions found"
         display as text "    Available dimensions: `dimensions_extracted'"
@@ -424,6 +442,22 @@ program define get_sdmx, rclass
   }
   if _rc != 0 & "`verbose'" != "" {
     display as text "  (Dimension extraction skipped or not available)"
+  }
+  // The key below starts with one empty position per dimension before
+  // INDICATOR ("." for a REF_AREA.INDICATOR schema; ".." where the code is
+  // third: EDUCATION_FLS_SUBNATIONAL, MG_FLOW, HAZARD_*; #226).
+  // The key has exactly num_dimensions positions (#387): the dimensions
+  // after INDICATOR are those from ind_at + 1 to num_dimensions. It used to
+  // add one more per dimension, counting INDICATOR and those before it twice
+  // (CME, 4 dimensions: .CME_MRY0T4._T._T._T._T, 6 positions).
+  local key_lead "."
+  local ind_at 2
+  capture confirm number `indicator_pos'
+  if (_rc == 0) {
+    if (`indicator_pos' >= 1) {
+      local key_lead = "." * (`indicator_pos' - 1)
+      local ind_at = `indicator_pos'
+    }
   }
   
   // Try to use schema cache if enabled
@@ -434,8 +468,11 @@ program define get_sdmx, rclass
     }
   }
   
-  // Build API URL
+  // Build API URL. $UNICEFDATA_BASE_URL overrides it, for QA only: a
+  // host that refuses the connection tests how a failed request is
+  // reported (ERR-12, #207).
   local base_url "https://sdmx.data.unicef.org/ws/public/sdmxapi/rest"
+  if (`"$UNICEFDATA_BASE_URL"' != "") local base_url `"$UNICEFDATA_BASE_URL"'
   
   // Handle different detail types
   if "`detail'" == "structure" {
@@ -447,7 +484,7 @@ program define get_sdmx, rclass
     // When REF_AREA is empty (all countries), we get /.INDICATOR.DIM1... (dot separators)
     // Empty string for REF_AREA = all countries (SDMX-REST standard)
     local country_key ""
-    if "`countries'" != "" & "`countries'" != "all" {
+    if "`countries'" != "" & lower(strtrim("`countries'")) != "all" {
       // User specified country codes - use them directly
       local country_key "`countries'"
     }
@@ -470,14 +507,13 @@ program define get_sdmx, rclass
       else {
         // Countries specified - use dots for empty indicator and dimension positions
         // Determine number of dots needed (2+ for typical dataflows: indicator + dimensions)
-        local num_dots = 3  // Default: ... (indicator + 2 dimensions)
+        // Every position empty: num_dimensions positions, so one dot fewer
+        // (#387; it had num_dimensions + 2). Unknown count: as before.
         if "`num_dimensions'" != "" {
-          // If we know dimension count, use exact number of dots
-          local num_dots = `num_dimensions'
+          local key_suffix = "." * max(`num_dimensions' - 1, 0)
         }
-        local key_suffix "."
-        forvalues i = 1/`num_dots' {
-          local key_suffix "`key_suffix'."
+        else {
+          local key_suffix "...."
         }
         if "`verbose'" != "" {
           display as text "  ✓ Bulk download mode: fetching country `country_key' + ALL indicators"
@@ -493,13 +529,15 @@ program define get_sdmx, rclass
     else if "`nofilter'" == "" {
       // Efficient filtering: explicit totals across all known dimensions
       // If dimension metadata is available, apply _T to each dimension; otherwise apply one _T
-      local key_suffix ".`indicator'"
+      local key_suffix "`key_lead'`indicator'"
       if "`num_dimensions'" != "" {
-        forvalues i = 1/`num_dimensions' {
+        local _nt 0
+        forvalues i = `=`ind_at' + 1'/`num_dimensions' {
           local key_suffix "`key_suffix'._T"
+          local ++_nt
         }
         if "`verbose'" != "" {
-          display as text "  ✓ Totals filter: applied _T to `num_dimensions' dimensions"
+          display as text "  ✓ Totals filter: applied _T to the `_nt' dimensions after INDICATOR"
         }
       }
       else {
@@ -509,13 +547,9 @@ program define get_sdmx, rclass
     }
     else {
       // No filter: request with no dimension slices; if we know dimension count, pad with dots
-      local key_suffix ".`indicator'"
+      local key_suffix "`key_lead'`indicator'"
       if "`num_dimensions'" != "" {
-        local dotpad ""
-        forvalues i = 1/`num_dimensions' {
-          local dotpad "`dotpad'."
-        }
-        local key_suffix "`key_suffix'`dotpad'"
+        local key_suffix = "`key_suffix'" + "." * max(`num_dimensions' - `ind_at', 0)
       }
     }
     
@@ -543,10 +577,56 @@ program define get_sdmx, rclass
     // Default version if none supplied
     if "`df_version'" == "" local df_version "1.0"
     
-    // Build URL: /data/AGENCY,DATAFLOW,VERSION/REF_AREA.INDICATOR.DIM1.DIM2...
-    // When country_key is empty, key_suffix starts with dot: /.INDICATOR...
-    // When country_key is "BRA", we get /BRA.INDICATOR...
-    local url "`base_url'/data/`df_agency',`df_flow',`df_version'/`country_key'`key_suffix'?"
+    // The key: key_suffix with the country, if any, where the dataflow's
+    // schema puts REF_AREA (#209), as #226 put the indicator at INDICATOR's
+    // position; in HAZARD_*, where ISO3_PARENT is the country, there. key_suffix is the whole key with its first position empty
+    // (".CODE._T..." for a REF_AREA.INDICATOR dataflow); the country used to
+    // be prefixed to it, so it went to position 1 whatever the dataflow
+    // (HAZARD_*: ISO3_PARENT). With no REF_AREA in the schema (MG_FLOW:
+    // REF_AREA_ORIG) or no schema, position 1, as before. This one key goes
+    // to the paged request and to the single-page fallback, and is the one
+    // shown: the paged request dropped the country (and filtered on a
+    // REF_AREA variable its import never has), so a direct call with
+    // countries() returned every country when the paged request succeeded.
+    local data_key "`key_suffix'"
+    if "`country_key'" != "" {
+      // Commas, spaces and "+" all separate codes: "BRA + MEX" is BRA+MEX
+      local country_key = subinstr(subinstr("`country_key'", ",", " ", .), "+", " ", .)
+      local country_key = upper(strtrim(itrim("`country_key'")))
+      local country_key = subinstr("`country_key'", " ", "+", .)
+      local _ra 1
+      capture confirm number `ref_area_pos'
+      if (_rc == 0) {
+        if (`ref_area_pos' >= 1) local _ra = `ref_area_pos'
+      }
+      local _rest "`key_suffix'"
+      local _n 0
+      local _more 1
+      while (`_more') {
+        local ++_n
+        local _p = strpos("`_rest'", ".")
+        if (`_p' == 0) {
+          local _tok`_n' "`_rest'"
+          local _more 0
+        }
+        else {
+          local _tok`_n' = substr("`_rest'", 1, `_p' - 1)
+          local _rest = substr("`_rest'", `_p' + 1, .)
+        }
+      }
+      while (`_n' < `_ra') {
+        local ++_n
+        local _tok`_n' ""
+      }
+      local _tok`_ra' "`country_key'"
+      local data_key "`_tok1'"
+      forvalues _i = 2/`_n' {
+        local data_key "`data_key'.`_tok`_i''"
+      }
+    }
+
+    // Build URL: /data/AGENCY,DATAFLOW,VERSION/KEY
+    local url "`base_url'/data/`df_agency',`df_flow',`df_version'/`data_key'?"
     
     // Add format parameter
     local url "`url'format=`format'&labels=`labels'"
@@ -578,6 +658,9 @@ program define get_sdmx, rclass
   // Fetch from API with retries using paging helper or plain copy
   // Strategy: use __unicef_fetch_paged for CSV data requests; fall back to copy for structure or non-paged
   local success 0
+  // 1 only when the paged request filled memory and saved it as a .dta;
+  // success alone also means the single request saved a CSV (#389)
+  local paged_ok 0
   local error_msg ""
   
   // If filename() specified, use that; otherwise create tempfile
@@ -591,34 +674,39 @@ program define get_sdmx, rclass
   
   // For data requests in CSV format, use paging helper
   if "`detail'" == "data" & inlist("`format'", "csv", "csv-ts") {
-    // Determine if we can use the paging helper
-    local can_page = 1
+    // Determine if we can use the paging helper. Only for csv: the helper
+    // asks for format=csv (long), and wide's csv-ts is transposed, one row
+    // per series. Paged long data under wide had its first row read as the
+    // header and dropped by the year rename (#389); csv-ts goes to the
+    // single request, whose URL carries format=csv-ts.
+    local can_page = ("`format'" == "csv")
     local success = 0
     
     // Extract components for paging helper
     // We have already built URL with pagination info; extract components
     // Paging helper needs: indicator (or key segment), dataflow, version, start_year, end_year, countries
     
-    // Build indicator segment from key_suffix
-    // key_suffix already contains the full key: .INDICATOR.DIM1.DIM2...
-    // For paging helper, pass the entire key_suffix as indicator() arg
-    local page_indicator "`key_suffix'"
-    
+    // The paged request gets the same key as the URL above, country
+    // included (#209), and the same agency.
     if `can_page' {
       if "`verbose'" != "" display as text "  Using paging fetch (100k rows/page)..."
       
       capture noisily __unicef_fetch_paged, ///
-        indicator("`page_indicator'") ///
+        key("`data_key'") ///
+        agency("`df_agency'") ///
         dataflow("`df_flow'") ///
         version("`df_version'") ///
         startyear("`start_period'") ///
         endyear("`end_period'") ///
         pagesize(100000) ///
+        labels("`labels'") ///
         `verbose'
       
+      local paged_rc = r(first_rc)
       if _rc == 0 & _N > 0 {
         // Success - data is in memory
         local success 1
+        local paged_ok 1
         if "`verbose'" != "" display as result "  ✓ Paging fetch successful (`=_N' rows)"
         if "`verbose'" != "" display as result "  DEBUG: Before save, success=`success'"
         
@@ -632,6 +720,15 @@ program define get_sdmx, rclass
       }
     }
     
+    // The server answered 404 (r(601)) to the paged request: the same URL
+    // would answer 404 again. Before, it was tried three more times, with
+    // pauses, and ended with r(631), "host not found". The caller says
+    // what was not found.
+    if !`success' & "`paged_rc'" == "601" {
+      if "`verbose'" != "" display as text "  Not Found (404): `url'"
+      exit 601
+    }
+
     // Fallback to single-page copy if paging wasn't used or failed
     if !`success' {
       forvalues attempt = 1/`retry' {
@@ -650,7 +747,17 @@ program define get_sdmx, rclass
     
     capture copy "`url'" "`api_response'", replace public
     local copy_rc = _rc
-    if "`trace'" != "" set trace off
+    // The server answered 404 (copy: r(601), "file not found"): the same URL
+    // answers 404 again. It was tried twice more and ended with r(631),
+    // "host not found", so a caller could not tell a dataflow without the
+    // indicator from no connection. The paged request above reads the URL
+    // with import delimited, which answers a 404 with r(603), so its check
+    // for r(601) did not fire. (#204 review.)
+    if `copy_rc' == 601 {
+      if "`verbose'" != "" display as text "  Not Found (404): `url'"
+      exit 601
+    }
+if "`trace'" != "" set trace off
     
     if `copy_rc' == 0 {
       // File created - validate it has content
@@ -787,7 +894,7 @@ program define get_sdmx, rclass
       
       // If paged helper was used, data is already in memory and saved to file
       // Just load it; otherwise import from api_response
-      if (`success') & ("`detail'" == "data") {
+      if (`paged_ok') & ("`detail'" == "data") {
         // Paged fetch saved dataset to api_response; load it
         capture use "`api_response'", clear
         if _rc != 0 {

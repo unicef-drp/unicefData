@@ -106,7 +106,8 @@ All fixture files are tracked directly in git (no ZIP extraction needed):
 ```text
 tests/fixtures/
 ├── api_responses/   # Mock SDMX CSV/XML responses (7 files)
-├── deterministic/   # Pinned test CSVs (12 files + manifest.json)
+├── deterministic/   # Pinned test CSVs (12 files + manifest.json), from
+│                    # scripts/prepare_r_test_fixtures.py; not tracked
 ├── expected/        # Cross-language validation outputs (4 files)
 ├── xml/             # Subset XML codelists (3 files)
 ├── xml_full/        # Full codelists + enrichment (18 files)
@@ -119,7 +120,8 @@ R tests do **not** use HTTP mocking libraries (`httptest`, `webmockr`).
 Instead, offline tests read frozen fixture files directly via `read.csv()`.
 This is the same approach used by Stata tests.
 
-For Python HTTP mocking details, see `internal/mock_design/`.
+For Python HTTP mocking, see `python/tests/conftest.py` (from the repository
+root).
 
 ## CI Workflows
 
@@ -135,5 +137,6 @@ For Python HTTP mocking details, see `internal/mock_design/`.
 - `tests/fixtures/api_responses/README.md` — API response fixture documentation
 - `tests/fixtures/expected/README.md` — Expected output fixture documentation
 - `R/tests/README.md` — R scripted test documentation (integration tests)
-- `internal/mock_design/` — Python mock API design documentation
-- `internal/TEST_STRATEGY.md` — Cross-language test strategy overview
+- `python/tests/conftest.py` (repository root) — Python HTTP mocks and fixtures
+- `CONTRIBUTING.md` (repository root) — the local gate, which runs the Python,
+  R and Stata tests and the cross-language parity cases

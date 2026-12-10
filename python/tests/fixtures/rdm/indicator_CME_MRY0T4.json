@@ -1,0 +1,208 @@
+{
+ "indicatorId": 138,
+ "code": "MRY0T4",
+ "helixCode": "CME_MRY0T4",
+ "ownerAgency": {
+  "id": 1,
+  "organization": "United Nations Children's Fund"
+ },
+ "sector": "5",
+ "domain": "6",
+ "subdomain": "",
+ "isPublished": true,
+ "attributes": [
+  {
+   "attributeId": 1,
+   "attributeName": "Indicator Name",
+   "attributeCode": "NAME",
+   "displayName": "Name",
+   "value": "Under-five mortality rate",
+   "languageId": 1,
+   "language": "English",
+   "languageISO": "eng",
+   "isMultilingual": true,
+   "weight": 1
+  },
+  {
+   "attributeId": 3,
+   "attributeName": "Indicator Definition",
+   "attributeCode": "DEFINITION",
+   "displayName": "Indicator Definition",
+   "value": "Probability of dying between birth and exactly 5 years of age, expressed per 1,000 live births",
+   "languageId": 1,
+   "language": "English",
+   "languageISO": "eng",
+   "isMultilingual": true,
+   "weight": 3
+  },
+  {
+   "attributeId": 4,
+   "attributeName": "Numerator Definition",
+   "attributeCode": "NUM_DEFINITION",
+   "displayName": "Num Definition",
+   "value": "NA",
+   "languageId": 1,
+   "language": "English",
+   "languageISO": "eng",
+   "isMultilingual": true,
+   "weight": 4
+  },
+  {
+   "attributeId": 5,
+   "attributeName": "Denominator Definition",
+   "attributeCode": "DEN_DEFINITION",
+   "displayName": "Den Definition",
+   "value": "NA",
+   "languageId": 1,
+   "language": "English",
+   "languageISO": "eng",
+   "isMultilingual": true,
+   "weight": 5
+  },
+  {
+   "attributeId": 14,
+   "attributeName": "Concepts",
+   "attributeCode": "SDG_CONCEPTS",
+   "displayName": "Concepts",
+   "value": "The under-five mortality rate as defined here is, strictly speaking, not a rate (i.e. the number of deaths divided by the number of population at risk during a certain period of time), but a probability of death derived from a life table and expressed as a rate per 1000 live births.",
+   "languageId": 1,
+   "language": "English",
+   "languageISO": "eng",
+   "isMultilingual": false,
+   "weight": 103
+  },
+  {
+   "attributeId": 15,
+   "attributeName": "Limitations",
+   "attributeCode": "SDG_LIMIT",
+   "displayName": "Comments and limitations",
+   "value": "The UN IGME estimates are derived based on national data. Countries often use a single source as their official estimates or apply methods different from the UN IGME methods to derive estimates. The differences between the UN IGME estimates and national official estimates are usually not large if empirical data has good quality.\r\n\r\nMany countries lack a single source of high-quality data covering ",
+   "languageId": 1,
+   "language": "English",
+   "languageISO": "eng",
+   "isMultilingual": false,
+   "weight": 104
+  },
+  {
+   "attributeId": 16,
+   "attributeName": "Computation Method",
+   "attributeCode": "SDG_METHOD",
+   "displayName": "Computation Method",
+   "value": "The UN Inter-agency Group for Child Mortality Estimation (UN IGME) estimates are derived from national data from censuses, surveys or vital registration systems. The UN IGME does not use any covariates to derive its estimates. It only applies a curve fitting method to good-quality empirical data to derive trend estimates after data quality assessment. In most cases, the UN IGME estimates are close",
+   "languageId": 1,
+   "language": "English",
+   "languageISO": "eng",
+   "isMultilingual": false,
+   "weight": 105
+  },
+  {
+   "attributeId": 35,
+   "attributeName": "Summary (i.e. rewritten rationale)",
+   "attributeCode": "SUMMARY_RAT",
+   "displayName": "Summary (i.e. rewritten rationale)",
+   "value": "Mortality rates among young children are a key output indicator for child health and well-being, and, more broadly, for social and economic development. This is a closely watched public health indicator because it reflects the access of children and communities to basic health interventions such as vaccination, medical treatment of infectious diseases and adequate nutrition.",
+   "languageId": 1,
+   "language": "English",
+   "languageISO": "eng",
+   "isMultilingual": false,
+   "weight": 11
+  },
+  {
+   "attributeId": 38,
+   "attributeName": "SDG Progress Methodology",
+   "attributeCode": "SDG_PROGRESS",
+   "displayName": "SDG Progress Methodology",
+   "value": "The data presented in the country profiles for indicators 3.2.1 and 3.2.2 refer to estimates, not the latest year of available data.\r\n\r\nUnder-five and neonatal mortality rate estimates produced by the United Nations Inter-agency Group for Child Mortality Estimation (UN IGME) were used to assess progress. Projections were based on the current mortality level in 2021 and the annual rate of reduction",
+   "languageId": 1,
+   "language": "English",
+   "languageISO": "eng",
+   "isMultilingual": false,
+   "weight": 122
+  }
+ ],
+ "classifications": [
+  {
+   "iclassId": 5,
+   "name": "Is Emergency Indicator",
+   "type": "boolean",
+   "value": "false"
+  },
+  {
+   "iclassId": 10,
+   "name": "Is SDG Progress indicator",
+   "type": "boolean",
+   "value": "true"
+  },
+  {
+   "iclassId": 3,
+   "name": "Is SOWC",
+   "type": "boolean",
+   "value": "false"
+  },
+  {
+   "iclassId": 11,
+   "name": "Is UNICEF reporting custodian",
+   "type": "boolean",
+   "value": "false"
+  },
+  {
+   "iclassId": 8,
+   "name": "IsCountdown2030",
+   "type": "boolean",
+   "value": "false"
+  },
+  {
+   "iclassId": 9,
+   "name": "IsCovid",
+   "type": "boolean",
+   "value": "false"
+  },
+  {
+   "iclassId": 1,
+   "name": "SDG Indicator",
+   "type": "string",
+   "value": "3.2.1"
+  },
+  {
+   "iclassId": 2,
+   "name": "Strategic Plan Indicator",
+   "type": "string",
+   "value": ""
+  }
+ ],
+ "relatedIndicators": [
+  {
+   "indicatorId": 581,
+   "code": "SP_NUM_CEF",
+   "helixCode": "SP_NUM_CEF",
+   "language2Name": {
+    "English": "Number of live births delivered in health facilities through UNICEF-supported programmes"
+   }
+  },
+  {
+   "indicatorId": 526,
+   "code": "ANC4",
+   "helixCode": "MNCH_ANC4",
+   "language2Name": {
+    "English": "Antenatal care 4+ visits - percentage of women (aged 15-49 years) attended at least four times during pregnancy by any provider"
+   }
+  },
+  {
+   "indicatorId": 532,
+   "code": "SAB",
+   "helixCode": "MNCH_SAB",
+   "language2Name": {
+    "English": "Skilled birth attendant - Proportion of births attended by skilled health personnel "
+   }
+  }
+ ],
+ "agencies": [
+  {
+   "id": 1,
+   "organization": "United Nations Children's Fund"
+  }
+ ],
+ "type": {
+  "typeName": "Impact"
+ }
+}

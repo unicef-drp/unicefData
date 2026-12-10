@@ -1,0 +1,121 @@
+{
+ "sectors": [
+  {
+   "sectorId": 1,
+   "name": "NO SECTOR",
+   "shortName": "NA"
+  },
+  {
+   "sectorId": 5,
+   "name": "Child mortality",
+   "shortName": "CME"
+  },
+  {
+   "sectorId": 9,
+   "name": "Demography",
+   "shortName": "DM"
+  }
+ ],
+ "domains": [
+  {
+   "domainId": 6,
+   "sectorId": 5,
+   "name": "Child mortality"
+  },
+  {
+   "domainId": 10,
+   "sectorId": 9,
+   "name": "Demography"
+  }
+ ],
+ "subdomains": [
+  {
+   "subdomainId": 1,
+   "domainId": 2,
+   "name": "Iodine"
+  },
+  {
+   "subdomainId": 7,
+   "domainId": 6,
+   "name": "Neonatal mortality"
+  }
+ ],
+ "custodians": [
+  {
+   "id": 16,
+   "name": "UN IGME"
+  }
+ ],
+ "datasources": [
+  {
+   "id": 30,
+   "sourceName": "Vital registration"
+  }
+ ],
+ "collectionprocesses": [
+  {
+   "collectionProcessId": 2,
+   "name": "UN IGME Country consultation"
+  }
+ ],
+ "year_assignment_methods": [
+  {
+   "yamId": 1,
+   "name": "End of Fieldwork"
+  }
+ ],
+ "indicator_classifications": [
+  {
+   "iclassId": 1,
+   "name": "SDG Indicator",
+   "type": "string"
+  },
+  {
+   "iclassId": 2,
+   "name": "Strategic Plan Indicator",
+   "type": "string"
+  },
+  {
+   "iclassId": 3,
+   "name": "Is SOWC",
+   "type": "boolean"
+  },
+  {
+   "iclassId": 5,
+   "name": "Is Emergency Indicator",
+   "type": "boolean"
+  },
+  {
+   "iclassId": 8,
+   "name": "IsCountdown2030",
+   "type": "boolean"
+  },
+  {
+   "iclassId": 9,
+   "name": "IsCovid",
+   "type": "boolean"
+  },
+  {
+   "iclassId": 10,
+   "name": "Is SDG Progress indicator",
+   "type": "boolean"
+  },
+  {
+   "iclassId": 11,
+   "name": "Is UNICEF reporting custodian",
+   "type": "boolean"
+  }
+ ],
+ "tags": [
+  {
+   "id": 42,
+   "tagName": "mortality",
+   "indicators": [138, 999999]
+  },
+  {
+   "id": 43,
+   "tagName": "orphaned tag",
+   "indicators": []
+  }
+ ]
+}

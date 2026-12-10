@@ -10,7 +10,7 @@
 #
 # Fixtures: tests/fixtures/api_responses/
 #
-# Run: Rscript R/tests/test_pipeline_mocked.R   (from repo root)
+# Run: Rscript r/tests/test_pipeline_mocked.R   (from repo root)
 # ============================================================================
 
 cat("\n========================================================================\n")
@@ -21,31 +21,41 @@ cat("========================================================================\n"
 required_pkgs <- c("dplyr", "magrittr", "httr", "readr", "countrycode", "yaml", "rlang", "purrr")
 missing_pkgs <- required_pkgs[!sapply(required_pkgs, requireNamespace, quietly = TRUE)]
 if (length(missing_pkgs) > 0) {
-  cat(sprintf("SKIP: Missing packages: %s\n", paste(missing_pkgs, collapse = ", ")))
+  # A failure, not a skip: until 3.0.1 this printed SKIP and exited 0, so in
+  # CI (which installed only yaml) these tests never ran and the job was
+  # green (dev #223).
+  cat(sprintf("FAIL: missing packages: %s\n", paste(missing_pkgs, collapse = ", ")))
   cat("Install with: install.packages(c('", paste(missing_pkgs, collapse = "', '"), "'))\n")
-  cat("These tests run in CI where packages are installed.\n")
   cat("========================================================================\n")
-  quit(status = 0)
+  quit(status = 1)
 }
 
 # --- Resolve paths ---
-if (file.exists("tests/fixtures/api_responses")) {
+# The package code is in r/R/ (it was R/ before the repo moved R into r/;
+# the old paths made both scripts stop at "cannot open file 'R/utils.R'").
+if (file.exists("tests/fixtures/api_responses") && file.exists("r/R/utils.R")) {
+  # repo root
   FIXTURES_DIR <- "tests/fixtures/api_responses"
-  R_DIR <- "R"
-} else if (file.exists("../../tests/fixtures/api_responses")) {
+  R_DIR <- "r/R"
+} else if (file.exists("../../tests/fixtures/api_responses") && file.exists("../R/utils.R")) {
+  # r/tests/
   FIXTURES_DIR <- "../../tests/fixtures/api_responses"
-  R_DIR <- ".."
+  R_DIR <- "../R"
 } else {
-  stop("Fixtures directory not found. Run from repo root or R/tests/ directory.")
+  stop("Fixtures or package code not found. Run from the repo root or r/tests/.")
 }
 
 # --- Source package code ---
 cat("Sourcing package code from:", R_DIR, "\n")
-source(file.path(R_DIR, "utils.R"))
-suppressMessages({
-  source(file.path(R_DIR, "unicef_core.R"))
-  source(file.path(R_DIR, "unicefData.R"))
-})
+# Every file of the package, into the global environment (the mocked test
+# replaces fetch_sdmx_text there). Until 3.0.1 this sourced two or three
+# hand-picked files, and the code they call (aggregates.R) was missing
+# (dev #223). utils.R first: the others use its helpers at load time.
+.pkg_files <- sort(list.files(R_DIR, pattern = "[.]R$", full.names = TRUE))
+.pkg_files <- c(.pkg_files[basename(.pkg_files) == "utils.R"],
+                .pkg_files[basename(.pkg_files) != "utils.R"])
+suppressMessages(for (.f in .pkg_files) source(.f))
+rm(.f, .pkg_files)
 
 # --- Load fixture CSV content ---
 read_fixture <- function(filename) {

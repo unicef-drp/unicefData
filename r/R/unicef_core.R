@@ -166,9 +166,17 @@ if (!isNamespace(topenv(environment()))) {
 # Load comprehensive indicators metadata at module initialization
 .METADATA_ENV$indicators_yaml <- .load_indicators_metadata_yaml()
 
+#' Cached indicators metadata, reloaded lazily after clear_unicef_cache()
+#'
+#' clear_unicef_cache(reload = FALSE) removes the binding; the next call
+#' reloads from YAML, as the clear_unicef_cache() documentation promises.
+#' A binding holding NULL (no YAML found) is a cached miss and is not retried.
 #' @keywords internal
 .get_indicators_metadata <- function() {
-  .METADATA_ENV$indicators_yaml
+  if (!exists("indicators_yaml", envir = .METADATA_ENV, inherits = FALSE)) {
+    assign("indicators_yaml", .load_indicators_metadata_yaml(), envir = .METADATA_ENV)
+  }
+  get("indicators_yaml", envir = .METADATA_ENV, inherits = FALSE)
 }
 
 #' Load aggregate/region ISO3 codes for geo_type classification
@@ -189,36 +197,55 @@ if (!isNamespace(topenv(environment()))) {
     system.file('metadata', 'current', '_unicefdata_regions.yaml', package = 'unicefData', mustWork = FALSE)
   )
   
+  codes <- character(0)
   for (candidate in candidates) {
     if (file.exists(candidate)) {
-      tryCatch({
+      found <- tryCatch({
         yaml_data <- yaml::read_yaml(candidate)
         if (!is.null(yaml_data$regions) && is.list(yaml_data$regions)) {
-          codes <- names(yaml_data$regions)
           if (grepl('workspace|stata', candidate)) {
-            message(sprintf("Loaded aggregate/region codes from: %s (%d codes)", candidate, length(codes)))
+            message(sprintf("Loaded aggregate/region codes from: %s (%d codes)", candidate, length(yaml_data$regions)))
           }
-          return(codes)
+          names(yaml_data$regions)
+        } else {
+          character(0)
         }
       }, error = function(e) {
         warning(sprintf("Error loading YAML from %s: %s. Trying next location...", candidate, e$message))
+        character(0)
       })
+      if (length(found)) {
+        codes <- found
+        break
+      }
     }
   }
-  
-  warning(
-    "Could not load _unicefdata_regions.yaml. geo_type will default to country (0). ",
-    "Ensure metadata/current/_unicefdata_regions.yaml is available for parity with Stata/Python."
-  )
-  return(character(0))  # Return empty vector if no file found
+
+  if (length(codes) == 0) {
+    warning(
+      "Could not load _unicefdata_regions.yaml. geo_type will fall back to the ",
+      "country-aggregates store and the code-shape rule. ",
+      "Ensure metadata/current/_unicefdata_regions.yaml is available for parity with Stata/Python."
+    )
+  }
+
+  # CL_WORLD_REGIONS misses whole families the warehouse serves (AU, SDGRC,
+  # UNICEF_ROSA, ...). Union in the country-aggregates store (aggregates.R)
+  # so the same codes are aggregates in R, Python and Stata.
+  codes <- unique(c(codes, .aggregate_codes()))
+  codes
 }
 
 # Load region codes at module initialization
 .METADATA_ENV$region_codes <- .load_region_codes_yaml()
 
+#' Cached aggregate/region codes, reloaded lazily after clear_unicef_cache()
 #' @keywords internal
 .get_region_codes <- function() {
-  .METADATA_ENV$region_codes
+  if (!exists("region_codes", envir = .METADATA_ENV, inherits = FALSE)) {
+    assign("region_codes", .load_region_codes_yaml(), envir = .METADATA_ENV)
+  }
+  get("region_codes", envir = .METADATA_ENV, inherits = FALSE)
 }
 
 
@@ -254,12 +281,18 @@ clear_unicef_cache <- function(reload = TRUE, verbose = TRUE) {
   }
   cleared <- c(cleared, "fallback_sequences")
 
-  # 2. Indicators metadata YAML (unicef_core.R)
-  .METADATA_ENV$indicators_yaml <- NULL
+  # 2. Indicators metadata YAML (unicef_core.R). Remove the binding rather
+  # than set it to NULL: .get_indicators_metadata() reloads a missing binding
+  # on next use, while a NULL binding is a cached miss that never reloads.
+  if (exists("indicators_yaml", envir = .METADATA_ENV, inherits = FALSE)) {
+    rm("indicators_yaml", envir = .METADATA_ENV)
+  }
   cleared <- c(cleared, "indicators_metadata")
 
-  # 3. Region codes YAML (unicef_core.R)
-  .METADATA_ENV$region_codes <- NULL
+  # 3. Region codes YAML (unicef_core.R); reloaded by .get_region_codes()
+  if (exists("region_codes", envir = .METADATA_ENV, inherits = FALSE)) {
+    rm("region_codes", envir = .METADATA_ENV)
+  }
   cleared <- c(cleared, "region_codes")
 
   # 4. Indicator registry cache (indicator_registry.R)
@@ -277,12 +310,23 @@ clear_unicef_cache <- function(reload = TRUE, verbose = TRUE) {
   .config_cache$config <- NULL
   cleared <- c(cleared, "config_cache")
 
+  # 7. RDM enrichment cache (rdm_metadata.R)
+  .rdm_clear_cache()
+  cleared <- c(cleared, "rdm_metadata")
+
+  # 8. Country-aggregates store (aggregates.R; reloaded lazily on next use)
+  .clear_country_aggregates_cache()
+  cleared <- c(cleared, "country_aggregates")
+
   # Reload YAML-based caches if requested
   if (reload) {
     .METADATA_ENV$indicators_yaml <- .load_indicators_metadata_yaml()
     .METADATA_ENV$region_codes <- .load_region_codes_yaml()
     # Fallback sequences reload lazily via .get_fallback_sequences()
   }
+  # With reload = FALSE every cache above reloads lazily on next use:
+  # .get_indicators_metadata(), .get_region_codes(), .get_fallback_sequences(),
+  # the registry, schema, config, RDM and country-aggregates loaders.
 
   if (verbose) {
     msg <- sprintf("Cleared %d caches: %s", length(cleared), paste(cleared, collapse = ", "))
@@ -308,7 +352,8 @@ clear_unicef_cache <- function(reload = TRUE, verbose = TRUE) {
 fetch_sdmx_text <- function(url, ua = .unicefData_ua, retry) {
   resp <- httr::RETRY("GET", url, ua,
                       httr::add_headers(`Accept-Language` = "en"),
-                      times = retry, pause_base = 1)
+                      times = retry, pause_base = 1,
+                      terminate_on = .no_retry_status)
   status <- httr::status_code(resp)
   # 404 error
   if (identical(status, 404L)) {
@@ -335,91 +380,149 @@ fetch_sdmx_text <- function(url, ua = .unicefData_ua, retry) {
 #' @export
 detect_dataflow <- function(indicator) {
   if (is.null(indicator)) return(NULL)
-
-  # Infer from prefix (fallback if not in metadata)
-  parts <- strsplit(indicator, "_")[[1]]
-  prefix <- parts[1]
-
-  # Note: Hardcoded prefix_map removed - use fallback sequences from YAML
-  # Get fallback dataflows for this prefix
-    # Use lazy-loading helper to get fallback sequences (loads at runtime when getwd is set)
-    fallback_sequences <- .get_fallback_sequences()
-    if (!is.null(fallback_sequences) && prefix %in% names(fallback_sequences)) {
-      sequence <- fallback_sequences[[prefix]]
-    if (length(sequence) > 0) {
-      return(sequence[1])  # Return first dataflow in sequence
-    }
-  }
-
-  return("GLOBAL_DATAFLOW")
+  # The first dataflow the data call tries (.resolve_dataflows, the spec's
+  # resolver). Until 3.1.0 this was the prefix sequence's first, read without
+  # the metadata, so it could differ from the indicator's own dataflow.
+  .resolve_dataflows(indicator[1])[1]
 }
 
-#' Get fallback dataflows for an indicator
+#' The dataflows a data call tries for an indicator, in order
 #'
-#' Returns alternative dataflows to try when the primary dataflow fails.
-#' Uses comprehensive indicators metadata for direct lookup, falling back
-#' to prefix-based sequences from canonical YAML.
+#' The spec's resolver (`spec/unicefdata_api.yaml`, `resolver`), one rule in
+#' Python (`resolver.resolve_dataflows`), R and Stata
+#' (`_unicef_resolve_dataflows`), checked against the same fixture,
+#' `tests/fixtures/resolver_sequences.csv`: the indicator's dataflows in the
+#' shipped metadata, in listed order; then the sequence for the code's prefix
+#' (the text before the first `_`, or the whole code), else `DEFAULT`; then
+#' `GLOBAL_DATAFLOW` unless already listed. Duplicates are dropped, the first
+#' place kept. An explicit `dataflow` goes first; with `fallback = FALSE` only
+#' the first is tried. Codes and dataflow ids are matched in upper case.
 #'
-#' @param original_flow Character string of the original dataflow that failed
-#' @param indicator_code Optional indicator code for direct metadata lookup
-#' @return Character vector of fallback dataflow IDs to try
+#' Until 3.1.0 R tried the prefix sequence's first dataflow, then the
+#' metadata's dataflows only, with no prefix sequence or `GLOBAL_DATAFLOW` for a
+#' code in the metadata.
+#'
+#' @param indicator_code Indicator code.
+#' @param dataflow An explicit dataflow, or NULL.
+#' @param fallback FALSE for one dataflow only.
+#' @param metadata,sequences The shipped indicator metadata and fallback
+#'   sequences (default: the ones the package loaded).
+#' @return Character vector of dataflow ids, first to last.
 #' @keywords internal
-get_fallback_dataflows <- function(original_flow, indicator_code = NULL) {
-  # Build prefix-specific fallback chains from canonical YAML or comprehensive metadata
-  fallbacks <- c()
-  
-  # If we have an indicator code, first try direct metadata lookup
-  if (!is.null(indicator_code)) {
-    # Priority 1: Direct lookup in comprehensive indicators metadata
-    # Check both 'dataflow' (singular) and 'dataflows' (plural) fields
-    if (!is.null(.get_indicators_metadata()) && indicator_code %in% names(.get_indicators_metadata())) {
-      meta <- .get_indicators_metadata()[[indicator_code]]
-      # Check 'dataflows' (plural) first, then 'dataflow' (singular)
-      dataflow_value <- meta$dataflows %||% meta$dataflow
-      if (!is.null(dataflow_value)) {
-        # Handle both list and scalar values
-        if (is.list(dataflow_value)) {
-          dataflows_list <- unlist(dataflow_value)
-        } else {
-          dataflows_list <- dataflow_value
-        }
-        # Return dataflows that are different from original_flow
-        fallbacks <- setdiff(dataflows_list, original_flow)
-        if (length(fallbacks) > 0) {
-          return(fallbacks)
-        }
-        # If all dataflows match original_flow, return empty (no fallback needed)
-        return(c())
-      }
-    }
-    
-    # Priority 2: Prefix-based fallback sequences (fallback for indicators not in metadata)
-    prefix <- strsplit(indicator_code, "_")[[1]][1]
-    fallback_sequences <- .get_fallback_sequences()
-    if (!is.null(fallback_sequences) && prefix %in% names(fallback_sequences)) {
-      fallbacks <- fallback_sequences[[prefix]]
-    } else if (!is.null(fallback_sequences) && "DEFAULT" %in% names(fallback_sequences)) {
-      # Use default fallback for unknown prefixes
-      fallbacks <- fallback_sequences$DEFAULT %||% c("GLOBAL_DATAFLOW")
-    } else {
-      fallbacks <- c("GLOBAL_DATAFLOW")
-    }
-    
-    # Remove the original_flow from fallbacks to avoid duplicate attempts
-    fallbacks <- setdiff(fallbacks, original_flow)
-  } else {
-    # No indicator code provided, use generic fallback
-    if (!is.null(original_flow) && !identical(original_flow, "GLOBAL_DATAFLOW")) {
-      fallbacks <- c("GLOBAL_DATAFLOW")
-    }
+.resolve_dataflows <- function(indicator_code, dataflow = NULL, fallback = TRUE,
+                               metadata = .get_indicators_metadata(),
+                               sequences = .get_fallback_sequences()) {
+  .clean <- function(x) {
+    # one string, or several separated by commas or semicolons (spec)
+    x <- unlist(strsplit(as.character(unlist(x)), "[,;]"))
+    x <- toupper(trimws(x))
+    x[!is.na(x) & nzchar(x)]
   }
-  
-  return(fallbacks)
+  code <- toupper(trimws(as.character(indicator_code)[1]))
+  tried <- character(0)
+  meta <- NULL
+  if (!is.null(metadata)) {
+    if (code %in% names(metadata)) meta <- metadata[[code]]
+    else if (indicator_code %in% names(metadata)) meta <- metadata[[indicator_code]]
+  }
+  if (is.list(meta)) {
+    listed <- if (!is.null(meta$dataflows)) meta$dataflows else meta$dataflow
+    tried <- unique(.clean(listed))
+  }
+  prefix <- toupper(strsplit(code, "_", fixed = TRUE)[[1]][1])
+  seq <- NULL
+  if (!is.null(sequences)) {
+    seq <- if (prefix %in% names(sequences)) sequences[[prefix]] else sequences[["DEFAULT"]]
+  }
+  tried <- unique(c(tried, .clean(seq)))
+  if (!"GLOBAL_DATAFLOW" %in% tried) tried <- c(tried, "GLOBAL_DATAFLOW")
+  if (!is.null(dataflow) && length(dataflow) > 0 && nzchar(dataflow[1])) {
+    explicit <- toupper(trimws(as.character(dataflow)[1]))
+    tried <- c(explicit, setdiff(tried, explicit))
+  }
+  if (!isTRUE(fallback)) tried <- tried[1]
+  tried
 }
 
 # =============================================================================
 # #### 5. Data Fetching ####
 # =============================================================================
+
+#' Where INDICATOR sits in a dataflow's key (#226)
+#'
+#' Reads the shipped schema (`dataflows/<ID>.yaml`) and returns
+#' `c(before = , after = )`, the number of dimensions before and after
+#' INDICATOR in key order, or NULL when there is no schema or it has no
+#' INDICATOR dimension (the caller then keeps its old key, the indicator
+#' second). Most dataflows start REF_AREA.INDICATOR (before = 1); some put
+#' other dimensions first: EDUCATION_FLS_SUBNATIONAL
+#' (REF_AREA.REF_AREA_PARENT.INDICATOR), MG_FLOW
+#' (REF_AREA_ORIG.REF_AREA_DEST.INDICATOR), HAZARD_*
+#' (ISO3_PARENT.REF_AREA.INDICATOR).
+#' @param dataflow Dataflow ID
+#' @param metadata_dir Directory holding `dataflows/`; found if NULL
+#' @return Named integer vector or NULL
+#' @keywords internal
+.indicator_key_layout <- function(dataflow, metadata_dir = NULL) {
+  if (is.null(dataflow) || !nzchar(dataflow)) return(NULL)
+  if (is.null(metadata_dir)) {
+    metadata_dir <- tryCatch(.find_metadata_dir(), error = function(e) NULL)
+  }
+  if (is.null(metadata_dir)) return(NULL)
+  path <- file.path(metadata_dir, "dataflows", paste0(toupper(dataflow), ".yaml"))
+  if (!file.exists(path)) return(NULL)
+  schema <- tryCatch(yaml::read_yaml(path), error = function(e) NULL)
+  dims <- schema$dimensions
+  if (is.null(dims) || length(dims) == 0) return(NULL)
+  ids <- toupper(vapply(dims, function(d) as.character(d$id %||% ""), character(1)))
+  pos <- vapply(dims, function(d) {
+    p <- d$position
+    if (is.numeric(p) && length(p) == 1) as.numeric(p) else NA_real_
+  }, numeric(1))
+  if (!anyNA(pos)) ids <- ids[order(pos)]
+  i <- match("INDICATOR", ids)
+  if (is.na(i)) return(NULL)
+  c(before = i - 1L, after = length(ids) - i)
+}
+
+#' The column `countries` filters on (#226)
+#'
+#' REF_AREA, or REF_AREA_ORIG in a dataflow with no REF_AREA (MG_FLOW: the
+#' country of origin). NULL when neither is there.
+#' @param cols Column names
+#' @keywords internal
+.country_column <- function(cols) {
+  for (name in c("REF_AREA", "REF_AREA_ORIG")) {
+    if (name %in% cols) return(name)
+  }
+  NULL
+}
+
+#' The rows `countries` keeps (#226)
+#'
+#' Those whose country column (`.country_column()`) holds a requested code, or
+#' whose REF_AREA_PARENT does. Six dataflows have REF_AREA_PARENT. In the
+#' subnational ones (EDUCATION_FLS_SUBNATIONAL, CME_SUBNATIONAL,
+#' PT_CM_SUBNATIONAL, WASH_HOUSEHOLD_SUBNAT) REF_AREA is the region and the
+#' parent its country, so a country code found nothing. In FUNCTIONAL_DIFF
+#' the parent repeats REF_AREA, except Pakistan's rows: four provincial MICS
+#' surveys with parent PAK, which `countries = "PAK"` now finds (live, 6 Dec
+#' 2026). JP, 6 Dec 2026: all six dataflows. Codes are compared upper-cased. As Python's `_in_countries` and Stata's
+#' `_unicef_keep_countries`.
+#' @param df Frame with the served column names
+#' @param countries Requested codes
+#' @return Logical vector, one per row
+#' @keywords internal
+.in_countries <- function(df, countries) {
+  wanted <- toupper(trimws(as.character(countries)))
+  keep <- rep(FALSE, nrow(df))
+  for (col in c(.country_column(names(df)), "REF_AREA_PARENT")) {
+    if (col %in% names(df)) {
+      keep <- keep | (toupper(as.character(df[[col]])) %in% wanted)
+    }
+  }
+  keep
+}
 
 #' Fetch data from a single dataflow with 404 detection
 #'
@@ -452,7 +555,12 @@ get_fallback_dataflows <- function(original_flow, indicator_code = NULL) {
     labels = "id"
 ) {
   base <- "https://sdmx.data.unicef.org/ws/public/sdmxapi/rest"
-  indicator_str <- paste0(".", paste(indicator, collapse = "+"), ".")
+  # The indicator goes where the schema puts INDICATOR (#226): one empty
+  # position per dimension before it. For REF_AREA.INDICATOR dataflows that
+  # is the key as before, .INDICATOR.
+  layout <- .indicator_key_layout(dataflow)
+  lead <- if (is.null(layout)) "." else strrep(".", layout[["before"]])
+  indicator_str <- paste0(lead, paste(indicator, collapse = "+"), ".")
   # Override and expand dimensions for WS_HCF_* to expose service/hcf/residence breakdowns
   if (length(indicator) == 1 && grepl("^WS_HCF_", toupper(indicator[[1]]))) {
     dataflow <- "WASH_HEALTHCARE_FACILITY"
@@ -546,12 +654,62 @@ get_fallback_dataflows <- function(original_flow, indicator_code = NULL) {
     return(list(status = "ok", df = data.frame()))
   }
 
-  # Filter countries (post-fetch)
-  if (!is.null(countries) && nrow(df_all) > 0 && "REF_AREA" %in% names(df_all)) {
-    df_all <- df_all %>% dplyr::filter(REF_AREA %in% countries)
+  # Filter countries (post-fetch). The indicator is served, but not for
+  # these countries: said on the frame (query_status), as in Python and Stata.
+  # REF_AREA (REF_AREA_ORIG in MG_FLOW), or the region's country,
+  # REF_AREA_PARENT (#226): .in_countries()
+  country_col <- .country_column(names(df_all))
+  if (!is.null(countries) && nrow(df_all) > 0 && !is.null(country_col)) {
+    # Case-insensitive, as in Python and Stata: "bgd" is BGD, and the
+    # mixed-case aggregate codes (UNSDG_OCEANIAexAUSNZL) match however typed.
+    df_all <- df_all[.in_countries(df_all, countries), , drop = FALSE]
+    if (nrow(df_all) == 0) attr(df_all, "query_status") <- "country_not_found"
   }
 
   list(status = "ok", df = df_all)
+}
+
+
+#' Keep the requested years of a frame fetched without them
+#'
+#' Used after a year-filtered request answered 404 and the dataflow was
+#' fetched again without the years. Keeps the rows whose TIME_PERIOD falls in
+#' the range. When none does, the empty frame says why, as \code{diagnose}
+#' does: \code{query_status} \code{"year_not_found"} or
+#' \code{"year_beyond_range"}, with \code{available_years},
+#' \code{nearest_year} and \code{message}.
+#'
+#' @param df Frame from \code{.fetch_one_flow()}.
+#' @param start_year_str,end_year_str Requested years ("YYYY") or NULL.
+#' @param countries Requested countries, for the message.
+#' @param indicator Requested indicator, for the message.
+#' @return The filtered frame. The note is not printed here: the caller
+#'   prints \code{attr(, "message")} only if it returns the empty frame
+#'   (a fallback dataflow may still serve the years).
+#' @keywords internal
+.keep_year_range <- function(df, start_year_str = NULL, end_year_str = NULL,
+                             countries = NULL, indicator = NULL) {
+  if (is.null(df) || nrow(df) == 0 || !"TIME_PERIOD" %in% names(df)) return(df)
+  yrs <- suppressWarnings(as.integer(substr(as.character(df$TIME_PERIOD), 1, 4)))
+  keep <- !is.na(yrs)
+  if (!is.null(start_year_str)) keep <- keep & yrs >= as.integer(start_year_str)
+  if (!is.null(end_year_str))   keep <- keep & yrs <= as.integer(end_year_str)
+  out <- df[keep, , drop = FALSE]
+  if (nrow(out) == 0) {
+    status <- .classify_year_miss(
+      avail_years = yrs,
+      countries = countries,
+      start_year = if (!is.null(start_year_str)) as.integer(start_year_str),
+      end_year = if (!is.null(end_year_str)) as.integer(end_year_str),
+      indicator = indicator
+    )
+    attr(out, "query_status") <- status$query_status
+    attr(out, "query_year") <- status$query_year
+    attr(out, "available_years") <- status$available_years
+    attr(out, "nearest_year") <- status$nearest_year
+    attr(out, "message") <- status$message
+  }
+  out
 }
 
 
@@ -567,6 +725,9 @@ get_fallback_dataflows <- function(original_flow, indicator_code = NULL) {
 #' @param verbose Logical, print progress messages.
 #' @param totals Logical, include total aggregations.
 #' @param labels Character, label format ("id" or "name").
+#' @param fallback_dataflows Logical; if TRUE (default), a dataflow that does
+#'   not serve the indicator is followed by the other dataflows that may; if
+#'   FALSE, only \code{dataflow} (or the one detected) is requested.
 #' @return A tibble of raw SDMX data, or an empty tibble if no data found.
 #' @export
 unicefData_raw <- function(
@@ -579,18 +740,20 @@ unicefData_raw <- function(
     version = NULL,
     verbose = TRUE,
     totals = FALSE,
-    labels = "id"
+    labels = "id",
+    fallback_dataflows = TRUE
 ) {
   # Validate inputs
   if (is.null(dataflow) && is.null(indicator)) {
-    stop("Either 'indicator' or 'dataflow' must be specified.")
+    .stop_invalid_request("Either 'indicator' or 'dataflow' must be specified.")
   }
 
   # Validate year
   validate_year <- function(x) {
     if (!is.null(x)) {
       x_chr <- as.character(x)
-      if (!grepl("^\\d{4}$", x_chr)) stop("Year must be 4 digits")
+      if (!grepl("^\\d{4}$", x_chr)) .stop_invalid_request(sprintf(
+        'year takes 4-digit years: 2020, "2015:2023" or "2015,2018,2020" (got: %s).', x_chr))
       return(x_chr)
     }
     NULL
@@ -598,23 +761,89 @@ unicefData_raw <- function(
   start_year_str <- validate_year(start_year)
   end_year_str <- validate_year(end_year)
 
+  # Several indicators: each fetched on its own, from its own dataflow and
+  # fallbacks, as in Python and Stata. One request with every code went to
+  # the first indicator's dataflow, so an indicator from another dataflow
+  # came back empty: CME_MRY0T4 after NT_ANT_HAZ_NE2 for FRA, and the
+  # warning said neither had data. Each one with no rows is warned about
+  # (its year status inside the call, its country status here), and when
+  # none has rows the last one's empty frame is returned, as in Python.
+  # One not served by any dataflow is skipped; when none is served, the
+  # error stands. (#204 parity cases C15-C18.)
+  if (!is.null(indicator) && length(indicator) > 1) {
+    unknown <- .unknown_area_codes(countries)
+    all_unknown <- length(unknown) > 0 &&
+      length(unknown) == length(unique(toupper(trimws(as.character(countries)))))
+    frames <- list()
+    flows_used <- character(0)
+    # Each indicator's dataflow, for the selections, which are made per
+    # indicator (#336).
+    flow_by_ind <- character(0)
+    last_empty <- NULL
+    not_found <- NULL
+    for (ind in indicator) {
+      one <- tryCatch(
+        unicefData_raw(
+          indicator = ind, dataflow = dataflow, countries = countries,
+          start_year = start_year, end_year = end_year,
+          max_retries = max_retries, version = version, verbose = verbose,
+          totals = totals, labels = labels,
+          fallback_dataflows = fallback_dataflows
+        ),
+        unicef_not_found = function(e) { not_found <<- e; NULL }
+      )
+      if (is.null(one)) next
+      if (nrow(one) > 0) {
+        frames[[length(frames) + 1]] <- one
+        flows_used <- c(flows_used, attr(one, "dataflow"))
+        if (length(attr(one, "dataflow")) > 0) flow_by_ind[[ind]] <- attr(one, "dataflow")[1]
+        next
+      }
+      if (identical(attr(one, "query_status"), "country_not_found") && !all_unknown) {
+        msg <- .empty_country_message("country_not_found", ind, countries)
+        attr(one, "message") <- msg
+        warning(msg, call. = FALSE)
+        attr(one, "warned") <- TRUE
+      }
+      last_empty <- one
+    }
+    if (length(frames) > 0) {
+      # As character, then typed again as read_csv() would: a column parsed
+      # as a number for one indicator and as text for another (TIME_PERIOD
+      # "2020" and "2020-03") cannot be bound as it is.
+      out <- dplyr::bind_rows(lapply(frames, function(f)
+        dplyr::mutate(f, dplyr::across(dplyr::everything(), as.character))))
+      out <- suppressMessages(readr::type_convert(out))
+      attr(out, "dataflow") <- unique(flows_used)
+      attr(out, "dataflow_by_indicator") <- flow_by_ind
+      return(out)
+    }
+    if (!is.null(last_empty)) return(last_empty)
+    if (!is.null(not_found)) stop(not_found)
+    return(dplyr::tibble())
+  }
+
   # Get version if needed
   ver <- version %||% "1.0" # Simplified version handling for raw fetch
 
-  # determine primary dataflow
-  if (is.null(dataflow)) {
-    dataflow <- detect_dataflow(indicator[1])
-    if (verbose) message(sprintf("Auto-detected dataflow '%s'", dataflow))
-  }
-
-  # Candidate flows: primary + fallbacks
+  # The dataflows to try, in the spec's order (.resolve_dataflows; one rule
+  # in Python, R and Stata): an explicit dataflow first, then the indicator's
+  # dataflows from the metadata, its prefix's sequence and GLOBAL_DATAFLOW;
+  # the first only with fallback_dataflows = FALSE (Python's
+  # fallback_dataflows, Stata's nofallback).
+  explicit <- dataflow
   flows <- dataflow
   if (!is.null(indicator)) {
-    fb <- get_fallback_dataflows(original_flow = dataflow, indicator_code = indicator[1])
-    if (length(fb) > 0) flows <- unique(c(dataflow, fb))
+    flows <- .resolve_dataflows(indicator[1], dataflow = explicit,
+                                fallback = fallback_dataflows)
+    dataflow <- flows[1]
   }
+  if (is.null(explicit) && verbose) message(sprintf("Auto-detected dataflow '%s'", dataflow))
 
   last_not_found <- FALSE
+  # A dataflow that has the indicator but no rows in the years: kept, and
+  # returned only if no later dataflow serves those years.
+  year_miss <- NULL
   for (flow in flows) {
     if (verbose && !identical(flow, dataflow)) {
       message(sprintf("Trying fallback dataflow '%s'...", flow))
@@ -633,8 +862,82 @@ unicefData_raw <- function(
       labels = labels
     )
 
+    # Rows came back in the years, but only for other countries: the
+    # requested ones may have data in other years. Fetch again without the
+    # years and say which (year_not_found / year_beyond_range), or that they
+    # have none in any year (country_not_found). As in Python and Stata.
+    # (4 Dec 2026: all three said "country_not_found" for NT_ANT_HAZ_NE2,
+    # BGD, 2023, and BGD has data to 2022.)
+    if (identical(res$status, "ok") && nrow(res$df) == 0 &&
+        identical(attr(res$df, "query_status"), "country_not_found") &&
+        (!is.null(start_year_str) || !is.null(end_year_str))) {
+      # No tryCatch: .fetch_one_flow() returns a 404 as a status, and a
+      # timeout or server error is not evidence of "no data in any year".
+      # (#203 review.)
+      again <- .fetch_one_flow(
+        indicator = indicator,
+        dataflow  = flow,
+        countries = countries,
+        start_year_str = NULL,
+        end_year_str   = NULL,
+        max_retries = max_retries,
+        version = ver,
+        verbose = FALSE,
+        totals = totals,
+        labels = labels
+      )
+      if (identical(again$status, "ok")) {
+        kept <- .keep_year_range(again$df, start_year_str, end_year_str,
+                                 countries = countries, indicator = indicator[1])
+        if (nrow(kept) == 0 &&
+            isTRUE(attr(kept, "query_status") %in% c("year_not_found", "year_beyond_range"))) {
+          # Not in these years here: a fallback dataflow may have them, as
+          # after a 404 below; warned about only if it is the answer.
+          # (#203 review.)
+          attr(kept, "dataflow") <- flow
+          if (is.null(year_miss)) year_miss <- kept
+          next
+        }
+        res$df <- kept
+      }
+    }
+
     if (identical(res$status, "ok")) {
+      # The dataflow that served the data (after any fallback), for the
+      # summary unicefData() prints.
+      attr(res$df, "dataflow") <- flow
       return(res$df)
+    }
+
+    # The API also answers 404 when the years match nothing, for an
+    # indicator it has. Before calling that "not found", fetch this
+    # dataflow once more without the years and filter them here, as Python
+    # does (_fetch_indicator_with_fallback). (3 Dec 2026, #197 review.)
+    if (identical(res$status, "not_found") &&
+        (!is.null(start_year_str) || !is.null(end_year_str))) {
+      if (verbose) message(sprintf(
+        "No data in '%s' with the year filter; retrying without it...", flow))
+      res <- .fetch_one_flow(
+        indicator = indicator,
+        dataflow  = flow,
+        countries = countries,
+        start_year_str = NULL,
+        end_year_str   = NULL,
+        max_retries = max_retries,
+        version = ver,
+        verbose = FALSE,
+        totals = totals,
+        labels = labels
+      )
+      if (identical(res$status, "ok")) {
+        res$df <- .keep_year_range(res$df, start_year_str, end_year_str,
+                                   countries = countries, indicator = indicator[1])
+        attr(res$df, "dataflow") <- flow
+        if (nrow(res$df) > 0) return(res$df)
+        # No rows in the years here: a fallback dataflow may have them.
+        if (is.null(year_miss)) year_miss <- res$df
+        next
+      }
     }
 
     if (identical(res$status, "not_found")) {
@@ -643,14 +946,32 @@ unicefData_raw <- function(
     }
   }
 
-  # If all candidates were 404 (indicator not found in any attempted flow), return empty
+  # Some dataflow has the indicator, none has it in the years.
+  if (!is.null(year_miss)) {
+    if (!is.null(attr(year_miss, "message"))) {
+      # A warning, as in Python (Stata: a note).
+      warning(attr(year_miss, "message"), call. = FALSE)
+    }
+    return(year_miss)
+  }
+
+  # Every candidate answered 404: the server does not have the indicator.
+  # An error of class "unicef_not_found", as Python raises SDMXNotFoundError
+  # and Stata exits with r(677). Before 3.0.0 this was a warning and an empty
+  # tibble. tryCatch(..., unicef_not_found = function(e) ...) catches it;
+  # e$indicator and e$tried_dataflows say what was looked for.
   if (last_not_found) {
-    # Always show which dataflows were tried (not just when verbose)
-    warning(sprintf(
-      "Not Found (404): Indicator '%s' not found in any dataflow.\n  Tried dataflows: %s\n  Browse available indicators at: https://data.unicef.org/",
-      indicator[1], paste(flows, collapse = ", ")
-    ), call. = FALSE)
-    return(dplyr::tibble())
+    stop(structure(
+      class = c("unicef_not_found", "error", "condition"),
+      list(
+        message = sprintf(
+          "Not Found (404): Indicator '%s' not found in any dataflow.\n  Tried dataflows: %s\n  Browse available indicators at: https://data.unicef.org/",
+          indicator[1], paste(flows, collapse = ", ")),
+        call = NULL,
+        indicator = indicator[1],
+        tried_dataflows = flows
+      )
+    ))
   }
 
   # Otherwise: no pages but not 404 -> empty
@@ -678,11 +999,25 @@ clean_unicef_data <- function(df) {
     "sex" = "SEX", "sex_name" = "Sex",
     "age" = "AGE", "wealth_quintile" = "WEALTH_QUINTILE",
     "wealth_quintile_name" = "Wealth Quintile", "residence" = "RESIDENCE",
-    "maternal_edu_lvl" = "MATERNAL_EDU_LVL", "lower_bound" = "LOWER_BOUND",
+    "maternal_edu_lvl" = "MATERNAL_EDU_LVL",
+    # Selectable dimensions (education_level, disability arguments). Left
+    # upper case they were dropped as metadata attributes, so
+    # disability = "ALL" returned PD and PWD rows with no column to tell
+    # them apart. Python keeps them under these names.
+    "education_level" = "EDUCATION_LEVEL", "disability_status" = "DISABILITY_STATUS",
+    "ethnic_group" = "ETHNIC_GROUP",
+    "lower_bound" = "LOWER_BOUND",
     "upper_bound" = "UPPER_BOUND", "obs_status" = "OBS_STATUS",
     "obs_status_name" = "Observation Status", "data_source" = "DATA_SOURCE",
     "ref_period" = "REF_PERIOD", "country_notes" = "COUNTRY_NOTES"
   )
+
+  # MG_FLOW has no REF_AREA: iso3 is the country of origin (REF_AREA_ORIG),
+  # the column `countries` filters; REF_AREA_DEST stays as ref_area_dest
+  # (#226). As in Python and Stata.
+  if (identical(.country_column(names(df)), "REF_AREA_ORIG")) {
+    rename_map[["iso3"]] <- "REF_AREA_ORIG"
+  }
 
   existing_renames <- rename_map[rename_map %in% names(df)]
   df_clean <- df %>% dplyr::rename(!!!existing_renames)
@@ -726,7 +1061,10 @@ clean_unicef_data <- function(df) {
       dplyr::select(-country) %>%
       dplyr::left_join(
         countrycode::codelist %>% dplyr::select(iso3 = iso3c, country = country.name.en),
-        by = "iso3"
+        # A missing iso3 matches nothing: by default NA matched the 43
+        # codelist entities with no iso3c, so each such row came back 43
+        # times (#226: MG_FLOW, BGD, 808 rows -> 34,744).
+        by = "iso3", na_matches = "never"
       ) %>%
       dplyr::select(iso3, country, dplyr::everything())
   }
@@ -736,9 +1074,14 @@ clean_unicef_data <- function(df) {
     if (length(.get_region_codes()) == 0) {
       warning("geo_type classification: region codes not loaded; treating all as country (0).")
     }
+    # Known aggregate (CL_WORLD_REGIONS or the country-aggregates store), or a
+    # REF_AREA that is not a 3-letter ISO code (e.g. WORLD, AUREC_*) - SDMX
+    # never uses such codes for countries.
     df_clean <- df_clean %>%
       dplyr::mutate(
-        geo_type = dplyr::if_else(iso3 %in% .get_region_codes(), 1L, 0L)
+        geo_type = dplyr::if_else(
+          iso3 %in% .get_region_codes() | nchar(as.character(iso3)) != 3L, 1L, 0L
+        )
       )
   }
 
@@ -748,35 +1091,183 @@ clean_unicef_data <- function(df) {
 # #### 7. Data Filtering ####
 # =============================================================================
 
+# Disaggregation selection - one rule for every dimension, shared with
+# Python (sdmx_client._select_codes) and Stata (_unicef_select_dim in unicefdata.ado):
+#
+#   NULL                              -> the dimension's default (the caller's job)
+#   "Q1", c("Q1","Q5"), "Q1+Q5",
+#   "Q1 Q5", "Q1,Q5"                  -> those codes, matched in any case
+#   "ALL" (anywhere, any case)        -> every value served, the total included
+#
+# Requested codes that are not served are dropped with a warning naming the
+# values that are; if none is served the result has 0 rows. "_T" alone where
+# there is no total behaves like the default (keeps everything): the default
+# never empties a result. Before 3 Dec 2026 only sex took a vector; wealth,
+# residence, maternal_edu, education_level and disability compared one value
+# with ==, and a value not served kept every row.
+#
+# With no selection, every dimension defaults to _T wherever _T is served,
+# whatever the indicator metadata says. Where it is not served, age takes the
+# first of .AGE_DEFAULTS, disability PD (persons without disabilities), and any
+# other dimension keeps every value. The cases in
+# tests/fixtures/selection_cases.txt hold R, Python and Stata to this.
+.AGE_DEFAULTS <- c("_T", "Y0T4", "Y0T14", "Y0T17", "Y15T49", "ALLAGE")
+
+# When a default drops other values the indicator serves, the user is told,
+# with the values available - the same note, in the same order, in Python and
+# Stata. Option names as the user types them; other dimensions have none.
+.NOTE_OPTIONS <- c(SEX = "sex", AGE = "age", WEALTH_QUINTILE = "wealth",
+                   RESIDENCE = "residence", MATERNAL_EDU_LVL = "maternal_edu",
+                   EDUCATION_LEVEL = "education_level", DISABILITY_STATUS = "disability")
+
+# notes: list of list(option, chosen, others). Returns the note's lines.
+.format_default_note <- function(indicator, notes) {
+  opts <- vapply(notes, `[[`, "", "option")
+  rank <- match(opts, .NOTE_OPTIONS)
+  rank[is.na(rank)] <- length(.NOTE_OPTIONS) + 1L
+  notes <- notes[order(rank, opts, method = "radix")]
+  opts <- vapply(notes, `[[`, "", "option")
+  lines <- sprintf("Note: %s - defaults applied; other values are available:",
+                   if (is.null(indicator)) "this indicator" else indicator)
+  for (n in notes) {
+    lines <- c(lines, sprintf("  %s: %s (default); also %s", n$option, n$chosen,
+                              paste(n$others, collapse = " ")))
+  }
+  with_option <- notes[opts %in% .NOTE_OPTIONS]
+  if (length(with_option)) {
+    n <- with_option[[1]]
+    lines <- c(lines, sprintf('  Select them with the option, e.g. %s = "%s", or "ALL" for every value.',
+                              n$option, n$others[1]))
+  }
+  no_option <- opts[!opts %in% .NOTE_OPTIONS]
+  if (length(no_option)) {
+    lines <- c(lines, sprintf("  %s: no option; raw = TRUE returns every value.",
+                              paste(no_option, collapse = ", ")))
+  }
+  lines
+}
+
+.parse_selection <- function(value) {
+  if (is.null(value)) return(NULL)
+  codes <- unlist(strsplit(trimws(as.character(unlist(value))), "[+,[:space:]]+"))
+  codes <- unique(codes[!is.na(codes) & nzchar(codes)])
+  if (length(codes) == 0) return(NULL)
+  if (any(toupper(codes) == "ALL")) return("ALL")
+  codes
+}
+
+# Words users type for a dimension's codes (#239). The API serves U, R and _T
+# for residence; URBAN and RURAL were passed on unchanged and returned 0 rows
+# in all three languages. Matched in any case. Python (_SELECTION_WORDS in
+# sdmx_client.py) and Stata (unicefdata.ado, where it normalises the
+# selections) map the same words.
+.SELECTION_WORDS <- list(RESIDENCE = c(URBAN = "U", RURAL = "R", TOTAL = "_T"))
+
+# Replace the words of .SELECTION_WORDS with the codes they name.
+.words_to_codes <- function(col, codes) {
+  words <- .SELECTION_WORDS[[toupper(col)]]
+  if (is.null(words) || is.null(codes) || identical(codes, "ALL")) return(codes)
+  hit <- toupper(codes) %in% names(words)
+  codes[hit] <- unname(words[toupper(codes[hit])])
+  unique(codes)
+}
+
+# Apply a selection to column `col` of `df`. Returns list(df, handled, note);
+# handled is FALSE when the caller should apply the dimension's default.
+.select_codes <- function(df, col, requested, label = tolower(col)) {
+  codes <- .words_to_codes(col, .parse_selection(requested))
+  if (is.null(codes)) return(list(df = df, handled = FALSE, note = NULL))
+  if (identical(codes, "ALL")) {
+    return(list(df = df, handled = TRUE, note = paste0(label, ": ALL")))
+  }
+  served <- unique(stats::na.omit(as.character(df[[col]])))
+  keep <- served[toupper(served) %in% toupper(codes)]
+  missing <- codes[!toupper(codes) %in% toupper(served)]
+  if (length(keep) == 0 && all(toupper(codes) == "_T")) {
+    return(list(df = df, handled = FALSE, note = NULL))
+  }
+  if (length(missing) > 0) {
+    warning(sprintf("%s: %s not in the data%s; values served: %s", label,
+                    paste(missing, collapse = "+"),
+                    if (length(keep) == 0) " - returning 0 rows" else "",
+                    if (length(served)) paste(sort(served, method = "radix"), collapse = " ") else "(none)"),
+            call. = FALSE)
+  }
+  # A row with NA here is from an indicator without this dimension, bound to
+  # one with it (several indicators): the selection is not about it, so it is
+  # kept. NT_ANT_HAZ_NE2 with CME_MRY0T4 kept only NT's rows - CME has no age.
+  # One indicator's data has every dimension filled. (Parity case C19.)
+  df <- df[is.na(df[[col]]) | as.character(df[[col]]) %in% keep, , drop = FALSE]
+  list(df = df, handled = TRUE,
+       note = if (length(keep)) paste0(label, ": ", paste(keep, collapse = "+")) else NULL)
+}
+
 #' @title Filter UNICEF Data (Sex, Age, Wealth, etc.)
 #' @description Filters data to specific disaggregations or defaults to totals.
-#'   Uses indicator metadata (disaggregations_with_totals) to determine which
-#'   dimensions have _T totals and should be filtered by default.
+#'   A dimension with no selection keeps its total _T wherever _T is served.
 #' @param df Data frame to filter.
-#' @param sex Character string for sex filter (e.g. "F", "M", "_T").
-#' @param age Character string for age filter.
-#' @param wealth Character string for wealth quintile filter.
-#' @param residence Character string for residence filter.
-#' @param maternal_edu Character string for maternal education filter.
+#' @param sex Sex selection (e.g. "F", c("F", "M"), "F+M", "ALL").
+#' @param age Age selection; NULL keeps a total age group.
+#' @param wealth Wealth quintile selection (e.g. "Q1", c("Q1", "Q5"), "Q1+Q5", "ALL").
+#' @param residence Residence selection (e.g. "U", "U+R", "ALL").
+#' @param maternal_edu Maternal education selection.
+#' @param education_level Selection on the EDUCATION_LEVEL dimension (distinct from maternal_edu). Default NULL.
+#' @param disability Selection on DISABILITY_STATUS ("_T", "PD", "PWD"). Default NULL (baseline).
+#' @details Every selection follows one rule, the same in Python and Stata:
+#'   one or several codes (a vector, or one string separated by "+", spaces
+#'   or commas; any case) keep those values; "ALL" keeps every value served,
+#'   the total included; NULL applies the default (the total). Requested
+#'   codes that are not served are dropped with a warning; if none is
+#'   served the result has 0 rows. "_T" alone where there is no total
+#'   behaves like the default. A selection on a dimension the data does not
+#'   have is ignored with a warning.
+#'
+#'   The default is the total \code{_T} of every dimension wherever it is
+#'   served, whatever the indicator metadata says. Where it is not served,
+#'   age takes the first of \code{_T}, \code{Y0T4}, \code{Y0T14},
+#'   \code{Y0T17}, \code{Y15T49}, \code{ALLAGE} that is served, disability
+#'   takes \code{PD} (persons without disabilities), and any other dimension
+#'   keeps every value.
+#'
+#'   When a default drops other values the data serves, a message (if
+#'   \code{verbose}) names each such dimension, the default kept, the other
+#'   values and how to select them.
 #' @param verbose Logical, print progress messages.
 #' @param indicator_code Optional indicator code to enable metadata-driven filtering.
 #'   Placed at end to preserve backward compatibility with existing positional calls.
-#' @param dataflow Optional dataflow name for dataflow-specific filtering logic.
-#'   For NUTRITION dataflow, age defaults to Y0T4 instead of _T.
-#' @return A filtered data frame matching the specified disaggregation criteria.
+#' @param dataflow Optional dataflow name; its schema names the dimensions
+#'   that default to their total.
+#' @param defaults Logical. If FALSE, apply only the selections given and no
+#'   default: every value of a dimension with no selection is kept (what
+#'   \code{unicefData(raw = TRUE)} does). Default TRUE.
+#' @return A filtered data frame matching the specified disaggregation
+#'   criteria. If the selections leave no rows, it has the attribute
+#'   \code{query_status = "filtered_to_empty"}.
 #' @export
-filter_unicef_data <- function(df, sex = NULL, age = NULL, wealth = NULL, residence = NULL, maternal_edu = NULL, verbose = TRUE, indicator_code = NULL, dataflow = NULL) {
+filter_unicef_data <- function(df, sex = NULL, age = NULL, wealth = NULL, residence = NULL, maternal_edu = NULL, education_level = NULL, disability = NULL, verbose = TRUE, indicator_code = NULL, dataflow = NULL, defaults = TRUE) {
   if (nrow(df) == 0) return(df)
+  rows_before_selection <- nrow(df)
 
   available_disaggregations <- c()
   applied_filters <- c()
   skipped_filters <- c()
+  default_notes <- list()
+  # Record a default that dropped other served values (see .format_default_note).
+  note_default <- function(col, served, chosen) {
+    others <- sort(setdiff(as.character(served), chosen), method = "radix")
+    if (length(others)) {
+      opt <- if (col %in% names(.NOTE_OPTIONS)) .NOTE_OPTIONS[[col]] else tolower(col)
+      default_notes[[length(default_notes) + 1L]] <<- list(option = opt, chosen = chosen, others = others)
+    }
+  }
 
   # Get indicator metadata for smart filtering (disaggregations_with_totals)
   dims_with_totals <- c()
+  all_dims <- c()
   if (!is.null(indicator_code) && !is.null(.get_indicators_metadata()) &&
       indicator_code %in% names(.get_indicators_metadata())) {
     meta <- .get_indicators_metadata()[[indicator_code]]
+    all_dims <- unlist(meta$disaggregations)
     if (!is.null(meta$disaggregations_with_totals)) {
       dims_with_totals <- meta$disaggregations_with_totals
       if (verbose) {
@@ -786,177 +1277,110 @@ filter_unicef_data <- function(df, sex = NULL, age = NULL, wealth = NULL, reside
     }
   }
 
-  # Filter by sex (default is "_T" for total)
-  # STATA-STYLE: Only filter if value exists; otherwise keep all data
-  if ("SEX" %in% names(df)) {
-    sex_values <- unique(na.omit(df$SEX))
-    if (length(sex_values) > 1 || (length(sex_values) == 1 && sex_values[1] != "_T")) {
-      available_disaggregations <- c(available_disaggregations,
-                                     paste0("sex: ", paste(sex_values, collapse = ", ")))
+  # Every explicit selection follows one rule, shared with Python's
+  # _select_codes and Stata's _unicef_select_dim - see .select_codes. sel()
+  # applies it to the frame in this function and reports whether the caller's
+  # selection took over from the dimension's default.
+  sel <- function(col, requested) {
+    r <- .select_codes(df, col, requested, tolower(col))
+    df <<- r$df
+    if (!is.null(r$note)) applied_filters <<- c(applied_filters, r$note)
+    r$handled
+  }
+  # Default to the total wherever it is served, whatever the metadata says (a
+  # stale disaggregations_with_totals must not change the answer); else keep
+  # every value. Defaults keep only values that are served, so they never
+  # empty a result. Same rule as Python's _clean_dataframe and Stata's
+  # _unicef_select_dim.
+  default_total <- function(col) {
+    if (!defaults) return(invisible())
+    vals <- unique(stats::na.omit(df[[col]]))
+    if ("_T" %in% vals) {
+      df <<- df[is.na(df[[col]]) | df[[col]] == "_T", , drop = FALSE]  # NA: see .select_codes
+      applied_filters <<- c(applied_filters, paste0(tolower(col), ": _T (Default)"))
+      note_default(col, vals, "_T")
     }
-    if (!is.null(sex) && !identical(sex, "ALL")) {
-      # Check if requested value exists before filtering (Stata behavior)
-      if (any(sex %in% sex_values)) {
-        df <- df %>% dplyr::filter(SEX %in% sex)
-        applied_filters <- c(applied_filters, paste0("sex: ", paste(sex, collapse = ", ")))
-      } else {
-        # Value not found - keep all data (Stata behavior)
-        skipped_filters <- c(skipped_filters, paste0("sex: ", paste(sex, collapse = ", "), " not found; keeping all"))
-      }
+  }
+  note_available <- function(col, label = tolower(col), baseline = "_T") {
+    vals <- unique(stats::na.omit(df[[col]]))
+    if (length(vals) > 1 || (length(vals) == 1 && !vals[1] %in% baseline)) {
+      available_disaggregations <<- c(available_disaggregations,
+                                      paste0(label, ": ", paste(vals, collapse = ", ")))
     }
   }
 
-  # Filter by age (default: keep only total age groups)
-  # STATA-STYLE: Only filter if value exists
-  # NUTRITION dataflow special case: use Y0T4 (0-4 years) as default since _T doesn't exist
+  # Sex: the caller passes the default "_T" itself; NULL or "ALL" keeps all.
+  if ("SEX" %in% names(df)) {
+    note_available("SEX")
+    sex_values <- unique(stats::na.omit(df$SEX))
+    sel("SEX", sex)
+    if (defaults && identical(toupper(.parse_selection(sex)), "_T") && "_T" %in% sex_values) {
+      note_default("SEX", sex_values, "_T")
+    }
+  }
+
+  # Age: default _T; where it is not served, the first of the age groups
+  # below (Y0T4 is the whole population of the NUTRITION under-5 indicators);
+  # else every age is kept. The same list in Python and Stata.
   if ("AGE" %in% names(df)) {
-    age_values <- unique(na.omit(df$AGE))
+    age_values <- unique(stats::na.omit(df$AGE))
     if (length(age_values) > 1) {
       available_disaggregations <- c(available_disaggregations,
                                      paste0("age: ", paste(age_values, collapse = ", ")))
-      if (is.null(age)) {
-        # Special case: NUTRITION dataflow uses Y0T4 (0-4 years) instead of _T
-        # The AGE dimension in NUTRITION has specific age groups but no _T total
-        df_upper <- if (!is.null(dataflow)) toupper(dataflow) else ""
-        if (df_upper == "NUTRITION" && "Y0T4" %in% age_values && !("_T" %in% age_values)) {
-          df <- df %>% dplyr::filter(AGE == "Y0T4")
-          applied_filters <- c(applied_filters, "age: Y0T4 (Default for NUTRITION)")
-          message("Note: NUTRITION dataflow uses age=Y0T4 (0-4 years) as default instead of _T")
-        } else {
-          # Keep only total age groups if any exist
-          total_ages <- c("_T", "Y0T4", "Y0T14", "Y0T17", "Y15T49", "ALLAGE")
-          age_totals <- intersect(total_ages, age_values)
-          if (length(age_totals) > 0) {
-            # Prefer _T if available, otherwise use first available total
-            if ("_T" %in% age_totals) {
-              df <- df %>% dplyr::filter(AGE == "_T")
-              applied_filters <- c(applied_filters, "age: _T (Default)")
-            } else {
-              preferred_age <- age_totals[1]
-              df <- df %>% dplyr::filter(AGE == preferred_age)
-              applied_filters <- c(applied_filters, paste0("age: ", preferred_age, " (Default - _T not available)"))
-            }
-          }
-          # If no totals exist, keep all (Stata behavior)
-        }
-      } else if (age != "ALL") {
-        if (age %in% age_values) {
-          df <- df %>% dplyr::filter(AGE == age)
-          applied_filters <- c(applied_filters, paste0("age: ", age))
-        } else {
-          skipped_filters <- c(skipped_filters, paste0("age: ", age, " not found; keeping all"))
-        }
+    }
+    if (!sel("AGE", age) && defaults && length(age_values) > 1) {
+      age_totals <- intersect(.AGE_DEFAULTS, age_values)
+      if (length(age_totals) > 0) {
+        preferred_age <- age_totals[1]
+        df <- df[is.na(df$AGE) | df$AGE == preferred_age, , drop = FALSE]  # NA: see .select_codes
+        note_default("AGE", age_values, preferred_age)
+        applied_filters <- c(applied_filters, paste0("age: ", preferred_age,
+          if (preferred_age == "_T") " (Default)" else " (Default - _T not served)"))
       }
     }
   }
 
-  # Filter by wealth quintile (default: total if in metadata)
-  # METADATA-DRIVEN: Only filter to _T if WEALTH_QUINTILE is in dims_with_totals
-  # OR if no metadata available (safe default). This matches Python behavior.
-  if ("WEALTH_QUINTILE" %in% names(df)) {
-    wq_values <- unique(na.omit(df$WEALTH_QUINTILE))
-    if (length(wq_values) > 1 || (length(wq_values) == 1 && wq_values[1] != "_T")) {
-      available_disaggregations <- c(available_disaggregations,
-                                     paste0("wealth_quintile: ", paste(wq_values, collapse = ", ")))
-    }
-    # Only apply default filter if dimension is in metadata OR no metadata available
-    if (is.null(wealth) && "_T" %in% wq_values &&
-        ("WEALTH_QUINTILE" %in% dims_with_totals || length(dims_with_totals) == 0)) {
-      df <- df %>% dplyr::filter(WEALTH_QUINTILE == "_T")
-      applied_filters <- c(applied_filters, "wealth_quintile: _T (Default)")
-    } else if (!is.null(wealth) && wealth != "ALL") {
-      if (wealth %in% wq_values) {
-        df <- df %>% dplyr::filter(WEALTH_QUINTILE == wealth)
-        applied_filters <- c(applied_filters, paste0("wealth_quintile: ", wealth))
-      } else {
-        skipped_filters <- c(skipped_filters, paste0("wealth_quintile: ", wealth, " not found; keeping all"))
-      }
-    }
+  # Wealth, residence, maternal education, education level: the caller's
+  # selection, else the total (metadata-driven, as in Python).
+  for (dim_sel in list(list("WEALTH_QUINTILE", wealth), list("RESIDENCE", residence),
+                       list("MATERNAL_EDU_LVL", maternal_edu),
+                       list("EDUCATION_LEVEL", education_level))) {
+    col <- dim_sel[[1]]
+    if (!(col %in% names(df))) next
+    note_available(col)
+    if (!sel(col, dim_sel[[2]])) default_total(col)
   }
 
-  # Filter by residence (default: total if in metadata)
-  # METADATA-DRIVEN: Only filter to _T if RESIDENCE is in dims_with_totals
-  # OR if no metadata available (safe default). This matches Python behavior.
-  if ("RESIDENCE" %in% names(df)) {
-    res_values <- unique(na.omit(df$RESIDENCE))
-    if (length(res_values) > 1 || (length(res_values) == 1 && res_values[1] != "_T")) {
-      available_disaggregations <- c(available_disaggregations,
-                                     paste0("residence: ", paste(res_values, collapse = ", ")))
-    }
-    # Only apply default filter if dimension is in metadata OR no metadata available
-    if (is.null(residence) && "_T" %in% res_values &&
-        ("RESIDENCE" %in% dims_with_totals || length(dims_with_totals) == 0)) {
-      df <- df %>% dplyr::filter(RESIDENCE == "_T")
-      applied_filters <- c(applied_filters, "residence: _T (Default)")
-    } else if (!is.null(residence) && residence != "ALL") {
-      if (residence %in% res_values) {
-        df <- df %>% dplyr::filter(RESIDENCE == residence)
-        applied_filters <- c(applied_filters, paste0("residence: ", residence))
-      } else {
-        skipped_filters <- c(skipped_filters, paste0("residence: ", residence, " not found; keeping all"))
-      }
-    }
-  }
-
-  # Filter by maternal education level (default: total if in metadata)
-  # METADATA-DRIVEN: Only filter to _T if MATERNAL_EDU_LVL is in dims_with_totals
-  # OR if no metadata available (safe default). This matches Python behavior.
-  if ("MATERNAL_EDU_LVL" %in% names(df)) {
-    edu_values <- unique(na.omit(df$MATERNAL_EDU_LVL))
-    if (length(edu_values) > 1 || (length(edu_values) == 1 && edu_values[1] != "_T")) {
-      available_disaggregations <- c(available_disaggregations,
-                                     paste0("maternal_edu_lvl: ", paste(edu_values, collapse = ", ")))
-    }
-    # Only apply default filter if dimension is in metadata OR no metadata available
-    if (is.null(maternal_edu) && "_T" %in% edu_values &&
-        ("MATERNAL_EDU_LVL" %in% dims_with_totals || length(dims_with_totals) == 0)) {
-      df <- df %>% dplyr::filter(MATERNAL_EDU_LVL == "_T")
-      applied_filters <- c(applied_filters, "maternal_edu_lvl: _T (Default)")
-    } else if (!is.null(maternal_edu) && maternal_edu != "ALL") {
-      if (maternal_edu %in% edu_values) {
-        df <- df %>% dplyr::filter(MATERNAL_EDU_LVL == maternal_edu)
-        applied_filters <- c(applied_filters, paste0("maternal_edu_lvl: ", maternal_edu))
-      } else {
-        skipped_filters <- c(skipped_filters, paste0("maternal_edu_lvl: ", maternal_edu, " not found; keeping all"))
-      }
-    }
-  }
-
-  # Filter by disability status using metadata-driven logic
-  # DISABILITY_STATUS dimension: _T=total, PD=without disabilities, PWD=with disabilities
-  # Only filter to _T if DISABILITY_STATUS is in dims_with_totals
+  # Disability: the caller's selection, else _T where it is served, else PD
+  # (persons without disabilities) as the baseline.
   if ("DISABILITY_STATUS" %in% names(df)) {
-    dis_values <- unique(na.omit(df$DISABILITY_STATUS))
-    if (length(dis_values) > 1 || (length(dis_values) == 1 && !dis_values[1] %in% c("_T", "PD"))) {
-      available_disaggregations <- c(available_disaggregations,
-                                     paste0("disability_status: ", paste(dis_values, collapse = ", ")))
-    }
-
-    # Check if metadata says this dimension has totals
-    has_totals <- "DISABILITY_STATUS" %in% dims_with_totals
-
-    if (has_totals && "_T" %in% dis_values) {
-      df <- df %>% dplyr::filter(.data$DISABILITY_STATUS == "_T")
-      applied_filters <- c(applied_filters, "disability_status: _T (Default)")
-    } else if (!has_totals && "PD" %in% dis_values && length(dis_values) > 1) {
-      # PD = "People without Disabilities" - baseline when no total exists
-      df <- df %>% dplyr::filter(.data$DISABILITY_STATUS == "PD")
-      applied_filters <- c(applied_filters, "disability_status: PD (no _T in metadata)")
+    note_available("DISABILITY_STATUS", "disability_status", c("_T", "PD"))
+    if (!sel("DISABILITY_STATUS", disability) && defaults) {
+      dis_values <- unique(stats::na.omit(df$DISABILITY_STATUS))
+      if ("_T" %in% dis_values) {
+        df <- df %>% dplyr::filter(is.na(.data$DISABILITY_STATUS) | .data$DISABILITY_STATUS == "_T")
+        applied_filters <- c(applied_filters, "disability_status: _T (Default)")
+        note_default("DISABILITY_STATUS", dis_values, "_T")
+      } else if ("PD" %in% dis_values) {
+        df <- df %>% dplyr::filter(is.na(.data$DISABILITY_STATUS) | .data$DISABILITY_STATUS == "PD")
+        applied_filters <- c(applied_filters, "disability_status: PD (_T not served)")
+        note_default("DISABILITY_STATUS", dis_values, "PD")
+      }
     }
   }
 
-  # Filter by education level (use metadata to check if totals exist)
-  if ("EDUCATION_LEVEL" %in% names(df)) {
-    edu_lvl_values <- unique(na.omit(df$EDUCATION_LEVEL))
-    if (length(edu_lvl_values) > 1 || (length(edu_lvl_values) == 1 && edu_lvl_values[1] != "_T")) {
-      available_disaggregations <- c(available_disaggregations,
-                                     paste0("education_level: ", paste(edu_lvl_values, collapse = ", ")))
-    }
-    # Only filter if in metadata OR no metadata available (safe default)
-    if (("EDUCATION_LEVEL" %in% dims_with_totals || length(dims_with_totals) == 0) &&
-        "_T" %in% edu_lvl_values) {
-      df <- df %>% dplyr::filter(.data$EDUCATION_LEVEL == "_T")
-      applied_filters <- c(applied_filters, "education_level: _T (Default)")
+  # A selection on a dimension this indicator does not have is ignored, as in
+  # Stata and Python - but said, not dropped in silence.
+  requested <- list(SEX = sex, AGE = age, WEALTH_QUINTILE = wealth, RESIDENCE = residence,
+                    MATERNAL_EDU_LVL = maternal_edu, EDUCATION_LEVEL = education_level,
+                    DISABILITY_STATUS = disability)
+  for (col in names(requested)) {
+    codes <- .words_to_codes(col, .parse_selection(requested[[col]]))
+    if (!is.null(codes) && !identical(codes, "ALL") && !identical(toupper(codes), "_T") &&
+        !(col %in% names(df))) {
+      warning(sprintf("%s has no %s dimension; the selection %s is ignored",
+                      if (is.null(indicator_code)) "this indicator" else indicator_code,
+                      tolower(col), paste(codes, collapse = "+")), call. = FALSE)
     }
   }
 
@@ -967,19 +1391,50 @@ filter_unicef_data <- function(df, sex = NULL, age = NULL, wealth = NULL, reside
       available_disaggregations <- c(available_disaggregations,
                                      paste0("ethnic_group: ", paste(eth_values, collapse = ", ")))
     }
-    # Only filter if in metadata OR no metadata available (safe default)
-    if (("ETHNIC_GROUP" %in% dims_with_totals || length(dims_with_totals) == 0) &&
-        "_T" %in% eth_values) {
+    if (defaults && "_T" %in% eth_values) {
       df <- df %>% dplyr::filter(.data$ETHNIC_GROUP == "_T")
       applied_filters <- c(applied_filters, "ethnic_group: _T (Default)")
+      note_default("ETHNIC_GROUP", eth_values, "_T")
     }
   }
 
-  # Log available disaggregations and applied filters
+  # Every other dimension - of the dataflow's schema, or listed in the
+  # indicator metadata (SCH_TYPE and HCF_TYPE in the WASH dataflows, ...):
+  # default to _T wherever it is served, and rename it to lower case when it
+  # still varies, so metadata = "light" keeps it. Before, such a column stayed upper case, was neither filtered nor kept,
+  # and WASH_SCHOOLS returned primary, secondary and all schools as three
+  # unlabelled rows per year (52 exact duplicates for WS_SCH_W-I in North
+  # America). Same rule as Python's _clean_dataframe.
+  handled <- c("REF_AREA", "INDICATOR", "TIME_PERIOD", "SEX", "AGE", "WEALTH_QUINTILE",
+               "RESIDENCE", "MATERNAL_EDU_LVL", "EDUCATION_LEVEL", "DISABILITY_STATUS",
+               "ETHNIC_GROUP")
+  schema_dims <- if (!is.null(dataflow) && nzchar(dataflow)) {
+    tryCatch(suppressMessages(dataflow_schema(dataflow)$dimensions),
+             error = function(e) character(0))
+  } else character(0)
+  for (dim in setdiff(intersect(union(all_dims, schema_dims), names(df)), handled)) {
+    dim_values <- unique(na.omit(df[[dim]]))
+    if (length(dim_values) > 1 || (length(dim_values) == 1 && dim_values[1] != "_T")) {
+      available_disaggregations <- c(available_disaggregations,
+                                     paste0(tolower(dim), ": ", paste(dim_values, collapse = ", ")))
+    }
+    if (defaults && "_T" %in% dim_values) {
+      df <- df[!is.na(df[[dim]]) & df[[dim]] == "_T", , drop = FALSE]
+      applied_filters <- c(applied_filters, paste0(tolower(dim), ": _T (Default)"))
+      note_default(dim, dim_values, "_T")
+    }
+    # Not with defaults = FALSE (raw = TRUE): the columns keep the names served.
+    if (defaults && length(unique(na.omit(df[[dim]]))) > 1 && !(tolower(dim) %in% names(df))) {
+      names(df)[names(df) == dim] <- tolower(dim)
+    }
+  }
+
+  # Tell the user when a default dropped values the indicator serves, and
+  # which. Before, a "Disaggregated data available" line listed every value
+  # served, unsorted, without saying which the defaults had dropped.
   if (verbose) {
-    if (length(available_disaggregations) > 0) {
-      message(sprintf("Note: Disaggregated data available: %s.",
-                      paste(available_disaggregations, collapse = "; ")))
+    if (length(default_notes) > 0) {
+      message(paste(.format_default_note(indicator_code, default_notes), collapse = "\n"))
     }
     if (length(applied_filters) > 0) {
       message(sprintf("Applied filters: %s.", paste(applied_filters, collapse = "; ")))
@@ -989,6 +1444,12 @@ filter_unicef_data <- function(df, sex = NULL, age = NULL, wealth = NULL, reside
     }
   }
 
+  # Defaults keep only values that are served, so an empty frame here means a
+  # selection the caller made matched nothing (Python and Stata: the same
+  # status).
+  if (rows_before_selection > 0 && nrow(df) == 0) {
+    attr(df, "query_status") <- "filtered_to_empty"
+  }
   return(df)
 }
 
@@ -1028,4 +1489,99 @@ validate_unicef_schema <- function(df, dataflow_id) {
   }
 
   return(df)
+}
+
+
+# -----------------------------------------------------------------------------
+# Country codes the shipped list does not know (3.0.0)
+# -----------------------------------------------------------------------------
+
+.COUNTRY_LIST_ENV <- new.env(parent = emptyenv())
+
+#' Codes in the shipped country and region lists, upper case
+#'
+#' `_unicefdata_countries.yaml` (the warehouse's CL_COUNTRY codelist:
+#' countries and aggregates) plus `_unicefdata_regions.yaml`
+#' (CL_WORLD_REGIONS, which has a few aggregates CL_COUNTRY lacks: WB_MI,
+#' UNDEV_*). Python's `unknown_area_codes()` and Stata's
+#' `_unicef_keep_countries` read the same two. Read once per session, line by
+#' line (each block is one `  CODE: name` per line). `character(0)` when the
+#' country list cannot be found.
+#' @keywords internal
+.shipped_area_codes <- function() {
+  if (!is.null(.COUNTRY_LIST_ENV$codes)) return(.COUNTRY_LIST_ENV$codes)
+  read_block <- function(f, block) {
+    cands <- c(
+      file.path(getwd(), "inst", "metadata", "current", f),
+      file.path(getwd(), "..", "inst", "metadata", "current", f),
+      file.path(getwd(), "r", "inst", "metadata", "current", f),
+      system.file("metadata", "current", f, package = "unicefData", mustWork = FALSE)
+    )
+    cands <- cands[nzchar(cands) & file.exists(cands)]
+    if (length(cands) == 0) return(character(0))
+    lines <- tryCatch(readLines(cands[1], warn = FALSE, encoding = "UTF-8"),
+                      error = function(e) character(0))
+    start <- match(block, lines)
+    if (is.na(start)) return(character(0))
+    body <- lines[(start + 1L):length(lines)]
+    stop_at <- which(!grepl("^\\s", body) & nzchar(body))
+    if (length(stop_at) > 0) body <- body[seq_len(stop_at[1] - 1L)]
+    hit <- regmatches(body, regexpr("^  [A-Za-z0-9_]+:", body))
+    toupper(trimws(sub(":$", "", hit)))
+  }
+  codes <- read_block("_unicefdata_countries.yaml", "countries:")
+  if (length(codes) > 0)
+    codes <- unique(c(codes, read_block("_unicefdata_regions.yaml", "regions:")))
+  .COUNTRY_LIST_ENV$codes <- codes
+  codes
+}
+
+#' The requested codes the shipped country list does not have
+#'
+#' Case-insensitive. Empty when the list cannot be read, so a missing file
+#' never produces a false warning. As Python's
+#' `UNICEFSDMXClient.unknown_area_codes()` and Stata's
+#' `_unicef_keep_countries`.
+#' @keywords internal
+.unknown_area_codes <- function(countries) {
+  if (is.null(countries) || length(countries) == 0) return(character(0))
+  known <- .shipped_area_codes()
+  if (length(known) == 0) return(character(0))
+  codes <- unique(trimws(as.character(countries)))
+  codes <- codes[nzchar(codes)]
+  codes[!toupper(codes) %in% known]
+}
+
+#' What an empty result marked `country_not_found` / `country_unknown` means
+#' @keywords internal
+.empty_country_message <- function(status, indicator, countries) {
+  where <- paste(countries, collapse = ", ")
+  ind <- paste(indicator, collapse = ", ")
+  if (identical(status, "country_unknown")) {
+    sprintf("%s: no data for %s, which is not in the country list shipped with unicefData (CL_COUNTRY). Check the code: ISO3, or an aggregate code (list_aggregates()).",
+            ind, where)
+  } else {
+    # A known code with no data in any year (an unknown code is
+    # country_unknown). The same words in Python and Stata.
+    sprintf("%s: no data for %s in any year; other countries have data for this indicator.",
+            ind, where)
+  }
+}
+
+#' Give raw output the column names the API serves
+#'
+#' `unicefData(raw = TRUE)` works on `iso3`, `indicator`, `period` and
+#' `value` internally; this restores `REF_AREA`, `INDICATOR`, `TIME_PERIOD`
+#' and `OBS_VALUE`, the names Python and Stata return. Columns a wide pivot
+#' or `simplify` removed are skipped.
+#' @param df The frame.
+#' @param country The served name of the country column: REF_AREA, or
+#'   REF_AREA_ORIG in MG_FLOW (#226).
+#' @keywords internal
+.raw_served_names <- function(df, country = "REF_AREA") {
+  served <- c("iso3", "indicator", "period", "value")
+  names(served) <- c(country, "INDICATOR", "TIME_PERIOD", "OBS_VALUE")
+  served <- served[served %in% names(df) & !names(served) %in% names(df)]
+  if (length(served) == 0) return(df)
+  dplyr::rename(df, dplyr::all_of(served))
 }

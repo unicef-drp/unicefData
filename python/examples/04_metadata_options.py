@@ -1,109 +1,101 @@
-"""04_metadata_options.py - Add Metadata to Data
-==============================================
+# %% [markdown]
+# # 04 Metadata options
+#
+# Add region, income group and indicator name columns to the data.
 
-Demonstrates adding metadata columns to output.
-Matches: R/examples/04_metadata_options.R
+# %%
+import pandas as pd
 
-Examples:
-  1. Add region classification
-  2. Add income group
-  3. Add indicator name
-  4. Combine multiple metadata
-  5. Simplify output columns
-"""
-import sys
-sys.path.insert(0, '..')
-
+from _helpers import save_csv
 from unicefdata import unicefData
 
-print("=" * 70)
-print("04_metadata_options.py - Add Metadata to Data")
-print("=" * 70)
+pd.set_option("display.width", 120)
+pd.set_option("display.max_columns", 12)
 
-COUNTRIES = ["ALB", "USA", "BRA", "IND", "NGA", "ETH", "CHN"]
+countries = ["ALB", "USA", "BRA", "IND", "NGA", "ETH", "CHN"]
+years = "2015:2024"
 
-# =============================================================================
-# Example 1: Add Region Classification
-# =============================================================================
-print("\n--- Example 1: Add Region ---")
-print("UNICEF/World Bank regional classification\n")
+# %% [markdown]
+# ## Example 1: add the region
+#
+# The latest under-five mortality value for each country, with its UNICEF region.
 
+# %%
 df = unicefData(
     indicator="CME_MRY0T4",
-    countries=COUNTRIES,
-    year=2020,
+    countries=countries,
+    year=years,
     latest=True,
-    add_metadata=["region"]
+    add_metadata=["region"],
 )
+print(f"{len(df)} rows, {df['iso3'].nunique()} countries")
+print(df[["iso3", "country", "period", "value", "region"]])
+save_csv(df, "04_ex1_region")
 
-print(f"Columns: {df.columns.tolist()}")
-print(df[["iso3", "country", "region", "value"]])
+# %% [markdown]
+# ## Example 2: add the income group
+#
+# The same data, with the World Bank income group.
 
-# =============================================================================
-# Example 2: Add Income Group
-# =============================================================================
-print("\n--- Example 2: Add Income Group ---")
-print("World Bank income classification\n")
-
+# %%
 df = unicefData(
     indicator="CME_MRY0T4",
-    countries=COUNTRIES,
-    year=2020,
+    countries=countries,
+    year=years,
     latest=True,
-    add_metadata=["income_group"]
+    add_metadata=["income_group"],
 )
+print(f"{len(df)} rows, {df['iso3'].nunique()} countries")
+print(df[["iso3", "country", "period", "value", "income_group"]])
+save_csv(df, "04_ex2_income")
 
-print(df[["iso3", "country", "income_group", "value"]])
+# %% [markdown]
+# ## Example 3: add the indicator name
+#
+# Under-five mortality (CME_MRY0T4) and neonatal mortality (CME_MRM0), with the name of each indicator.
 
-# =============================================================================
-# Example 3: Add Indicator Name
-# =============================================================================
-print("\n--- Example 3: Add Indicator Name ---")
-print("Full indicator description\n")
-
+# %%
 df = unicefData(
     indicator=["CME_MRY0T4", "CME_MRM0"],
-    countries=["ALB", "USA"],
-    year=2020,
+    countries=countries,
+    year=years,
     latest=True,
-    add_metadata=["indicator_name"]
+    add_metadata=["indicator_name"],
 )
+print(f"{len(df)} rows, {df['iso3'].nunique()} countries")
+print(df[["iso3", "indicator", "indicator_name", "period", "value"]])
+save_csv(df, "04_ex3_indicator_name")
 
-print(df[["iso3", "indicator", "indicator_name", "value"]])
+# %% [markdown]
+# ## Example 4: several at once
+#
+# The region, the income group and the indicator name together.
 
-# =============================================================================
-# Example 4: Multiple Metadata
-# =============================================================================
-print("\n--- Example 4: Multiple Metadata ---")
-print("Combine region, income group, and indicator name\n")
-
+# %%
 df = unicefData(
     indicator="CME_MRY0T4",
-    countries=COUNTRIES,
-    year=2020,
+    countries=countries,
+    year=years,
     latest=True,
-    add_metadata=["region", "income_group", "indicator_name"]
+    add_metadata=["region", "income_group", "indicator_name"],
 )
+print(f"{len(df)} rows, {df['iso3'].nunique()} countries")
+print(df[["iso3", "period", "value", "region", "income_group", "indicator_name"]])
+save_csv(df, "04_ex4_multiple")
 
-print(f"Columns: {df.columns.tolist()}")
-print(df[["iso3", "region", "income_group", "value"]].head())
+# %% [markdown]
+# ## Example 5: essential columns only
+#
+# Every year from 2015 to 2024, keeping only the essential columns.
 
-# =============================================================================
-# Example 5: Simplify Output
-# =============================================================================
-print("\n--- Example 5: Simplify Output ---")
-print("Keep only essential columns\n")
-
+# %%
 df = unicefData(
     indicator="CME_MRY0T4",
-    countries=COUNTRIES,
-    year=2020,
-    simplify=True
+    countries=countries,
+    year=years,
+    simplify=True,
 )
-
-print(f"Simplified columns: {df.columns.tolist()}")
+print(f"{len(df)} rows, {df['iso3'].nunique()} countries")
+print(df.columns.tolist())
 print(df.head())
-
-print("\n" + "=" * 70)
-print("Metadata Options Complete!")
-print("=" * 70)
+save_csv(df, "04_ex5_simplify")

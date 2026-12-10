@@ -1,7 +1,7 @@
 _metadata:
-  platform: R
+  platform: python
   version: 2.0.0
-  synced_at: '2026-01-25T13:17:13Z'
+  synced_at: '2026-04-20T18:55:13.630892+00:00'
   source: https://sdmx.data.unicef.org/ws/public/sdmxapi/rest/codelist/UNICEF
   agency: UNICEF
   content_type: codelists
@@ -464,6 +464,8 @@ codelists:
       Y_GE95: 95 years old and over
       _T: Total
       _U: Unknown
+    last_updated: '2026-04-20T18:55:13.120764Z'
+    name: Age group code list
   CL_WEALTH_QUINTILE:
     id: CL_WEALTH_QUINTILE
     agency: UNICEF
@@ -485,6 +487,8 @@ codelists:
       R60: Richest 60%
       R80: Richest 80%
       _T: Total
+    last_updated: '2026-04-20T18:55:13.248097Z'
+    name: Wealth Quintile
   CL_RESIDENCE:
     id: CL_RESIDENCE
     agency: UNICEF
@@ -501,6 +505,8 @@ codelists:
       VILL: Village
       DISP: Dispersed rural area
       UNIN: Mostly uninhabited area
+    last_updated: '2026-04-20T18:55:13.373634Z'
+    name: Type of Residence (Urbanisation)
   CL_UNIT_MEASURE:
     id: CL_UNIT_MEASURE
     agency: UNICEF
@@ -586,6 +592,8 @@ codelists:
       RATE: Rate
       D_PER_100000_BIRTHS: Deaths per 100000 births
       1_IN_X: 1 in X
+    last_updated: '2026-04-20T18:55:13.506771Z'
+    name: Unit of Measure
   CL_OBS_STATUS:
     id: CL_OBS_STATUS
     agency: UNICEF
@@ -603,7 +611,7 @@ codelists:
       K: Data included in another category
       L: Missing value; data exist but were not collected
       M: Missing value; data cannot exist
-      'N': Not significant
+      N: Not significant
       O: Missing value
       P: Provisional value
       Q: Missing value; suppressed
@@ -629,3 +637,5 @@ codelists:
       EXCL: Excluded
       BEP: Time series break; estimated value; provisional value
       PRED: Predicted
+    last_updated: '2026-04-20T18:55:13.630892Z'
+    name: Observation Status

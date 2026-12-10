@@ -7,7 +7,7 @@ When importing SDMX csv-ts format data, year columns come in as numeric names (1
 ## Solution 1: Helper Program (Recommended)
 
 **File**: `_get_sdmx_rename_year_columns.ado`  
-**Location**: `c:\GitHub\myados\unicefData-dev\stata\src\_\_get_sdmx_rename_year_columns.ado`
+**Location**: `<repo>\stata\src\_\_get_sdmx_rename_year_columns.ado`
 
 This helper program automatically renames all year columns in the current dataset:
 
@@ -46,7 +46,7 @@ describe
 ## Solution 2: Standalone Script
 
 **File**: `extract_and_rename_year_columns.do`  
-**Location**: `c:\GitHub\myados\unicefData-dev\stata\src\extract_and_rename_year_columns.do`
+**Location**: `<repo>\stata\src\extract_and_rename_year_columns.do`
 
 This standalone script provides verbose output showing which columns were renamed:
 
@@ -147,5 +147,5 @@ if _rc == 0 {
 2. **`extract_and_rename_year_columns.do`** - Standalone script with verbose output
 3. **`test_manual_csvts_import.do`** - Complete test workflow
 
-All files are in: `c:\GitHub\myados\unicefData-dev\stata\src\`
+All files are in: `<repo>\stata\src\`
 

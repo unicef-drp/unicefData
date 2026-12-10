@@ -1,8 +1,8 @@
 metadata_version: '1.0'
-synced_at: '2026-02-15T15:06:47Z'
+synced_at: '2026-12-10T18:59:03.913312+00:00'
 source: SDMX API Data Structure Definitions
 agency: UNICEF
-total_dataflows: 70
+total_dataflows: 46
 dataflows:
 - id: CAUSE_OF_DEATH
   name: 'Cause of death'
@@ -33,7 +33,7 @@ dataflows:
   name: 'CME Cause of death'
   version: '1.0'
   dimensions_count: 6
-  attributes_count: 3
+  attributes_count: 5
 - id: CME_COUNTRY_PROFILES_DATA
   name: 'CME Country profiles data'
   version: '1.0'
@@ -44,176 +44,16 @@ dataflows:
   version: '1.0'
   dimensions_count: 6
   attributes_count: 21
+- id: CME_RISK_FACTORS
+  name: 'CME Risk factors'
+  version: '1.0'
+  dimensions_count: 10
+  attributes_count: 8
 - id: CME_SUBNATIONAL
   name: 'CME Subnational Data'
   version: '1.0'
   dimensions_count: 8
   attributes_count: 21
-- id: CME_SUBNAT_AGO
-  name: 'CME Angola'
-  version: '1.0'
-  dimensions_count: 6
-  attributes_count: 22
-- id: CME_SUBNAT_BDI
-  name: 'CME Burundi'
-  version: '1.0'
-  dimensions_count: 6
-  attributes_count: 22
-- id: CME_SUBNAT_BEN
-  name: 'CME Benin'
-  version: '1.0'
-  dimensions_count: 6
-  attributes_count: 22
-- id: CME_SUBNAT_BGD
-  name: 'CME Bangladesh'
-  version: '1.0'
-  dimensions_count: 6
-  attributes_count: 22
-- id: CME_SUBNAT_CMR
-  name: 'CME Cameroon'
-  version: '1.0'
-  dimensions_count: 6
-  attributes_count: 22
-- id: CME_SUBNAT_ETH
-  name: 'CME Ethiopia'
-  version: '1.0'
-  dimensions_count: 6
-  attributes_count: 22
-- id: CME_SUBNAT_GHA
-  name: 'CME Ghana'
-  version: '1.0'
-  dimensions_count: 6
-  attributes_count: 22
-- id: CME_SUBNAT_GIN
-  name: 'CME Guinea'
-  version: '1.0'
-  dimensions_count: 6
-  attributes_count: 22
-- id: CME_SUBNAT_HTI
-  name: 'CME Haiti'
-  version: '1.0'
-  dimensions_count: 6
-  attributes_count: 22
-- id: CME_SUBNAT_KEN
-  name: 'CME Kenya'
-  version: '1.0'
-  dimensions_count: 6
-  attributes_count: 22
-- id: CME_SUBNAT_LAO
-  name: 'CME Lao'
-  version: '1.0'
-  dimensions_count: 6
-  attributes_count: 22
-- id: CME_SUBNAT_LBR
-  name: 'CME Liberia'
-  version: '1.0'
-  dimensions_count: 6
-  attributes_count: 22
-- id: CME_SUBNAT_LSO
-  name: 'CME Lesotho'
-  version: '1.0'
-  dimensions_count: 6
-  attributes_count: 22
-- id: CME_SUBNAT_MDG
-  name: 'CME Madagascar'
-  version: '1.0'
-  dimensions_count: 6
-  attributes_count: 22
-- id: CME_SUBNAT_MLI
-  name: 'CME Mali'
-  version: '1.0'
-  dimensions_count: 6
-  attributes_count: 22
-- id: CME_SUBNAT_MMR
-  name: 'CME Myanmar'
-  version: '1.0'
-  dimensions_count: 6
-  attributes_count: 22
-- id: CME_SUBNAT_MRT
-  name: 'CME Mauritania'
-  version: '1.0'
-  dimensions_count: 6
-  attributes_count: 22
-- id: CME_SUBNAT_MWI
-  name: 'CME Malawi'
-  version: '1.0'
-  dimensions_count: 6
-  attributes_count: 22
-- id: CME_SUBNAT_NAM
-  name: 'CME Namibia'
-  version: '1.0'
-  dimensions_count: 6
-  attributes_count: 22
-- id: CME_SUBNAT_NGA
-  name: 'CME Nigeria'
-  version: '1.0'
-  dimensions_count: 6
-  attributes_count: 22
-- id: CME_SUBNAT_NPL
-  name: 'CME Nepal'
-  version: '1.0'
-  dimensions_count: 6
-  attributes_count: 22
-- id: CME_SUBNAT_PAK
-  name: 'CME Pakistan'
-  version: '1.0'
-  dimensions_count: 6
-  attributes_count: 22
-- id: CME_SUBNAT_RWA
-  name: 'CME Rwanda'
-  version: '1.0'
-  dimensions_count: 6
-  attributes_count: 22
-- id: CME_SUBNAT_SEN
-  name: 'CME Senegal'
-  version: '1.0'
-  dimensions_count: 6
-  attributes_count: 22
-- id: CME_SUBNAT_SLE
-  name: 'CME Sierra Leone'
-  version: '1.0'
-  dimensions_count: 6
-  attributes_count: 22
-- id: CME_SUBNAT_TCD
-  name: 'CME Chad'
-  version: '1.0'
-  dimensions_count: 6
-  attributes_count: 22
-- id: CME_SUBNAT_TGO
-  name: 'CME Togo'
-  version: '1.0'
-  dimensions_count: 6
-  attributes_count: 22
-- id: CME_SUBNAT_TZA
-  name: 'CME Tanzania'
-  version: '1.0'
-  dimensions_count: 6
-  attributes_count: 22
-- id: CME_SUBNAT_UGA
-  name: 'CME Uganda'
-  version: '1.0'
-  dimensions_count: 6
-  attributes_count: 22
-- id: CME_SUBNAT_ZMB
-  name: 'CME Zambia'
-  version: '1.0'
-  dimensions_count: 6
-  attributes_count: 22
-- id: CME_SUBNAT_ZWE
-  name: 'CME Zimbabwe'
-  version: '1.0'
-  dimensions_count: 6
-  attributes_count: 22
-- id: COVID
-  name: 'COVID-19 Baseline Indicators April 2020'
-  version: '1.0'
-  dimensions_count: 5
-  attributes_count: 16
-- id: COVID_CASES
-  name: 'Covid cases and deaths'
-  version: '1.0'
-  dimensions_count: 4
-  attributes_count: 6
 - id: DM
   name: 'Demography'
   version: '1.0'
@@ -244,6 +84,21 @@ dataflows:
   version: '1.0'
   dimensions_count: 3
   attributes_count: 3
+- id: EDUCATION_FLS_NUMERACY
+  name: 'Foundational learning skills: unpacking numeracy'
+  version: '1.0'
+  dimensions_count: 8
+  attributes_count: 5
+- id: EDUCATION_FLS_SUBNATIONAL
+  name: 'Foundational learning skills: subnational'
+  version: '1.0'
+  dimensions_count: 7
+  attributes_count: 18
+- id: EDUCATION_LG
+  name: 'Education - Learning Gradient (MICS FLS)'
+  version: '1.0'
+  dimensions_count: 6
+  attributes_count: 5
 - id: EDUCATION_UIS_SDG
   name: 'EDU - SDG Indicators (UIS Database)'
   version: '1.0'
@@ -264,8 +119,23 @@ dataflows:
   version: '1.0'
   dimensions_count: 3
   attributes_count: 16
+- id: HAZARD_EXPOSURE
+  name: '[DRAFT] Hazard exposure'
+  version: '1.0'
+  dimensions_count: 7
+  attributes_count: 2
+- id: HAZARD_INTENSITY
+  name: '[DRAFT] Hazard Intensity'
+  version: '1.0'
+  dimensions_count: 5
+  attributes_count: 2
+- id: HAZARD_POPULATION
+  name: '[DRAFT] Hazard Population'
+  version: '1.0'
+  dimensions_count: 6
+  attributes_count: 2
 - id: HIV_AIDS
-  name: 'HIV/AIDS'
+  name: 'HIV AIDS'
   version: '1.0'
   dimensions_count: 7
   attributes_count: 15
@@ -279,6 +149,11 @@ dataflows:
   version: '1.0'
   dimensions_count: 4
   attributes_count: 11
+- id: MG_FLOW
+  name: 'Migration Flow'
+  version: '1.0'
+  dimensions_count: 5
+  attributes_count: 3
 - id: MNCH
   name: 'Maternal, child and newborn health'
   version: '1.0'
@@ -298,7 +173,7 @@ dataflows:
   name: 'Child Marriage'
   version: '1.0'
   dimensions_count: 12
-  attributes_count: 20
+  attributes_count: 21
 - id: PT_CM_SUBNATIONAL
   name: 'Child Marriage - Subnational'
   version: '1.0'
@@ -312,7 +187,7 @@ dataflows:
 - id: PT_FGM
   name: 'Child Protection FGM'
   version: '1.0'
-  dimensions_count: 13
+  dimensions_count: 14
   attributes_count: 19
 - id: SDG_PROG_ASSESSMENT
   name: 'SDG Progress assessment'
@@ -324,6 +199,11 @@ dataflows:
   version: '1.0'
   dimensions_count: 6
   attributes_count: 9
+- id: UNICEF_REGIONS_CLASSIFICATION
+  name: 'UNICEF Regions classification'
+  version: '1.0'
+  dimensions_count: 3
+  attributes_count: 0
 - id: WASH_HEALTHCARE_FACILITY
   name: 'WASH Healthcare Facility'
   version: '1.0'

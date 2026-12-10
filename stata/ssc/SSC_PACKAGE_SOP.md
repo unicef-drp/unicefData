@@ -1,49 +1,67 @@
-# SOP: Build and Release the unicefData SSC Package
+# SOP: Build and submit the unicefdata SSC package
 
-**Scope:** Stata SSC distribution files in `stata/ssc/` for `unicefData`.
+**Scope:** the Stata package as SSC distributes it (RePEc:boc:bocode:s459598,
+`ssc install unicefdata`). SSC serves the files from Boston College; a release
+reaches it only when its maintainer, Kit Baum, installs a zip we email to him.
 
 ## 1) Preconditions
-- Work in the `unicefData-dev` repo only.
-- Ensure the source tree in `stata/src/` is up to date and tests/QA have passed as needed.
+- The release is merged to `main` and tagged (`stata/vX.Y.Z`).
+- Build from a clean checkout of that commit: `git status` shows nothing under
+  `stata/`. The build script refuses otherwise.
+- The Stata QA suite has passed on that commit.
 
-## 2) Update version references
-1. **Source version header** (authoritative):
-   - Check `stata/src/u/unicefdata.ado` header for the current SemVer (e.g., `v 2.0.4`).
-2. **SSC catalog**:
-   - Update `stata/ssc/stata.toc` to match the current SemVer.
-3. **Package manifest**:
-   - Update `stata/ssc/unicefdata.pkg`:
-     - `Distribution-Date` (YYYYMMDD).
-     - Include all current `.ado`, `.sthlp`, and required metadata files.
+## 2) Version references (set in the release PR)
+- `stata/src/u/unicefdata.ado`: header `*! v X.Y.Z  DDMonYYYY`.
+- `stata/unicefdata.pkg`: `v X.Y.Z`, `d Distribution-Date: YYYYMMDD`, and one
+  line per file. Code and help files are `f` lines; the YAML metadata stores
+  are `F` lines, so that `net install ..., replace` refreshes them too. Both
+  kinds are package files, and the zip needs both.
+- `stata/stata.toc`: `v X.Y.Z`.
+- `stata/ssc/README.txt`: version and date.
 
-## 3) Update SSC README
-- Update `stata/ssc/README.txt` with:
-  - Current version/date
-  - Updated features and requirements
-  - Installation commands (SSC and GitHub)
-  - Minimal examples and help references
+## 3) Build the zip
+```
+powershell -NoProfile -ExecutionPolicy Bypass -File stata/ssc/update_zip.ps1
+```
+It writes `stata/ssc/unicefData_XYZ.zip` (`XYZ` from the pkg's `v` line): one
+entry per `f`/`F` line, flat, with no folders. It stops if a listed file is
+missing, if two listed files share a name, or if `stata/` has uncommitted
+changes (`-AllowDirty` allows a trial build). It prints the file count and the
+zip's SHA256.
 
-## 4) Regenerate the zip package
-1. Run the package build script:
-   - `stata/ssc/update_zip.ps1`
-2. Expected output:
-   - `stata/ssc/unicefData_XXX.zip` where `XXX` matches the SemVer (e.g., `204`).
+`.gitignore` excludes `stata/ssc/*.zip`, so the zip is not committed; keep it
+until SSC has the release.
 
-## 5) Verify the zip contents
-- Confirm all `.ado`, `.sthlp`, and metadata files listed in `unicefdata.pkg` exist in the zip.
-- Spot-check critical files:
-  - `unicefdata.ado`, `unicefdata_sync.ado`, `unicefdata_setup.ado`
-  - `yaml.ado`, core `_unicef_*.ado`, and required YAML files
+## 4) Smoke-test the zip as SSC users will get it
+1. Unzip it into an empty folder. Add a copy of `stata/unicefdata.pkg` in which
+   each `f`/`F` line is reduced to the file name (`f src/u/unicefdata.ado`
+   becomes `f unicefdata.ado`).
+2. In a fresh Stata session, remove every ado path but BASE, point PLUS and
+   PERSONAL at empty folders, and install from the folder:
+   ```stata
+   local ap "`c(adopath)'"
+   local ap : subinstr local ap ";" " ", all
+   foreach p of local ap {
+       if "`p'" != "BASE" capture adopath - `"`p'"'
+   }
+   sysdir set PLUS "<empty folder>/plus/"
+   sysdir set PERSONAL "<empty folder>/personal/"
+   adopath + PLUS
+   net install unicefdata, from("<unzipped folder>") replace
+   which unicefdata
+   unicefdata, indicator(CME_MRY0T4) countries(BRA ETH) clear
+   unicefdata, indicator(CME_MRY0T4) countries(BRA ETH) latest addmeta(region income_group) clear
+   ```
+3. `which` must show the new version from the new PLUS folder; both downloads
+   must return rows, and the second must have `region` and `income_group`.
 
-## 6) Clean up
-- Remove any temporary folders created by the build script (e.g., `temp_unzip`, `temp_verify`).
-
-## 7) Final checklist
-- `stata/ssc/stata.toc` matches the current SemVer
-- `stata/ssc/unicefdata.pkg` lists all current files and has the correct date
-- `stata/ssc/README.txt` is current
-- `stata/ssc/unicefData_XXX.zip` was regenerated and verified
-
-## 8) Notes
-- Keep versioning aligned with SemVer and changelog policies.
-- If new commands or metadata files are added in `stata/src/`, ensure they are reflected in `unicefdata.pkg`.
+## 5) Submit
+- Compare the zip's file list with the version on SSC
+  (<http://fmwww.bc.edu/repec/bocode/u/unicefdata.pkg>): note files added, and
+  files no longer in the package, which SSC keeps unless asked to remove them.
+- Email Kit Baum (`baum@bc.edu`) from the package's support address
+  (jpazevedo@unicef.org), with the zip attached. Say that it is a revision of
+  s459598, and give the version, the Distribution-Date, the files added and the
+  files to remove, and a short note of what changed.
+- Once SSC shows the new Distribution-Date (`ssc describe unicefdata`), check
+  that `ssc install unicefdata, replace` installs the new version.

@@ -116,41 +116,48 @@ def _try_load_shared_config():
 # Access via: client._indicators_metadata[code]['dataflow']
 
 
-def get_indicator_codes(
-    category: Optional[str] = None,
-    sdg_goal: Optional[str] = None,
-    dataflow: Optional[str] = None,
-    use_shared_config: bool = True
-) -> List[str]:
-    """Get list of indicator codes with optional filtering.
-    
+def get_indicator_codes(dataflow: Optional[str] = None) -> List[str]:
+    """List the indicator codes in the shipped metadata, optionally by dataflow.
+
+    Reads the indicator metadata shipped with the package
+    (``_unicefdata_indicators_metadata.yaml``, loaded at import as
+    ``INDICATORS_METADATA``), so it works offline.
+
     Args:
-        category: Filter by category (e.g., 'mortality', 'nutrition')
-        sdg_goal: Filter by SDG goal (e.g., '3', '4')
-        dataflow: Filter by dataflow (e.g., 'CME', 'NUTRITION')
-        use_shared_config: If True, try to load from shared YAML config first
-        
+        dataflow: Keep only codes whose metadata lists this dataflow
+            (case-insensitive), e.g. ``'CME'``. An indicator can be in several
+            dataflows, and tier-2 indicators list none, so they never match a
+            dataflow. ``None`` (the default) returns every code.
+
     Returns:
-        List of indicator codes matching the filters
-        
+        Sorted list of indicator codes.
+
+    Unlike ``list_indicators(dataflow=...)``, which keeps each code under the
+    one dataflow a data request would query, this keeps a code under every
+    dataflow its metadata lists.
+
+    Before 3.0.1 the function also took ``category``, ``sdg_goal`` and
+    ``use_shared_config``; it read a source removed in January 2026 and raised
+    ``NameError`` on every call (#256). The shipped metadata has no category or
+    SDG fields, so those arguments were dropped.
+
     Example:
-        >>> codes = get_indicator_codes(category='mortality')
-        ['CME_MRM0', 'CME_MRY0T4']
-        
-        >>> codes = get_indicator_codes(sdg_goal='3')
-        ['CME_MRM0', 'CME_MRY0T4', 'IM_DTP3', 'IM_MCV1', ...]
+        >>> get_indicator_codes(dataflow='CME')[:2]
+        ['CME_ARR_10T19', 'CME_ARR_SBR']
     """
-    indicators = get_indicators(use_shared_config)
-    
-    result = []
-    for code, info in indicators.items():
-        # Apply filters
-        if category and info.get('category') != category:
-            continue
-        if sdg_goal and not info.get('sdg', '').startswith(f"{sdg_goal}."):
-            continue
-        if dataflow and info.get('dataflow') != dataflow:
-            continue
-        result.append(code)
-    
-    return sorted(result)
+    # importlib, not `import unicefdata.unicefdata`: the package exports a
+    # function of that name, which shadows the module. Imported here to avoid
+    # a circular import at package load.
+    import importlib
+
+    module = importlib.import_module('unicefdata.unicefdata')
+    metadata = module.INDICATORS_METADATA or module._load_indicators_metadata()
+
+    if dataflow is None:
+        return sorted(metadata)
+
+    wanted = dataflow.upper()
+    return sorted(
+        code for code, info in metadata.items()
+        if any(str(df).upper() == wanted for df in (info.get('dataflows') or []))
+    )

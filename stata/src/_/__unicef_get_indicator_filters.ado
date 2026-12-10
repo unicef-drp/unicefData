@@ -1,7 +1,12 @@
-*! version 0.5.0  18Jan2026
+*! version 0.7.0  07Dec2026
 program define __unicef_get_indicator_filters, rclass
 * Description: Read dataflow schema to extract dimension information
 * Calculates filter-eligible dimensions (excludes REF_AREA, INDICATOR, TIME_PERIOD, UNIT_MEASURE)
+* v0.7.0: Installs the schemas mid-call only when the schema folder as a whole
+*         is missing, and then only the schemas (schemasonly, no replace); an
+*         unknown dataflow fails at once with 601 (#329)
+* v0.6.0: Installs the schemas on first need (once a session) and fails loudly
+*         if still missing; finds them in PLUS/_/_dataflows (was PLUS/_dataflows)
 * v0.5.0: Also exclude UNIT_MEASURE (technical field, not user disaggregation)
 * v0.4.0: Fixed to only read dimensions section, not attributes section
 * Author: João Pedro Azevedo (https://jpazvd.github.io)
@@ -11,30 +16,37 @@ program define __unicef_get_indicator_filters, rclass
   
   syntax, DATAflow(string) [VERbose]
   
-  // Locate dataflow schema using multi-tier resolution
-  // FIRST: Try user ado directory (PLUS)
-  local meta_base "`c(sysdir_plus)'_"
-  local dataflow_schema "`meta_base'dataflows/`dataflow'.yaml"
+  // Locate dataflow schema using multi-tier resolution. The 70 schemas are not
+  // in the package manifest (line limit): _unicefdata_setup installs them into
+  // PLUS/_/_dataflows/. Without one the key's dimension order is unknown.
+  _unicef_find_schema "`dataflow'"
+  local dataflow_schema "`r(fn)'"
 
-  // SECOND: Try findfile for adopath resolution (dev mode)
-  capture confirm file "`dataflow_schema'"
-  if _rc != 0 {
-    capture findfile "_dataflows/`dataflow'.yaml"
-    if _rc == 0 {
+  // The schema folder is missing as a whole (GLOBAL_DATAFLOW's schema is not
+  // found): install the schemas once per session and look again, instead of
+  // guessing a key. Only the schemas, and without replace, so nothing
+  // installed is touched. An unknown or misspelt dataflow, with the folder
+  // in place, ran a full setup with replace here, which reinstalled every
+  // metadata file mid-call (#329); it now fails at once below.
+  if ("`dataflow_schema'" == "" & "$UNICEFDATA_SETUP_TRIED" == "") {
+    _unicef_find_schema "GLOBAL_DATAFLOW"
+    if ("`r(fn)'" == "") {
+      global UNICEFDATA_SETUP_TRIED 1
+      display as text "Note: the dataflow schemas are not installed; installing them (_unicefdata_setup, schemasonly)..."
+      capture noisily _unicefdata_setup, schemasonly quiet
+      _unicef_find_schema "`dataflow'"
       local dataflow_schema "`r(fn)'"
     }
   }
 
-  // THIRD: Try current working directory
-  capture confirm file "`dataflow_schema'"
-  if _rc != 0 {
-    local dataflow_schema "`c(pwd)'/_dataflows/`dataflow'.yaml"
-  }
-  
-  // Validate dataflow schema exists
-  capture confirm file "`dataflow_schema'"
-  if _rc != 0 {
-    display as error "Error: Dataflow schema not found: `dataflow_schema'"
+  // Still missing: stop loudly. (A key guessed without the schema pinned every
+  // dimension to _T, so wealth(Q1 Q5) came back as totals with no error.)
+  if ("`dataflow_schema'" == "") {
+    display as error "Error: no schema for dataflow `dataflow' is installed, so its dimension order is unknown."
+    display as error "  Either it is not one of the package's dataflows (see: unicefdata, flows),"
+    display as error "  or its schema is missing."
+    display as error "  Install the schemas with:  _unicefdata_setup, replace"
+    display as error `"  Offline, from a copy of the package source:  _unicefdata_setup, replace from("<path>/stata/src")"'
     error 601
   }
   
@@ -77,8 +89,9 @@ program define __unicef_get_indicator_filters, rclass
     }
     
     // Look for dimension lines with id and position
+    // Digits too: HAZARD_*'s ISO3_PARENT was read as "ISO" (#209)
     // Format: "- id: REF_AREA" or "- id: REF_AREA" with "  position: 1"
-    if regexm(`"`macval(line)'"', "- id: ([A-Z_]+)") {
+    if regexm(`"`macval(line)'"', "- id: ([A-Z0-9_]+)") {
       local dim_id = regexs(1)
       local pos_found = 0
       local next_is_dimension = 0
@@ -177,4 +190,25 @@ program define __unicef_get_indicator_filters, rclass
     display "  Filter-eligible: `filter_eligible_dimensions'"
   }
 
+end
+
+
+* Where a dataflow's schema is: setup's folder (PLUS/_/_dataflows), anywhere on
+* the adopath (a source checkout), or ./_dataflows. r(fn) is empty if none.
+* (The PLUS path used to be built as PLUS/_dataflows, which setup never writes.)
+program define _unicef_find_schema, rclass
+  version 11
+  args dataflow
+  local fn "`c(sysdir_plus)'_/_dataflows/`dataflow'.yaml"
+  capture confirm file "`fn'"
+  if _rc != 0 {
+    local fn ""
+    capture findfile "_dataflows/`dataflow'.yaml"
+    if _rc == 0 local fn "`r(fn)'"
+  }
+  if "`fn'" == "" {
+    capture confirm file "`c(pwd)'/_dataflows/`dataflow'.yaml"
+    if _rc == 0 local fn "`c(pwd)'/_dataflows/`dataflow'.yaml"
+  }
+  return local fn "`fn'"
 end

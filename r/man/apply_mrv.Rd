@@ -4,9 +4,12 @@
 \alias{apply_mrv}
 \title{Apply Most Recent Values filter}
 \usage{
-apply_mrv(df, n)
+apply_mrv(df, n, extra = character(0))
 }
 \description{
-Apply Most Recent Values filter
+Keeps the n most recent observations of each series: a country, an
+indicator and its dimension values (.series_key), as for circa and latest,
+in Python and Stata too (#274). It was the country and indicator, so
+mrv = 2 with sex = "ALL" gave two rows across the sexes.
 }
 \keyword{internal}

@@ -2,7 +2,7 @@ id: CAUSE_OF_DEATH
 name: 'Cause of death'
 version: '1.0'
 agency: UNICEF
-synced_at: '2026-02-15T15:06:47Z'
+synced_at: '2026-12-10T18:56:28.511205+00:00'
 dimensions:
 - id: REF_AREA
   position: 1
@@ -23,7 +23,7 @@ time_dimension: TIME_PERIOD
 primary_measure: OBS_VALUE
 attributes:
 - id: CAUSE_GROUP
-  codelist: CAUSE_OF_DEATH_GROUP
+  codelist: CL_CAUSE_OF_DEATH_GROUP
 - id: RANK
 - id: COVERAGE_TIME
 - id: SOURCE_LINK

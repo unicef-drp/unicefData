@@ -2,24 +2,24 @@ id: PT_CM
 name: Child Marriage
 version: '1.0'
 agency: UNICEF
-synced_at: '2025-12-09T02:27:57Z'
+synced_at: '2026-12-10T18:58:43.397297+00:00'
 dimensions:
 - id: REF_AREA
   position: 1
   codelist: CL_COUNTRY
   values:
-  - BEN
-  - CIV
-  - GAB
+  - TZA
+  - MDG
+  - COD
+  - LBR
+  - MLI
+  - SEN
+  - KHM
   - GHA
   - GMB
   - IND
-  - KEN
-  - KHM
-  - LBR
-  - MDG
-  is_exhaustive: no
-  total_values_count: 211
+  is_exhaustive: false
+  total_values_count: 272
 - id: INDICATOR
   position: 2
   codelist: CL_UNICEF_INDICATOR
@@ -40,18 +40,20 @@ dimensions:
   - PT_F_20-24_MRD_U18
   - PT_F_20-24_MRD_U18_PRJ
   - PT_F_20-24_MRD_U18_TND
+  - PT_F_45-49_MRD_U15
+  - PT_F_45-49_MRD_U18
   - PT_F_TMRD15
   - PT_F_TMRD18
   - PT_M_15-19_MRD
   - PT_M_20-24_MRD_U18
-  is_exhaustive: yes
-  total_values_count: 20
+  is_exhaustive: false
+  total_values_count: 22
 - id: SEX
   position: 3
   codelist: CL_SEX
   values:
   - _T
-  is_exhaustive: yes
+  is_exhaustive: false
   total_values_count: 1
 - id: AGE
   position: 4
@@ -61,9 +63,10 @@ dimensions:
   - Y15T19
   - Y18T19
   - Y20T24
+  - Y45T49
   - _T
-  is_exhaustive: yes
-  total_values_count: 5
+  is_exhaustive: false
+  total_values_count: 6
 - id: EDUCATION_LEVEL
   position: 5
   codelist: CL_EDU_LEVEL
@@ -74,7 +77,7 @@ dimensions:
   - ISCED11A_01
   - AGG_0_1
   - NSC
-  is_exhaustive: yes
+  is_exhaustive: false
   total_values_count: 6
 - id: WEALTH_QUINTILE
   position: 6
@@ -86,7 +89,7 @@ dimensions:
   - Q4
   - Q5
   - _T
-  is_exhaustive: yes
+  is_exhaustive: false
   total_values_count: 6
 - id: RESIDENCE
   position: 7
@@ -95,7 +98,7 @@ dimensions:
   - R
   - U
   - _T
-  is_exhaustive: yes
+  is_exhaustive: false
   total_values_count: 3
 - id: SCHOOL_ED_LEVEL
   position: 8
@@ -104,21 +107,21 @@ dimensions:
   - _T
   - INSCHOOL
   - OUTSCHOOL
-  is_exhaustive: yes
+  is_exhaustive: false
   total_values_count: 3
 - id: RELIGIOUS_GROUP
   position: 9
   codelist: CL_RELIGIOUS_GROUP
   values:
   - _T
-  is_exhaustive: yes
+  is_exhaustive: false
   total_values_count: 1
 - id: ETHNIC_GROUP
   position: 10
   codelist: CL_ETHNIC_GROUP
   values:
   - _T
-  is_exhaustive: yes
+  is_exhaustive: false
   total_values_count: 1
 - id: PROJ_SCENARIO
   position: 11
@@ -127,7 +130,7 @@ dimensions:
   - _T
   - AARR10
   - AARR10_DOUBLE
-  is_exhaustive: yes
+  is_exhaustive: false
   total_values_count: 3
 - id: CH_MARRIAGE_STATUS
   position: 12
@@ -137,27 +140,34 @@ dimensions:
   - MRD_18PLUS
   - MRD_U18
   - MRD_NEVER
-  is_exhaustive: yes
+  is_exhaustive: false
   total_values_count: 4
 time_dimension: TIME_PERIOD
 primary_measure: OBS_VALUE
 attributes:
+- id: AREA_TYPE
+  codelist: null
+  values:
+  - COUNTRY
+  - REGION
+  is_exhaustive: false
+  total_values_count: 2
 - id: SOWC_FLAG_D
-  codelist: ~
+  codelist: null
   values:
   - i
-  is_exhaustive: yes
+  is_exhaustive: false
   total_values_count: 1
 - id: OBS_CONF
   codelist: CL_CONF_STATUS
-  values_min: 0.0
-  values_max: 0.0
-  total_values_count: 1
+  values: []
+  is_exhaustive: false
+  total_values_count: 0
 - id: M49
-  codelist: ~
+  codelist: null
   values_min: 1.0
-  values_max: 98114.0
-  total_values_count: 187
+  values_max: 98510.0
+  total_values_count: 233
 - id: OBS_STATUS
   codelist: CL_OBS_STATUS
   values:
@@ -165,138 +175,144 @@ attributes:
   - RP
   - RA
   - U
-  is_exhaustive: yes
+  is_exhaustive: false
   total_values_count: 4
 - id: TIME_PERIOD_METHOD
   codelist: CL_TIME_PERIOD_METHOD
   values:
   - EOF
-  is_exhaustive: yes
+  is_exhaustive: false
   total_values_count: 1
 - id: COVERAGE_TIME
-  codelist: ~
+  codelist: null
   values:
-  - 2015-24
+  - 2016-25
+  - 2016-24
   - '2023'
   - '2030'
   - '2022'
   - 2019-20
+  - 2023-24
+  - '2024'
   - '2021'
   - 2021-22
-  - 2019-21
-  - 2022-23
-  - '2024'
-  is_exhaustive: no
-  total_values_count: 13
+  is_exhaustive: false
+  total_values_count: 17
 - id: FREQ_COLL
   codelist: CL_FREQ_COLL
-  values_min: 0.0
-  values_max: 0.0
+  values:
+  - '0'
+  is_exhaustive: false
   total_values_count: 1
 - id: OBS_FOOTNOTE
-  codelist: ~
+  codelist: null
   values:
   - Includes reference to visiting unions
-  - Due to prolonged insecurity concerns, some parts of states, including Borno state,
-    were not sampled
+  - Due to security concerns, only secure and accessible clusters were surveyed, especially
+    in Kidal and Ménaka.
+  - Data refers to formal marriages only
+  - Due to security concerns, two out of 780 clusters were not enumerated.
   - Mandera County could not be visited due to insecurity
-  - Two clusters could not be visited due to insecurity and evictions during the field
-    work period
   - Two selected EAs in rural areas of Cabo Delgado and Zambezia provinces were not
     visited due to security concerns.
-  - Based on 12 countries with a population coverage 89 per cent of the regional population
-    of women aged 20-24 years
-  - One out of 238 EAs was not visited due to bad weather
-  - North Sinai are not covered
-  - 41 out of the 880 selected enumeration areas could not be visited because they
-    were inaccessible due to security and safety reasons during the fieldwork period.
-  - Only one (1) of the selected enumeration districts was not visited because of
-    safety concerns during the fieldwork period
-  is_exhaustive: no
-  total_values_count: 309
+  - Two clusters could not be visited due to insecurity and evictions during the field
+    work period
+  - Due to insecurity concerns, some parts of states, including Zamfara (10 clusters),
+    Katsina (one cluster), Borno (three clusters), Kaduna (one cluster), Niger (one
+    cluster), Benue (two clusters), and Imo (two clusters), were not visited
+  - Includes reference to the same sex marriage/union
+  - Refers only to formal marriage
+  is_exhaustive: false
+  total_values_count: 913
 - id: UNWGTD_SAMPL_SIZE
-  codelist: ~
+  codelist: null
   values: []
-  is_exhaustive: yes
-  total_values_count: 0.0
+  is_exhaustive: false
+  total_values_count: 0
 - id: WGTD_SAMPL_SIZE
-  codelist: ~
+  codelist: null
   values: []
-  is_exhaustive: yes
-  total_values_count: 0.0
+  is_exhaustive: false
+  total_values_count: 0
 - id: LOWER_BOUND
-  codelist: ~
+  codelist: null
   values: []
-  is_exhaustive: yes
-  total_values_count: 0.0
+  is_exhaustive: false
+  total_values_count: 0
 - id: UPPER_BOUND
-  codelist: ~
+  codelist: null
   values: []
-  is_exhaustive: yes
-  total_values_count: 0.0
+  is_exhaustive: false
+  total_values_count: 0
 - id: DATA_SOURCE
-  codelist: ~
+  codelist: null
   values:
   - UNICEF estimates based on the most recent DHS, MICS and other national surveys
-  - DHS 2022
   - UNICEF estimates based on DHS, MICS and other national surveys
-  - MICS 2019-20
+  - DHS 2022
+  - DHS 2023-24
   - MICS 2023
+  - MICS 2019-20
   - DHS 2019-20
   - MICS 2022
-  - DHS 2019-21
-  - DHS 2021
   - MICS 2021-22
-  is_exhaustive: no
-  total_values_count: 321
+  - DHS 2021
+  is_exhaustive: false
+  total_values_count: 353
 - id: UNIT_MULTIPLIER
   codelist: CL_UNIT_MULT
   values: []
-  is_exhaustive: yes
-  total_values_count: 0.0
+  is_exhaustive: false
+  total_values_count: 0
 - id: UNIT_MEASURE
   codelist: CL_UNIT_MEASURE
   values:
   - NUMBER
   - PCNT
-  is_exhaustive: yes
+  is_exhaustive: false
   total_values_count: 2
 - id: SOWC_FLAG_C
   codelist: CL_OBS_SOWC_NOTES
   values:
   - p
-  is_exhaustive: yes
+  is_exhaustive: false
   total_values_count: 1
 - id: SOWC_FLAG_B
   codelist: CL_OBS_SOWC_NOTES
   values:
-  - 'y'
-  is_exhaustive: yes
+  - y
+  is_exhaustive: false
   total_values_count: 1
 - id: SOWC_FLAG_A
   codelist: CL_OBS_SOWC_NOTES
   values: []
-  is_exhaustive: yes
-  total_values_count: 0.0
+  is_exhaustive: false
+  total_values_count: 0
 - id: SOURCE_LINK
-  codelist: ~
+  codelist: null
   values: []
-  is_exhaustive: yes
-  total_values_count: 0.0
+  is_exhaustive: false
+  total_values_count: 0
 - id: SERIES_FOOTNOTE
-  codelist: ~
+  codelist: null
   values:
   - Work is underway to populate the UNICEF global database with historical country-level
     data.
-  is_exhaustive: yes
+  is_exhaustive: false
   total_values_count: 1
 primary_measure_summary:
   type: numerical
   min: 0.0
-  max: 6.499e+08
-  total_count: 1817
+  max: 649900000.0
+  total_count: 4443
 time_dimension_summary:
   type: numerical
   min: 2020.0
   max: 2030.0
-  total_count: 6
+  total_count: 7
+sample:
+  start_period: '2020'
+  max_rows: 10000
+  rows_read: 10000
+  truncated: true
+  top_n: 10

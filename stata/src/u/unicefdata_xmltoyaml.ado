@@ -1,10 +1,13 @@
 *******************************************************************************
 * unicefdata_xmltoyaml
-*! v 2.0.0   30Jan2026               by Joao Pedro Azevedo (UNICEF)
+*! v 2.1.0   08Dec2026               by Joao Pedro Azevedo (UNICEF)
 * Generic XML to YAML parser for SDMX data structures
 * Supports both Python (preferred) and pure Stata (fallback) parsers
 * Added FALLBACKSEQUENCESOUT option for generating fallback sequences
 * Added ENRICHDATAFLOWS option for indicator metadata
+* v2.1.0: when the size switch picks Python and it fails, the failure is
+*         reported (r(python_rc)) before the Stata parser takes over; it
+*         used to say "Python not available" whatever the cause (#225)
 *******************************************************************************
 
 /*
@@ -13,8 +16,8 @@ DESCRIPTION:
     Uses a schema registry to define XML element paths and YAML field mappings
     for different database types (dataflows, codelists, countries, etc.)
     
-    By default, uses Python for robust large-file handling, with automatic
-    fallback to pure Stata if Python is not available.
+    By default, a file over 500 KB goes to Python, and one Python cannot
+    parse falls back to pure Stata; the Python failure is reported first.
     
 SUPPORTED TYPES:
     dataflows   - SDMX dataflow definitions
@@ -54,6 +57,9 @@ RETURNS:
     r(count)    - Number of items parsed
     r(type)     - Database type processed
     r(parser)   - Parser used ("python" or "stata")
+    r(python_rc) - Python's return code when the size switch chose it and
+                  it failed (the Stata parser then wrote the file); 0 if
+                  Python succeeded or was not tried
     
 EXAMPLE:
     tempfile xml_data
@@ -96,8 +102,8 @@ program define unicefdata_xmltoyaml, rclass
     
     * Generate timestamp if not provided
     if ("`syncedat'" == "") {
-        local syncedat : di %tcCCYY-NN-DD!THH:MM:SS clock("`c(current_date)' `c(current_time)'", "DMYhms")
-        local syncedat = trim("`syncedat'") + "Z"
+        _unicef_utc_now
+        local syncedat "`r(stamp)'"
     }
     
     * Validate type
@@ -153,6 +159,7 @@ program define unicefdata_xmltoyaml, rclass
     
     local parser_used = ""
     local count = 0
+    local python_rc = 0
     
     if (`use_python') {
         * Use Python parser
@@ -190,8 +197,11 @@ program define unicefdata_xmltoyaml, rclass
             error `py_rc'
         }
         else {
-            * Python failed, fall back to Stata
-            di as txt "  Python not available, falling back to Stata parser..."
+            * The size switch chose Python and it failed. Say so, with its
+            * return code: unicefdata_xmltoyaml_py has printed why above
+            * (#225; this said "Python not available" whatever the cause).
+            di as err "  Python XML parser failed (r(`py_rc')); the Stata parser writes `outfile' instead"
+            local python_rc = `py_rc'
             local use_python = 0
         }
     }
@@ -228,4 +238,5 @@ program define unicefdata_xmltoyaml, rclass
     return scalar count = `count'
     return local type "`type'"
     return local parser "`parser_used'"
+    return scalar python_rc = `python_rc'
 end

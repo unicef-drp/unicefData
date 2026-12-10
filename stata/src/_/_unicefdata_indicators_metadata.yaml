@@ -1,21 +1,21 @@
 metadata:
   platform: stata
   version: 2.1.0
-  synced_at: '2026-02-15T20:09:44Z'
+  synced_at: '2026-12-04T16:43:17Z'
   source: UNICEF SDMX Codelist CL_UNICEF_INDICATOR
   agency: UNICEF
   content_type: indicators
   url: https://sdmx.data.unicef.org/ws/public/sdmxapi/rest/codelist/UNICEF/CL_UNICEF_INDICATOR/1.0
-  last_updated: '2026-02-15T20:09:44Z'
+  last_updated: '2026-12-04T16:43:17Z'
   description: Complete enriched UNICEF indicators metadata (auto-generated)
-  indicator_count: 738
-  indicators_with_dataflows: 485
-  orphan_indicators: 253
-  dataflow_count: 31
-  total_indicators: 738
+  indicator_count: 821
+  indicators_with_dataflows: 500
+  orphan_indicators: 321
+  dataflow_count: 34
+  total_indicators: 821
   tier_counts:
-    tier_1: 485
-    tier_2: 253
+    tier_1: 500
+    tier_2: 321
     tier_3: 0
     tier_4: 0
 indicators:
@@ -34,7 +34,6 @@ indicators:
     parent: CME
     dataflows:
     - CME
-    - GLOBAL_DATAFLOW
     tier: 1
     tier_reason: metadata_and_data
     disaggregations:
@@ -52,7 +51,6 @@ indicators:
     parent: CME
     dataflows:
     - CME
-    - GLOBAL_DATAFLOW
     tier: 1
     tier_reason: metadata_and_data
     disaggregations:
@@ -64,15 +62,12 @@ indicators:
     - WEALTH_QUINTILE
   CME_ARR_U5MR:
     code: CME_ARR_U5MR
-    name: Tasa anual de reducción de la tasa de mortalidad de menores de cinco años
-      (durante los 20 años anteriores)
-    description: Tasa anual de reducción de la tasa de mortalidad de menores de cinco
-      años (durante los 20 años anteriores)
+    name: Annual rate of reduction in under-five mortality rate
+    description: Annual rate of reduction in under-five mortality rate
     urn: urn:sdmx:org.sdmx.infomodel.codelist.Code=UNICEF:CL_UNICEF_INDICATOR(1.0).CME_ARR_U5MR
     parent: CME
     dataflows:
     - CME
-    - GLOBAL_DATAFLOW
     tier: 1
     tier_reason: metadata_and_data
     disaggregations:
@@ -88,9 +83,11 @@ indicators:
     description: ''
     urn: urn:sdmx:org.sdmx.infomodel.codelist.Code=UNICEF:CL_UNICEF_INDICATOR(1.0).CME_COVID_CASES
     parent: CME
-    dataflows: COVID_CASES
-    tier: 1
-    tier_reason: metadata_and_data
+    tier: 2
+    tier_reason: metadata_no_data
+    retired_dataflow: COVID_CASES
+    retired_note: Historical record - UNICEF retired the COVID_CASES dataflow, so
+      this indicator can no longer return data. Kept for provenance; see _retired_dataflows.yaml.
     disaggregations:
     - AGE
     - REF_AREA
@@ -104,9 +101,11 @@ indicators:
     description: ''
     urn: urn:sdmx:org.sdmx.infomodel.codelist.Code=UNICEF:CL_UNICEF_INDICATOR(1.0).CME_COVID_CASES_SHARE
     parent: CME
-    dataflows: COVID_CASES
-    tier: 1
-    tier_reason: metadata_and_data
+    tier: 2
+    tier_reason: metadata_no_data
+    retired_dataflow: COVID_CASES
+    retired_note: Historical record - UNICEF retired the COVID_CASES dataflow, so
+      this indicator can no longer return data. Kept for provenance; see _retired_dataflows.yaml.
     disaggregations:
     - AGE
     - REF_AREA
@@ -120,9 +119,11 @@ indicators:
     description: ''
     urn: urn:sdmx:org.sdmx.infomodel.codelist.Code=UNICEF:CL_UNICEF_INDICATOR(1.0).CME_COVID_DEATHS
     parent: CME
-    dataflows: COVID_CASES
-    tier: 1
-    tier_reason: metadata_and_data
+    tier: 2
+    tier_reason: metadata_no_data
+    retired_dataflow: COVID_CASES
+    retired_note: Historical record - UNICEF retired the COVID_CASES dataflow, so
+      this indicator can no longer return data. Kept for provenance; see _retired_dataflows.yaml.
     disaggregations:
     - AGE
     - REF_AREA
@@ -136,9 +137,11 @@ indicators:
     description: ''
     urn: urn:sdmx:org.sdmx.infomodel.codelist.Code=UNICEF:CL_UNICEF_INDICATOR(1.0).CME_COVID_DEATHS_SHARE
     parent: CME
-    dataflows: COVID_CASES
-    tier: 1
-    tier_reason: metadata_and_data
+    tier: 2
+    tier_reason: metadata_no_data
+    retired_dataflow: COVID_CASES
+    retired_note: Historical record - UNICEF retired the COVID_CASES dataflow, so
+      this indicator can no longer return data. Kept for provenance; see _retired_dataflows.yaml.
     disaggregations:
     - AGE
     - REF_AREA
@@ -155,6 +158,7 @@ indicators:
     parent: CME
     dataflows:
     - CME
+    - CME_RISK_FACTORS
     - GLOBAL_DATAFLOW
     tier: 1
     tier_reason: metadata_and_data
@@ -229,6 +233,7 @@ indicators:
     parent: CME
     dataflows:
     - CME
+    - CME_RISK_FACTORS
     - GLOBAL_DATAFLOW
     tier: 1
     tier_reason: metadata_and_data
@@ -714,7 +719,8 @@ indicators:
     description: ''
     urn: urn:sdmx:org.sdmx.infomodel.codelist.Code=UNICEF:CL_UNICEF_INDICATOR(1.0).COD_ACUTE_HEPATITIS_A
     parent: MNCH
-    dataflows: CAUSE_OF_DEATH
+    dataflows:
+    - CAUSE_OF_DEATH
     tier: 1
     tier_reason: metadata_and_data
     disaggregations:
@@ -730,7 +736,8 @@ indicators:
     description: ''
     urn: urn:sdmx:org.sdmx.infomodel.codelist.Code=UNICEF:CL_UNICEF_INDICATOR(1.0).COD_ACUTE_HEPATITIS_B
     parent: MNCH
-    dataflows: CAUSE_OF_DEATH
+    dataflows:
+    - CAUSE_OF_DEATH
     tier: 1
     tier_reason: metadata_and_data
     disaggregations:
@@ -746,7 +753,8 @@ indicators:
     description: ''
     urn: urn:sdmx:org.sdmx.infomodel.codelist.Code=UNICEF:CL_UNICEF_INDICATOR(1.0).COD_AFRICAN_TRYPANOSOMIASIS
     parent: MNCH
-    dataflows: CAUSE_OF_DEATH
+    dataflows:
+    - CAUSE_OF_DEATH
     tier: 1
     tier_reason: metadata_and_data
     disaggregations:
@@ -762,7 +770,8 @@ indicators:
     description: ''
     urn: urn:sdmx:org.sdmx.infomodel.codelist.Code=UNICEF:CL_UNICEF_INDICATOR(1.0).COD_ALCOHOL_USE_DISORDERS
     parent: MNCH
-    dataflows: CAUSE_OF_DEATH
+    dataflows:
+    - CAUSE_OF_DEATH
     tier: 1
     tier_reason: metadata_and_data
     disaggregations:
@@ -778,7 +787,8 @@ indicators:
     description: ''
     urn: urn:sdmx:org.sdmx.infomodel.codelist.Code=UNICEF:CL_UNICEF_INDICATOR(1.0).COD_ALZHEIMER_DISEASE_AND_OTHER_DEMENTIAS
     parent: MNCH
-    dataflows: CAUSE_OF_DEATH
+    dataflows:
+    - CAUSE_OF_DEATH
     tier: 1
     tier_reason: metadata_and_data
     disaggregations:
@@ -794,7 +804,8 @@ indicators:
     description: ''
     urn: urn:sdmx:org.sdmx.infomodel.codelist.Code=UNICEF:CL_UNICEF_INDICATOR(1.0).COD_APPENDICITIS
     parent: MNCH
-    dataflows: CAUSE_OF_DEATH
+    dataflows:
+    - CAUSE_OF_DEATH
     tier: 1
     tier_reason: metadata_and_data
     disaggregations:
@@ -810,7 +821,8 @@ indicators:
     description: ''
     urn: urn:sdmx:org.sdmx.infomodel.codelist.Code=UNICEF:CL_UNICEF_INDICATOR(1.0).COD_ASTHMA
     parent: MNCH
-    dataflows: CAUSE_OF_DEATH
+    dataflows:
+    - CAUSE_OF_DEATH
     tier: 1
     tier_reason: metadata_and_data
     disaggregations:
@@ -826,7 +838,8 @@ indicators:
     description: ''
     urn: urn:sdmx:org.sdmx.infomodel.codelist.Code=UNICEF:CL_UNICEF_INDICATOR(1.0).COD_BLADDER_CANCER
     parent: MNCH
-    dataflows: CAUSE_OF_DEATH
+    dataflows:
+    - CAUSE_OF_DEATH
     tier: 1
     tier_reason: metadata_and_data
     disaggregations:
@@ -842,7 +855,8 @@ indicators:
     description: ''
     urn: urn:sdmx:org.sdmx.infomodel.codelist.Code=UNICEF:CL_UNICEF_INDICATOR(1.0).COD_BRAIN_AND_NERVOUS_SYSTEM_CANCERS
     parent: MNCH
-    dataflows: CAUSE_OF_DEATH
+    dataflows:
+    - CAUSE_OF_DEATH
     tier: 1
     tier_reason: metadata_and_data
     disaggregations:
@@ -858,7 +872,8 @@ indicators:
     description: ''
     urn: urn:sdmx:org.sdmx.infomodel.codelist.Code=UNICEF:CL_UNICEF_INDICATOR(1.0).COD_BREAST_CANCER
     parent: MNCH
-    dataflows: CAUSE_OF_DEATH
+    dataflows:
+    - CAUSE_OF_DEATH
     tier: 1
     tier_reason: metadata_and_data
     disaggregations:
@@ -874,7 +889,8 @@ indicators:
     description: ''
     urn: urn:sdmx:org.sdmx.infomodel.codelist.Code=UNICEF:CL_UNICEF_INDICATOR(1.0).COD_CARDIOMYOPATHY_MYOCARDITIS_ENDOCARDITIS
     parent: MNCH
-    dataflows: CAUSE_OF_DEATH
+    dataflows:
+    - CAUSE_OF_DEATH
     tier: 1
     tier_reason: metadata_and_data
     disaggregations:
@@ -890,7 +906,8 @@ indicators:
     description: ''
     urn: urn:sdmx:org.sdmx.infomodel.codelist.Code=UNICEF:CL_UNICEF_INDICATOR(1.0).COD_CERVIX_UTERI_CANCER
     parent: MNCH
-    dataflows: CAUSE_OF_DEATH
+    dataflows:
+    - CAUSE_OF_DEATH
     tier: 1
     tier_reason: metadata_and_data
     disaggregations:
@@ -906,7 +923,8 @@ indicators:
     description: ''
     urn: urn:sdmx:org.sdmx.infomodel.codelist.Code=UNICEF:CL_UNICEF_INDICATOR(1.0).COD_CHLAMYDIA
     parent: MNCH
-    dataflows: CAUSE_OF_DEATH
+    dataflows:
+    - CAUSE_OF_DEATH
     tier: 1
     tier_reason: metadata_and_data
     disaggregations:
@@ -922,7 +940,8 @@ indicators:
     description: ''
     urn: urn:sdmx:org.sdmx.infomodel.codelist.Code=UNICEF:CL_UNICEF_INDICATOR(1.0).COD_CHRONIC_OBSTRUCTIVE_PULMONARY_DISEASE
     parent: MNCH
-    dataflows: CAUSE_OF_DEATH
+    dataflows:
+    - CAUSE_OF_DEATH
     tier: 1
     tier_reason: metadata_and_data
     disaggregations:
@@ -938,7 +957,8 @@ indicators:
     description: ''
     urn: urn:sdmx:org.sdmx.infomodel.codelist.Code=UNICEF:CL_UNICEF_INDICATOR(1.0).COD_CIRRHOSIS_OF_THE_LIVER
     parent: MNCH
-    dataflows: CAUSE_OF_DEATH
+    dataflows:
+    - CAUSE_OF_DEATH
     tier: 1
     tier_reason: metadata_and_data
     disaggregations:
@@ -954,7 +974,8 @@ indicators:
     description: ''
     urn: urn:sdmx:org.sdmx.infomodel.codelist.Code=UNICEF:CL_UNICEF_INDICATOR(1.0).COD_COLLECTIVE_VIOLENCE_AND_LEGAL_INTERVENTION
     parent: MNCH
-    dataflows: CAUSE_OF_DEATH
+    dataflows:
+    - CAUSE_OF_DEATH
     tier: 1
     tier_reason: metadata_and_data
     disaggregations:
@@ -970,7 +991,8 @@ indicators:
     description: ''
     urn: urn:sdmx:org.sdmx.infomodel.codelist.Code=UNICEF:CL_UNICEF_INDICATOR(1.0).COD_COLON_AND_RECTUM_CANCERS
     parent: MNCH
-    dataflows: CAUSE_OF_DEATH
+    dataflows:
+    - CAUSE_OF_DEATH
     tier: 1
     tier_reason: metadata_and_data
     disaggregations:
@@ -986,7 +1008,8 @@ indicators:
     description: ''
     urn: urn:sdmx:org.sdmx.infomodel.codelist.Code=UNICEF:CL_UNICEF_INDICATOR(1.0).COD_CONGENITAL_ANOMALIES
     parent: MNCH
-    dataflows: CAUSE_OF_DEATH
+    dataflows:
+    - CAUSE_OF_DEATH
     tier: 1
     tier_reason: metadata_and_data
     disaggregations:
@@ -1002,7 +1025,8 @@ indicators:
     description: ''
     urn: urn:sdmx:org.sdmx.infomodel.codelist.Code=UNICEF:CL_UNICEF_INDICATOR(1.0).COD_CYSTICERCOSIS
     parent: MNCH
-    dataflows: CAUSE_OF_DEATH
+    dataflows:
+    - CAUSE_OF_DEATH
     tier: 1
     tier_reason: metadata_and_data
     disaggregations:
@@ -1018,7 +1042,8 @@ indicators:
     description: ''
     urn: urn:sdmx:org.sdmx.infomodel.codelist.Code=UNICEF:CL_UNICEF_INDICATOR(1.0).COD_DENGUE
     parent: MNCH
-    dataflows: CAUSE_OF_DEATH
+    dataflows:
+    - CAUSE_OF_DEATH
     tier: 1
     tier_reason: metadata_and_data
     disaggregations:
@@ -1034,7 +1059,8 @@ indicators:
     description: ''
     urn: urn:sdmx:org.sdmx.infomodel.codelist.Code=UNICEF:CL_UNICEF_INDICATOR(1.0).COD_DIABETES_MELLITUS
     parent: MNCH
-    dataflows: CAUSE_OF_DEATH
+    dataflows:
+    - CAUSE_OF_DEATH
     tier: 1
     tier_reason: metadata_and_data
     disaggregations:
@@ -1050,7 +1076,8 @@ indicators:
     description: ''
     urn: urn:sdmx:org.sdmx.infomodel.codelist.Code=UNICEF:CL_UNICEF_INDICATOR(1.0).COD_DIARRHOEAL_DISEASES
     parent: MNCH
-    dataflows: CAUSE_OF_DEATH
+    dataflows:
+    - CAUSE_OF_DEATH
     tier: 1
     tier_reason: metadata_and_data
     disaggregations:
@@ -1066,7 +1093,8 @@ indicators:
     description: ''
     urn: urn:sdmx:org.sdmx.infomodel.codelist.Code=UNICEF:CL_UNICEF_INDICATOR(1.0).COD_DIPHTHERIA
     parent: MNCH
-    dataflows: CAUSE_OF_DEATH
+    dataflows:
+    - CAUSE_OF_DEATH
     tier: 1
     tier_reason: metadata_and_data
     disaggregations:
@@ -1082,7 +1110,8 @@ indicators:
     description: ''
     urn: urn:sdmx:org.sdmx.infomodel.codelist.Code=UNICEF:CL_UNICEF_INDICATOR(1.0).COD_DROWNING
     parent: MNCH
-    dataflows: CAUSE_OF_DEATH
+    dataflows:
+    - CAUSE_OF_DEATH
     tier: 1
     tier_reason: metadata_and_data
     disaggregations:
@@ -1098,7 +1127,8 @@ indicators:
     description: ''
     urn: urn:sdmx:org.sdmx.infomodel.codelist.Code=UNICEF:CL_UNICEF_INDICATOR(1.0).COD_DRUG_USE_DISORDERS
     parent: MNCH
-    dataflows: CAUSE_OF_DEATH
+    dataflows:
+    - CAUSE_OF_DEATH
     tier: 1
     tier_reason: metadata_and_data
     disaggregations:
@@ -1114,7 +1144,8 @@ indicators:
     description: ''
     urn: urn:sdmx:org.sdmx.infomodel.codelist.Code=UNICEF:CL_UNICEF_INDICATOR(1.0).COD_ECHINOCOCCOSIS
     parent: MNCH
-    dataflows: CAUSE_OF_DEATH
+    dataflows:
+    - CAUSE_OF_DEATH
     tier: 1
     tier_reason: metadata_and_data
     disaggregations:
@@ -1130,7 +1161,8 @@ indicators:
     description: ''
     urn: urn:sdmx:org.sdmx.infomodel.codelist.Code=UNICEF:CL_UNICEF_INDICATOR(1.0).COD_ENCEPHALITIS
     parent: MNCH
-    dataflows: CAUSE_OF_DEATH
+    dataflows:
+    - CAUSE_OF_DEATH
     tier: 1
     tier_reason: metadata_and_data
     disaggregations:
@@ -1146,7 +1178,8 @@ indicators:
     description: ''
     urn: urn:sdmx:org.sdmx.infomodel.codelist.Code=UNICEF:CL_UNICEF_INDICATOR(1.0).COD_EPILEPSY
     parent: MNCH
-    dataflows: CAUSE_OF_DEATH
+    dataflows:
+    - CAUSE_OF_DEATH
     tier: 1
     tier_reason: metadata_and_data
     disaggregations:
@@ -1162,7 +1195,8 @@ indicators:
     description: ''
     urn: urn:sdmx:org.sdmx.infomodel.codelist.Code=UNICEF:CL_UNICEF_INDICATOR(1.0).COD_EXPOSURE_TO_MECHANICAL_FORCES
     parent: MNCH
-    dataflows: CAUSE_OF_DEATH
+    dataflows:
+    - CAUSE_OF_DEATH
     tier: 1
     tier_reason: metadata_and_data
     disaggregations:
@@ -1178,7 +1212,8 @@ indicators:
     description: ''
     urn: urn:sdmx:org.sdmx.infomodel.codelist.Code=UNICEF:CL_UNICEF_INDICATOR(1.0).COD_FALLS
     parent: MNCH
-    dataflows: CAUSE_OF_DEATH
+    dataflows:
+    - CAUSE_OF_DEATH
     tier: 1
     tier_reason: metadata_and_data
     disaggregations:
@@ -1194,7 +1229,8 @@ indicators:
     description: ''
     urn: urn:sdmx:org.sdmx.infomodel.codelist.Code=UNICEF:CL_UNICEF_INDICATOR(1.0).COD_FIRE_HEAT_AND_HOT_SUBSTANCES
     parent: MNCH
-    dataflows: CAUSE_OF_DEATH
+    dataflows:
+    - CAUSE_OF_DEATH
     tier: 1
     tier_reason: metadata_and_data
     disaggregations:
@@ -1210,7 +1246,8 @@ indicators:
     description: ''
     urn: urn:sdmx:org.sdmx.infomodel.codelist.Code=UNICEF:CL_UNICEF_INDICATOR(1.0).COD_GALLBLADDER_AND_BILIARY_DISEASES
     parent: MNCH
-    dataflows: CAUSE_OF_DEATH
+    dataflows:
+    - CAUSE_OF_DEATH
     tier: 1
     tier_reason: metadata_and_data
     disaggregations:
@@ -1226,7 +1263,8 @@ indicators:
     description: ''
     urn: urn:sdmx:org.sdmx.infomodel.codelist.Code=UNICEF:CL_UNICEF_INDICATOR(1.0).COD_GENITAL_HERPES
     parent: MNCH
-    dataflows: CAUSE_OF_DEATH
+    dataflows:
+    - CAUSE_OF_DEATH
     tier: 1
     tier_reason: metadata_and_data
     disaggregations:
@@ -1242,7 +1280,8 @@ indicators:
     description: ''
     urn: urn:sdmx:org.sdmx.infomodel.codelist.Code=UNICEF:CL_UNICEF_INDICATOR(1.0).COD_GONORRHOEA
     parent: MNCH
-    dataflows: CAUSE_OF_DEATH
+    dataflows:
+    - CAUSE_OF_DEATH
     tier: 1
     tier_reason: metadata_and_data
     disaggregations:
@@ -1258,7 +1297,8 @@ indicators:
     description: ''
     urn: urn:sdmx:org.sdmx.infomodel.codelist.Code=UNICEF:CL_UNICEF_INDICATOR(1.0).COD_HIV_AIDS
     parent: MNCH
-    dataflows: CAUSE_OF_DEATH
+    dataflows:
+    - CAUSE_OF_DEATH
     tier: 1
     tier_reason: metadata_and_data
     disaggregations:
@@ -1274,7 +1314,8 @@ indicators:
     description: ''
     urn: urn:sdmx:org.sdmx.infomodel.codelist.Code=UNICEF:CL_UNICEF_INDICATOR(1.0).COD_HYPERTENSIVE_HEART_DISEASE
     parent: MNCH
-    dataflows: CAUSE_OF_DEATH
+    dataflows:
+    - CAUSE_OF_DEATH
     tier: 1
     tier_reason: metadata_and_data
     disaggregations:
@@ -1290,7 +1331,8 @@ indicators:
     description: ''
     urn: urn:sdmx:org.sdmx.infomodel.codelist.Code=UNICEF:CL_UNICEF_INDICATOR(1.0).COD_IDIOPATHIC_INTELLECTUAL_DISABILITY
     parent: MNCH
-    dataflows: CAUSE_OF_DEATH
+    dataflows:
+    - CAUSE_OF_DEATH
     tier: 1
     tier_reason: metadata_and_data
     disaggregations:
@@ -1306,7 +1348,8 @@ indicators:
     description: ''
     urn: urn:sdmx:org.sdmx.infomodel.codelist.Code=UNICEF:CL_UNICEF_INDICATOR(1.0).COD_INFLAMMATORY_BOWEL_DISEASE
     parent: MNCH
-    dataflows: CAUSE_OF_DEATH
+    dataflows:
+    - CAUSE_OF_DEATH
     tier: 1
     tier_reason: metadata_and_data
     disaggregations:
@@ -1322,7 +1365,8 @@ indicators:
     description: ''
     urn: urn:sdmx:org.sdmx.infomodel.codelist.Code=UNICEF:CL_UNICEF_INDICATOR(1.0).COD_INTERPERSONAL_VIOLENCE
     parent: MNCH
-    dataflows: CAUSE_OF_DEATH
+    dataflows:
+    - CAUSE_OF_DEATH
     tier: 1
     tier_reason: metadata_and_data
     disaggregations:
@@ -1338,7 +1382,8 @@ indicators:
     description: ''
     urn: urn:sdmx:org.sdmx.infomodel.codelist.Code=UNICEF:CL_UNICEF_INDICATOR(1.0).COD_IRON_DEFICIENCY_ANAEMIA
     parent: MNCH
-    dataflows: CAUSE_OF_DEATH
+    dataflows:
+    - CAUSE_OF_DEATH
     tier: 1
     tier_reason: metadata_and_data
     disaggregations:
@@ -1354,7 +1399,8 @@ indicators:
     description: ''
     urn: urn:sdmx:org.sdmx.infomodel.codelist.Code=UNICEF:CL_UNICEF_INDICATOR(1.0).COD_ISCHAEMIC_HEART_DISEASE
     parent: MNCH
-    dataflows: CAUSE_OF_DEATH
+    dataflows:
+    - CAUSE_OF_DEATH
     tier: 1
     tier_reason: metadata_and_data
     disaggregations:
@@ -1370,7 +1416,8 @@ indicators:
     description: ''
     urn: urn:sdmx:org.sdmx.infomodel.codelist.Code=UNICEF:CL_UNICEF_INDICATOR(1.0).COD_KIDNEY_CANCER
     parent: MNCH
-    dataflows: CAUSE_OF_DEATH
+    dataflows:
+    - CAUSE_OF_DEATH
     tier: 1
     tier_reason: metadata_and_data
     disaggregations:
@@ -1386,7 +1433,8 @@ indicators:
     description: ''
     urn: urn:sdmx:org.sdmx.infomodel.codelist.Code=UNICEF:CL_UNICEF_INDICATOR(1.0).COD_KIDNEY_DISEASES
     parent: MNCH
-    dataflows: CAUSE_OF_DEATH
+    dataflows:
+    - CAUSE_OF_DEATH
     tier: 1
     tier_reason: metadata_and_data
     disaggregations:
@@ -1402,7 +1450,8 @@ indicators:
     description: ''
     urn: urn:sdmx:org.sdmx.infomodel.codelist.Code=UNICEF:CL_UNICEF_INDICATOR(1.0).COD_LEISHMANIASIS
     parent: MNCH
-    dataflows: CAUSE_OF_DEATH
+    dataflows:
+    - CAUSE_OF_DEATH
     tier: 1
     tier_reason: metadata_and_data
     disaggregations:
@@ -1418,7 +1467,8 @@ indicators:
     description: ''
     urn: urn:sdmx:org.sdmx.infomodel.codelist.Code=UNICEF:CL_UNICEF_INDICATOR(1.0).COD_LEUKAEMIA
     parent: MNCH
-    dataflows: CAUSE_OF_DEATH
+    dataflows:
+    - CAUSE_OF_DEATH
     tier: 1
     tier_reason: metadata_and_data
     disaggregations:
@@ -1434,7 +1484,8 @@ indicators:
     description: ''
     urn: urn:sdmx:org.sdmx.infomodel.codelist.Code=UNICEF:CL_UNICEF_INDICATOR(1.0).COD_LIVER_CANCER
     parent: MNCH
-    dataflows: CAUSE_OF_DEATH
+    dataflows:
+    - CAUSE_OF_DEATH
     tier: 1
     tier_reason: metadata_and_data
     disaggregations:
@@ -1450,7 +1501,8 @@ indicators:
     description: ''
     urn: urn:sdmx:org.sdmx.infomodel.codelist.Code=UNICEF:CL_UNICEF_INDICATOR(1.0).COD_LOWER_RESPIRATORY_INFECTIONS
     parent: MNCH
-    dataflows: CAUSE_OF_DEATH
+    dataflows:
+    - CAUSE_OF_DEATH
     tier: 1
     tier_reason: metadata_and_data
     disaggregations:
@@ -1466,7 +1518,8 @@ indicators:
     description: ''
     urn: urn:sdmx:org.sdmx.infomodel.codelist.Code=UNICEF:CL_UNICEF_INDICATOR(1.0).COD_LYMPHOMAS_MULTIPLE_MYELOMA
     parent: MNCH
-    dataflows: CAUSE_OF_DEATH
+    dataflows:
+    - CAUSE_OF_DEATH
     tier: 1
     tier_reason: metadata_and_data
     disaggregations:
@@ -1482,7 +1535,8 @@ indicators:
     description: ''
     urn: urn:sdmx:org.sdmx.infomodel.codelist.Code=UNICEF:CL_UNICEF_INDICATOR(1.0).COD_MALARIA
     parent: MNCH
-    dataflows: CAUSE_OF_DEATH
+    dataflows:
+    - CAUSE_OF_DEATH
     tier: 1
     tier_reason: metadata_and_data
     disaggregations:
@@ -1498,7 +1552,8 @@ indicators:
     description: ''
     urn: urn:sdmx:org.sdmx.infomodel.codelist.Code=UNICEF:CL_UNICEF_INDICATOR(1.0).COD_MATERNAL_CONDITIONS
     parent: MNCH
-    dataflows: CAUSE_OF_DEATH
+    dataflows:
+    - CAUSE_OF_DEATH
     tier: 1
     tier_reason: metadata_and_data
     disaggregations:
@@ -1514,7 +1569,8 @@ indicators:
     description: ''
     urn: urn:sdmx:org.sdmx.infomodel.codelist.Code=UNICEF:CL_UNICEF_INDICATOR(1.0).COD_MEASLES
     parent: MNCH
-    dataflows: CAUSE_OF_DEATH
+    dataflows:
+    - CAUSE_OF_DEATH
     tier: 1
     tier_reason: metadata_and_data
     disaggregations:
@@ -1530,7 +1586,8 @@ indicators:
     description: ''
     urn: urn:sdmx:org.sdmx.infomodel.codelist.Code=UNICEF:CL_UNICEF_INDICATOR(1.0).COD_MELANOMA_AND_OTHER_SKIN_CANCERS
     parent: MNCH
-    dataflows: CAUSE_OF_DEATH
+    dataflows:
+    - CAUSE_OF_DEATH
     tier: 1
     tier_reason: metadata_and_data
     disaggregations:
@@ -1546,7 +1603,8 @@ indicators:
     description: ''
     urn: urn:sdmx:org.sdmx.infomodel.codelist.Code=UNICEF:CL_UNICEF_INDICATOR(1.0).COD_MENINGITIS
     parent: MNCH
-    dataflows: CAUSE_OF_DEATH
+    dataflows:
+    - CAUSE_OF_DEATH
     tier: 1
     tier_reason: metadata_and_data
     disaggregations:
@@ -1562,7 +1620,8 @@ indicators:
     description: ''
     urn: urn:sdmx:org.sdmx.infomodel.codelist.Code=UNICEF:CL_UNICEF_INDICATOR(1.0).COD_MESOTHELIOMA
     parent: MNCH
-    dataflows: CAUSE_OF_DEATH
+    dataflows:
+    - CAUSE_OF_DEATH
     tier: 1
     tier_reason: metadata_and_data
     disaggregations:
@@ -1578,7 +1637,8 @@ indicators:
     description: ''
     urn: urn:sdmx:org.sdmx.infomodel.codelist.Code=UNICEF:CL_UNICEF_INDICATOR(1.0).COD_MOUTH_AND_OROPHARYNX_CANCERS
     parent: MNCH
-    dataflows: CAUSE_OF_DEATH
+    dataflows:
+    - CAUSE_OF_DEATH
     tier: 1
     tier_reason: metadata_and_data
     disaggregations:
@@ -1594,7 +1654,8 @@ indicators:
     description: ''
     urn: urn:sdmx:org.sdmx.infomodel.codelist.Code=UNICEF:CL_UNICEF_INDICATOR(1.0).COD_NATURAL_DISASTERS
     parent: MNCH
-    dataflows: CAUSE_OF_DEATH
+    dataflows:
+    - CAUSE_OF_DEATH
     tier: 1
     tier_reason: metadata_and_data
     disaggregations:
@@ -1610,7 +1671,8 @@ indicators:
     description: ''
     urn: urn:sdmx:org.sdmx.infomodel.codelist.Code=UNICEF:CL_UNICEF_INDICATOR(1.0).COD_OESOPHAGUS_CANCER
     parent: MNCH
-    dataflows: CAUSE_OF_DEATH
+    dataflows:
+    - CAUSE_OF_DEATH
     tier: 1
     tier_reason: metadata_and_data
     disaggregations:
@@ -1626,7 +1688,8 @@ indicators:
     description: ''
     urn: urn:sdmx:org.sdmx.infomodel.codelist.Code=UNICEF:CL_UNICEF_INDICATOR(1.0).COD_OVARY_CANCER
     parent: MNCH
-    dataflows: CAUSE_OF_DEATH
+    dataflows:
+    - CAUSE_OF_DEATH
     tier: 1
     tier_reason: metadata_and_data
     disaggregations:
@@ -1642,7 +1705,8 @@ indicators:
     description: ''
     urn: urn:sdmx:org.sdmx.infomodel.codelist.Code=UNICEF:CL_UNICEF_INDICATOR(1.0).COD_PANCREAS_CANCER
     parent: MNCH
-    dataflows: CAUSE_OF_DEATH
+    dataflows:
+    - CAUSE_OF_DEATH
     tier: 1
     tier_reason: metadata_and_data
     disaggregations:
@@ -1658,7 +1722,8 @@ indicators:
     description: ''
     urn: urn:sdmx:org.sdmx.infomodel.codelist.Code=UNICEF:CL_UNICEF_INDICATOR(1.0).COD_PANCREATITIS
     parent: MNCH
-    dataflows: CAUSE_OF_DEATH
+    dataflows:
+    - CAUSE_OF_DEATH
     tier: 1
     tier_reason: metadata_and_data
     disaggregations:
@@ -1674,7 +1739,8 @@ indicators:
     description: ''
     urn: urn:sdmx:org.sdmx.infomodel.codelist.Code=UNICEF:CL_UNICEF_INDICATOR(1.0).COD_PARALYTIC_ILEUS_AND_INTESTINAL_OBSTRUCTION
     parent: MNCH
-    dataflows: CAUSE_OF_DEATH
+    dataflows:
+    - CAUSE_OF_DEATH
     tier: 1
     tier_reason: metadata_and_data
     disaggregations:
@@ -1690,7 +1756,8 @@ indicators:
     description: ''
     urn: urn:sdmx:org.sdmx.infomodel.codelist.Code=UNICEF:CL_UNICEF_INDICATOR(1.0).COD_PEPTIC_ULCER_DISEASE
     parent: MNCH
-    dataflows: CAUSE_OF_DEATH
+    dataflows:
+    - CAUSE_OF_DEATH
     tier: 1
     tier_reason: metadata_and_data
     disaggregations:
@@ -1706,7 +1773,8 @@ indicators:
     description: ''
     urn: urn:sdmx:org.sdmx.infomodel.codelist.Code=UNICEF:CL_UNICEF_INDICATOR(1.0).COD_POISONINGS
     parent: MNCH
-    dataflows: CAUSE_OF_DEATH
+    dataflows:
+    - CAUSE_OF_DEATH
     tier: 1
     tier_reason: metadata_and_data
     disaggregations:
@@ -1722,7 +1790,8 @@ indicators:
     description: ''
     urn: urn:sdmx:org.sdmx.infomodel.codelist.Code=UNICEF:CL_UNICEF_INDICATOR(1.0).COD_PROTEIN_ENERGY_MALNUTRITION
     parent: MNCH
-    dataflows: CAUSE_OF_DEATH
+    dataflows:
+    - CAUSE_OF_DEATH
     tier: 1
     tier_reason: metadata_and_data
     disaggregations:
@@ -1738,7 +1807,8 @@ indicators:
     description: ''
     urn: urn:sdmx:org.sdmx.infomodel.codelist.Code=UNICEF:CL_UNICEF_INDICATOR(1.0).COD_RABIES
     parent: MNCH
-    dataflows: CAUSE_OF_DEATH
+    dataflows:
+    - CAUSE_OF_DEATH
     tier: 1
     tier_reason: metadata_and_data
     disaggregations:
@@ -1754,7 +1824,8 @@ indicators:
     description: ''
     urn: urn:sdmx:org.sdmx.infomodel.codelist.Code=UNICEF:CL_UNICEF_INDICATOR(1.0).COD_RHEUMATIC_HEART_DISEASE
     parent: MNCH
-    dataflows: CAUSE_OF_DEATH
+    dataflows:
+    - CAUSE_OF_DEATH
     tier: 1
     tier_reason: metadata_and_data
     disaggregations:
@@ -1770,7 +1841,8 @@ indicators:
     description: ''
     urn: urn:sdmx:org.sdmx.infomodel.codelist.Code=UNICEF:CL_UNICEF_INDICATOR(1.0).COD_ROAD_INJURY
     parent: MNCH
-    dataflows: CAUSE_OF_DEATH
+    dataflows:
+    - CAUSE_OF_DEATH
     tier: 1
     tier_reason: metadata_and_data
     disaggregations:
@@ -1786,7 +1858,8 @@ indicators:
     description: ''
     urn: urn:sdmx:org.sdmx.infomodel.codelist.Code=UNICEF:CL_UNICEF_INDICATOR(1.0).COD_SELF_HARM
     parent: MNCH
-    dataflows: CAUSE_OF_DEATH
+    dataflows:
+    - CAUSE_OF_DEATH
     tier: 1
     tier_reason: metadata_and_data
     disaggregations:
@@ -1802,7 +1875,8 @@ indicators:
     description: ''
     urn: urn:sdmx:org.sdmx.infomodel.codelist.Code=UNICEF:CL_UNICEF_INDICATOR(1.0).COD_SICKLE_CELL_DISORDERS_AND_TRAIT
     parent: MNCH
-    dataflows: CAUSE_OF_DEATH
+    dataflows:
+    - CAUSE_OF_DEATH
     tier: 1
     tier_reason: metadata_and_data
     disaggregations:
@@ -1818,7 +1892,8 @@ indicators:
     description: ''
     urn: urn:sdmx:org.sdmx.infomodel.codelist.Code=UNICEF:CL_UNICEF_INDICATOR(1.0).COD_SKIN_DISEASES
     parent: MNCH
-    dataflows: CAUSE_OF_DEATH
+    dataflows:
+    - CAUSE_OF_DEATH
     tier: 1
     tier_reason: metadata_and_data
     disaggregations:
@@ -1834,7 +1909,8 @@ indicators:
     description: ''
     urn: urn:sdmx:org.sdmx.infomodel.codelist.Code=UNICEF:CL_UNICEF_INDICATOR(1.0).COD_STOMACH_CANCER
     parent: MNCH
-    dataflows: CAUSE_OF_DEATH
+    dataflows:
+    - CAUSE_OF_DEATH
     tier: 1
     tier_reason: metadata_and_data
     disaggregations:
@@ -1850,7 +1926,8 @@ indicators:
     description: ''
     urn: urn:sdmx:org.sdmx.infomodel.codelist.Code=UNICEF:CL_UNICEF_INDICATOR(1.0).COD_STROKE
     parent: MNCH
-    dataflows: CAUSE_OF_DEATH
+    dataflows:
+    - CAUSE_OF_DEATH
     tier: 1
     tier_reason: metadata_and_data
     disaggregations:
@@ -1866,7 +1943,8 @@ indicators:
     description: ''
     urn: urn:sdmx:org.sdmx.infomodel.codelist.Code=UNICEF:CL_UNICEF_INDICATOR(1.0).COD_SYPHILIS
     parent: MNCH
-    dataflows: CAUSE_OF_DEATH
+    dataflows:
+    - CAUSE_OF_DEATH
     tier: 1
     tier_reason: metadata_and_data
     disaggregations:
@@ -1882,7 +1960,8 @@ indicators:
     description: ''
     urn: urn:sdmx:org.sdmx.infomodel.codelist.Code=UNICEF:CL_UNICEF_INDICATOR(1.0).COD_TESTICULAR_CANCER
     parent: MNCH
-    dataflows: CAUSE_OF_DEATH
+    dataflows:
+    - CAUSE_OF_DEATH
     tier: 1
     tier_reason: metadata_and_data
     disaggregations:
@@ -1898,7 +1977,8 @@ indicators:
     description: ''
     urn: urn:sdmx:org.sdmx.infomodel.codelist.Code=UNICEF:CL_UNICEF_INDICATOR(1.0).COD_TETANUS
     parent: MNCH
-    dataflows: CAUSE_OF_DEATH
+    dataflows:
+    - CAUSE_OF_DEATH
     tier: 1
     tier_reason: metadata_and_data
     disaggregations:
@@ -1914,7 +1994,8 @@ indicators:
     description: ''
     urn: urn:sdmx:org.sdmx.infomodel.codelist.Code=UNICEF:CL_UNICEF_INDICATOR(1.0).COD_THALASSAEMIAS
     parent: MNCH
-    dataflows: CAUSE_OF_DEATH
+    dataflows:
+    - CAUSE_OF_DEATH
     tier: 1
     tier_reason: metadata_and_data
     disaggregations:
@@ -1930,7 +2011,8 @@ indicators:
     description: ''
     urn: urn:sdmx:org.sdmx.infomodel.codelist.Code=UNICEF:CL_UNICEF_INDICATOR(1.0).COD_THYROID_CANCER
     parent: MNCH
-    dataflows: CAUSE_OF_DEATH
+    dataflows:
+    - CAUSE_OF_DEATH
     tier: 1
     tier_reason: metadata_and_data
     disaggregations:
@@ -1946,7 +2028,8 @@ indicators:
     description: ''
     urn: urn:sdmx:org.sdmx.infomodel.codelist.Code=UNICEF:CL_UNICEF_INDICATOR(1.0).COD_TRACHEA_BRONCHUS_LUNG_CANCERS
     parent: MNCH
-    dataflows: CAUSE_OF_DEATH
+    dataflows:
+    - CAUSE_OF_DEATH
     tier: 1
     tier_reason: metadata_and_data
     disaggregations:
@@ -1962,7 +2045,8 @@ indicators:
     description: ''
     urn: urn:sdmx:org.sdmx.infomodel.codelist.Code=UNICEF:CL_UNICEF_INDICATOR(1.0).COD_TRICHOMONIASIS
     parent: MNCH
-    dataflows: CAUSE_OF_DEATH
+    dataflows:
+    - CAUSE_OF_DEATH
     tier: 1
     tier_reason: metadata_and_data
     disaggregations:
@@ -1978,7 +2062,8 @@ indicators:
     description: ''
     urn: urn:sdmx:org.sdmx.infomodel.codelist.Code=UNICEF:CL_UNICEF_INDICATOR(1.0).COD_TUBERCULOSIS
     parent: MNCH
-    dataflows: CAUSE_OF_DEATH
+    dataflows:
+    - CAUSE_OF_DEATH
     tier: 1
     tier_reason: metadata_and_data
     disaggregations:
@@ -1994,7 +2079,8 @@ indicators:
     description: ''
     urn: urn:sdmx:org.sdmx.infomodel.codelist.Code=UNICEF:CL_UNICEF_INDICATOR(1.0).COD_UPPER_RESPIRATORY_INFECTIONS
     parent: MNCH
-    dataflows: CAUSE_OF_DEATH
+    dataflows:
+    - CAUSE_OF_DEATH
     tier: 1
     tier_reason: metadata_and_data
     disaggregations:
@@ -2010,7 +2096,8 @@ indicators:
     description: ''
     urn: urn:sdmx:org.sdmx.infomodel.codelist.Code=UNICEF:CL_UNICEF_INDICATOR(1.0).COD_WHOOPING_COUGH
     parent: MNCH
-    dataflows: CAUSE_OF_DEATH
+    dataflows:
+    - CAUSE_OF_DEATH
     tier: 1
     tier_reason: metadata_and_data
     disaggregations:
@@ -2026,7 +2113,8 @@ indicators:
     description: ''
     urn: urn:sdmx:org.sdmx.infomodel.codelist.Code=UNICEF:CL_UNICEF_INDICATOR(1.0).COD_YELLOW_FEVER
     parent: MNCH
-    dataflows: CAUSE_OF_DEATH
+    dataflows:
+    - CAUSE_OF_DEATH
     tier: 1
     tier_reason: metadata_and_data
     disaggregations:
@@ -2402,13 +2490,13 @@ indicators:
     - SEX
   DM_POP_URBN:
     code: DM_POP_URBN
-    name: حصة سكان الحضر
-    description: سكان الحضر كنسبة مئوية من مجموع السكان
+    name: Percentage of population by urban-rural national definitions at mid-year
+    description: ''
     urn: urn:sdmx:org.sdmx.infomodel.codelist.Code=UNICEF:CL_UNICEF_INDICATOR(1.0).DM_POP_URBN
     parent: DM
     dataflows:
     - DM
-    - GLOBAL_DATAFLOW
+    - DM_PROJECTIONS
     tier: 1
     tier_reason: metadata_and_data
     disaggregations:
@@ -2422,13 +2510,13 @@ indicators:
     - SEX
   DM_POP_U_GRT:
     code: DM_POP_U_GRT
-    name: معدل النمو السنوي لسكان الحضر
-    description: متوسط ​​معدل النمو الأسي لسكان الحضر خلال فترة معينة
+    name: Annual rate of change of the population by urban-rural national definitions
+    description: ''
     urn: urn:sdmx:org.sdmx.infomodel.codelist.Code=UNICEF:CL_UNICEF_INDICATOR(1.0).DM_POP_U_GRT
     parent: DM
     dataflows:
     - DM
-    - GLOBAL_DATAFLOW
+    - DM_PROJECTIONS
     tier: 1
     tier_reason: metadata_and_data
     disaggregations:
@@ -2442,12 +2530,12 @@ indicators:
     - SEX
   ECD_CHLD_24-59M_ADLT_SRC:
     code: ECD_CHLD_24-59M_ADLT_SRC
-    name: النسبة المئوية للأطفال (الذين تتراوح أعمارهم بين 36 و 59 شهرًا) الذين شارك
-      معهم أي فرد من أفراد الأسرة البالغين في 4 أنشطة أو أكثر لتوفير التحفيز المبكر
-      والرعاية المستجيبة في الأيام الثلاثة الماضية
-    description: النسبة المئوية للأطفال (الذين تتراوح أعمارهم بين 36 و 59 شهرًا) الذين
-      شارك معهم أي فرد من أفراد الأسرة البالغين في 4 أنشطة أو أكثر لتوفير التحفيز
-      المبكر والرعاية المستجيبة في الأيام الثلاثة الماضية
+    name: Percentage of children (aged 24-59 months) with whom any adult household
+      member has engaged in 4 or more activities to provide early stimulation and
+      responsive care in the last 3 days
+    description: Percentage of children (aged 24-59 months) with whom any adult household
+      member has engaged in 4 or more activities to provide early stimulation and
+      responsive care in the last 3 days
     urn: urn:sdmx:org.sdmx.infomodel.codelist.Code=UNICEF:CL_UNICEF_INDICATOR(1.0).ECD_CHLD_24-59M_ADLT_SRC
     parent: PT
     dataflows:
@@ -2479,12 +2567,12 @@ indicators:
     - WEALTH_QUINTILE
   ECD_CHLD_24-59M_FHR-SPT-LNG:
     code: ECD_CHLD_24-59M_FHR-SPT-LNG
-    name: النسبة المئوية للأطفال (الذين تتراوح أعمارهم بين 36 و 59 شهرًا) الذين شارك
-      والدهم في 4 أنشطة أو أكثر لتوفير التحفيز المبكر والرعاية سريعة الاستجابة في
-      الأيام الثلاثة الماضية
-    description: النسبة المئوية للأطفال (الذين تتراوح أعمارهم بين 36 و 59 شهرًا) الذين
-      شارك والدهم في 4 أنشطة أو أكثر لتوفير التحفيز المبكر والرعاية سريعة الاستجابة
-      في الأيام الثلاثة الماضية
+    name: Percentage of children (aged 24-59 months) whose father has engaged in 4
+      or more activities to provide early stimulation and responsive care in the last
+      3 days
+    description: Percentage of children (aged 24-59 months) whose father has engaged
+      in 4 or more activities to provide early stimulation and responsive care in
+      the last 3 days
     urn: urn:sdmx:org.sdmx.infomodel.codelist.Code=UNICEF:CL_UNICEF_INDICATOR(1.0).ECD_CHLD_24-59M_FHR-SPT-LNG
     parent: PT
     tier: 2
@@ -2843,20 +2931,18 @@ indicators:
     urn: urn:sdmx:org.sdmx.infomodel.codelist.Code=UNICEF:CL_UNICEF_INDICATOR(1.0).ED_ANAR_L02
     parent: EDUCATION
     dataflows:
-    - EDUCATION
     - EDUCATION_UIS_SDG
+    - EDUCATION
     - GLOBAL_DATAFLOW
     tier: 1
     tier_reason: metadata_and_data
     disaggregations:
-    - EDUCATION_LEVEL
+    - INDICATOR_UIS
     - REF_AREA
     - RESIDENCE
     - SEX
-    - UNIT_MEASURE
     - WEALTH_QUINTILE
     disaggregations_with_totals:
-    - EDUCATION_LEVEL
     - RESIDENCE
     - SEX
     - WEALTH_QUINTILE
@@ -3079,20 +3165,18 @@ indicators:
     urn: urn:sdmx:org.sdmx.infomodel.codelist.Code=UNICEF:CL_UNICEF_INDICATOR(1.0).ED_MAT_G23
     parent: EDUCATION
     dataflows:
-    - EDUCATION
     - EDUCATION_UIS_SDG
+    - EDUCATION
     - GLOBAL_DATAFLOW
     tier: 1
     tier_reason: metadata_and_data
     disaggregations:
-    - EDUCATION_LEVEL
+    - INDICATOR_UIS
     - REF_AREA
     - RESIDENCE
     - SEX
-    - UNIT_MEASURE
     - WEALTH_QUINTILE
     disaggregations_with_totals:
-    - EDUCATION_LEVEL
     - RESIDENCE
     - SEX
     - WEALTH_QUINTILE
@@ -3104,20 +3188,18 @@ indicators:
     urn: urn:sdmx:org.sdmx.infomodel.codelist.Code=UNICEF:CL_UNICEF_INDICATOR(1.0).ED_MAT_L1
     parent: EDUCATION
     dataflows:
-    - EDUCATION
     - EDUCATION_UIS_SDG
+    - EDUCATION
     - GLOBAL_DATAFLOW
     tier: 1
     tier_reason: metadata_and_data
     disaggregations:
-    - EDUCATION_LEVEL
+    - INDICATOR_UIS
     - REF_AREA
     - RESIDENCE
     - SEX
-    - UNIT_MEASURE
     - WEALTH_QUINTILE
     disaggregations_with_totals:
-    - EDUCATION_LEVEL
     - RESIDENCE
     - SEX
     - WEALTH_QUINTILE
@@ -3129,20 +3211,18 @@ indicators:
     urn: urn:sdmx:org.sdmx.infomodel.codelist.Code=UNICEF:CL_UNICEF_INDICATOR(1.0).ED_MAT_L2
     parent: EDUCATION
     dataflows:
-    - EDUCATION
     - EDUCATION_UIS_SDG
+    - EDUCATION
     - GLOBAL_DATAFLOW
     tier: 1
     tier_reason: metadata_and_data
     disaggregations:
-    - EDUCATION_LEVEL
+    - INDICATOR_UIS
     - REF_AREA
     - RESIDENCE
     - SEX
-    - UNIT_MEASURE
     - WEALTH_QUINTILE
     disaggregations_with_totals:
-    - EDUCATION_LEVEL
     - RESIDENCE
     - SEX
     - WEALTH_QUINTILE
@@ -3180,20 +3260,18 @@ indicators:
     urn: urn:sdmx:org.sdmx.infomodel.codelist.Code=UNICEF:CL_UNICEF_INDICATOR(1.0).ED_READ_G23
     parent: EDUCATION
     dataflows:
-    - EDUCATION
     - EDUCATION_UIS_SDG
+    - EDUCATION
     - GLOBAL_DATAFLOW
     tier: 1
     tier_reason: metadata_and_data
     disaggregations:
-    - EDUCATION_LEVEL
+    - INDICATOR_UIS
     - REF_AREA
     - RESIDENCE
     - SEX
-    - UNIT_MEASURE
     - WEALTH_QUINTILE
     disaggregations_with_totals:
-    - EDUCATION_LEVEL
     - RESIDENCE
     - SEX
     - WEALTH_QUINTILE
@@ -3205,20 +3283,18 @@ indicators:
     urn: urn:sdmx:org.sdmx.infomodel.codelist.Code=UNICEF:CL_UNICEF_INDICATOR(1.0).ED_READ_L1
     parent: EDUCATION
     dataflows:
-    - EDUCATION
     - EDUCATION_UIS_SDG
+    - EDUCATION
     - GLOBAL_DATAFLOW
     tier: 1
     tier_reason: metadata_and_data
     disaggregations:
-    - EDUCATION_LEVEL
+    - INDICATOR_UIS
     - REF_AREA
     - RESIDENCE
     - SEX
-    - UNIT_MEASURE
     - WEALTH_QUINTILE
     disaggregations_with_totals:
-    - EDUCATION_LEVEL
     - RESIDENCE
     - SEX
     - WEALTH_QUINTILE
@@ -3230,20 +3306,18 @@ indicators:
     urn: urn:sdmx:org.sdmx.infomodel.codelist.Code=UNICEF:CL_UNICEF_INDICATOR(1.0).ED_READ_L2
     parent: EDUCATION
     dataflows:
-    - EDUCATION
     - EDUCATION_UIS_SDG
+    - EDUCATION
     - GLOBAL_DATAFLOW
     tier: 1
     tier_reason: metadata_and_data
     disaggregations:
-    - EDUCATION_LEVEL
+    - INDICATOR_UIS
     - REF_AREA
     - RESIDENCE
     - SEX
-    - UNIT_MEASURE
     - WEALTH_QUINTILE
     disaggregations_with_totals:
-    - EDUCATION_LEVEL
     - RESIDENCE
     - SEX
     - WEALTH_QUINTILE
@@ -3845,8 +3919,22 @@ indicators:
     description: ''
     urn: urn:sdmx:org.sdmx.infomodel.codelist.Code=UNICEF:CL_UNICEF_INDICATOR(1.0).GN_ANEMIA_ADOL_GRL
     parent: GENDER
-    tier: 2
-    tier_reason: metadata_only_no_data
+    tier: 1
+    tier_reason: metadata_and_data
+    disaggregations:
+    - AGE
+    - EDUCATION_LEVEL
+    - REF_AREA
+    - RESIDENCE
+    - SEX
+    disaggregations_with_totals:
+    - AGE
+    - EDUCATION_LEVEL
+    - RESIDENCE
+    - SEX
+    dataflows:
+    - GENDER
+    - GLOBAL_DATAFLOW
   GN_ED_ATTN:
     code: GN_ED_ATTN
     name: Educational attainment of the population (aged 25 years and older)
@@ -3903,22 +3991,8 @@ indicators:
       to reproductive and financial resources, and restricted liberties
     urn: urn:sdmx:org.sdmx.infomodel.codelist.Code=UNICEF:CL_UNICEF_INDICATOR(1.0).GN_IDX
     parent: GENDER
-    dataflows:
-    - GENDER
-    - GLOBAL_DATAFLOW
-    tier: 1
-    tier_reason: metadata_and_data
-    disaggregations:
-    - AGE
-    - EDUCATION_LEVEL
-    - REF_AREA
-    - RESIDENCE
-    - SEX
-    disaggregations_with_totals:
-    - AGE
-    - EDUCATION_LEVEL
-    - RESIDENCE
-    - SEX
+    tier: 2
+    tier_reason: metadata_only_no_data
   GN_IDX_CAT:
     code: GN_IDX_CAT
     name: Social Institutions and Gender Index Categorical (SIGI)
@@ -4010,22 +4084,8 @@ indicators:
     description: Whether the law provides for paid paternity leave (of any length)
     urn: urn:sdmx:org.sdmx.infomodel.codelist.Code=UNICEF:CL_UNICEF_INDICATOR(1.0).GN_PTNTY_LV_BNFTS
     parent: GENDER
-    dataflows:
-    - GENDER
-    - GLOBAL_DATAFLOW
-    tier: 1
-    tier_reason: metadata_and_data
-    disaggregations:
-    - AGE
-    - EDUCATION_LEVEL
-    - REF_AREA
-    - RESIDENCE
-    - SEX
-    disaggregations_with_totals:
-    - AGE
-    - EDUCATION_LEVEL
-    - RESIDENCE
-    - SEX
+    tier: 2
+    tier_reason: metadata_only_no_data
   GN_SG_LGL_GENARCH:
     code: GN_SG_LGL_GENARCH
     name: 'Legal frameworks that promote, enforce, and monitor gender equality- Area
@@ -4427,21 +4487,8 @@ indicators:
       treatment (ART)
     urn: urn:sdmx:org.sdmx.infomodel.codelist.Code=UNICEF:CL_UNICEF_INDICATOR(1.0).HVA_PMTCT_ART_CVG
     parent: HIV_AIDS
-    dataflows: HIV_AIDS
-    tier: 1
-    tier_reason: metadata_and_data
-    disaggregations:
-    - AGE
-    - DATA_SOURCE
-    - REF_AREA
-    - RESIDENCE
-    - SEX
-    - WEALTH_QUINTILE
-    disaggregations_with_totals:
-    - AGE
-    - RESIDENCE
-    - SEX
-    - WEALTH_QUINTILE
+    tier: 2
+    tier_reason: metadata_only_no_data
   HVA_PMTCT_ART_NUM:
     code: HVA_PMTCT_ART_NUM
     name: Reported number of pregnant women living with HIV receiving lifelong antiretroviral
@@ -4450,21 +4497,8 @@ indicators:
       antiretroviral treatment (ART)
     urn: urn:sdmx:org.sdmx.infomodel.codelist.Code=UNICEF:CL_UNICEF_INDICATOR(1.0).HVA_PMTCT_ART_NUM
     parent: HIV_AIDS
-    dataflows: HIV_AIDS
-    tier: 1
-    tier_reason: metadata_and_data
-    disaggregations:
-    - AGE
-    - DATA_SOURCE
-    - REF_AREA
-    - RESIDENCE
-    - SEX
-    - WEALTH_QUINTILE
-    disaggregations_with_totals:
-    - AGE
-    - RESIDENCE
-    - SEX
-    - WEALTH_QUINTILE
+    tier: 2
+    tier_reason: metadata_only_no_data
   HVA_PMTCT_ARV_CVG:
     code: HVA_PMTCT_ARV_CVG
     name: Per cent of pregnant women living with HIV receiving effective ARVs for
@@ -4737,7 +4771,8 @@ indicators:
       living with HIV should be able to attend school with children who are HIV negative?'
     urn: urn:sdmx:org.sdmx.infomodel.codelist.Code=UNICEF:CL_UNICEF_INDICATOR(1.0).HVA_PREV_STIGMA
     parent: HIV_AIDS
-    dataflows: HIV_AIDS
+    dataflows:
+    - HIV_AIDS
     tier: 1
     tier_reason: metadata_and_data
     disaggregations:
@@ -4785,7 +4820,8 @@ indicators:
       in the last 12 months and received the result of the last test
     urn: urn:sdmx:org.sdmx.infomodel.codelist.Code=UNICEF:CL_UNICEF_INDICATOR(1.0).HVA_PREV_TEST_RES_12
     parent: HIV_AIDS
-    dataflows: HIV_AIDS
+    dataflows:
+    - HIV_AIDS
     tier: 1
     tier_reason: metadata_and_data
     disaggregations:
@@ -5010,16 +5046,8 @@ indicators:
       conjugate-containing vaccine (PCV)
     urn: urn:sdmx:org.sdmx.infomodel.codelist.Code=UNICEF:CL_UNICEF_INDICATOR(1.0).IM_PCV3
     parent: IMMUNISATION
-    dataflows:
-    - IMMUNISATION
-    - GLOBAL_DATAFLOW
-    tier: 1
-    tier_reason: metadata_and_data
-    disaggregations:
-    - AGE
-    - REF_AREA
-    - VACCINE
-    disaggregations_with_totals: []
+    tier: 2
+    tier_reason: metadata_only_no_data
   IM_POL3:
     code: IM_POL3
     name: Percentage of surviving infants who received the third dose of inactivated
@@ -5028,16 +5056,8 @@ indicators:
       polio-containing vaccine
     urn: urn:sdmx:org.sdmx.infomodel.codelist.Code=UNICEF:CL_UNICEF_INDICATOR(1.0).IM_POL3
     parent: IMMUNISATION
-    dataflows:
-    - IMMUNISATION
-    - GLOBAL_DATAFLOW
-    tier: 1
-    tier_reason: metadata_and_data
-    disaggregations:
-    - AGE
-    - REF_AREA
-    - VACCINE
-    disaggregations_with_totals: []
+    tier: 2
+    tier_reason: metadata_only_no_data
   IM_RCV1:
     code: IM_RCV1
     name: Percentage of surviving infants who received the first dose of rubella-containing
@@ -7128,8 +7148,26 @@ indicators:
     description: Percentage of children 12-15 months of age who are fed breast milk
     urn: urn:sdmx:org.sdmx.infomodel.codelist.Code=UNICEF:CL_UNICEF_INDICATOR(1.0).NT_BF_CBF_12_15
     parent: NUTRITION
-    tier: 2
-    tier_reason: metadata_only_no_data
+    tier: 1
+    tier_reason: metadata_and_data
+    disaggregations:
+    - AGE
+    - HEAD_OF_HOUSE
+    - MATERNAL_EDU_LVL
+    - REF_AREA
+    - RESIDENCE
+    - SEX
+    - WEALTH_QUINTILE
+    disaggregations_with_totals:
+    - AGE
+    - HEAD_OF_HOUSE
+    - MATERNAL_EDU_LVL
+    - RESIDENCE
+    - SEX
+    - WEALTH_QUINTILE
+    dataflows:
+    - NUTRITION
+    - GLOBAL_DATAFLOW
   NT_BF_CBF_12_23:
     code: NT_BF_CBF_12_23
     name: Continued breastfeeding (12-23 months)
@@ -7162,8 +7200,26 @@ indicators:
     description: Percentage of children 20-23 months of age who are fed breast milk
     urn: urn:sdmx:org.sdmx.infomodel.codelist.Code=UNICEF:CL_UNICEF_INDICATOR(1.0).NT_BF_CBF_20_23
     parent: NUTRITION
-    tier: 2
-    tier_reason: metadata_only_no_data
+    tier: 1
+    tier_reason: metadata_and_data
+    disaggregations:
+    - AGE
+    - HEAD_OF_HOUSE
+    - MATERNAL_EDU_LVL
+    - REF_AREA
+    - RESIDENCE
+    - SEX
+    - WEALTH_QUINTILE
+    disaggregations_with_totals:
+    - AGE
+    - HEAD_OF_HOUSE
+    - MATERNAL_EDU_LVL
+    - RESIDENCE
+    - SEX
+    - WEALTH_QUINTILE
+    dataflows:
+    - NUTRITION
+    - GLOBAL_DATAFLOW
   NT_BF_EBF:
     code: NT_BF_EBF
     name: Ever breastfed (0-23 months)
@@ -7358,26 +7414,8 @@ indicators:
       were not captured by key data sources
     urn: urn:sdmx:org.sdmx.infomodel.codelist.Code=UNICEF:CL_UNICEF_INDICATOR(1.0).NT_BW_UNW
     parent: NUTRITION
-    dataflows:
-    - NUTRITION
-    - GLOBAL_DATAFLOW
-    tier: 1
-    tier_reason: metadata_and_data
-    disaggregations:
-    - AGE
-    - HEAD_OF_HOUSE
-    - MATERNAL_EDU_LVL
-    - REF_AREA
-    - RESIDENCE
-    - SEX
-    - WEALTH_QUINTILE
-    disaggregations_with_totals:
-    - AGE
-    - HEAD_OF_HOUSE
-    - MATERNAL_EDU_LVL
-    - RESIDENCE
-    - SEX
-    - WEALTH_QUINTILE
+    tier: 2
+    tier_reason: metadata_only_no_data
   NT_CF_ASF:
     code: NT_CF_ASF
     name: Egg and/or flesh foods consumption (6-23months)
@@ -7752,7 +7790,7 @@ indicators:
     - WEALTH_QUINTILE
   NT_VAS_TWODOSE:
     code: NT_VAS_TWODOSE
-    name: تغطية بجرعتين من فيتامين أ
+    name: Vitamin A Supplementation, two-dose coverage
     description: Proportion of 6 to 59 month-olds receiving two high-dose vitamin
       A supplements in a calendar year (lower of semester 1 and semester 2 coverage)
     urn: urn:sdmx:org.sdmx.infomodel.codelist.Code=UNICEF:CL_UNICEF_INDICATOR(1.0).NT_VAS_TWODOSE
@@ -7936,9 +7974,13 @@ indicators:
     description: ''
     urn: urn:sdmx:org.sdmx.infomodel.codelist.Code=UNICEF:CL_UNICEF_INDICATOR(1.0).PT_CHLD_CONFLICT
     parent: PT
-    dataflows: PT_CONFLICT
-    tier: 1
-    tier_reason: metadata_and_data
+    tier: 2
+    tier_reason: metadata_no_data
+    unpublished_dataflow: PT_CONFLICT
+    unpublished_note: Historical record - the PT_CONFLICT dataflow is still registered
+      upstream but its data query has returned 404 since 2026-08-18 (it answered in
+      the 2026-04-21 vintage), so this indicator cannot return data. Kept for provenance;
+      see _retired_dataflows.yaml (unpublished).
     disaggregations:
     - ADMIN_LEVEL
     - AGE
@@ -8033,7 +8075,8 @@ indicators:
     description: ''
     urn: urn:sdmx:org.sdmx.infomodel.codelist.Code=UNICEF:CL_UNICEF_INDICATOR(1.0).PT_CM_BANK
     parent: PT
-    dataflows: PT_CM
+    dataflows:
+    - PT_CM
     tier: 1
     tier_reason: metadata_and_data
     disaggregations:
@@ -8066,7 +8109,8 @@ indicators:
     description: ''
     urn: urn:sdmx:org.sdmx.infomodel.codelist.Code=UNICEF:CL_UNICEF_INDICATOR(1.0).PT_CM_BIRTHS18
     parent: PT
-    dataflows: PT_CM
+    dataflows:
+    - PT_CM
     tier: 1
     tier_reason: metadata_and_data
     disaggregations:
@@ -8099,7 +8143,8 @@ indicators:
     description: ''
     urn: urn:sdmx:org.sdmx.infomodel.codelist.Code=UNICEF:CL_UNICEF_INDICATOR(1.0).PT_CM_BIRTHS20
     parent: PT
-    dataflows: PT_CM
+    dataflows:
+    - PT_CM
     tier: 1
     tier_reason: metadata_and_data
     disaggregations:
@@ -8132,7 +8177,8 @@ indicators:
     description: ''
     urn: urn:sdmx:org.sdmx.infomodel.codelist.Code=UNICEF:CL_UNICEF_INDICATOR(1.0).PT_CM_DEC_FAMILY
     parent: PT
-    dataflows: PT_CM
+    dataflows:
+    - PT_CM
     tier: 1
     tier_reason: metadata_and_data
     disaggregations:
@@ -8165,7 +8211,8 @@ indicators:
     description: ''
     urn: urn:sdmx:org.sdmx.infomodel.codelist.Code=UNICEF:CL_UNICEF_INDICATOR(1.0).PT_CM_EMPLOY_12M
     parent: PT
-    dataflows: PT_CM
+    dataflows:
+    - PT_CM
     tier: 1
     tier_reason: metadata_and_data
     disaggregations:
@@ -8198,7 +8245,8 @@ indicators:
     description: ''
     urn: urn:sdmx:org.sdmx.infomodel.codelist.Code=UNICEF:CL_UNICEF_INDICATOR(1.0).PT_CM_IPV_12M
     parent: PT
-    dataflows: PT_CM
+    dataflows:
+    - PT_CM
     tier: 1
     tier_reason: metadata_and_data
     disaggregations:
@@ -8231,7 +8279,8 @@ indicators:
     description: ''
     urn: urn:sdmx:org.sdmx.infomodel.codelist.Code=UNICEF:CL_UNICEF_INDICATOR(1.0).PT_CM_MRD_SCHOOL
     parent: PT
-    dataflows: PT_CM
+    dataflows:
+    - PT_CM
     tier: 1
     tier_reason: metadata_and_data
     disaggregations:
@@ -8264,7 +8313,8 @@ indicators:
     description: ''
     urn: urn:sdmx:org.sdmx.infomodel.codelist.Code=UNICEF:CL_UNICEF_INDICATOR(1.0).PT_CM_NM_SCHOOL
     parent: PT
-    dataflows: PT_CM
+    dataflows:
+    - PT_CM
     tier: 1
     tier_reason: metadata_and_data
     disaggregations:
@@ -8297,7 +8347,8 @@ indicators:
     description: ''
     urn: urn:sdmx:org.sdmx.infomodel.codelist.Code=UNICEF:CL_UNICEF_INDICATOR(1.0).PT_CM_W_BTNG
     parent: PT
-    dataflows: PT_CM
+    dataflows:
+    - PT_CM
     tier: 1
     tier_reason: metadata_and_data
     disaggregations:
@@ -8354,6 +8405,7 @@ indicators:
     - FGM_TYPE
     - MARITAL_STATUS
     - MTH_FGM_STATUS
+    - PROJ_SCENARIO
     - REF_AREA
     - RELIGIOUS_GROUP
     - RESIDENCE
@@ -8366,6 +8418,7 @@ indicators:
     - FGM_TYPE
     - MARITAL_STATUS
     - MTH_FGM_STATUS
+    - PROJ_SCENARIO
     - RELIGIOUS_GROUP
     - RESIDENCE
     - WEALTH_QUINTILE
@@ -8445,6 +8498,7 @@ indicators:
     - FGM_TYPE
     - MARITAL_STATUS
     - MTH_FGM_STATUS
+    - PROJ_SCENARIO
     - REF_AREA
     - RELIGIOUS_GROUP
     - RESIDENCE
@@ -8457,6 +8511,7 @@ indicators:
     - FGM_TYPE
     - MARITAL_STATUS
     - MTH_FGM_STATUS
+    - PROJ_SCENARIO
     - RELIGIOUS_GROUP
     - RESIDENCE
     - WEALTH_QUINTILE
@@ -8481,6 +8536,7 @@ indicators:
     - FGM_TYPE
     - MARITAL_STATUS
     - MTH_FGM_STATUS
+    - PROJ_SCENARIO
     - REF_AREA
     - RELIGIOUS_GROUP
     - RESIDENCE
@@ -8493,6 +8549,7 @@ indicators:
     - FGM_TYPE
     - MARITAL_STATUS
     - MTH_FGM_STATUS
+    - PROJ_SCENARIO
     - RELIGIOUS_GROUP
     - RESIDENCE
     - WEALTH_QUINTILE
@@ -8596,7 +8653,8 @@ indicators:
     description: ''
     urn: urn:sdmx:org.sdmx.infomodel.codelist.Code=UNICEF:CL_UNICEF_INDICATOR(1.0).PT_F_20-24_MRD_U15_PRJ
     parent: PT
-    dataflows: PT_CM
+    dataflows:
+    - PT_CM
     tier: 1
     tier_reason: metadata_and_data
     disaggregations:
@@ -8700,7 +8758,8 @@ indicators:
     description: ''
     urn: urn:sdmx:org.sdmx.infomodel.codelist.Code=UNICEF:CL_UNICEF_INDICATOR(1.0).PT_F_20-24_MRD_U18_PRJ
     parent: PT
-    dataflows: PT_CM
+    dataflows:
+    - PT_CM
     tier: 1
     tier_reason: metadata_and_data
     disaggregations:
@@ -8929,6 +8988,7 @@ indicators:
     - FGM_TYPE
     - MARITAL_STATUS
     - MTH_FGM_STATUS
+    - PROJ_SCENARIO
     - REF_AREA
     - RELIGIOUS_GROUP
     - RESIDENCE
@@ -8941,6 +9001,7 @@ indicators:
     - FGM_TYPE
     - MARITAL_STATUS
     - MTH_FGM_STATUS
+    - PROJ_SCENARIO
     - RELIGIOUS_GROUP
     - RESIDENCE
     - WEALTH_QUINTILE
@@ -9116,18 +9177,8 @@ indicators:
       deprivation. Homogeneous moderate standards
     urn: urn:sdmx:org.sdmx.infomodel.codelist.Code=UNICEF:CL_UNICEF_INDICATOR(1.0).PV_CHLD_DPRV-AVG-POV-HS
     parent: PV
-    dataflows:
-    - CHLD_PVTY
-    - GLOBAL_DATAFLOW
-    tier: 1
-    tier_reason: metadata_and_data
-    disaggregations:
-    - REF_AREA
-    - RESIDENCE
-    - SEX
-    disaggregations_with_totals:
-    - RESIDENCE
-    - SEX
+    tier: 2
+    tier_reason: metadata_only_no_data
   PV_CHLD_DPRV-AVG-POV-S-HS:
     code: PV_CHLD_DPRV-AVG-POV-S-HS
     name: Average number of deprivations for children suffering at least one deprivation.
@@ -9136,18 +9187,8 @@ indicators:
       deprivation. Homogeneous severe standards
     urn: urn:sdmx:org.sdmx.infomodel.codelist.Code=UNICEF:CL_UNICEF_INDICATOR(1.0).PV_CHLD_DPRV-AVG-POV-S-HS
     parent: PV
-    dataflows:
-    - CHLD_PVTY
-    - GLOBAL_DATAFLOW
-    tier: 1
-    tier_reason: metadata_and_data
-    disaggregations:
-    - REF_AREA
-    - RESIDENCE
-    - SEX
-    disaggregations_with_totals:
-    - RESIDENCE
-    - SEX
+    tier: 2
+    tier_reason: metadata_only_no_data
   PV_CHLD_DPRV-AVG-S-HS:
     code: PV_CHLD_DPRV-AVG-S-HS
     name: Average number of deprivations suffered per child. Homogeneous severe standards
@@ -9295,18 +9336,8 @@ indicators:
       moderate standards
     urn: urn:sdmx:org.sdmx.infomodel.codelist.Code=UNICEF:CL_UNICEF_INDICATOR(1.0).PV_CHLD_DPRV-L2-HS
     parent: PV
-    dataflows:
-    - CHLD_PVTY
-    - GLOBAL_DATAFLOW
-    tier: 1
-    tier_reason: metadata_and_data
-    disaggregations:
-    - REF_AREA
-    - RESIDENCE
-    - SEX
-    disaggregations_with_totals:
-    - RESIDENCE
-    - SEX
+    tier: 2
+    tier_reason: metadata_only_no_data
   PV_CHLD_DPRV-L3-HS:
     code: PV_CHLD_DPRV-L3-HS
     name: Percentage children suffering at least three deprivation. Homogeneous moderate
@@ -9315,18 +9346,8 @@ indicators:
       moderate standards
     urn: urn:sdmx:org.sdmx.infomodel.codelist.Code=UNICEF:CL_UNICEF_INDICATOR(1.0).PV_CHLD_DPRV-L3-HS
     parent: PV
-    dataflows:
-    - CHLD_PVTY
-    - GLOBAL_DATAFLOW
-    tier: 1
-    tier_reason: metadata_and_data
-    disaggregations:
-    - REF_AREA
-    - RESIDENCE
-    - SEX
-    disaggregations_with_totals:
-    - RESIDENCE
-    - SEX
+    tier: 2
+    tier_reason: metadata_only_no_data
   PV_CHLD_DPRV-L4-HS:
     code: PV_CHLD_DPRV-L4-HS
     name: Percentage children suffering at least four deprivation. Homogeneous moderate
@@ -9335,18 +9356,8 @@ indicators:
       moderate standards
     urn: urn:sdmx:org.sdmx.infomodel.codelist.Code=UNICEF:CL_UNICEF_INDICATOR(1.0).PV_CHLD_DPRV-L4-HS
     parent: PV
-    dataflows:
-    - CHLD_PVTY
-    - GLOBAL_DATAFLOW
-    tier: 1
-    tier_reason: metadata_and_data
-    disaggregations:
-    - REF_AREA
-    - RESIDENCE
-    - SEX
-    disaggregations_with_totals:
-    - RESIDENCE
-    - SEX
+    tier: 2
+    tier_reason: metadata_only_no_data
   PV_CHLD_DPRV-L5-HS:
     code: PV_CHLD_DPRV-L5-HS
     name: Percentage children suffering at least five deprivation. Homogeneous moderate
@@ -9355,18 +9366,8 @@ indicators:
       moderate standards
     urn: urn:sdmx:org.sdmx.infomodel.codelist.Code=UNICEF:CL_UNICEF_INDICATOR(1.0).PV_CHLD_DPRV-L5-HS
     parent: PV
-    dataflows:
-    - CHLD_PVTY
-    - GLOBAL_DATAFLOW
-    tier: 1
-    tier_reason: metadata_and_data
-    disaggregations:
-    - REF_AREA
-    - RESIDENCE
-    - SEX
-    disaggregations_with_totals:
-    - RESIDENCE
-    - SEX
+    tier: 2
+    tier_reason: metadata_only_no_data
   PV_CHLD_DPRV-S-E1-HS:
     code: PV_CHLD_DPRV-S-E1-HS
     name: Percentage Children suffering exactly one deprivation. Homogeneous severe
@@ -9495,18 +9496,8 @@ indicators:
       severe standards
     urn: urn:sdmx:org.sdmx.infomodel.codelist.Code=UNICEF:CL_UNICEF_INDICATOR(1.0).PV_CHLD_DPRV-S-L2-HS
     parent: PV
-    dataflows:
-    - CHLD_PVTY
-    - GLOBAL_DATAFLOW
-    tier: 1
-    tier_reason: metadata_and_data
-    disaggregations:
-    - REF_AREA
-    - RESIDENCE
-    - SEX
-    disaggregations_with_totals:
-    - RESIDENCE
-    - SEX
+    tier: 2
+    tier_reason: metadata_only_no_data
   PV_CHLD_DPRV-S-L3-HS:
     code: PV_CHLD_DPRV-S-L3-HS
     name: Percentage children suffering at least three deprivation. Homogeneous severe
@@ -9515,18 +9506,8 @@ indicators:
       severe standards
     urn: urn:sdmx:org.sdmx.infomodel.codelist.Code=UNICEF:CL_UNICEF_INDICATOR(1.0).PV_CHLD_DPRV-S-L3-HS
     parent: PV
-    dataflows:
-    - CHLD_PVTY
-    - GLOBAL_DATAFLOW
-    tier: 1
-    tier_reason: metadata_and_data
-    disaggregations:
-    - REF_AREA
-    - RESIDENCE
-    - SEX
-    disaggregations_with_totals:
-    - RESIDENCE
-    - SEX
+    tier: 2
+    tier_reason: metadata_only_no_data
   PV_CHLD_DPRV-S-L4-HS:
     code: PV_CHLD_DPRV-S-L4-HS
     name: Percentage children suffering at least four deprivation. Homogeneous severe
@@ -9535,18 +9516,8 @@ indicators:
       severe standards
     urn: urn:sdmx:org.sdmx.infomodel.codelist.Code=UNICEF:CL_UNICEF_INDICATOR(1.0).PV_CHLD_DPRV-S-L4-HS
     parent: PV
-    dataflows:
-    - CHLD_PVTY
-    - GLOBAL_DATAFLOW
-    tier: 1
-    tier_reason: metadata_and_data
-    disaggregations:
-    - REF_AREA
-    - RESIDENCE
-    - SEX
-    disaggregations_with_totals:
-    - RESIDENCE
-    - SEX
+    tier: 2
+    tier_reason: metadata_only_no_data
   PV_CHLD_DPRV-S-L5-HS:
     code: PV_CHLD_DPRV-S-L5-HS
     name: Percentage children suffering at least five deprivation. Homogeneous severe
@@ -9555,18 +9526,8 @@ indicators:
       severe standards
     urn: urn:sdmx:org.sdmx.infomodel.codelist.Code=UNICEF:CL_UNICEF_INDICATOR(1.0).PV_CHLD_DPRV-S-L5-HS
     parent: PV
-    dataflows:
-    - CHLD_PVTY
-    - GLOBAL_DATAFLOW
-    tier: 1
-    tier_reason: metadata_and_data
-    disaggregations:
-    - REF_AREA
-    - RESIDENCE
-    - SEX
-    disaggregations_with_totals:
-    - RESIDENCE
-    - SEX
+    tier: 2
+    tier_reason: metadata_only_no_data
   PV_CHLD_HLD-SCL-TRNS:
     code: PV_CHLD_HLD-SCL-TRNS
     name: Percentage of children living in the households that received any type of
@@ -9584,18 +9545,8 @@ indicators:
       line (as a % of all children)
     urn: urn:sdmx:org.sdmx.infomodel.codelist.Code=UNICEF:CL_UNICEF_INDICATOR(1.0).PV_CHLD_INCM-PL
     parent: PV
-    dataflows:
-    - CHLD_PVTY
-    - GLOBAL_DATAFLOW
-    tier: 1
-    tier_reason: metadata_and_data
-    disaggregations:
-    - REF_AREA
-    - RESIDENCE
-    - SEX
-    disaggregations_with_totals:
-    - RESIDENCE
-    - SEX
+    tier: 2
+    tier_reason: metadata_only_no_data
   PV_GAP:
     code: PV_GAP
     name: Poverty gap (%)
@@ -9695,18 +9646,8 @@ indicators:
     description: Vast Majority Income Ratio
     urn: urn:sdmx:org.sdmx.infomodel.codelist.Code=UNICEF:CL_UNICEF_INDICATOR(1.0).PV_VMIR
     parent: PV
-    dataflows:
-    - CHLD_PVTY
-    - GLOBAL_DATAFLOW
-    tier: 1
-    tier_reason: metadata_and_data
-    disaggregations:
-    - REF_AREA
-    - RESIDENCE
-    - SEX
-    disaggregations_with_totals:
-    - RESIDENCE
-    - SEX
+    tier: 2
+    tier_reason: metadata_only_no_data
   SPP:
     code: SPP
     name: Social Protection
@@ -9720,7 +9661,8 @@ indicators:
     description: ''
     urn: urn:sdmx:org.sdmx.infomodel.codelist.Code=UNICEF:CL_UNICEF_INDICATOR(1.0).SPP_CHLD_POV_PROF
     parent: SPP
-    dataflows: SOC_PROTECTION
+    dataflows:
+    - SOC_PROTECTION
     tier: 1
     tier_reason: metadata_and_data
     disaggregations:
@@ -9762,7 +9704,8 @@ indicators:
     description: ''
     urn: urn:sdmx:org.sdmx.infomodel.codelist.Code=UNICEF:CL_UNICEF_INDICATOR(1.0).SPP_DIST_SOC_PROT_BNFT
     parent: SPP
-    dataflows: SOC_PROTECTION
+    dataflows:
+    - SOC_PROTECTION
     tier: 1
     tier_reason: metadata_and_data
     disaggregations:
@@ -10256,8 +10199,26 @@ indicators:
       15-49 (Modeled Estimates)
     urn: urn:sdmx:org.sdmx.infomodel.codelist.Code=UNICEF:CL_UNICEF_INDICATOR(1.0).TRGT_2030_NT_ANE_WOM_15_49_MOD
     parent: TRGT_NT
-    tier: 2
-    tier_reason: metadata_only_no_data
+    tier: 1
+    tier_reason: metadata_and_data
+    disaggregations:
+    - AGE
+    - HEAD_OF_HOUSE
+    - MATERNAL_EDU_LVL
+    - REF_AREA
+    - RESIDENCE
+    - SEX
+    - WEALTH_QUINTILE
+    disaggregations_with_totals:
+    - AGE
+    - HEAD_OF_HOUSE
+    - MATERNAL_EDU_LVL
+    - RESIDENCE
+    - SEX
+    - WEALTH_QUINTILE
+    dataflows:
+    - NUTRITION
+    - GLOBAL_DATAFLOW
   TRGT_2030_NT_ANT_HAZ_NE2_MOD:
     code: TRGT_2030_NT_ANT_HAZ_NE2_MOD
     name: National target (Year 2030) for Stunting
@@ -10265,8 +10226,26 @@ indicators:
       under 5 (%)
     urn: urn:sdmx:org.sdmx.infomodel.codelist.Code=UNICEF:CL_UNICEF_INDICATOR(1.0).TRGT_2030_NT_ANT_HAZ_NE2_MOD
     parent: TRGT_NT
-    tier: 2
-    tier_reason: metadata_only_no_data
+    tier: 1
+    tier_reason: metadata_and_data
+    disaggregations:
+    - AGE
+    - HEAD_OF_HOUSE
+    - MATERNAL_EDU_LVL
+    - REF_AREA
+    - RESIDENCE
+    - SEX
+    - WEALTH_QUINTILE
+    disaggregations_with_totals:
+    - AGE
+    - HEAD_OF_HOUSE
+    - MATERNAL_EDU_LVL
+    - RESIDENCE
+    - SEX
+    - WEALTH_QUINTILE
+    dataflows:
+    - NUTRITION
+    - GLOBAL_DATAFLOW
   TRGT_2030_NT_ANT_WHZ_NE2:
     code: TRGT_2030_NT_ANT_WHZ_NE2
     name: National target (Year 2030) for Wasting
@@ -10309,8 +10288,26 @@ indicators:
       new-borns
     urn: urn:sdmx:org.sdmx.infomodel.codelist.Code=UNICEF:CL_UNICEF_INDICATOR(1.0).TRGT_2030_NT_BW_LBW
     parent: TRGT_NT
-    tier: 2
-    tier_reason: metadata_only_no_data
+    tier: 1
+    tier_reason: metadata_and_data
+    disaggregations:
+    - AGE
+    - HEAD_OF_HOUSE
+    - MATERNAL_EDU_LVL
+    - REF_AREA
+    - RESIDENCE
+    - SEX
+    - WEALTH_QUINTILE
+    disaggregations_with_totals:
+    - AGE
+    - HEAD_OF_HOUSE
+    - MATERNAL_EDU_LVL
+    - RESIDENCE
+    - SEX
+    - WEALTH_QUINTILE
+    dataflows:
+    - NUTRITION
+    - GLOBAL_DATAFLOW
   TRGT_2030_PT_CHLD_1-14_PS-PSY-V_CGVR:
     code: TRGT_2030_PT_CHLD_1-14_PS-PSY-V_CGVR
     name: National target (Year 2030) for Violent discipline
@@ -11292,10 +11289,10 @@ indicators:
     - WEALTH_QUINTILE
   WS_PPL_W-AVA:
     code: WS_PPL_W-AVA
-    name: نسبة السكان الذين يستخدمون مصادر مياه شرب محسنة خالية من التلوث الكيماوي
-      البرازي وذات الأولوية
-    description: نسبة السكان الذين يستخدمون مصادر مياه شرب محسنة خالية من التلوث الكيماوي
-      البرازي وذات الأولوية
+    name: Proportion of population using improved drinking water sources available
+      when needed
+    description: Proportion of population using improved drinking water sources available
+      when needed
     urn: urn:sdmx:org.sdmx.infomodel.codelist.Code=UNICEF:CL_UNICEF_INDICATOR(1.0).WS_PPL_W-AVA
     parent: WS
     dataflows:
@@ -11442,8 +11439,8 @@ indicators:
     - WEALTH_QUINTILE
   WS_PPL_W-QUA:
     code: WS_PPL_W-QUA
-    name: نسبة السكان الذين يستخدمون مصادر مياه شرب محسّنة خالية من البراز والتلوث
-      الكيميائي ذي الأولوية
+    name: Proportion of population using of improved drinking water sources free from
+      faecal and priority chemical contamination
     description: Proportion of the population using drinking water from an improved
       source which is free from contamination
     urn: urn:sdmx:org.sdmx.infomodel.codelist.Code=UNICEF:CL_UNICEF_INDICATOR(1.0).WS_PPL_W-QUA
@@ -11925,16 +11922,8 @@ indicators:
     description: ''
     urn: urn:sdmx:org.sdmx.infomodel.codelist.Code=UNICEF:CL_UNICEF_INDICATOR(1.0).IM_IPV2
     parent: IMMUNISATION
-    dataflows:
-    - IMMUNISATION
-    - GLOBAL_DATAFLOW
-    tier: 1
-    tier_reason: metadata_and_data
-    disaggregations:
-    - AGE
-    - REF_AREA
-    - VACCINE
-    disaggregations_with_totals: []
+    tier: 2
+    tier_reason: metadata_only_no_data
   IM_MENGA:
     code: IM_MENGA
     name: Percentage of surviving infants who received Meningococcal A conjugate vaccine
@@ -12049,14 +12038,26 @@ indicators:
     description: ''
     urn: urn:sdmx:org.sdmx.infomodel.codelist.Code=UNICEF:CL_UNICEF_INDICATOR(1.0).PT_F_PS-SX_V_PTNR_12MNTH
     parent: PT
-    dataflows: GLOBAL_DATAFLOW
+    dataflows:
+    - PT
+    - GLOBAL_DATAFLOW
     tier: 1
     tier_reason: metadata_and_data
     disaggregations:
+    - AGE
+    - EDUCATION_LEVEL
+    - NUMBER_CHLD
     - REF_AREA
+    - RESIDENCE
     - SEX
+    - WEALTH_QUINTILE
     disaggregations_with_totals:
+    - AGE
+    - EDUCATION_LEVEL
+    - NUMBER_CHLD
+    - RESIDENCE
     - SEX
+    - WEALTH_QUINTILE
   PV_PRO_PSS_HEALTH_BOTTOM20:
     code: PV_PRO_PSS_HEALTH_BOTTOM20
     name: Pro-poor public social spending, health - Bottom quintile (%)
@@ -12185,7 +12186,6 @@ indicators:
     parent: NUTRITION
     dataflows:
     - NUTRITION
-    - GLOBAL_DATAFLOW
     tier: 1
     tier_reason: metadata_and_data
     disaggregations:
@@ -12212,7 +12212,6 @@ indicators:
     parent: NUTRITION
     dataflows:
     - NUTRITION
-    - GLOBAL_DATAFLOW
     tier: 1
     tier_reason: metadata_and_data
     disaggregations:
@@ -12296,7 +12295,8 @@ indicators:
     description: ''
     urn: urn:sdmx:org.sdmx.infomodel.codelist.Code=UNICEF:CL_UNICEF_INDICATOR(1.0).ED_CR_L1_UIS_MOD
     parent: EDUCATION
-    dataflows: EDUCATION_UIS_SDG
+    dataflows:
+    - EDUCATION_UIS_SDG
     tier: 1
     tier_reason: metadata_and_data
     disaggregations:
@@ -12315,7 +12315,8 @@ indicators:
     description: ''
     urn: urn:sdmx:org.sdmx.infomodel.codelist.Code=UNICEF:CL_UNICEF_INDICATOR(1.0).ED_CR_L2_UIS_MOD
     parent: EDUCATION
-    dataflows: EDUCATION_UIS_SDG
+    dataflows:
+    - EDUCATION_UIS_SDG
     tier: 1
     tier_reason: metadata_and_data
     disaggregations:
@@ -12334,7 +12335,8 @@ indicators:
     description: ''
     urn: urn:sdmx:org.sdmx.infomodel.codelist.Code=UNICEF:CL_UNICEF_INDICATOR(1.0).ED_CR_L3_UIS_MOD
     parent: EDUCATION
-    dataflows: EDUCATION_UIS_SDG
+    dataflows:
+    - EDUCATION_UIS_SDG
     tier: 1
     tier_reason: metadata_and_data
     disaggregations:
@@ -12353,7 +12355,10 @@ indicators:
     description: ''
     urn: urn:sdmx:org.sdmx.infomodel.codelist.Code=UNICEF:CL_UNICEF_INDICATOR(1.0).ED_FLS_NUM
     parent: EDUCATION
-    dataflows: EDUCATION_FLS
+    dataflows:
+    - EDUCATION_FLS
+    - EDUCATION_FLS_NUMERACY
+    - EDUCATION_FLS_SUBNATIONAL
     tier: 1
     tier_reason: metadata_and_data
     disaggregations:
@@ -12367,7 +12372,9 @@ indicators:
     description: ''
     urn: urn:sdmx:org.sdmx.infomodel.codelist.Code=UNICEF:CL_UNICEF_INDICATOR(1.0).ED_FLS_READ
     parent: EDUCATION
-    dataflows: EDUCATION_FLS
+    dataflows:
+    - EDUCATION_FLS
+    - EDUCATION_FLS_SUBNATIONAL
     tier: 1
     tier_reason: metadata_and_data
     disaggregations:
@@ -12389,7 +12396,8 @@ indicators:
     description: ''
     urn: urn:sdmx:org.sdmx.infomodel.codelist.Code=UNICEF:CL_UNICEF_INDICATOR(1.0).ED_SE_LPV_PRIM
     parent: EDUCATION
-    dataflows: EDUCATION_FLS
+    dataflows:
+    - EDUCATION_FLS
     tier: 1
     tier_reason: metadata_and_data
     disaggregations:
@@ -12419,7 +12427,8 @@ indicators:
     description: ''
     urn: urn:sdmx:org.sdmx.infomodel.codelist.Code=UNICEF:CL_UNICEF_INDICATOR(1.0).ED_ANAR_L01
     parent: EDUCATION
-    dataflows: EDUCATION_UIS_SDG
+    dataflows:
+    - EDUCATION_UIS_SDG
     tier: 1
     tier_reason: metadata_and_data
     disaggregations:
@@ -12438,7 +12447,8 @@ indicators:
     description: ''
     urn: urn:sdmx:org.sdmx.infomodel.codelist.Code=UNICEF:CL_UNICEF_INDICATOR(1.0).ED_SE_LPV_PRIM_LD
     parent: EDUCATION
-    dataflows: EDUCATION_FLS
+    dataflows:
+    - EDUCATION_FLS
     tier: 1
     tier_reason: metadata_and_data
     disaggregations:
@@ -12452,7 +12462,8 @@ indicators:
     description: ''
     urn: urn:sdmx:org.sdmx.infomodel.codelist.Code=UNICEF:CL_UNICEF_INDICATOR(1.0).ED_SE_LPV_PRIM_SD
     parent: EDUCATION
-    dataflows: EDUCATION_FLS
+    dataflows:
+    - EDUCATION_FLS
     tier: 1
     tier_reason: metadata_and_data
     disaggregations:
@@ -12467,19 +12478,8 @@ indicators:
     description: ''
     urn: urn:sdmx:org.sdmx.infomodel.codelist.Code=UNICEF:CL_UNICEF_INDICATOR(1.0).ED_PRYA_AG15T24
     parent: EDUCATION
-    dataflows: EDUCATION_UIS_SDG
-    tier: 1
-    tier_reason: metadata_and_data
-    disaggregations:
-    - INDICATOR_UIS
-    - REF_AREA
-    - RESIDENCE
-    - SEX
-    - WEALTH_QUINTILE
-    disaggregations_with_totals:
-    - RESIDENCE
-    - SEX
-    - WEALTH_QUINTILE
+    tier: 2
+    tier_reason: metadata_only_no_data
   ED_ROFST_L02:
     code: ED_ROFST_L02
     name: Out-of-school rate for children one year before the official primary entry
@@ -12487,7 +12487,8 @@ indicators:
     description: ''
     urn: urn:sdmx:org.sdmx.infomodel.codelist.Code=UNICEF:CL_UNICEF_INDICATOR(1.0).ED_ROFST_L02
     parent: EDUCATION
-    dataflows: EDUCATION_UIS_SDG
+    dataflows:
+    - EDUCATION_UIS_SDG
     tier: 1
     tier_reason: metadata_and_data
     disaggregations:
@@ -12506,7 +12507,8 @@ indicators:
     description: ''
     urn: urn:sdmx:org.sdmx.infomodel.codelist.Code=UNICEF:CL_UNICEF_INDICATOR(1.0).ED_ROFST_L1_UIS_MOD
     parent: EDUCATION
-    dataflows: EDUCATION_UIS_SDG
+    dataflows:
+    - EDUCATION_UIS_SDG
     tier: 1
     tier_reason: metadata_and_data
     disaggregations:
@@ -12526,7 +12528,8 @@ indicators:
     description: ''
     urn: urn:sdmx:org.sdmx.infomodel.codelist.Code=UNICEF:CL_UNICEF_INDICATOR(1.0).ED_ROFST_L2_UIS_MOD
     parent: EDUCATION
-    dataflows: EDUCATION_UIS_SDG
+    dataflows:
+    - EDUCATION_UIS_SDG
     tier: 1
     tier_reason: metadata_and_data
     disaggregations:
@@ -12546,7 +12549,8 @@ indicators:
     description: ''
     urn: urn:sdmx:org.sdmx.infomodel.codelist.Code=UNICEF:CL_UNICEF_INDICATOR(1.0).ED_ROFST_L3_UIS_MOD
     parent: EDUCATION
-    dataflows: EDUCATION_UIS_SDG
+    dataflows:
+    - EDUCATION_UIS_SDG
     tier: 1
     tier_reason: metadata_and_data
     disaggregations:
@@ -12594,6 +12598,7 @@ indicators:
     parent: DM
     dataflows:
     - DM
+    - DM_PROJECTIONS
     - GLOBAL_DATAFLOW
     tier: 1
     tier_reason: metadata_and_data
@@ -12613,9 +12618,11 @@ indicators:
     description: ''
     urn: urn:sdmx:org.sdmx.infomodel.codelist.Code=UNICEF:CL_UNICEF_INDICATOR(1.0).PT_F_15-49_FGM_TND
     parent: PT
-    dataflows: GLOBAL_DATAFLOW
-    tier: 1
-    tier_reason: metadata_and_data
+    tier: 2
+    tier_reason: metadata_no_data
+    no_data_note: No data in any dataflow - PT_FGM, GLOBAL_DATAFLOW and PT all return
+      404, while the sibling PT_F_15-19_FGM_TND returns rows from PT_FGM. Measured
+      2026-08-30.
     disaggregations:
     - REF_AREA
     - SEX
@@ -12708,7 +12715,6 @@ indicators:
     parent: NUTRITION
     dataflows:
     - NUTRITION
-    - GLOBAL_DATAFLOW
     tier: 1
     tier_reason: metadata_and_data
     disaggregations:
@@ -12734,15 +12740,42 @@ indicators:
     description: ''
     urn: urn:sdmx:org.sdmx.infomodel.codelist.Code=UNICEF:CL_UNICEF_INDICATOR(1.0).ECD_CHLD_LMPSL_PRXY
     parent: PT
-    tier: 2
-    tier_reason: metadata_only_no_data
+    tier: 1
+    tier_reason: metadata_and_data
+    disaggregations:
+    - AGE
+    - ECD_DOMAIN
+    - EC_EDUC_ATTND
+    - FATHER_EDUCATION
+    - INDQT_SPVN
+    - MOTHER_EDUCATION
+    - PLAYTHNG_TYPE
+    - REF_AREA
+    - RESIDENCE
+    - SEX
+    - WEALTH_QUINTILE
+    disaggregations_with_totals:
+    - ECD_DOMAIN
+    - EC_EDUC_ATTND
+    - FATHER_EDUCATION
+    - INDQT_SPVN
+    - MOTHER_EDUCATION
+    - PLAYTHNG_TYPE
+    - RESIDENCE
+    - SEX
+    - WEALTH_QUINTILE
+    dataflows:
+    - ECD
+    - GLOBAL_DATAFLOW
   MNCH_CSEC_TND:
     code: MNCH_CSEC_TND
     name: C-section rate - percentage of deliveries by cesarean section (trends)
     description: ''
     urn: urn:sdmx:org.sdmx.infomodel.codelist.Code=UNICEF:CL_UNICEF_INDICATOR(1.0).MNCH_CSEC_TND
     parent: MNCH
-    dataflows: MNCH
+    dataflows:
+    - MNCH
+    - GLOBAL_DATAFLOW
     tier: 1
     tier_reason: metadata_and_data
     disaggregations:
@@ -12768,7 +12801,9 @@ indicators:
     description: ''
     urn: urn:sdmx:org.sdmx.infomodel.codelist.Code=UNICEF:CL_UNICEF_INDICATOR(1.0).MNCH_INSTDEL_TND
     parent: MNCH
-    dataflows: MNCH
+    dataflows:
+    - MNCH
+    - GLOBAL_DATAFLOW
     tier: 1
     tier_reason: metadata_and_data
     disaggregations:
@@ -12793,7 +12828,9 @@ indicators:
     description: ''
     urn: urn:sdmx:org.sdmx.infomodel.codelist.Code=UNICEF:CL_UNICEF_INDICATOR(1.0).PT_F_15-19_FGM_TND
     parent: PT
-    dataflows: PT_FGM
+    dataflows:
+    - PT_FGM
+    - GLOBAL_DATAFLOW
     tier: 1
     tier_reason: metadata_and_data
     disaggregations:
@@ -12805,6 +12842,7 @@ indicators:
     - FGM_TYPE
     - MARITAL_STATUS
     - MTH_FGM_STATUS
+    - PROJ_SCENARIO
     - REF_AREA
     - RELIGIOUS_GROUP
     - RESIDENCE
@@ -12817,6 +12855,7 @@ indicators:
     - FGM_TYPE
     - MARITAL_STATUS
     - MTH_FGM_STATUS
+    - PROJ_SCENARIO
     - RELIGIOUS_GROUP
     - RESIDENCE
     - WEALTH_QUINTILE
@@ -12826,7 +12865,9 @@ indicators:
     description: ''
     urn: urn:sdmx:org.sdmx.infomodel.codelist.Code=UNICEF:CL_UNICEF_INDICATOR(1.0).DM_POP_PS_URBN
     parent: DM
-    dataflows: DM
+    dataflows:
+    - DM
+    - DM_PROJECTIONS
     tier: 1
     tier_reason: metadata_and_data
     disaggregations:
@@ -12844,7 +12885,9 @@ indicators:
     description: ''
     urn: urn:sdmx:org.sdmx.infomodel.codelist.Code=UNICEF:CL_UNICEF_INDICATOR(1.0).DM_POP_DOU
     parent: DM
-    dataflows: DM
+    dataflows:
+    - DM
+    - DM_PROJECTIONS
     tier: 1
     tier_reason: metadata_and_data
     disaggregations:
@@ -12862,7 +12905,9 @@ indicators:
     description: ''
     urn: urn:sdmx:org.sdmx.infomodel.codelist.Code=UNICEF:CL_UNICEF_INDICATOR(1.0).DM_POP_PS_DOU
     parent: DM
-    dataflows: DM
+    dataflows:
+    - DM
+    - DM_PROJECTIONS
     tier: 1
     tier_reason: metadata_and_data
     disaggregations:
@@ -12880,7 +12925,9 @@ indicators:
     description: ''
     urn: urn:sdmx:org.sdmx.infomodel.codelist.Code=UNICEF:CL_UNICEF_INDICATOR(1.0).DM_POP_DOU_GRT
     parent: DM
-    dataflows: DM
+    dataflows:
+    - DM
+    - DM_PROJECTIONS
     tier: 1
     tier_reason: metadata_and_data
     disaggregations:
@@ -12898,7 +12945,9 @@ indicators:
     description: ''
     urn: urn:sdmx:org.sdmx.infomodel.codelist.Code=UNICEF:CL_UNICEF_INDICATOR(1.0).DM_BU_PC_DOU
     parent: DM
-    dataflows: DM
+    dataflows:
+    - DM
+    - DM_PROJECTIONS
     tier: 1
     tier_reason: metadata_and_data
     disaggregations:
@@ -12910,3 +12959,1215 @@ indicators:
     - AGE
     - RESIDENCE
     - SEX
+  HAZARD:
+    code: HAZARD
+    name: Hazard
+    description: ''
+    urn: urn:sdmx:org.sdmx.infomodel.codelist.Code=UNICEF:CL_UNICEF_INDICATOR(1.0).HAZARD
+    tier: 2
+    tier_reason: metadata_only_no_data
+  HAZARD_POPULATION:
+    code: HAZARD_POPULATION
+    name: Population (Hazard)
+    description: ''
+    urn: urn:sdmx:org.sdmx.infomodel.codelist.Code=UNICEF:CL_UNICEF_INDICATOR(1.0).HAZARD_POPULATION
+    parent: HAZARD
+    tier: 2
+    tier_reason: metadata_only_no_data
+  GN_PTNTY_LV_AVL:
+    code: GN_PTNTY_LV_AVL
+    name: 'WBL: Legal Framework, Parenthood, There is paid leave available to fathers'
+    description: ''
+    urn: urn:sdmx:org.sdmx.infomodel.codelist.Code=UNICEF:CL_UNICEF_INDICATOR(1.0).GN_PTNTY_LV_AVL
+    parent: GENDER
+    dataflows:
+    - GENDER
+    - GLOBAL_DATAFLOW
+    tier: 1
+    tier_reason: metadata_and_data
+    disaggregations:
+    - AGE
+    - EDUCATION_LEVEL
+    - REF_AREA
+    - RESIDENCE
+    - SEX
+    disaggregations_with_totals:
+    - AGE
+    - EDUCATION_LEVEL
+    - RESIDENCE
+    - SEX
+  GN_SG_LGL_GENEQLFP:
+    code: GN_SG_LGL_GENEQLFP
+    name: 'Legal frameworks that promote, enforce and monitor gender equality (percentage
+      of achievement, 0 - 100) -- Area 1: overarching legal frameworks and public
+      life'
+    description: ''
+    urn: urn:sdmx:org.sdmx.infomodel.codelist.Code=UNICEF:CL_UNICEF_INDICATOR(1.0).GN_SG_LGL_GENEQLFP
+    parent: GENDER
+    dataflows:
+    - GENDER
+    - GLOBAL_DATAFLOW
+    tier: 1
+    tier_reason: metadata_and_data
+    disaggregations:
+    - AGE
+    - EDUCATION_LEVEL
+    - REF_AREA
+    - RESIDENCE
+    - SEX
+    disaggregations_with_totals:
+    - AGE
+    - EDUCATION_LEVEL
+    - RESIDENCE
+    - SEX
+  GN_SG_LGL_GENEQMAR:
+    code: GN_SG_LGL_GENEQMAR
+    name: 'Legal frameworks that promote, enforce and monitor gender equality (percentage
+      of achievement, 0 - 100) -- Area 4: marriage and family'
+    description: ''
+    urn: urn:sdmx:org.sdmx.infomodel.codelist.Code=UNICEF:CL_UNICEF_INDICATOR(1.0).GN_SG_LGL_GENEQMAR
+    parent: GENDER
+    dataflows:
+    - GENDER
+    - GLOBAL_DATAFLOW
+    tier: 1
+    tier_reason: metadata_and_data
+    disaggregations:
+    - AGE
+    - EDUCATION_LEVEL
+    - REF_AREA
+    - RESIDENCE
+    - SEX
+    disaggregations_with_totals:
+    - AGE
+    - EDUCATION_LEVEL
+    - RESIDENCE
+    - SEX
+  GN_SG_LGL_GENEQVAW:
+    code: GN_SG_LGL_GENEQVAW
+    name: 'Legal frameworks that promote, enforce and monitor gender equality (percentage
+      of achievement, 0 - 100) -- Area 2: violence against women'
+    description: ''
+    urn: urn:sdmx:org.sdmx.infomodel.codelist.Code=UNICEF:CL_UNICEF_INDICATOR(1.0).GN_SG_LGL_GENEQVAW
+    parent: GENDER
+    dataflows:
+    - GENDER
+    - GLOBAL_DATAFLOW
+    tier: 1
+    tier_reason: metadata_and_data
+    disaggregations:
+    - AGE
+    - EDUCATION_LEVEL
+    - REF_AREA
+    - RESIDENCE
+    - SEX
+    disaggregations_with_totals:
+    - AGE
+    - EDUCATION_LEVEL
+    - RESIDENCE
+    - SEX
+  ED_FLS_NUM_GAP_RESIDENCE:
+    code: ED_FLS_NUM_GAP_RESIDENCE
+    name: 'Foundational numeracy gap: urban minus rural'
+    description: ''
+    urn: urn:sdmx:org.sdmx.infomodel.codelist.Code=UNICEF:CL_UNICEF_INDICATOR(1.0).ED_FLS_NUM_GAP_RESIDENCE
+    parent: EDUCATION
+    dataflows:
+    - EDUCATION_FLS_SUBNATIONAL
+    tier: 1
+    tier_reason: metadata_and_data
+    disaggregations:
+    - REF_AREA
+    - REF_AREA_PARENT
+    - RESIDENCE
+    - SEX
+    - SURVEY_ID
+    - WEALTH_QUINTILE
+    disaggregations_with_totals:
+    - REF_AREA
+    - RESIDENCE
+    - SEX
+    - WEALTH_QUINTILE
+  ED_FLS_NUM_GAP_SEX:
+    code: ED_FLS_NUM_GAP_SEX
+    name: 'Foundational numeracy gap: female minus male'
+    description: ''
+    urn: urn:sdmx:org.sdmx.infomodel.codelist.Code=UNICEF:CL_UNICEF_INDICATOR(1.0).ED_FLS_NUM_GAP_SEX
+    parent: EDUCATION
+    dataflows:
+    - EDUCATION_FLS_SUBNATIONAL
+    tier: 1
+    tier_reason: metadata_and_data
+    disaggregations:
+    - REF_AREA
+    - REF_AREA_PARENT
+    - RESIDENCE
+    - SEX
+    - SURVEY_ID
+    - WEALTH_QUINTILE
+    disaggregations_with_totals:
+    - REF_AREA
+    - RESIDENCE
+    - SEX
+    - WEALTH_QUINTILE
+  ED_FLS_NUM_GAP_WEALTH:
+    code: ED_FLS_NUM_GAP_WEALTH
+    name: 'Foundational numeracy gap: richest 60% minus poorest 40%'
+    description: ''
+    urn: urn:sdmx:org.sdmx.infomodel.codelist.Code=UNICEF:CL_UNICEF_INDICATOR(1.0).ED_FLS_NUM_GAP_WEALTH
+    parent: EDUCATION
+    dataflows:
+    - EDUCATION_FLS_SUBNATIONAL
+    tier: 1
+    tier_reason: metadata_and_data
+    disaggregations:
+    - REF_AREA
+    - REF_AREA_PARENT
+    - RESIDENCE
+    - SEX
+    - SURVEY_ID
+    - WEALTH_QUINTILE
+    disaggregations_with_totals:
+    - REF_AREA
+    - RESIDENCE
+    - SEX
+    - WEALTH_QUINTILE
+  ED_FLS_READ_GAP_RESIDENCE:
+    code: ED_FLS_READ_GAP_RESIDENCE
+    name: 'Foundational reading gap: urban minus rural'
+    description: ''
+    urn: urn:sdmx:org.sdmx.infomodel.codelist.Code=UNICEF:CL_UNICEF_INDICATOR(1.0).ED_FLS_READ_GAP_RESIDENCE
+    parent: EDUCATION
+    dataflows:
+    - EDUCATION_FLS_SUBNATIONAL
+    tier: 1
+    tier_reason: metadata_and_data
+    disaggregations:
+    - REF_AREA
+    - REF_AREA_PARENT
+    - RESIDENCE
+    - SEX
+    - SURVEY_ID
+    - WEALTH_QUINTILE
+    disaggregations_with_totals:
+    - REF_AREA
+    - RESIDENCE
+    - SEX
+    - WEALTH_QUINTILE
+  ED_FLS_READ_GAP_SEX:
+    code: ED_FLS_READ_GAP_SEX
+    name: 'Foundational reading gap: female minus male'
+    description: ''
+    urn: urn:sdmx:org.sdmx.infomodel.codelist.Code=UNICEF:CL_UNICEF_INDICATOR(1.0).ED_FLS_READ_GAP_SEX
+    parent: EDUCATION
+    dataflows:
+    - EDUCATION_FLS_SUBNATIONAL
+    tier: 1
+    tier_reason: metadata_and_data
+    disaggregations:
+    - REF_AREA
+    - REF_AREA_PARENT
+    - RESIDENCE
+    - SEX
+    - SURVEY_ID
+    - WEALTH_QUINTILE
+    disaggregations_with_totals:
+    - REF_AREA
+    - RESIDENCE
+    - SEX
+    - WEALTH_QUINTILE
+  ED_FLS_READ_GAP_WEALTH:
+    code: ED_FLS_READ_GAP_WEALTH
+    name: 'Foundational reading gap: richest 60% minus poorest 40%'
+    description: ''
+    urn: urn:sdmx:org.sdmx.infomodel.codelist.Code=UNICEF:CL_UNICEF_INDICATOR(1.0).ED_FLS_READ_GAP_WEALTH
+    parent: EDUCATION
+    dataflows:
+    - EDUCATION_FLS_SUBNATIONAL
+    tier: 1
+    tier_reason: metadata_and_data
+    disaggregations:
+    - REF_AREA
+    - REF_AREA_PARENT
+    - RESIDENCE
+    - SEX
+    - SURVEY_ID
+    - WEALTH_QUINTILE
+    disaggregations_with_totals:
+    - REF_AREA
+    - RESIDENCE
+    - SEX
+    - WEALTH_QUINTILE
+  PT_CHLD_MOTHER_IPV_12MNTH:
+    code: PT_CHLD_MOTHER_IPV_12MNTH
+    name: Percentage of children aged 0–17 years living in a household with a mother
+      who experienced intimate partner violence in the last 12 months
+    description: ''
+    urn: urn:sdmx:org.sdmx.infomodel.codelist.Code=UNICEF:CL_UNICEF_INDICATOR(1.0).PT_CHLD_MOTHER_IPV_12MNTH
+    parent: PT
+    tier: 2
+    tier_reason: metadata_only_no_data
+  PT_F_PS_V_PTNR_12MNTH:
+    code: PT_F_PS_V_PTNR_12MNTH
+    name: Percentage of adolescent girls aged 15–17 years who experienced intimate
+      partner violence (physical only) in the past 12 months
+    description: ''
+    urn: urn:sdmx:org.sdmx.infomodel.codelist.Code=UNICEF:CL_UNICEF_INDICATOR(1.0).PT_F_PS_V_PTNR_12MNTH
+    parent: PT
+    tier: 2
+    tier_reason: metadata_only_no_data
+  ED_PRYA_FRM_AG15T24:
+    code: ED_PRYA_FRM_AG15T24
+    name: Participation rate of youth and adults in formal education and training
+      in the previous 12 months, 15-24 years old (%)
+    description: ''
+    urn: urn:sdmx:org.sdmx.infomodel.codelist.Code=UNICEF:CL_UNICEF_INDICATOR(1.0).ED_PRYA_FRM_AG15T24
+    parent: EDUCATION
+    dataflows:
+    - EDUCATION_UIS_SDG
+    tier: 1
+    tier_reason: metadata_and_data
+    disaggregations:
+    - INDICATOR_UIS
+    - REF_AREA
+    - RESIDENCE
+    - SEX
+    - WEALTH_QUINTILE
+    disaggregations_with_totals:
+    - RESIDENCE
+    - SEX
+    - WEALTH_QUINTILE
+  ED_PRYA_NFRM_AG15T24:
+    code: ED_PRYA_NFRM_AG15T24
+    name: Participation rate of youth and adults in non-formal education and training
+      in the previous 12 months, 15-24 years old (%)
+    description: ''
+    urn: urn:sdmx:org.sdmx.infomodel.codelist.Code=UNICEF:CL_UNICEF_INDICATOR(1.0).ED_PRYA_NFRM_AG15T24
+    parent: EDUCATION
+    dataflows:
+    - EDUCATION_UIS_SDG
+    tier: 1
+    tier_reason: metadata_and_data
+    disaggregations:
+    - INDICATOR_UIS
+    - REF_AREA
+    - RESIDENCE
+    - SEX
+    - WEALTH_QUINTILE
+    disaggregations_with_totals:
+    - RESIDENCE
+    - SEX
+    - WEALTH_QUINTILE
+  HVA_ADO_ART_CVG:
+    code: HVA_ADO_ART_CVG
+    name: Per cent of adolescents living with HIV and receiving antiretroviral therapy
+      (ART)  Number of adolescents living with HIV and receiving antiretroviral therapy
+      (ART)  Number of adolescents living with HIV
+    description: ''
+    urn: urn:sdmx:org.sdmx.infomodel.codelist.Code=UNICEF:CL_UNICEF_INDICATOR(1.0).HVA_ADO_ART_CVG
+    parent: HIV_AIDS
+    dataflows:
+    - HIV_AIDS
+    - GLOBAL_DATAFLOW
+    tier: 1
+    tier_reason: metadata_and_data
+    disaggregations:
+    - AGE
+    - DATA_SOURCE
+    - REF_AREA
+    - RESIDENCE
+    - SEX
+    - WEALTH_QUINTILE
+    disaggregations_with_totals:
+    - AGE
+    - RESIDENCE
+    - SEX
+    - WEALTH_QUINTILE
+  HVA_ADO_ART_NUM:
+    code: HVA_ADO_ART_NUM
+    name: Number of adolescents living with HIV and receiving antiretroviral therapy
+      (ART)
+    description: ''
+    urn: urn:sdmx:org.sdmx.infomodel.codelist.Code=UNICEF:CL_UNICEF_INDICATOR(1.0).HVA_ADO_ART_NUM
+    parent: HIV_AIDS
+    dataflows:
+    - HIV_AIDS
+    - GLOBAL_DATAFLOW
+    tier: 1
+    tier_reason: metadata_and_data
+    disaggregations:
+    - AGE
+    - DATA_SOURCE
+    - REF_AREA
+    - RESIDENCE
+    - SEX
+    - WEALTH_QUINTILE
+    disaggregations_with_totals:
+    - AGE
+    - RESIDENCE
+    - SEX
+    - WEALTH_QUINTILE
+  HVA_EPI_ALHIV:
+    code: HVA_EPI_ALHIV
+    name: Number of adolescents living with HIV
+    description: ''
+    urn: urn:sdmx:org.sdmx.infomodel.codelist.Code=UNICEF:CL_UNICEF_INDICATOR(1.0).HVA_EPI_ALHIV
+    parent: HIV_AIDS
+    dataflows:
+    - HIV_AIDS
+    - GLOBAL_DATAFLOW
+    tier: 1
+    tier_reason: metadata_and_data
+    disaggregations:
+    - AGE
+    - DATA_SOURCE
+    - REF_AREA
+    - RESIDENCE
+    - SEX
+    - WEALTH_QUINTILE
+    disaggregations_with_totals:
+    - AGE
+    - RESIDENCE
+    - SEX
+    - WEALTH_QUINTILE
+  ED_FLS_NUM_CORRECT_DIST:
+    code: ED_FLS_NUM_CORRECT_DIST
+    name: Foundational numeracy
+    description: ''
+    urn: urn:sdmx:org.sdmx.infomodel.codelist.Code=UNICEF:CL_UNICEF_INDICATOR(1.0).ED_FLS_NUM_CORRECT_DIST
+    parent: EDUCATION
+    dataflows:
+    - EDUCATION_FLS_NUMERACY
+    tier: 1
+    tier_reason: metadata_and_data
+    disaggregations:
+    - N_CORRECT
+    - REF_AREA
+    - RESIDENCE
+    - SEX
+    - SUB_DOMAIN
+    - SURVEY_ID
+    - WEALTH_QUINTILE
+    disaggregations_with_totals:
+    - N_CORRECT
+    - RESIDENCE
+    - SEX
+    - SUB_DOMAIN
+    - WEALTH_QUINTILE
+  ED_FLS_NUM_SUBDOM_COUNT:
+    code: ED_FLS_NUM_SUBDOM_COUNT
+    name: 'Foundational numeracy: children by number of subdomains with all questions
+      answered correctly'
+    description: ''
+    urn: urn:sdmx:org.sdmx.infomodel.codelist.Code=UNICEF:CL_UNICEF_INDICATOR(1.0).ED_FLS_NUM_SUBDOM_COUNT
+    parent: EDUCATION
+    dataflows:
+    - EDUCATION_FLS_NUMERACY
+    tier: 1
+    tier_reason: metadata_and_data
+    disaggregations:
+    - N_CORRECT
+    - REF_AREA
+    - RESIDENCE
+    - SEX
+    - SUB_DOMAIN
+    - SURVEY_ID
+    - WEALTH_QUINTILE
+    disaggregations_with_totals:
+    - N_CORRECT
+    - RESIDENCE
+    - SEX
+    - SUB_DOMAIN
+    - WEALTH_QUINTILE
+  ED_FLS_NUM_SUBDOM:
+    code: ED_FLS_NUM_SUBDOM
+    name: 'Foundational numeracy: children answering all questions in a subdomain
+      correctly'
+    description: ''
+    urn: urn:sdmx:org.sdmx.infomodel.codelist.Code=UNICEF:CL_UNICEF_INDICATOR(1.0).ED_FLS_NUM_SUBDOM
+    parent: EDUCATION
+    dataflows:
+    - EDUCATION_FLS_NUMERACY
+    tier: 1
+    tier_reason: metadata_and_data
+    disaggregations:
+    - N_CORRECT
+    - REF_AREA
+    - RESIDENCE
+    - SEX
+    - SUB_DOMAIN
+    - SURVEY_ID
+    - WEALTH_QUINTILE
+    disaggregations_with_totals:
+    - N_CORRECT
+    - RESIDENCE
+    - SEX
+    - SUB_DOMAIN
+    - WEALTH_QUINTILE
+  ED_FLS_NUM_MEAN_CORRECT:
+    code: ED_FLS_NUM_MEAN_CORRECT
+    name: 'Foundational numeracy: mean number of questions answered correctly'
+    description: ''
+    urn: urn:sdmx:org.sdmx.infomodel.codelist.Code=UNICEF:CL_UNICEF_INDICATOR(1.0).ED_FLS_NUM_MEAN_CORRECT
+    parent: EDUCATION
+    dataflows:
+    - EDUCATION_FLS_NUMERACY
+    tier: 1
+    tier_reason: metadata_and_data
+    disaggregations:
+    - N_CORRECT
+    - REF_AREA
+    - RESIDENCE
+    - SEX
+    - SUB_DOMAIN
+    - SURVEY_ID
+    - WEALTH_QUINTILE
+    disaggregations_with_totals:
+    - N_CORRECT
+    - RESIDENCE
+    - SEX
+    - SUB_DOMAIN
+    - WEALTH_QUINTILE
+  ED_FLS_NUM_ITEMS:
+    code: ED_FLS_NUM_ITEMS
+    name: 'Foundational numeracy: number of questions in the test or subdomain'
+    description: ''
+    urn: urn:sdmx:org.sdmx.infomodel.codelist.Code=UNICEF:CL_UNICEF_INDICATOR(1.0).ED_FLS_NUM_ITEMS
+    parent: EDUCATION
+    dataflows:
+    - EDUCATION_FLS_NUMERACY
+    tier: 1
+    tier_reason: metadata_and_data
+    disaggregations:
+    - N_CORRECT
+    - REF_AREA
+    - RESIDENCE
+    - SEX
+    - SUB_DOMAIN
+    - SURVEY_ID
+    - WEALTH_QUINTILE
+    disaggregations_with_totals:
+    - N_CORRECT
+    - RESIDENCE
+    - SEX
+    - SUB_DOMAIN
+    - WEALTH_QUINTILE
+  HAZARD_PM25:
+    code: HAZARD_PM25
+    name: PM 2.5
+    description: ''
+    urn: urn:sdmx:org.sdmx.infomodel.codelist.Code=UNICEF:CL_UNICEF_INDICATOR(1.0).HAZARD_PM25
+    parent: HAZARD
+    tier: 2
+    tier_reason: metadata_only_no_data
+  HAZARD_COASTAL_FLOOD:
+    code: HAZARD_COASTAL_FLOOD
+    name: Coastal flood hazard
+    description: ''
+    urn: urn:sdmx:org.sdmx.infomodel.codelist.Code=UNICEF:CL_UNICEF_INDICATOR(1.0).HAZARD_COASTAL_FLOOD
+    parent: HAZARD
+    tier: 2
+    tier_reason: metadata_only_no_data
+  HAZARD_AGRICULTURAL_STRESS:
+    code: HAZARD_AGRICULTURAL_STRESS
+    name: Agricultural Stress Index
+    description: ''
+    urn: urn:sdmx:org.sdmx.infomodel.codelist.Code=UNICEF:CL_UNICEF_INDICATOR(1.0).HAZARD_AGRICULTURAL_STRESS
+    parent: HAZARD
+    tier: 2
+    tier_reason: metadata_only_no_data
+  HAZARD_EARTHQUAKE_0P09:
+    code: HAZARD_EARTHQUAKE_0P09
+    name: Earthquakes 0p09
+    description: ''
+    urn: urn:sdmx:org.sdmx.infomodel.codelist.Code=UNICEF:CL_UNICEF_INDICATOR(1.0).HAZARD_EARTHQUAKE_0P09
+    parent: HAZARD
+    tier: 2
+    tier_reason: metadata_only_no_data
+  HAZARD_EARTHQUAKE_0P34:
+    code: HAZARD_EARTHQUAKE_0P34
+    name: Earthquakes 0p34
+    description: ''
+    urn: urn:sdmx:org.sdmx.infomodel.codelist.Code=UNICEF:CL_UNICEF_INDICATOR(1.0).HAZARD_EARTHQUAKE_0P34
+    parent: HAZARD
+    tier: 2
+    tier_reason: metadata_only_no_data
+  HAZARD_MALARIA_FALCIPARUM:
+    code: HAZARD_MALARIA_FALCIPARUM
+    name: Malaria Plasmodium Falciparum
+    description: ''
+    urn: urn:sdmx:org.sdmx.infomodel.codelist.Code=UNICEF:CL_UNICEF_INDICATOR(1.0).HAZARD_MALARIA_FALCIPARUM
+    parent: HAZARD
+    tier: 2
+    tier_reason: metadata_only_no_data
+  HAZARD_MALARIA_VIVAX:
+    code: HAZARD_MALARIA_VIVAX
+    name: Malaria Plasmodium Vivax
+    description: ''
+    urn: urn:sdmx:org.sdmx.infomodel.codelist.Code=UNICEF:CL_UNICEF_INDICATOR(1.0).HAZARD_MALARIA_VIVAX
+    parent: HAZARD
+    tier: 2
+    tier_reason: metadata_only_no_data
+  HAZARD_EXTREME_HOT_DAYS:
+    code: HAZARD_EXTREME_HOT_DAYS
+    name: Extreme hot days
+    description: ''
+    urn: urn:sdmx:org.sdmx.infomodel.codelist.Code=UNICEF:CL_UNICEF_INDICATOR(1.0).HAZARD_EXTREME_HOT_DAYS
+    parent: HAZARD
+    tier: 2
+    tier_reason: metadata_only_no_data
+  HAZARD_FIRE_FREQUENCY:
+    code: HAZARD_FIRE_FREQUENCY
+    name: Fire Frequency
+    description: ''
+    urn: urn:sdmx:org.sdmx.infomodel.codelist.Code=UNICEF:CL_UNICEF_INDICATOR(1.0).HAZARD_FIRE_FREQUENCY
+    parent: HAZARD
+    tier: 2
+    tier_reason: metadata_only_no_data
+  HAZARD_FIRE_INTENSITY:
+    code: HAZARD_FIRE_INTENSITY
+    name: Fire Intensity
+    description: ''
+    urn: urn:sdmx:org.sdmx.infomodel.codelist.Code=UNICEF:CL_UNICEF_INDICATOR(1.0).HAZARD_FIRE_INTENSITY
+    parent: HAZARD
+    tier: 2
+    tier_reason: metadata_only_no_data
+  HAZARD_HEATWAVE_DURATION:
+    code: HAZARD_HEATWAVE_DURATION
+    name: Heatwave duration
+    description: ''
+    urn: urn:sdmx:org.sdmx.infomodel.codelist.Code=UNICEF:CL_UNICEF_INDICATOR(1.0).HAZARD_HEATWAVE_DURATION
+    parent: HAZARD
+    tier: 2
+    tier_reason: metadata_only_no_data
+  HAZARD_HEATWAVE_FREQUENCY:
+    code: HAZARD_HEATWAVE_FREQUENCY
+    name: Heatwave frequency
+    description: ''
+    urn: urn:sdmx:org.sdmx.infomodel.codelist.Code=UNICEF:CL_UNICEF_INDICATOR(1.0).HAZARD_HEATWAVE_FREQUENCY
+    parent: HAZARD
+    tier: 2
+    tier_reason: metadata_only_no_data
+  HAZARD_HEATWAVE_SEVERITY:
+    code: HAZARD_HEATWAVE_SEVERITY
+    name: Heatwave severity
+    description: ''
+    urn: urn:sdmx:org.sdmx.infomodel.codelist.Code=UNICEF:CL_UNICEF_INDICATOR(1.0).HAZARD_HEATWAVE_SEVERITY
+    parent: HAZARD
+    tier: 2
+    tier_reason: metadata_only_no_data
+  HAZARD_RIVER_FLOOD:
+    code: HAZARD_RIVER_FLOOD
+    name: Riverine flood hazard
+    description: ''
+    urn: urn:sdmx:org.sdmx.infomodel.codelist.Code=UNICEF:CL_UNICEF_INDICATOR(1.0).HAZARD_RIVER_FLOOD
+    parent: HAZARD
+    tier: 2
+    tier_reason: metadata_only_no_data
+  HAZARD_SDS_SUSCEPTIBILITY:
+    code: HAZARD_SDS_SUSCEPTIBILITY
+    name: SDS Susceptibility
+    description: ''
+    urn: urn:sdmx:org.sdmx.infomodel.codelist.Code=UNICEF:CL_UNICEF_INDICATOR(1.0).HAZARD_SDS_SUSCEPTIBILITY
+    parent: HAZARD
+    tier: 2
+    tier_reason: metadata_only_no_data
+  HAZARD_WIND_SPEED:
+    code: HAZARD_WIND_SPEED
+    name: Wind speed
+    description: ''
+    urn: urn:sdmx:org.sdmx.infomodel.codelist.Code=UNICEF:CL_UNICEF_INDICATOR(1.0).HAZARD_WIND_SPEED
+    parent: HAZARD
+    tier: 2
+    tier_reason: metadata_only_no_data
+  HAZARD_VOLCANOES_100KM_BUFFER:
+    code: HAZARD_VOLCANOES_100KM_BUFFER
+    name: Volcanoes 100km buffer
+    description: ''
+    urn: urn:sdmx:org.sdmx.infomodel.codelist.Code=UNICEF:CL_UNICEF_INDICATOR(1.0).HAZARD_VOLCANOES_100KM_BUFFER
+    parent: HAZARD
+    tier: 2
+    tier_reason: metadata_only_no_data
+  HAZARD_EXPOSURE_PM25:
+    code: HAZARD_EXPOSURE_PM25
+    name: PM 2.5
+    description: ''
+    urn: urn:sdmx:org.sdmx.infomodel.codelist.Code=UNICEF:CL_UNICEF_INDICATOR(1.0).HAZARD_EXPOSURE_PM25
+    parent: HAZARD
+    tier: 2
+    tier_reason: metadata_only_no_data
+  HAZARD_EXPOSURE_COASTAL_FLOOD:
+    code: HAZARD_EXPOSURE_COASTAL_FLOOD
+    name: Coastal flood hazard
+    description: ''
+    urn: urn:sdmx:org.sdmx.infomodel.codelist.Code=UNICEF:CL_UNICEF_INDICATOR(1.0).HAZARD_EXPOSURE_COASTAL_FLOOD
+    parent: HAZARD
+    tier: 2
+    tier_reason: metadata_only_no_data
+  HAZARD_EXPOSURE_AGRICULTURAL_STRESS:
+    code: HAZARD_EXPOSURE_AGRICULTURAL_STRESS
+    name: Agricultural Stress Index
+    description: ''
+    urn: urn:sdmx:org.sdmx.infomodel.codelist.Code=UNICEF:CL_UNICEF_INDICATOR(1.0).HAZARD_EXPOSURE_AGRICULTURAL_STRESS
+    parent: HAZARD
+    tier: 2
+    tier_reason: metadata_only_no_data
+  HAZARD_EXPOSURE_EARTHQUAKE_0P09:
+    code: HAZARD_EXPOSURE_EARTHQUAKE_0P09
+    name: Earthquakes 0p09
+    description: ''
+    urn: urn:sdmx:org.sdmx.infomodel.codelist.Code=UNICEF:CL_UNICEF_INDICATOR(1.0).HAZARD_EXPOSURE_EARTHQUAKE_0P09
+    parent: HAZARD
+    tier: 2
+    tier_reason: metadata_only_no_data
+  HAZARD_EXPOSURE_EARTHQUAKE_0P34:
+    code: HAZARD_EXPOSURE_EARTHQUAKE_0P34
+    name: Earthquakes 0p34
+    description: ''
+    urn: urn:sdmx:org.sdmx.infomodel.codelist.Code=UNICEF:CL_UNICEF_INDICATOR(1.0).HAZARD_EXPOSURE_EARTHQUAKE_0P34
+    parent: HAZARD
+    tier: 2
+    tier_reason: metadata_only_no_data
+  HAZARD_EXPOSURE_MALARIA_FALCIPARUM:
+    code: HAZARD_EXPOSURE_MALARIA_FALCIPARUM
+    name: Malaria Plasmodium Falciparum
+    description: ''
+    urn: urn:sdmx:org.sdmx.infomodel.codelist.Code=UNICEF:CL_UNICEF_INDICATOR(1.0).HAZARD_EXPOSURE_MALARIA_FALCIPARUM
+    parent: HAZARD
+    tier: 2
+    tier_reason: metadata_only_no_data
+  HAZARD_EXPOSURE_MALARIA_VIVAX:
+    code: HAZARD_EXPOSURE_MALARIA_VIVAX
+    name: Malaria Plasmodium Vivax
+    description: ''
+    urn: urn:sdmx:org.sdmx.infomodel.codelist.Code=UNICEF:CL_UNICEF_INDICATOR(1.0).HAZARD_EXPOSURE_MALARIA_VIVAX
+    parent: HAZARD
+    tier: 2
+    tier_reason: metadata_only_no_data
+  HAZARD_EXPOSURE_EXTREME_HOT_DAYS:
+    code: HAZARD_EXPOSURE_EXTREME_HOT_DAYS
+    name: Extreme hot days
+    description: ''
+    urn: urn:sdmx:org.sdmx.infomodel.codelist.Code=UNICEF:CL_UNICEF_INDICATOR(1.0).HAZARD_EXPOSURE_EXTREME_HOT_DAYS
+    parent: HAZARD
+    tier: 2
+    tier_reason: metadata_only_no_data
+  HAZARD_EXPOSURE_FIRE_FREQUENCY:
+    code: HAZARD_EXPOSURE_FIRE_FREQUENCY
+    name: Fire Frequency
+    description: ''
+    urn: urn:sdmx:org.sdmx.infomodel.codelist.Code=UNICEF:CL_UNICEF_INDICATOR(1.0).HAZARD_EXPOSURE_FIRE_FREQUENCY
+    parent: HAZARD
+    tier: 2
+    tier_reason: metadata_only_no_data
+  HAZARD_EXPOSURE_FIRE_INTENSITY:
+    code: HAZARD_EXPOSURE_FIRE_INTENSITY
+    name: Fire Intensity
+    description: ''
+    urn: urn:sdmx:org.sdmx.infomodel.codelist.Code=UNICEF:CL_UNICEF_INDICATOR(1.0).HAZARD_EXPOSURE_FIRE_INTENSITY
+    parent: HAZARD
+    tier: 2
+    tier_reason: metadata_only_no_data
+  HAZARD_EXPOSURE_HEATWAVE_DURATION:
+    code: HAZARD_EXPOSURE_HEATWAVE_DURATION
+    name: Heatwave duration
+    description: ''
+    urn: urn:sdmx:org.sdmx.infomodel.codelist.Code=UNICEF:CL_UNICEF_INDICATOR(1.0).HAZARD_EXPOSURE_HEATWAVE_DURATION
+    parent: HAZARD
+    tier: 2
+    tier_reason: metadata_only_no_data
+  HAZARD_EXPOSURE_HEATWAVE_FREQUENCY:
+    code: HAZARD_EXPOSURE_HEATWAVE_FREQUENCY
+    name: Heatwave frequency
+    description: ''
+    urn: urn:sdmx:org.sdmx.infomodel.codelist.Code=UNICEF:CL_UNICEF_INDICATOR(1.0).HAZARD_EXPOSURE_HEATWAVE_FREQUENCY
+    parent: HAZARD
+    tier: 2
+    tier_reason: metadata_only_no_data
+  HAZARD_EXPOSURE_HEATWAVE_SEVERITY:
+    code: HAZARD_EXPOSURE_HEATWAVE_SEVERITY
+    name: Heatwave severity
+    description: ''
+    urn: urn:sdmx:org.sdmx.infomodel.codelist.Code=UNICEF:CL_UNICEF_INDICATOR(1.0).HAZARD_EXPOSURE_HEATWAVE_SEVERITY
+    parent: HAZARD
+    tier: 2
+    tier_reason: metadata_only_no_data
+  HAZARD_EXPOSURE_RIVER_FLOOD:
+    code: HAZARD_EXPOSURE_RIVER_FLOOD
+    name: Riverine flood hazard
+    description: ''
+    urn: urn:sdmx:org.sdmx.infomodel.codelist.Code=UNICEF:CL_UNICEF_INDICATOR(1.0).HAZARD_EXPOSURE_RIVER_FLOOD
+    parent: HAZARD
+    tier: 2
+    tier_reason: metadata_only_no_data
+  HAZARD_EXPOSURE_SDS_SUSCEPTIBILITY:
+    code: HAZARD_EXPOSURE_SDS_SUSCEPTIBILITY
+    name: SDS Susceptibility
+    description: ''
+    urn: urn:sdmx:org.sdmx.infomodel.codelist.Code=UNICEF:CL_UNICEF_INDICATOR(1.0).HAZARD_EXPOSURE_SDS_SUSCEPTIBILITY
+    parent: HAZARD
+    tier: 2
+    tier_reason: metadata_only_no_data
+  HAZARD_EXPOSURE_WIND_SPEED:
+    code: HAZARD_EXPOSURE_WIND_SPEED
+    name: Wind speed
+    description: ''
+    urn: urn:sdmx:org.sdmx.infomodel.codelist.Code=UNICEF:CL_UNICEF_INDICATOR(1.0).HAZARD_EXPOSURE_WIND_SPEED
+    parent: HAZARD
+    tier: 2
+    tier_reason: metadata_only_no_data
+  HAZARD_EXPOSURE_VOLCANOES_100KM_BUFFER:
+    code: HAZARD_EXPOSURE_VOLCANOES_100KM_BUFFER
+    name: Volcanoes 100km buffer
+    description: ''
+    urn: urn:sdmx:org.sdmx.infomodel.codelist.Code=UNICEF:CL_UNICEF_INDICATOR(1.0).HAZARD_EXPOSURE_VOLCANOES_100KM_BUFFER
+    parent: HAZARD
+    tier: 2
+    tier_reason: metadata_only_no_data
+  ED_LG_READ_GRD_WTD:
+    code: ED_LG_READ_GRD_WTD
+    name: Reading, by grade, weighted
+    description: ''
+    urn: urn:sdmx:org.sdmx.infomodel.codelist.Code=UNICEF:CL_UNICEF_INDICATOR(1.0).ED_LG_READ_GRD_WTD
+    parent: EDUCATION
+    tier: 1
+    tier_reason: metadata_and_data
+    disaggregations:
+    - EDUCATION_LEVEL
+    - REF_AREA
+    - RESIDENCE
+    - SEX
+    - WEALTH_QUINTILE
+    disaggregations_with_totals:
+    - EDUCATION_LEVEL
+    - RESIDENCE
+    - SEX
+    - WEALTH_QUINTILE
+    dataflows:
+    - EDUCATION_LG
+  ED_LG_READ_GRD_UWTD:
+    code: ED_LG_READ_GRD_UWTD
+    name: Reading, by grade, unweighted
+    description: ''
+    urn: urn:sdmx:org.sdmx.infomodel.codelist.Code=UNICEF:CL_UNICEF_INDICATOR(1.0).ED_LG_READ_GRD_UWTD
+    parent: EDUCATION
+    tier: 1
+    tier_reason: metadata_and_data
+    disaggregations:
+    - EDUCATION_LEVEL
+    - REF_AREA
+    - RESIDENCE
+    - SEX
+    - WEALTH_QUINTILE
+    disaggregations_with_totals:
+    - EDUCATION_LEVEL
+    - RESIDENCE
+    - SEX
+    - WEALTH_QUINTILE
+    dataflows:
+    - EDUCATION_LG
+  ED_LG_NUM_GRD_WTD:
+    code: ED_LG_NUM_GRD_WTD
+    name: Numeracy, by grade, weighted
+    description: ''
+    urn: urn:sdmx:org.sdmx.infomodel.codelist.Code=UNICEF:CL_UNICEF_INDICATOR(1.0).ED_LG_NUM_GRD_WTD
+    parent: EDUCATION
+    tier: 1
+    tier_reason: metadata_and_data
+    disaggregations:
+    - EDUCATION_LEVEL
+    - REF_AREA
+    - RESIDENCE
+    - SEX
+    - WEALTH_QUINTILE
+    disaggregations_with_totals:
+    - EDUCATION_LEVEL
+    - RESIDENCE
+    - SEX
+    - WEALTH_QUINTILE
+    dataflows:
+    - EDUCATION_LG
+  ED_LG_NUM_GRD_UWTD:
+    code: ED_LG_NUM_GRD_UWTD
+    name: Numeracy, by grade, unweighted
+    description: ''
+    urn: urn:sdmx:org.sdmx.infomodel.codelist.Code=UNICEF:CL_UNICEF_INDICATOR(1.0).ED_LG_NUM_GRD_UWTD
+    parent: EDUCATION
+    tier: 1
+    tier_reason: metadata_and_data
+    disaggregations:
+    - EDUCATION_LEVEL
+    - REF_AREA
+    - RESIDENCE
+    - SEX
+    - WEALTH_QUINTILE
+    disaggregations_with_totals:
+    - EDUCATION_LEVEL
+    - RESIDENCE
+    - SEX
+    - WEALTH_QUINTILE
+    dataflows:
+    - EDUCATION_LG
+  ED_LG_READ_GRD_BND_WTD:
+    code: ED_LG_READ_GRD_BND_WTD
+    name: Reading, by grade band, weighted
+    description: ''
+    urn: urn:sdmx:org.sdmx.infomodel.codelist.Code=UNICEF:CL_UNICEF_INDICATOR(1.0).ED_LG_READ_GRD_BND_WTD
+    parent: EDUCATION
+    tier: 1
+    tier_reason: metadata_and_data
+    disaggregations:
+    - EDUCATION_LEVEL
+    - REF_AREA
+    - RESIDENCE
+    - SEX
+    - WEALTH_QUINTILE
+    disaggregations_with_totals:
+    - EDUCATION_LEVEL
+    - RESIDENCE
+    - SEX
+    - WEALTH_QUINTILE
+    dataflows:
+    - EDUCATION_LG
+  ED_LG_READ_GRD_BND_UWTD:
+    code: ED_LG_READ_GRD_BND_UWTD
+    name: Reading, by grade band, unweighted
+    description: ''
+    urn: urn:sdmx:org.sdmx.infomodel.codelist.Code=UNICEF:CL_UNICEF_INDICATOR(1.0).ED_LG_READ_GRD_BND_UWTD
+    parent: EDUCATION
+    tier: 1
+    tier_reason: metadata_and_data
+    disaggregations:
+    - EDUCATION_LEVEL
+    - REF_AREA
+    - RESIDENCE
+    - SEX
+    - WEALTH_QUINTILE
+    disaggregations_with_totals:
+    - EDUCATION_LEVEL
+    - RESIDENCE
+    - SEX
+    - WEALTH_QUINTILE
+    dataflows:
+    - EDUCATION_LG
+  ED_LG_NUM_GRD_BND_WTD:
+    code: ED_LG_NUM_GRD_BND_WTD
+    name: Numeracy, by grade band, weighted
+    description: ''
+    urn: urn:sdmx:org.sdmx.infomodel.codelist.Code=UNICEF:CL_UNICEF_INDICATOR(1.0).ED_LG_NUM_GRD_BND_WTD
+    parent: EDUCATION
+    tier: 1
+    tier_reason: metadata_and_data
+    disaggregations:
+    - EDUCATION_LEVEL
+    - REF_AREA
+    - RESIDENCE
+    - SEX
+    - WEALTH_QUINTILE
+    disaggregations_with_totals:
+    - EDUCATION_LEVEL
+    - RESIDENCE
+    - SEX
+    - WEALTH_QUINTILE
+    dataflows:
+    - EDUCATION_LG
+  ED_LG_NUM_GRD_BND_UWTD:
+    code: ED_LG_NUM_GRD_BND_UWTD
+    name: Numeracy, by grade band, unweighted
+    description: ''
+    urn: urn:sdmx:org.sdmx.infomodel.codelist.Code=UNICEF:CL_UNICEF_INDICATOR(1.0).ED_LG_NUM_GRD_BND_UWTD
+    parent: EDUCATION
+    tier: 1
+    tier_reason: metadata_and_data
+    disaggregations:
+    - EDUCATION_LEVEL
+    - REF_AREA
+    - RESIDENCE
+    - SEX
+    - WEALTH_QUINTILE
+    disaggregations_with_totals:
+    - EDUCATION_LEVEL
+    - RESIDENCE
+    - SEX
+    - WEALTH_QUINTILE
+    dataflows:
+    - EDUCATION_LG
+  HAZARD_EXPOSURE_LANDSLIDES_0P01:
+    code: HAZARD_EXPOSURE_LANDSLIDES_0P01
+    name: Landslides 0p01
+    description: ''
+    urn: urn:sdmx:org.sdmx.infomodel.codelist.Code=UNICEF:CL_UNICEF_INDICATOR(1.0).HAZARD_EXPOSURE_LANDSLIDES_0P01
+    parent: HAZARD
+    tier: 2
+    tier_reason: metadata_only_no_data
+  HAZARD_METEOROLOGICAL_DROUGHT_SPI:
+    code: HAZARD_METEOROLOGICAL_DROUGHT_SPI
+    name: Meteorological drought (SPI) hazard
+    description: 'Meteorological drought hazard (SPI): frequency of drought based
+      on the 12-month Standardized Precipitation Index (TerraClimate, 1958-2025).
+      Areas are flagged as hazardous where the probability of SPI < -1.5 exceeds ~0.091.'
+    urn: urn:sdmx:org.sdmx.infomodel.codelist.Code=UNICEF:CL_UNICEF_INDICATOR(1.0).HAZARD_METEOROLOGICAL_DROUGHT_SPI
+    parent: HAZARD
+    tier: 2
+    tier_reason: metadata_only_no_data
+  HAZARD_EXPOSURE_METEOROLOGICAL_DROUGHT_SPI:
+    code: HAZARD_EXPOSURE_METEOROLOGICAL_DROUGHT_SPI
+    name: Meteorological drought (SPI) exposed population
+    description: Total and child population exposed to meteorological drought (SPI)
+      living in areas where the probablity of  SPI < -1.5 exceeds ~0.091 for the 100-year
+      return period.
+    urn: urn:sdmx:org.sdmx.infomodel.codelist.Code=UNICEF:CL_UNICEF_INDICATOR(1.0).HAZARD_EXPOSURE_METEOROLOGICAL_DROUGHT_SPI
+    parent: HAZARD
+    tier: 2
+    tier_reason: metadata_only_no_data
+  HAZARD_METEOROLOGICAL_DROUGHT_SPEI:
+    code: HAZARD_METEOROLOGICAL_DROUGHT_SPEI
+    name: Meteorological drought (SPEI) hazard
+    description: 'Meteorological drought hazard (SPEI): frequency of drought based
+      on the 12-month Standardized Precipitation-Evapotranspiration Index (TerraClimate,
+      1958-2025). Areas are flagged as hazardous where the value exceeds ~0.065.'
+    urn: urn:sdmx:org.sdmx.infomodel.codelist.Code=UNICEF:CL_UNICEF_INDICATOR(1.0).HAZARD_METEOROLOGICAL_DROUGHT_SPEI
+    parent: HAZARD
+    tier: 2
+    tier_reason: metadata_only_no_data
+  HAZARD_EXPOSURE_METEOROLOGICAL_DROUGHT_SPEI:
+    code: HAZARD_EXPOSURE_METEOROLOGICAL_DROUGHT_SPEI
+    name: Meteorological drought (SPEI) exposed population
+    description: Total and child population exposed to meteorological drought (SPEI)
+      living in areas where the probability of SPEI < -1.5 exceeds ~0.065 for the
+      100-year return period.
+    urn: urn:sdmx:org.sdmx.infomodel.codelist.Code=UNICEF:CL_UNICEF_INDICATOR(1.0).HAZARD_EXPOSURE_METEOROLOGICAL_DROUGHT_SPEI
+    parent: HAZARD
+    tier: 2
+    tier_reason: metadata_only_no_data
+  HAZARD_COMPLEX_EMERGENCIES_ACLED:
+    code: HAZARD_COMPLEX_EMERGENCIES_ACLED
+    name: Conflict / complex-emergencies hazard
+    description: 'Conflict / complex-emergencies hazard: intensity of armed conflict
+      and political violence from ACLED event data, gridded from event buffers. Areas
+      are flagged as hazardous where conflict intensity is at or above 0 (conflict
+      with no fatalities).'
+    urn: urn:sdmx:org.sdmx.infomodel.codelist.Code=UNICEF:CL_UNICEF_INDICATOR(1.0).HAZARD_COMPLEX_EMERGENCIES_ACLED
+    parent: HAZARD
+    tier: 2
+    tier_reason: metadata_only_no_data
+  HAZARD_EXPOSURE_COMPLEX_EMERGENCIES_ACLED:
+    code: HAZARD_EXPOSURE_COMPLEX_EMERGENCIES_ACLED
+    name: Conflict / complex-emergencies exposed population
+    description: Total and child population exposed to conflict / complex emergencies,
+      living in areas affected by ACLED-recorded armed conflict and political violence.
+    urn: urn:sdmx:org.sdmx.infomodel.codelist.Code=UNICEF:CL_UNICEF_INDICATOR(1.0).HAZARD_EXPOSURE_COMPLEX_EMERGENCIES_ACLED
+    parent: HAZARD
+    tier: 2
+    tier_reason: metadata_only_no_data
+  HAZARD_EXPOSURE_LANDSLIDES_0P1:
+    code: HAZARD_EXPOSURE_LANDSLIDES_0P1
+    name: Landslides 0p1
+    description: ''
+    urn: urn:sdmx:org.sdmx.infomodel.codelist.Code=UNICEF:CL_UNICEF_INDICATOR(1.0).HAZARD_EXPOSURE_LANDSLIDES_0P1
+    parent: HAZARD
+    tier: 2
+    tier_reason: metadata_only_no_data
+  PT_F_45-49_MRD_U15:
+    code: PT_F_45-49_MRD_U15
+    name: Percentage of women (aged 45-49 years) married or in union before age 15
+    description: ''
+    urn: urn:sdmx:org.sdmx.infomodel.codelist.Code=UNICEF:CL_UNICEF_INDICATOR(1.0).PT_F_45-49_MRD_U15
+    parent: PT
+    tier: 1
+    tier_reason: metadata_and_data
+    disaggregations:
+    - AGE
+    - CH_MARRIAGE_STATUS
+    - EDUCATION_LEVEL
+    - ETHNIC_GROUP
+    - PROJ_SCENARIO
+    - REF_AREA
+    - RELIGIOUS_GROUP
+    - RESIDENCE
+    - SCHOOL_ED_LEVEL
+    - SEX
+    - WEALTH_QUINTILE
+    disaggregations_with_totals:
+    - AGE
+    - CH_MARRIAGE_STATUS
+    - EDUCATION_LEVEL
+    - ETHNIC_GROUP
+    - PROJ_SCENARIO
+    - RELIGIOUS_GROUP
+    - RESIDENCE
+    - SCHOOL_ED_LEVEL
+    - SEX
+    - WEALTH_QUINTILE
+    dataflows:
+    - PT_CM
+    - GLOBAL_DATAFLOW
+  PT_F_45-49_MRD_U18:
+    code: PT_F_45-49_MRD_U18
+    name: Percentage of women (aged 45-49 years) married or in union before age 18
+    description: ''
+    urn: urn:sdmx:org.sdmx.infomodel.codelist.Code=UNICEF:CL_UNICEF_INDICATOR(1.0).PT_F_45-49_MRD_U18
+    parent: PT
+    tier: 1
+    tier_reason: metadata_and_data
+    disaggregations:
+    - AGE
+    - CH_MARRIAGE_STATUS
+    - EDUCATION_LEVEL
+    - ETHNIC_GROUP
+    - PROJ_SCENARIO
+    - REF_AREA
+    - RELIGIOUS_GROUP
+    - RESIDENCE
+    - SCHOOL_ED_LEVEL
+    - SEX
+    - WEALTH_QUINTILE
+    disaggregations_with_totals:
+    - AGE
+    - CH_MARRIAGE_STATUS
+    - EDUCATION_LEVEL
+    - ETHNIC_GROUP
+    - PROJ_SCENARIO
+    - RELIGIOUS_GROUP
+    - RESIDENCE
+    - SCHOOL_ED_LEVEL
+    - SEX
+    - WEALTH_QUINTILE
+    dataflows:
+    - PT_CM
+    - GLOBAL_DATAFLOW
+  ECD_CHLD_LMPSL_MERGE:
+    code: ECD_CHLD_LMPSL_MERGE
+    name: '[TEMP] Proportion of children aged 24-59 months of age who are developmentally
+      on track in health, learning and psychosocial well-being, by sex'
+    description: ''
+    urn: urn:sdmx:org.sdmx.infomodel.codelist.Code=UNICEF:CL_UNICEF_INDICATOR(1.0).ECD_CHLD_LMPSL_MERGE
+    parent: PT
+    tier: 1
+    tier_reason: metadata_and_data
+    disaggregations:
+    - AGE
+    - ECD_DOMAIN
+    - EC_EDUC_ATTND
+    - FATHER_EDUCATION
+    - INDQT_SPVN
+    - MOTHER_EDUCATION
+    - PLAYTHNG_TYPE
+    - REF_AREA
+    - RESIDENCE
+    - SEX
+    - WEALTH_QUINTILE
+    disaggregations_with_totals:
+    - ECD_DOMAIN
+    - EC_EDUC_ATTND
+    - FATHER_EDUCATION
+    - INDQT_SPVN
+    - MOTHER_EDUCATION
+    - PLAYTHNG_TYPE
+    - RESIDENCE
+    - SEX
+    - WEALTH_QUINTILE
+    dataflows:
+    - ECD
+  MG_INTNL_ORIG_DEST:
+    code: MG_INTNL_ORIG_DEST
+    name: International migrant stock by destination and origin
+    description: ''
+    urn: urn:sdmx:org.sdmx.infomodel.codelist.Code=UNICEF:CL_UNICEF_INDICATOR(1.0).MG_INTNL_ORIG_DEST
+    parent: MG
+    tier: 1
+    tier_reason: metadata_and_data
+    disaggregations:
+    - AGE
+    - REF_AREA_DEST
+    - REF_AREA_ORIG
+    - SEX
+    disaggregations_with_totals:
+    - AGE
+    - SEX
+    dataflows:
+    - MG_FLOW
+  PT_F_15-19_FGM_PRJ:
+    code: PT_F_15-19_FGM_PRJ
+    name: Projections in FGM prevalence among girls aged 15-19
+    description: ''
+    urn: urn:sdmx:org.sdmx.infomodel.codelist.Code=UNICEF:CL_UNICEF_INDICATOR(1.0).PT_F_15-19_FGM_PRJ
+    parent: PT
+    dataflows:
+    - PT_FGM
+    tier: 1
+    tier_reason: metadata_and_data
+    disaggregations:
+    - AGE
+    - AGE_FGM
+    - EDUCATION_LEVEL
+    - ETHNIC_GROUP
+    - FGM_PRACTITIONER
+    - FGM_TYPE
+    - MARITAL_STATUS
+    - MTH_FGM_STATUS
+    - PROJ_SCENARIO
+    - REF_AREA
+    - RELIGIOUS_GROUP
+    - RESIDENCE
+    - WEALTH_QUINTILE
+    disaggregations_with_totals:
+    - AGE_FGM
+    - EDUCATION_LEVEL
+    - ETHNIC_GROUP
+    - FGM_PRACTITIONER
+    - FGM_TYPE
+    - MARITAL_STATUS
+    - MTH_FGM_STATUS
+    - PROJ_SCENARIO
+    - RELIGIOUS_GROUP
+    - RESIDENCE
+    - WEALTH_QUINTILE
+  IM_IPVC:
+    code: IM_IPVC
+    name: IPV last dose
+    description: ''
+    urn: urn:sdmx:org.sdmx.infomodel.codelist.Code=UNICEF:CL_UNICEF_INDICATOR(1.0).IM_IPVC
+    parent: IMMUNISATION
+    dataflows:
+    - IMMUNISATION
+    - GLOBAL_DATAFLOW
+    tier: 1
+    tier_reason: metadata_and_data
+    disaggregations:
+    - AGE
+    - REF_AREA
+    - VACCINE
+    disaggregations_with_totals: []
+  IM_PCVC:
+    code: IM_PCVC
+    name: PCV last dose
+    description: ''
+    urn: urn:sdmx:org.sdmx.infomodel.codelist.Code=UNICEF:CL_UNICEF_INDICATOR(1.0).IM_PCVC
+    parent: IMMUNISATION
+    dataflows:
+    - IMMUNISATION
+    - GLOBAL_DATAFLOW
+    tier: 1
+    tier_reason: metadata_and_data
+    disaggregations:
+    - AGE
+    - REF_AREA
+    - VACCINE
+    disaggregations_with_totals: []
+  HAZARD_LANDSLIDES_0P01:
+    code: HAZARD_LANDSLIDES_0P01
+    name: Landslides 0p01
+    description: ''
+    urn: urn:sdmx:org.sdmx.infomodel.codelist.Code=UNICEF:CL_UNICEF_INDICATOR(1.0).HAZARD_LANDSLIDES_0P01
+    parent: HAZARD
+    tier: 2
+    tier_reason: metadata_only_no_data
+  HAZARD_LANDSLIDES_0P1:
+    code: HAZARD_LANDSLIDES_0P1
+    name: Landslides 0p1
+    description: ''
+    urn: urn:sdmx:org.sdmx.infomodel.codelist.Code=UNICEF:CL_UNICEF_INDICATOR(1.0).HAZARD_LANDSLIDES_0P1
+    parent: HAZARD
+    tier: 2
+    tier_reason: metadata_only_no_data

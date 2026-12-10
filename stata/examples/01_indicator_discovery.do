@@ -1,89 +1,65 @@
-/*******************************************************************************
-* 01_indicator_discovery.do - Discover Available Indicators
-* ==========================================================
-*
-* Demonstrates how to search and discover UNICEF indicators.
-* Matches: R/examples/01_indicator_discovery.R
-*          python/examples/01_indicator_discovery.py
-*
-* Examples:
-*   1. List all dataflows (categories)
-*   2. Search by keyword (via metadata)
-*   3. Browse indicator registry
-*   4. Auto-detect dataflow for indicator
-*   5. List available indicators in a dataflow
-*
-* Note: Stata uses YAML metadata files for indicator discovery.
-*       Use unicefdata_sync to update local metadata.
-*******************************************************************************/
+*' # 01 Indicator discovery
+*'
+*' Find dataflows and indicators, filter them by SDG target, sector, custodian or tag, and look up what an indicator measures.
 
-clear all
-set more off
+run _setup.do
 
-display _n "======================================================================"
-display "01_indicator_discovery.do - Discover UNICEF Indicators"
-display "======================================================================"
+*' ## Example 1: the dataflows
+*'
+*' Every dataflow the warehouse serves.
 
-* =============================================================================
-* Example 1: List Available Dataflows
-* =============================================================================
-display _n "--- Example 1: List Available Dataflows ---" _n
+unicefdata, flows detail
 
-* The dataflows are stored in metadata/current/dataflows/
-* Common dataflows include:
-display "Available dataflows (thematic areas):"
-display "  CME        - Child Mortality Estimates"
-display "  NUTRITION  - Nutrition indicators"
-display "  IMMUNISATION - Immunization coverage"
-display "  EDUCATION  - Education indicators"
-display "  WASH       - Water, Sanitation, Hygiene"
-display "  HIV_AIDS   - HIV/AIDS indicators"
-display "  PT         - Child Protection"
-display "  ECD        - Early Childhood Development"
-display "  GLOBAL_DATAFLOW - Cross-cutting indicators"
+*' ## Example 2: search by keyword
+*'
+*' The first five indicators that mention "mortality".
 
-* =============================================================================
-* Example 2: Browse Local Indicator Registry
-* =============================================================================
-display _n "--- Example 2: Browse Indicator Registry ---" _n
+unicefdata, search(mortality) limit(5)
 
-* View indicator registry (requires metadata sync)
-display "To view available indicators, check metadata/current/indicators/"
-display "Or use: yaml get indicator_registry.yaml"
+*' ## Example 3: search within a dataflow
+*'
+*' Indicators in the NUTRITION dataflow that mention "stunting"; the first five.
 
-* =============================================================================
-* Example 3: Get Data with Auto-detect Dataflow
-* =============================================================================
-display _n "--- Example 3: Auto-detect Dataflow ---" _n
-display "unicefdata automatically detects the correct dataflow from indicator code"
+unicefdata, search(stunting) dataflow(NUTRITION) limit(5)
 
-* The indicator code is enough - dataflow is auto-detected
-display _n "Example: CME_MRY0T4 -> dataflow CME (Child Mortality)"
-unicefdata, indicator(CME_MRY0T4) countries(ALB) clear verbose
+*' ## Example 4: the indicators of a dataflow
+*'
+*' Every indicator in the CME (child mortality estimates) dataflow.
 
-display _n "Example: NT_ANT_WHZ_NE2 -> dataflow NUTRITION"
-unicefdata, indicator(NT_ANT_WHZ_NE2) countries(ETH) clear verbose
+unicefdata, indicators(CME)
 
-* =============================================================================
-* Example 4: Get All Indicators from a Dataflow
-* =============================================================================
-display _n "--- Example 4: Get All Indicators from Dataflow ---" _n
-display "Download all indicators from a dataflow for specific country"
+*' ## Example 5: one indicator
+*'
+*' The description of under-five mortality (CME_MRY0T4).
 
-unicefdata, dataflow(CME) countries(BRA) year(2020:2024) clear
+unicefdata, info(CME_MRY0T4)
 
-display "Indicators in CME dataflow:"
-tab indicator
+*' ## Example 6: by SDG target
+*'
+*' Indicators for SDG target 4.1. The match is on whole levels of the target code: `4.1` finds 4.1.1 and its parts, and `1` would find Goal 1 but never 16.2.1.
 
-* =============================================================================
-* Example 5: Validate Against Codelists
-* =============================================================================
-display _n "--- Example 5: Validate Inputs ---" _n
-display "Use 'validate' option to check inputs against local metadata"
+unicefdata search, sdg(4.1)
 
-* This validates country codes and indicator codes
-unicefdata, indicator(CME_MRY0T4) countries(ALB USA) validate clear
+*' ## Example 7: two filters at once
+*'
+*' Filters combine: indicators in the Nutrition sector that are also under SDG target 2.2.
 
-display _n "======================================================================"
-display "Indicator Discovery Complete!"
-display "======================================================================"
+unicefdata search, sector(Nutrition) sdg(2.2)
+
+*' ## Example 8: by custodian
+*'
+*' Indicators whose record names UNAIDS as custodian or co-custodian; the first five.
+
+unicefdata search, custodian(UNAIDS) limit(5)
+
+*' ## Example 9: by tag
+*'
+*' Indicators tagged "handwashing".
+
+unicefdata search, tag(handwashing)
+
+*' ## Example 10: the full record
+*'
+*' Example 5 is the short description; `unicefdata describe` prints the full reference record for the indicator, offline, and leaves its fields in `r()`.
+
+unicefdata describe, indicator(CME_MRY0T4)

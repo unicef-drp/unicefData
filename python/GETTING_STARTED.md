@@ -39,21 +39,16 @@ df.to_csv('mortality_data.csv', index=False)
 
 ### Run Examples
 
+Nine examples, the same as in R and Stata. Each has a rendered page with its code and output: see [examples/README.md](examples/README.md).
+
 ```bash
-# Navigate to examples directory
 cd python/examples
 
-# Run basic usage example
+# Run one example
 python 00_quick_start.py
 
-# Run indicator discovery example
-python 01_indicator_discovery.py
-
-# Run SDG indicators example
-python 02_sdg_indicators.py
-
-# Run data formats example
-python 03_data_formats.py
+# Render all nine to examples/output/ (needs matplotlib for 08)
+python render.py
 ```
 
 ## Package Structure
@@ -157,6 +152,21 @@ from unicefdata import clear_cache
 
 # Clear all 5 cache layers with optional reload
 clear_cache(reload=True)
+```
+
+### 6. Country Aggregates (offline)
+
+```python
+from unicefdata import aggregate_members, country_aggregates, list_aggregates
+
+aggregate_members("UNICEF_LAC")      # member ISO3 codes of a UNICEF reporting region
+country_aggregates("BRA")            # every aggregate Brazil belongs to (UNICEF, WB, WHO, UNSD, ...)
+list_aggregates(agency="UNICEF")     # the aggregates themselves, with nesting in `parent`
+
+# the same store drives add_metadata (label + _code columns); regional codes are valid in countries=
+df = unicefData(indicator="CME_MRY0T4", countries=["UNICEF_SSA", "BRA"], year=2023,
+                add_metadata=["region", "programme_region", "income_group", "sids"])
+df[["iso3", "region", "region_code", "income_group", "income_group_code"]]
 ```
 
 ## Available Indicators

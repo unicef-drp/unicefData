@@ -1,0 +1,115 @@
+id: CHLD_PVTY
+name: Child Poverty
+version: '1.0'
+agency: UNICEF
+synced_at: '2026-12-05T22:18:08.065728+00:00'
+dimensions:
+- id: REF_AREA
+  position: 1
+  codelist: CL_COUNTRY
+  values:
+  - SDGRC_ECA_COMESA
+  - SDGRC_ECA_NA
+  - SDGRC_ECA_WA
+  - UNICEF_EAPRO
+  - UNICEF_SA
+  - UNSDG_EASTERNASIA
+  - UNSDG_NORTHAFR
+  - UNSDG_WESTERNAFR
+  - SDGRC_ECA_CEN_SAD
+  - SDGRC_ECA_MRC
+  is_exhaustive: false
+  total_values_count: 112
+- id: INDICATOR
+  position: 2
+  codelist: CL_UNICEF_INDICATOR
+  values:
+  - PV_CHLD_DPRV-AVG-HS
+  - PV_CHLD_DPRV-AVG-S-HS
+  - PV_CHLD_DPRV-E1-HS
+  - PV_CHLD_DPRV-E2-HS
+  - PV_CHLD_DPRV-E3-HS
+  - PV_CHLD_DPRV-E4-HS
+  - PV_CHLD_DPRV-E5-HS
+  - PV_CHLD_DPRV-L1-HS
+  - PV_CHLD_DPRV-S-E1-HS
+  - PV_CHLD_DPRV-S-E2-HS
+  - PV_CHLD_DPRV-S-E3-HS
+  - PV_CHLD_DPRV-S-E4-HS
+  - PV_CHLD_DPRV-S-E5-HS
+  - PV_CHLD_DPRV-S-L1-HS
+  is_exhaustive: true
+  total_values_count: 14
+- id: SEX
+  position: 3
+  codelist: CL_SEX
+  values:
+  - F
+  - M
+  - _T
+  is_exhaustive: true
+  total_values_count: 3
+- id: RESIDENCE
+  position: 4
+  codelist: CL_RESIDENCE
+  values:
+  - R
+  - U
+  - _T
+  is_exhaustive: true
+  total_values_count: 3
+time_dimension: TIME_PERIOD
+primary_measure: OBS_VALUE
+attributes:
+- id: OBS_FOOTNOTE
+  codelist: null
+  values:
+  - Population-weighted estimate; country series interpolated and endpoints carried
+    within the indicator-sex year range.
+  - 'Missing dimension: Nutrition'
+  - 'Missing dimension: Health'
+  is_exhaustive: true
+  total_values_count: 3
+- id: UNIT_MULTIPLIER
+  codelist: CL_UNIT_MULT
+  values: []
+  is_exhaustive: true
+  total_values_count: 0
+- id: UNIT_MEASURE
+  codelist: CL_UNIT_MEASURE
+  values:
+  - PCNT
+  is_exhaustive: true
+  total_values_count: 1
+- id: OBS_STATUS
+  codelist: CL_OBS_STATUS
+  values:
+  - E
+  - M
+  is_exhaustive: true
+  total_values_count: 2
+- id: DATA_SOURCE
+  codelist: null
+  values:
+  - UNICEF estimates
+  - DHS 2023-2024
+  - DHS 2021-2021
+  - DHS 2022-2022
+  - DHS 2023-2023
+  - MICS 2020-2021
+  - DHS 2078-2079
+  - DHS 2019-2021
+  - DHS 2022-2023
+  - DHS 2021-2022
+  is_exhaustive: true
+  total_values_count: 10
+primary_measure_summary:
+  type: numerical
+  min: 0.0
+  max: 98.15921144
+  total_count: 7235
+time_dimension_summary:
+  type: numerical
+  min: 2020.0
+  max: 2024.0
+  total_count: 5

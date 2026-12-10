@@ -1,0 +1,124 @@
+id: CME_CAUSE_OF_DEATH
+name: CME Cause of death
+version: '1.0'
+agency: UNICEF
+synced_at: '2026-12-05T22:18:13.159542+00:00'
+dimensions:
+- id: REF_AREA
+  position: 1
+  codelist: CL_REF_AREA_SDG
+  values:
+  - MNG
+  - UNICEF_SA
+  - SLB
+  - WHO_AFRO
+  - BGR
+  - ESP
+  - GEO
+  - KAZ
+  - PRK
+  - UGA
+  is_exhaustive: false
+  total_values_count: 215
+- id: INDICATOR
+  position: 2
+  codelist: CL_CME_CAUSE_OF_DEATH_SER_TYPE
+  values:
+  - DEATHS
+  - FRACTION
+  - RATE
+  is_exhaustive: true
+  total_values_count: 3
+- id: CAUSE_OF_DEATH
+  position: 3
+  codelist: CL_CME_CAUSE_OF_DEATH_INDICATOR
+  values:
+  - HIV
+  - TUBERCULOSIS
+  - DIGESTIVE
+  - DROWNING
+  - OTHER_NCD
+  - OTHER_INJ
+  - OTHER_CD
+  - LRI
+  - RTI
+  - MEASLES
+  is_exhaustive: false
+  total_values_count: 29
+- id: SEX
+  position: 4
+  codelist: CL_CME_CAUSE_OF_DEATH_SEX
+  values:
+  - F
+  - M
+  - _T
+  is_exhaustive: true
+  total_values_count: 3
+- id: AGE_GROUP
+  position: 5
+  codelist: CL_CME_CAUSE_OF_DEATH_AGE
+  values:
+  - Y15T19
+  - Y5T19
+  - M1T59
+  - Y0T4
+  - Y5T14
+  - Y5T9
+  - Y10T14
+  - M0
+  is_exhaustive: true
+  total_values_count: 8
+- id: SERIES_NAME
+  position: 6
+  codelist: null
+  values:
+  - CA CODE
+  is_exhaustive: true
+  total_values_count: 1
+time_dimension: TIME_PERIOD
+primary_measure: OBS_VALUE
+attributes:
+- id: COUNTRY_NOTES
+  codelist: null
+  values:
+  - The CA CODE estimates are not the official statistics of India. The Sample Registration  System
+    (SRS) of ORGI is the official data source of India for all mortality estimates.
+  is_exhaustive: true
+  total_values_count: 1
+- id: OBS_FOOTNOTE
+  codelist: null
+  values: []
+  is_exhaustive: true
+  total_values_count: 0
+- id: UNIT_MEASURE
+  codelist: CL_UNIT_MEASURE
+  values:
+  - D
+  - D_PER_1000_10
+  - D_PER_1000_15
+  - D_PER_1000_1M
+  - D_PER_1000_5
+  - D_PER_1000_B
+  - PCNT
+  is_exhaustive: true
+  total_values_count: 7
+- id: LOWER_BOUND
+  codelist: null
+  values_min: 0.0
+  values_max: 337471.0
+  total_values_count: 1938
+- id: UPPER_BOUND
+  codelist: null
+  values_min: 0.0
+  values_max: 380092.0
+  total_values_count: 2551
+primary_measure_summary:
+  type: numerical
+  min: 0.0
+  max: 358782.0
+  total_count: 2293
+time_dimension_summary:
+  type: numerical
+  min: 2020.0
+  max: 2024.0
+  total_count: 5

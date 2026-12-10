@@ -9,7 +9,7 @@ refreshed on demand.
 Key features:
 - Automatic download of indicator codelist from UNICEF SDMX API
 - Maps each indicator code to its dataflow (category)
-- Caches metadata locally in config/unicef_indicators_metadata.yaml
+- Caches metadata locally in metadata/current/unicef_indicators_metadata.yaml
 - Supports offline usage after initial sync
 - Version tracking for cache freshness
 
@@ -31,7 +31,7 @@ import yaml
 import logging
 from pathlib import Path
 from datetime import datetime, timedelta
-from typing import Dict, Optional, Tuple
+from typing import Dict, Iterable, Optional, Sequence, Tuple, Union
 from xml.etree import ElementTree as ET
 
 logger = logging.getLogger(__name__)
@@ -299,14 +299,46 @@ def _fetch_codelist():
         raise ConnectionError(f"Could not fetch indicator codelist: {e}")
 
 
+def _user_cache_path() -> Path:
+    """Where an automatic refresh writes: the env override, else the per-user cache.
+
+    Never the installed package: a refresh triggered by a stale bundled file
+    used to rewrite unicefdata/metadata/current/ inside site-packages (or a
+    source checkout) on an ordinary data call. Explicit refreshes
+    (``refresh_indicator_cache()``, ``run_sync.py``) write
+    ``_explicit_cache_path()``: root ``metadata/current/`` in a checkout,
+    which is how maintainers regenerate it (D7), else the bundled file.
+    """
+    env_home_py = os.getenv("UNICEF_DATA_HOME_PY", "").strip()
+    env_home = env_home_py or os.getenv("UNICEF_DATA_HOME", "").strip()
+    if env_home:
+        return Path(env_home) / "metadata" / "current" / CACHE_FILENAME
+    return Path.home() / ".unicef_data" / "python" / "metadata" / "current" / CACHE_FILENAME
+
+
+def _naive(dt: Optional[datetime]) -> datetime:
+    if dt is None:
+        return datetime.min
+    return dt.replace(tzinfo=None) if dt.tzinfo else dt
+
+
 def _load_cache() -> Tuple[Optional[Dict], Optional[datetime]]:
-    """Load cached indicator metadata if available.
-    
+    """Load cached indicator metadata if available: the newest of the bundled
+    file (or env override) and the per-user cache.
+
     Returns:
         Tuple of (indicators_dict, last_updated_datetime) or (None, None)
     """
-    cache_path = _get_cache_path()
-    
+    best: Tuple[Optional[Dict], Optional[datetime]] = (None, None)
+    for path in dict.fromkeys([_get_cache_path(), _user_cache_path()]):
+        indicators, last_updated = _read_cache_file(path)
+        if indicators and (best[0] is None or _naive(last_updated) > _naive(best[1])):
+            best = (indicators, last_updated)
+    return best
+
+
+def _read_cache_file(cache_path: Path) -> Tuple[Optional[Dict], Optional[datetime]]:
+    """Read one cache file; (None, None) when it is missing or unreadable."""
     if not cache_path.exists():
         return None, None
     
@@ -332,9 +364,33 @@ def _load_cache() -> Tuple[Optional[Dict], Optional[datetime]]:
         return None, None
 
 
-def _save_cache(indicators: Dict[str, dict], coverage: dict = None) -> None:
-    """Save indicator metadata and language coverage to cache files."""
-    cache_path = _get_cache_path()
+def _explicit_cache_path() -> Path:
+    """Where an explicit refresh writes (``refresh_indicator_cache()``, ``run_sync``).
+
+    The env override first, as everywhere here. Then, in a source checkout,
+    root ``metadata/current/``: it is the one live tree (D7, #234), and the
+    package's own tree is frozen from a vintage of it by
+    ``scripts/freeze_metadata.py``. Writing the package's tree would fail the
+    gate's ``frozen`` step, and the next freeze would undo it. Outside a
+    checkout, the bundled file, as before.
+    """
+    if (os.getenv("UNICEF_DATA_HOME_PY", "").strip()
+            or os.getenv("UNICEF_DATA_HOME", "").strip()):
+        return _get_cache_path()
+    canonical = _canonical_metadata_dir()
+    if canonical:
+        return canonical / CACHE_FILENAME
+    return _get_cache_path()
+
+
+def _save_cache(indicators: Dict[str, dict], coverage: dict = None, explicit: bool = False) -> None:
+    """Save indicator metadata and language coverage to cache files.
+
+    An explicit refresh writes ``_explicit_cache_path()`` (root
+    ``metadata/current/`` in a checkout, else the bundled file); an automatic
+    one writes the per-user cache (``_user_cache_path()``).
+    """
+    cache_path = _explicit_cache_path() if explicit else _user_cache_path()
     cache_path.parent.mkdir(parents=True, exist_ok=True)
 
     now = datetime.now().isoformat()
@@ -359,8 +415,9 @@ def _save_cache(indicators: Dict[str, dict], coverage: dict = None) -> None:
         logger.error(f"Failed to save cache: {e}")
 
     if coverage is not None:
-        # Write to the canonical shared metadata/current/ directory when available
-        canonical = _canonical_metadata_dir()
+        # An explicit refresh writes the canonical shared metadata/current/
+        # directory when available; an automatic one stays beside the user cache.
+        canonical = _canonical_metadata_dir() if explicit else None
         _save_language_coverage(coverage, canonical if canonical else cache_path.parent, now)
 
 
@@ -489,7 +546,9 @@ def _ensure_cache_loaded(force_refresh: bool = False) -> Dict[str, dict]:
     # Fetch fresh data from API
     try:
         fresh_indicators, coverage = _fetch_codelist()
-        _save_cache(fresh_indicators, coverage)
+        # force_refresh comes only from refresh_indicator_cache(), the explicit
+        # maintainer path; a refresh because the file was stale is automatic.
+        _save_cache(fresh_indicators, coverage, explicit=force_refresh)
         _indicator_cache = fresh_indicators
         _cache_loaded = True
         return _indicator_cache
@@ -513,84 +572,155 @@ def _ensure_cache_loaded(force_refresh: bool = False) -> Dict[str, dict]:
 # Public API
 # ============================================================================
 
-def get_dataflow_for_indicator(indicator_code: str, default: str = "GLOBAL_DATAFLOW") -> str:
-    """Get the dataflow (category) for a given indicator code.
-    
-    This function automatically loads the indicator cache on first use,
-    fetching from the UNICEF SDMX API if necessary.
-    
-    IMPORTANT: Known dataflow overrides are checked FIRST as an optimization.
-    This avoids unnecessary 404 errors for indicators where the API metadata
-    is known to be incorrect. The unicefData() function also has fallback 
-    logic that will try alternative dataflows if the returned one fails.
-    
+# Emergency override: indicator code -> dataflow, consulted FIRST by
+# fallback_dataflow_for_indicator so a known-bad resolution costs no failed
+# request.
+#
+# EMPTY, and that is the finished state of issue #93, not an oversight.
+#
+# It used to hold 22 entries for indicators whose metadata named a dataflow that
+# returned no data. Issue #93 proposed dropping them on the theory that unifying
+# the caches would make them redundant. Measured against the live API instead:
+#
+#     20  metadata primary already equalled the override  -> redundant
+#      1  ED_ANAR_L02: promoted to EDUCATION_UIS_SDG so its resolution is
+#         unchanged. Flagged rather than "fixed": EDUCATION returns 793 rows
+#         (2015-2020) against EDUCATION_UIS_SDG's 536, and its sibling
+#         ED_ANAR_L2 sits on EDUCATION - but Stata resolves this one to
+#         EDUCATION_UIS_SDG too, so switching it would break cross-language
+#         parity and change which source serves the indicator. That is a data
+#         decision, not a refactor, and it belongs in its own change.
+#      1  PT_F_15-49_FGM_TND: PT_FGM, GLOBAL_DATAFLOW and PT all 404, while the
+#         sibling PT_F_15-19_FGM_TND returns 518 rows from PT_FGM. No override
+#         can fix an indicator with no data; it is tier 2 now.
+#
+# The six ED_* math/reading codes reached "redundant" by fixing the metadata
+# rather than by accident: EDUCATION_UIS_SDG was promoted ahead of EDUCATION in
+# their dataflows list, because it measurably carries 1.5-2.2x more rows. That
+# is what the comment here used to propose as the follow-up, and it is done.
+#
+# The table stays because the disagreement it existed for will recur. Adding an
+# entry is a legitimate fix for a bad resolution - just verify the row counts
+# both ways first, and check what Stata and R resolve, since the card dims
+# parity fixture holds all three to the same answer.
+KNOWN_CORRECT_DATAFLOWS: Dict[str, str] = {}
+
+
+def primary_dataflow(indicator_code: str) -> Optional[str]:
+    """Return the indicator's primary (first-listed) dataflow, or ``None``.
+
+    Reads the indicator metadata (``INDICATORS_METADATA``, loaded from
+    ``_unicefdata_indicators_metadata.yaml``: every code of the
+    ``CL_UNICEF_INDICATOR`` codelist) and returns ``dataflows[0]`` — the richest/most-specific dataflow, with
+    ``GLOBAL_DATAFLOW`` sorted last by the sync pipeline. Returns ``None`` for
+    tier-2 indicators (which carry no dataflows) and for codes absent from
+    metadata. (#A2 / issue #95)
+
+    This is the indicator's *actual* primary dataflow as recorded in metadata.
+    It does NOT consult the 404-avoidance overrides or the prefix-inference
+    fallback chain — for resolution-with-fallback use
+    :func:`fallback_dataflow_for_indicator`. The two can differ when
+    ``KNOWN_CORRECT_DATAFLOWS`` overrides an indicator (the table is empty
+    since the ``ED_*`` codes list ``EDUCATION_UIS_SDG`` first) or when the
+    primary is ``GLOBAL_DATAFLOW``, which the fallback chain skips.
+
+    ``dataflows[0]``-as-primary assumes the sync pipeline emits dataflows in
+    priority order (specific first, ``GLOBAL_DATAFLOW`` last); see
+    ``sort_dataflows_global_last`` in the metadata enrichers.
+
+    Examples:
+        >>> primary_dataflow("CME_MRY0T4")
+        'CME'
+        >>> primary_dataflow("CME")  # tier-2, no dataflows
+        (None)
+    """
+    import importlib
+    _mod = importlib.import_module('unicefdata.unicefdata')
+    meta = getattr(_mod, 'INDICATORS_METADATA', {}).get(indicator_code)
+    if not isinstance(meta, dict):
+        return None
+    dfs = meta.get('dataflows') or meta.get('dataflow')
+    if isinstance(dfs, list):
+        return dfs[0] if dfs else None
+    if isinstance(dfs, str) and dfs:
+        return dfs
+    return None
+
+
+def fallback_dataflow_for_indicator(indicator_code: str, default: str = "GLOBAL_DATAFLOW") -> str:
+    """Resolve the dataflow to query for an indicator, via the canonical fallback chain.
+
+    Resolution order:
+      1. ``KNOWN_CORRECT_DATAFLOWS`` overrides — indicators where the API
+         codelist reports a dataflow that holds no data (avoids a 404). The
+         table is empty today (see the comment above it, #93).
+      2. The indicator metadata via :func:`primary_dataflow` — #A0
+         unification: resolve from ``INDICATORS_METADATA`` (the authoritative,
+         enriched source) rather than the API codelist cache. A
+         ``GLOBAL_DATAFLOW`` primary is skipped so it falls through to the
+         richer tiers below.
+      3. The indicator-registry API codelist cache (``category`` key).
+      4. Prefix-based inference (:func:`_infer_category`).
+      5. ``default``.
+
+    Renamed from ``get_dataflow_for_indicator`` in v2.6 (#A2 / issue #95); the
+    old name is a deprecated alias.
+
     Args:
         indicator_code: UNICEF indicator code (e.g., "CME_MRY0T4")
-        default: Default dataflow if indicator not found
-        
+        default: Dataflow returned if nothing else resolves
+
     Returns:
-        Dataflow name (e.g., "CME", "NUTRITION", "EDUCATION")
-        
+        Dataflow name (e.g., "CME", "NUTRITION", "EDUCATION_UIS_SDG")
+
     Examples:
-        >>> get_dataflow_for_indicator("CME_MRY0T4")
+        >>> fallback_dataflow_for_indicator("CME_MRY0T4")
         'CME'
-        
-        >>> get_dataflow_for_indicator("NT_ANT_HAZ_NE2_MOD")
-        'NUTRITION'
-        
-        >>> get_dataflow_for_indicator("ED_CR_L1_UIS_MOD")
-        'EDUCATION_UIS_SDG'  # Uses known override to avoid 404
-        
-        >>> get_dataflow_for_indicator("UNKNOWN_IND")
+        >>> fallback_dataflow_for_indicator("ED_CR_L1_UIS_MOD")
+        'EDUCATION_UIS_SDG'
+        >>> fallback_dataflow_for_indicator("UNKNOWN_IND")
         'GLOBAL_DATAFLOW'
     """
-    # FIRST: Check known overrides (optimization to avoid 404 errors)
-    # These are indicators where the API metadata reports the wrong dataflow.
-    # Even if we remove these, the fallback logic in unicefData() would still work,
-    # but this saves an unnecessary failed API request.
-    KNOWN_CORRECT_DATAFLOWS = {
-        # Child Marriage - metadata says PT but data is in PT_CM
-        'PT_F_20-24_MRD_U18_TND': 'PT_CM',
-        'PT_F_20-24_MRD_U15': 'PT_CM',
-        # FGM - metadata says PT but data is in PT_FGM
-        'PT_F_15-49_FGM': 'PT_FGM',
-        'PT_F_0-14_FGM': 'PT_FGM',
-        'PT_F_15-19_FGM_TND': 'PT_FGM',
-        'PT_F_15-49_FGM_TND': 'PT_FGM',
-        'PT_F_15-49_FGM_ELIM': 'PT_FGM',
-        'PT_M_15-49_FGM_ELIM': 'PT_FGM',
-        # Education UIS SDG indicators - metadata says EDUCATION but data is in EDUCATION_UIS_SDG
-        'ED_CR_L1_UIS_MOD': 'EDUCATION_UIS_SDG',
-        'ED_CR_L2_UIS_MOD': 'EDUCATION_UIS_SDG',
-        'ED_CR_L3_UIS_MOD': 'EDUCATION_UIS_SDG',
-        'ED_ROFST_L1_UIS_MOD': 'EDUCATION_UIS_SDG',
-        'ED_ROFST_L2_UIS_MOD': 'EDUCATION_UIS_SDG',
-        'ED_ROFST_L3_UIS_MOD': 'EDUCATION_UIS_SDG',
-        'ED_ANAR_L02': 'EDUCATION_UIS_SDG',
-        'ED_MAT_G23': 'EDUCATION_UIS_SDG',
-        'ED_MAT_L1': 'EDUCATION_UIS_SDG',
-        'ED_MAT_L2': 'EDUCATION_UIS_SDG',
-        'ED_READ_G23': 'EDUCATION_UIS_SDG',
-        'ED_READ_L1': 'EDUCATION_UIS_SDG',
-        'ED_READ_L2': 'EDUCATION_UIS_SDG',
-        'PV_CHLD_DPRV-S-L1-HS': 'CHLD_PVTY',
-    }
-    
+    # 1. Known overrides (kept ahead of metadata: 8/22 disagree with dataflows[0])
     if indicator_code in KNOWN_CORRECT_DATAFLOWS:
         return KNOWN_CORRECT_DATAFLOWS[indicator_code]
-    
-    # SECOND: Check cache
+
+    # 2. Canonical static metadata (#A0): the indicator's primary dataflow,
+    #    unless it is the generic GLOBAL_DATAFLOW (let those fall through).
+    primary = primary_dataflow(indicator_code)
+    if primary and primary != 'GLOBAL_DATAFLOW':
+        return primary
+
+    # 3. API codelist cache
     indicators = _ensure_cache_loaded()
-    
     if indicator_code in indicators:
         return indicators[indicator_code].get('category', default)
-    
-    # THIRD: Use prefix-based inference
+
+    # 4. Prefix-based inference
     inferred = _infer_category(indicator_code)
     if inferred != 'GLOBAL_DATAFLOW':
         return inferred
-    
+
     return default
+
+
+def get_dataflow_for_indicator(indicator_code: str, default: str = "GLOBAL_DATAFLOW") -> str:
+    """Deprecated alias for :func:`fallback_dataflow_for_indicator` (#A2 / issue #95).
+
+    Retained for backward compatibility; emits a :class:`DeprecationWarning`.
+    Use :func:`fallback_dataflow_for_indicator` for fallback-chain resolution,
+    or :func:`primary_dataflow` for the indicator's actual primary dataflow.
+    """
+    import warnings
+    warnings.warn(
+        "get_dataflow_for_indicator() is deprecated; use "
+        "fallback_dataflow_for_indicator() (fallback-chain resolution) or "
+        "primary_dataflow() (the indicator's primary dataflow). "
+        "This alias will be removed in a future major release.",
+        DeprecationWarning,
+        stacklevel=2,
+    )
+    return fallback_dataflow_for_indicator(indicator_code, default=default)
 
 
 def get_indicator_info(indicator_code: str) -> Optional[dict]:
@@ -614,40 +744,155 @@ def get_indicator_info(indicator_code: str) -> Optional[dict]:
 def list_indicators(
     dataflow: Optional[str] = None,
     name_contains: Optional[str] = None,
+    category: Optional[str] = None,
+    prefix: Optional[str] = None,
+    tier: Optional[int] = None,
+    has_dim: Optional[str] = None,
 ) -> Dict[str, dict]:
     """List all known indicators, optionally filtered.
-    
+
     Args:
-        dataflow: Filter by dataflow/category (e.g., "CME", "NUTRITION")
-        name_contains: Filter by name substring (case-insensitive)
-        
+        dataflow: Filter by dataflow/category (e.g., "CME", "NUTRITION").
+        name_contains: Filter by name substring (case-insensitive).
+        category: Alias for ``dataflow`` (#B5 / issue #97). If both are given,
+            ``dataflow`` takes precedence.
+        prefix: Keep only codes starting with this prefix, e.g. ``"HVA_"``
+            (case-insensitive).
+        tier: Keep only indicators of this data tier (1 = data + metadata,
+            2 = metadata only). Read from canonical ``INDICATORS_METADATA``.
+        has_dim: Keep only indicators whose recorded disaggregations include this
+            dimension id, e.g. ``"AGE"`` (dimension-awareness, #B1). Read from
+            canonical ``INDICATORS_METADATA``.
+
     Returns:
-        Dictionary of matching indicators
-        
+        Dictionary of matching indicators.
+
     Examples:
         >>> mortality = list_indicators(dataflow="CME")
-        >>> len(mortality)
-        45
-        
-        >>> stunting = list_indicators(name_contains="stunting")
+        >>> hiv = list_indicators(prefix="HVA_")
+        >>> tier1 = list_indicators(tier=1)
+        >>> by_age = list_indicators(has_dim="AGE")
     """
+    # `category` is an alias for `dataflow` (the cache stores it under 'category').
+    dataflow = dataflow or category
+
     indicators = _ensure_cache_loaded()
-    
+
+    # The registry cache lacks `tier` / `disaggregations`; pull them from the
+    # canonical metadata only when those filters are requested. Lazy import
+    # avoids a circular import with unicefdata.unicefdata.
+    meta_index: Dict[str, dict] = {}
+    if tier is not None or has_dim is not None:
+        import importlib
+        meta_index = getattr(
+            importlib.import_module('unicefdata.unicefdata'), 'INDICATORS_METADATA', {}
+        )
+
+    prefix_u = prefix.upper() if prefix else None
+    has_dim_u = has_dim.upper() if has_dim else None
+
+    dataflow_u = dataflow.upper() if dataflow else None
+
     result = {}
     for code, info in indicators.items():
-        # Apply dataflow filter
-        if dataflow and info.get('category') != dataflow:
-            continue
-        
-        # Apply name filter
-        if name_contains:
-            name = info.get('name', '').lower()
-            if name_contains.lower() not in name:
+        # Dataflow / category filter. The codelist cache from the API has no
+        # 'category' (code, name, description, parent), so this filter
+        # matched nothing; and a cache that has one (R's, via
+        # UNICEF_DATA_HOME) can disagree with the dataflow (PT_F_20-24_MRD_U18:
+        # category PT, dataflow PT_CM). Each code is resolved the way
+        # unicefData() resolves it, whatever the cache says.
+        if dataflow_u:
+            resolved = fallback_dataflow_for_indicator(code)
+            if (resolved or '').upper() != dataflow_u:
                 continue
-        
+
+        # Name filter
+        if name_contains and name_contains.lower() not in info.get('name', '').lower():
+            continue
+
+        # Prefix filter
+        if prefix_u and not code.upper().startswith(prefix_u):
+            continue
+
+        # Tier filter (canonical metadata)
+        if tier is not None:
+            meta = meta_index.get(code)
+            meta_tier = meta.get('tier') if isinstance(meta, dict) else None
+            if meta_tier is None or int(meta_tier) != int(tier):
+                continue
+
+        # Dimension-awareness filter (canonical metadata disaggregations)
+        if has_dim_u is not None:
+            meta = meta_index.get(code)
+            disagg = meta.get('disaggregations') if isinstance(meta, dict) else None
+            disagg_u = [d.upper() for d in disagg if isinstance(d, str)] if disagg else []
+            if has_dim_u not in disagg_u:
+                continue
+
         result[code] = info
-    
+
     return result
+
+
+def _offline_indicator_rows() -> Dict[str, dict]:
+    """Indicator rows for search, resolved **offline** (never fetches).
+
+    The **universe is the card store** — the RDM-enriched indicator registry
+    (``_unicefdata_indicators.yaml``, byte-identical in the Python, R and Stata
+    trees) — because the pass-③ Search spec says search queries the card store
+    (``internal/RDM_INTEGRATION_ROADMAP.md``). Every hit therefore has a card
+    that resolves (``get_indicator_card(code)['found'] is True``), and the three
+    languages report the same counts.
+
+    The SDMX codelist cache is still read, but only to *enrich* those rows with
+    ``category`` / ``description``; the 54 codes it carries that the registry
+    does not (the ``HAZARD`` / ``CLIMATE_*`` family, ``ED_LG_*``,
+    ``PT_F_45-49_*`` — codes outside GLOBAL_DATAFLOW) are **not** search
+    results, because no card can be built for them (roadmap pass ③b, finding 3).
+
+    Order of resolution:
+
+    1. the in-memory codelist cache when already loaded (so a test or caller
+       that substituted ``_indicator_cache`` is honoured);
+    2. the on-disk codelist cache read directly (``_load_cache``) — unlike
+       :func:`_ensure_cache_loaded` this never refreshes a stale cache from the
+       network, so ``search_indicators()`` stays offline and never rewrites the
+       shipped metadata files;
+    3. the card store decides membership: rows are restricted to codes it
+       carries, and codes it carries that the codelist does not are added;
+    4. only if no card store ships at all does the codelist (or, if that is
+       empty too, :func:`_ensure_cache_loaded`, which may fetch) define the
+       universe.
+    """
+    rows: Dict[str, dict] = {}
+
+    if _cache_loaded and _indicator_cache:
+        rows = dict(_indicator_cache)
+    else:
+        cached, _ = _load_cache()
+        if cached:
+            rows = dict(cached)
+
+    try:
+        from unicefdata.indicator_card import search_index
+
+        index = search_index()
+    except Exception:  # pragma: no cover - card store is optional at runtime
+        index = {}
+
+    if index:
+        universe: Dict[str, dict] = {}
+        for code, card_row in index.items():
+            row = dict(rows.get(code) or {})
+            row.setdefault('code', code)
+            if not row.get('name'):
+                row['name'] = card_row.get('name', '')
+            universe[code] = row
+        return universe
+
+    if not rows:
+        rows = dict(_ensure_cache_loaded())
+    return rows
 
 
 def search_indicators(
@@ -655,89 +900,183 @@ def search_indicators(
     category: Optional[str] = None,
     limit: int = 50,
     show_description: bool = True,
-) -> None:
-    """Search and display UNICEF indicators in a user-friendly format.
-    
-    This function allows analysts to search the indicator metadata to find
-    indicator codes they need. Results are printed to the screen in a
-    formatted table.
-    
+    type: Optional[str] = None,
+    sdg: Optional[str] = None,
+    flags: Optional[Union[str, Iterable[str]]] = None,
+    sector: Optional[str] = None,
+    custodian: Optional[str] = None,
+    tag: Optional[str] = None,
+    dataflow: Optional[str] = None,
+    fields: Optional[Sequence[str]] = None,
+    quiet: bool = False,
+):
+    """Search UNICEF indicators over the indicator card store (offline).
+
+    Prints a formatted table (as it always has) **and** returns the matches as a
+    DataFrame — existing callers that ignore the return value are unaffected.
+
+    The searched universe is the **card store** (the RDM-enriched registry that
+    ships identically to R and Stata), so every hit has a card that resolves and
+    the three languages return the same rows for the same query.
+
+    Free text (``query``) matches, case-insensitively, against the card's
+    ``code``, ``name``, ``definition``, ``rationale``, ``concepts``,
+    ``computation_method``, ``limitations`` and ``tags``; restrict that set with
+    ``fields=``. The card facets add filters: ``type``, ``sdg`` (prefix match on a
+    target boundary, so ``sdg="3.2"`` finds ``3.2.1`` and ``3.2.2`` and
+    ``sdg="1"`` finds Goal 1 but never ``16.2.1``), ``flags`` (OR within the
+    list), ``sector``, ``custodian``, ``tag`` and ``dataflow``. Filters
+    AND-compose. (``internal/RDM_INTEGRATION_ROADMAP.md``, passes ③ and 3d.)
+
+    ``sdg`` works at all three digit levels: ``sdg="3"`` is the whole of Goal 3,
+    ``sdg="3.2"`` the target, ``sdg="3.2.1"`` the single indicator; lettered
+    targets such as ``"2.2.2a"`` match at their own level.
+
     Args:
-        query: Search term to match in indicator code, name, or description
-               (case-insensitive). If None, shows all indicators.
-        category: Filter by dataflow/category (e.g., "CME", "NUTRITION", "IMMUNISATION").
+        query: Free-text search term (case-insensitive). None shows all.
+        category: Filter by dataflow/category (e.g., "CME", "NUTRITION").
                   Use list_categories() to see available categories.
-        limit: Maximum number of results to display (default: 50).
-               Set to None or 0 to show all matches.
-        show_description: If True, includes description column (default: True).
-        
+        limit: Maximum number of results to display and return (default: 50).
+               Set to None or 0 for all matches.
+        show_description: If True, includes the description / match column.
+        type: Indicator type from the RBM results chain — ``"Impact"``,
+            ``"Outcome"``, ``"Output"``, ``"Other"`` (case-insensitive, exact).
+        sdg: SDG target **prefix**, e.g. ``"3"``, ``"3.2"``, ``"3.2.1"``. The
+            prefix must end on a target boundary (a ``.`` or the end of the
+            target), so ``sdg="1"`` is Goal 1 only, never ``16.2.1``.
+        flags: One flag name or a list; a row matches if **any** is true.
+            Accepted with or without the ``is_`` prefix: ``sdg``, ``sowc``,
+            ``covid``, ``emergency``, ``countdown2030``, ``unicef_custodian``.
+            A ``flags`` value that names no known flag matches **nothing** (the
+            filter is never dropped); the unrecognised names are reported in
+            the printed note and in ``result.attrs['flags_unknown']``.
+        sector: Case-insensitive substring of the RDM sector name.
+        custodian: Case-insensitive substring of the custodian / co-custodians.
+        tag: Case-insensitive substring of any RDM tag.
+        dataflow: Dataflow **membership**, e.g. ``"CME"`` or
+            ``"GLOBAL_DATAFLOW"`` (case-insensitive, exact on the dataflow id).
+            An indicator belongs to every dataflow its SDMX codelist entry
+            lists, so this is a set membership test — unlike ``category``,
+            which is the one organisational label the package assigns a code.
+        fields: Restrict the free-text search to these card fields.
+        quiet: Suppress the printed table and only return the DataFrame.
+
     Returns:
-        None. Results are printed to the screen.
-        
+        ``pandas.DataFrame`` with columns ``code``, ``name``, ``sector``,
+        ``indicator_type``, ``sdg_target`` and ``match`` (a snippet naming the
+        field the free text hit; empty when no free text was given).
+
     Examples:
-        >>> # Search for mortality-related indicators
-        >>> search_indicators("mortality")
-        
-        >>> # List all nutrition indicators
-        >>> search_indicators(category="NUTRITION")
-        
-        >>> # Search for stunting across all categories
-        >>> search_indicators("stunting")
-        
-        >>> # List all indicators (first 50)
-        >>> search_indicators()
-        
-        >>> # List all CME indicators without limit
-        >>> search_indicators(category="CME", limit=0)
+        >>> search_indicators("mortality")                      # doctest: +SKIP
+        >>> search_indicators(category="NUTRITION")             # doctest: +SKIP
+        >>> search_indicators(sdg="3.2", quiet=True)            # doctest: +SKIP
+        >>> search_indicators("life table", fields=["concepts"], quiet=True)
+        ... # doctest: +SKIP
+        >>> search_indicators(type="Impact", flags=["sowc"], quiet=True)
+        ... # doctest: +SKIP
+        >>> search_indicators(dataflow="CME", quiet=True)       # doctest: +SKIP
+        >>> search_indicators(sdg="3", dataflow="CME", quiet=True)
+        ... # doctest: +SKIP
     """
-    indicators = _ensure_cache_loaded()
-    
-    # Filter indicators
+    import pandas as pd
+
+    from unicefdata.indicator_card import match_row, normalize_flags
+
+    indicators = _offline_indicator_rows()
+
+    # Unrecognised flag names never drop the filter (the query then matches
+    # nothing); they are reported instead — printed below and carried on
+    # ``result.attrs`` so a quiet caller can still see them. Stata's mirror
+    # returns them in r(flags_unknown), R's in attr(x, "flags_unknown").
+    _known_flags, flags_unknown = normalize_flags(flags)
+
     matches = []
-    query_lower = query.lower() if query else None
-    
     for code, info in indicators.items():
         # Apply category filter
         indicator_category = info.get('category') or _infer_category(code)
         if category and indicator_category.upper() != category.upper():
             continue
 
-        # Apply query filter (search in code, name, and description)
-        if query_lower:
-            code_match = query_lower in code.lower()
-            name_match = query_lower in info.get('name', '').lower()
-            desc_match = query_lower in info.get('description', '').lower()
-
-            if not (code_match or name_match or desc_match):
-                continue
+        row = match_row(
+            code,
+            query=query,
+            fields=fields,
+            indicator_type=type,
+            sdg=sdg,
+            flags=flags,
+            sector=sector,
+            custodian=custodian,
+            tag=tag,
+            dataflow=dataflow,
+        )
+        if row is None:
+            continue
 
         matches.append({
             'code': code,
-            'name': info.get('name', ''),
+            'name': row['name'] or info.get('name', ''),
             'category': indicator_category,
-            'description': info.get('description', '') or ''
+            'sector': row['sector'],
+            'indicator_type': row['indicator_type'],
+            'sdg_target': row['sdg_target'],
+            'match': row['match'],
+            'description': row['match'] or (info.get('description', '') or ''),
         })
-    
+
     # Sort by category, then by code
     matches.sort(key=lambda x: (x['category'], x['code']))
-    
+
     # Apply limit
     total_matches = len(matches)
     if limit and limit > 0:
         matches = matches[:limit]
-    
+
+    result = pd.DataFrame(
+        matches,
+        columns=['code', 'name', 'sector', 'indicator_type', 'sdg_target', 'match'],
+    )
+    result.attrs['flags_unknown'] = list(flags_unknown)
+
+    if quiet:
+        return result
+
     # Print header
     print("\n" + "=" * 100)
+    filter_bits = []
+    if type:
+        filter_bits.append(f"type={type}")
+    if sdg:
+        filter_bits.append(f"sdg={sdg}*")
+    if flags:
+        filter_bits.append(f"flags={flags}")
+    if sector:
+        filter_bits.append(f"sector={sector}")
+    if custodian:
+        filter_bits.append(f"custodian={custodian}")
+    if tag:
+        filter_bits.append(f"tag={tag}")
+    if dataflow:
+        filter_bits.append(f"dataflow={dataflow}")
     if query and category:
         print(f"  UNICEF Indicators matching '{query}' in category '{category}'")
     elif query:
         print(f"  UNICEF Indicators matching '{query}'")
     elif category:
         print(f"  UNICEF Indicators in category '{category}'")
+    elif filter_bits:
+        print("  UNICEF Indicators matching the card filters")
     else:
         print("  All UNICEF Indicators")
+    if filter_bits:
+        print(f"  Filters: {', '.join(filter_bits)}")
     print("=" * 100)
-    
+
+    if flags_unknown:
+        print(
+            f"  Note: unknown flag(s) {', '.join(flags_unknown)} match nothing "
+            "(known: sdg, sowc, covid, emergency, countdown2030, unicef_custodian)"
+        )
+
     if not matches:
         print("\n  No indicators found matching your criteria.\n")
         print("  Tips:")
@@ -745,8 +1084,8 @@ def search_indicators(
         print("  - Use list_categories() to see available categories")
         print("  - Use search_indicators() with no arguments to see all indicators")
         print()
-        return
-    
+        return result
+
     # Print results
     print(f"\n  Found {total_matches} indicator(s)", end="")
     if limit and limit > 0 and total_matches > limit:
@@ -754,51 +1093,55 @@ def search_indicators(
     else:
         print()
     print("-" * 100)
-    
+
     # Calculate column widths
     code_width = max(len(m['code']) for m in matches)
     code_width = max(code_width, 15)  # Minimum width
     cat_width = max(len(m['category']) for m in matches)
     cat_width = max(cat_width, 10)
-    
-    # Available width for name (and description)
+
+    # Available width for name (and description / match)
     if show_description:
         name_width = 35
         desc_width = 100 - code_width - cat_width - name_width - 10  # padding
     else:
         name_width = 100 - code_width - cat_width - 6
         desc_width = 0
-    
-    # Print column headers
+
+    # Print column headers — the last column explains WHY a row matched when a
+    # free-text query was given, otherwise it stays the plain description.
+    last_col = 'MATCH' if query else 'DESCRIPTION'
     header = f"  {'CODE':<{code_width}}  {'CATEGORY':<{cat_width}}  {'NAME':<{name_width}}"
     if show_description:
-        header += f"  {'DESCRIPTION':<{desc_width}}"
+        header += f"  {last_col:<{desc_width}}"
     print(header)
     print("-" * 100)
-    
+
     # Print each indicator
     for m in matches:
         name = m['name'][:name_width-2] + ".." if len(m['name']) > name_width else m['name']
-        
-        row = f"  {m['code']:<{code_width}}  {m['category']:<{cat_width}}  {name:<{name_width}}"
-        
+
+        row_text = f"  {m['code']:<{code_width}}  {m['category']:<{cat_width}}  {name:<{name_width}}"
+
         if show_description:
             desc = m['description'][:desc_width-2] + ".." if len(m['description']) > desc_width else m['description']
-            row += f"  {desc}"
-        
-        print(row)
-    
+            row_text += f"  {desc}"
+
+        print(row_text)
+
     print("-" * 100)
-    
+
     # Print footer with tips
     if total_matches > len(matches):
         print(f"\n  Showing {len(matches)} of {total_matches} results. Use limit=0 to see all.")
-    
+
     print("\n  Usage tips:")
     print("  - unicefData(indicator='CODE') to fetch data for an indicator")
-    print("  - get_indicator_info('CODE') to see full metadata for an indicator")
+    print("  - info('CODE') to print the full indicator card")
     print("  - list_categories() to see all available categories")
     print()
+
+    return result
 
 
 def list_categories() -> None:

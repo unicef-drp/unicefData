@@ -7,6 +7,13 @@
 add_country_metadata(df, metadata_list)
 }
 \description{
-Add country-level metadata columns
+Data-driven from the shipped country-aggregates store (see
+\code{aggregates.R}): \code{region} is the UNICEF reporting region at its top level
+(EAP, ECA, LAC, MENA, NA, SA, SSA), \code{programme_region} the regional-office
+classification, \code{income_group} the current World Bank income level,
+\code{continent} the six-continent label recomposed from UNSD M49 regions, plus
+\code{wb_region}, \code{who_region} and the logical \code{sids} / \code{ldc} / \code{lldc} flags.
+\code{region}, \code{income_group} and \code{continent} fall back to the embedded tables
+for codes the store lacks. Aggregate rows (non-ISO3 codes) stay \code{NA}.
 }
 \keyword{internal}

@@ -15,7 +15,8 @@ unicefData_raw(
   version = NULL,
   verbose = TRUE,
   totals = FALSE,
-  labels = "id"
+  labels = "id",
+  fallback_dataflows = TRUE
 )
 
 unicefdata_raw(
@@ -28,7 +29,8 @@ unicefdata_raw(
   version = NULL,
   verbose = TRUE,
   totals = FALSE,
-  labels = "id"
+  labels = "id",
+  fallback_dataflows = TRUE
 )
 }
 \arguments{
@@ -51,6 +53,10 @@ unicefdata_raw(
 \item{totals}{Logical, include total aggregations.}
 
 \item{labels}{Character, label format ("id" or "name").}
+
+\item{fallback_dataflows}{Logical; if TRUE (default), a dataflow that does
+not serve the indicator is followed by the other dataflows that may; if
+FALSE, only \code{dataflow} (or the one detected) is requested.}
 }
 \value{
 A tibble of raw SDMX data, or an empty tibble if no data found.

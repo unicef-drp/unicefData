@@ -948,7 +948,8 @@ ensure_metadata <- function(max_age_days = 30, verbose = FALSE, cache_dir = NULL
 #' @return Character string of XML content
 #' @keywords internal
 .fetch_xml <- function(url, retries = 3L) {
-  ua <- httr::user_agent("unicefData/0.2.0 (+https://github.com/unicef-drp/unicefData)")
+  ua <- httr::user_agent(paste0("unicefData/", utils::packageVersion("unicefData"),
+                                 " (+https://github.com/unicef-drp/unicefData)"))
   
   for (attempt in seq_len(retries)) {
     tryCatch({

@@ -1,0 +1,1512 @@
+_metadata:
+  platform: python
+  synced_at: '2026-12-06T15:22:15.863423+00:00'
+  source: https://rdmapi.unicef.org
+  content_type: rdm_vocabulary
+  description: RDM lookup vocabularies and observed classification values (machine-readable data dictionary; see docs/RDM_API_REFERENCE.md section 5)
+  rdm_records_observed: 553
+classifications:
+  sdg_target:
+    name: SDG Indicator
+    type: string
+  sp_indicator:
+    name: Strategic Plan Indicator
+    type: string
+  is_sowc:
+    name: Is SOWC
+    type: boolean
+  is_emergency:
+    name: Is Emergency Indicator
+    type: boolean
+  is_countdown2030:
+    name: IsCountdown2030
+    type: boolean
+  is_covid:
+    name: IsCovid
+    type: boolean
+  is_sdg:
+    name: Is SDG Progress indicator
+    type: boolean
+  is_unicef_custodian:
+    name: Is UNICEF reporting custodian
+    type: boolean
+indicator_types:
+  Outcome: 44
+  Impact: 26
+  Output: 4
+  Other: 3
+sectors:
+  HIV-AIDS:
+    HIV/AIDS: []
+    Epidemiology estimates: []
+    Prevention of mother-to-child transmission: []
+    Paediatric care & treatment: []
+    Adolescent HIV prevention: []
+  Nutrition:
+    Anthropometry:
+    - Child Anthropometry
+    - Birthweight
+    - Severe Acute Malnutrition
+    - School-age Children and Adolescents Anthropometry
+    Micronutrients:
+    - Iodine
+    - Vitamin A
+    - Anemia
+    - Iron Deficiency
+    Infant and Young Child Feeding:
+    - Breastfeeding
+    - Complementary Feeding
+    Food Insecurity:
+    - Household Food Insecurity
+  Education:
+    Education: []
+  Child mortality:
+    Child mortality: []
+  WASH:
+    WASH: []
+    Climate and Environment: []
+  Immunization:
+    Immunization: []
+  Child protection and development:
+    Child Protection:
+    - Child marriage
+    - Female genital mutilation
+    - Justice for children
+    - Alternative care
+    - Birth registration
+    - Child discipline
+    - Sexual violence
+    - Domestic violence
+    - Peer violence
+    - Child labour
+    Early Child Development:
+    - Early Child Development
+    Child Disability:
+    - Child Disability
+    Functional difficulties:
+    - Functional difficulties
+  Demography:
+    Demography: []
+  Migration:
+    Migration: []
+  Child poverty:
+    Child poverty: []
+  Transition to work:
+    Transition to work: []
+  Gender:
+    Gender: []
+  Maternal, child and newborn health:
+    Maternal, child and newborn health:
+    - Diarrhea
+    - Malaria
+    - Pneumonia
+    - Antenatal
+    - Delivery
+    - Postnatal Newborn
+    - Postnatal Mother
+    - Family Planning
+    - Fertility
+    - Maternal Mortality
+    - Demographics
+    - Adolescents
+    - Universal health coverage
+  Strategic Plan:
+    Strategic Plan: []
+  Social policy and protection:
+    Social policy and protection: []
+  Economic:
+    Economic: []
+custodians:
+- DAC
+- DHS
+- Division of Analysis, Planning & Monitoring, UNICEF
+- External
+- ILO
+- JRF
+- MICS
+- NCD-RiSC
+- Nutridash
+- OECD
+- Office of Emergency Programmes, UNICEF
+- Programme Division, UNICEF
+- SDG database
+- UIS
+- UNAIDS
+- UNDP
+- UNFPA
+- UN-Habitat
+- UNICEF (HH)
+- United Nations Population Division (UNPD)
+- United Nations Statistics Division (UNSD)
+- World Bank
+- World Health Organization (WHO)
+- WUENIC
+- Maternal, Newborn, and Child Health, UNICEF
+- UNDESA
+- UN Women
+- UNESCO
+- UNODC
+- International Telecommunication Union (ITU)
+- Office of the High Commissioner for Human Rights (OHCHR)
+- United Nations Office for Disaster Reduction (UNISDR)
+- United Nations Office on Drugs and Crime (UNODC)
+- National Statistical Office (NSO)
+- UNICEF
+data_sources:
+- AIS
+- CDHS
+- Census
+- CFSVA
+- COSI
+- CRVS
+- CWIQ
+- DHS
+- EHIS
+- EMIS
+- HSPA
+- IDHS
+- KAP
+- LFS
+- LSMS
+- MICS
+- MIS
+- NHANES
+- NNS
+- Other
+- PAPFAM
+- PECS
+- PHIA
+- PMA
+- RHS
+- SAM
+- SARA
+- SDHS
+- SMART
+- SPA
+- Surveillance
+- VACS
+- WFS
+- WHS
+collection_processes:
+- CRAVE
+- UN IGME Country consultation
+- SDG Consultation
+- UNAIDS Country consultation
+- WHO/UNICEF JMP country consultation
+- Nutridash
+year_assignment_methods:
+- End of Fieldwork
+- Middle of Fieldwork
+- Start of Fieldwork
+tags:
+  growth:
+  - DM_POP_U_GRT
+  - DM_POP_GRT
+  - NT_ANT_WHZ_PO2_MOD_NUMTH
+  complementary feeding: []
+  infant:
+  - CME_MRY0
+  - CME_TMY0
+  breastmilk: []
+  vitamin:
+  - NT_VAS_S1
+  - NT_VAS_S2
+  malnutrition: []
+  diet:
+  - NT_CF_MAD_BF
+  birth weight: []
+  mortality:
+  - CME_MRY10T14
+  - CME_MRY10T19
+  - CME_MRY15T19
+  - CME_MRY15T24
+  - CME_MRY20T24
+  - CME_MRY5T24
+  - CME_MRY5T9
+  - CME_ARR_SBR
+  - CME_ARR_10T19
+  - CME_TMY10T14
+  - CME_TMY10T19
+  - CME_TMY15T19
+  - CME_TMY15T24
+  - CME_TMY20T24
+  - CME_TMY5T24
+  - CME_TMY5T9
+  - CME_SBR
+  - CME_TMY1T4
+  - CME_ARR_U5MR
+  - CME_PND
+  - CME_MRY0
+  - CME_MRY5T14
+  - CME_TMM0
+  - CME_TMY0
+  - CME_TMY0T4
+  - CME_TMY5T14
+  - CME_MRY1T4
+  - HVA_EPI_DTH_RT_0-14
+  - HVA_EPI_DTH_RT_10-19
+  - HVA_EPI_INF_RT_0-14
+  - HVA_EPI_DTH_ANN_0-19
+  - HVA_EPI_DTH_ANN_15-24
+  - HVA_EPI_DTH_ANN
+  - HVA_EPI_DTH_RT
+  protection:
+  - HVA_PED_LOST
+  - HVA_PED_LOST_AIDS
+  disease:
+  - HVA_PMTCT_ART_CVG
+  - HVA_EPI_LHIV
+  - HVA_PED_ART_CVG
+  - HVA_PED_ART_NUM
+  - HVA_PED_EID_CVG
+  - HVA_PED_EID_NUM
+  - HVA_EPI_DTH_ANN
+  - HVA_EPI_DTH_RT
+  - HVA_EPI_INF_ANN
+  - HVA_EPI_INF_RT
+  - HVA_PMTCT_ART_NUM
+  - HVA_PMTCT_ARV_CVG
+  - HVA_PMTCT_ARV_NUM
+  - HVA_PMTCT_MTCT
+  - HVA_PMTCT_PWLHIV
+  - HVA_PMTCT_STAT_CVG
+  - HVA_PMTCT_STAT_NUM
+  - HVA_EPI_INF_RT_0-14
+  - HVA_EPI_DTH_ANN_0-19
+  - HVA_EPI_DTH_ANN_15-24
+  - HVA_EPI_INF_ANN_0-19
+  - HVA_EPI_INF_ANN_15-24
+  - HVA_EPI_INF_RT_10-19
+  - HVA_EPI_DTH_RT_10-19
+  - HVA_EPI_DTH_RT_0-14
+  - HVA_EPI_LHIV_0-19
+  - HVA_EPI_LHIV_15-24
+  stigma:
+  - HVA_PREV_STIGMA
+  child discipline: []
+  child labour:
+  - PT_ADLS_10-14_LBR_HC
+  female genital mutilation:
+  - PT_F_0-14_FGM
+  - PT_F_15-49_FGM
+  - PT_F_15-49_FGM_ELIM
+  early marriage:
+  - PT_F_20-24_MRD_U15
+  - PT_F_20-24_MRD_U18
+  - PT_M_20-24_MRD_U18
+  - PT_F_15-19_MRD
+  - PT_F_20-24_MRD
+  - PT_M_20-24_MRD_U15
+  bullying: []
+  residential care: []
+  acute malnutrition: []
+  ECDI: []
+  inadequate supervision:
+  - ECD_CHLD_U5_LFT-ALN
+  toys: []
+  work:
+  - WT_ADLS_15-19_ED_NEET
+  - WT_ADLS_15-19_LAB_FRC_UNEMP
+  unemployment:
+  - WT_ADLS_15-19_LAB_FRC_UNEMP
+  - GN_UNMPLY
+  hospitals:
+  - WS_HCF_C-N
+  - WS_HCF_H-L
+  - WS_HCF_C-B
+  - WS_HCF_C-L
+  - WS_HCF_H-B
+  - WS_HCF_H-N
+  - WS_HCF_S-B
+  - WS_HCF_S-L
+  - WS_HCF_S-N
+  - WS_HCF_W-B
+  - WS_HCF_W-L
+  - WS_HCF_W-N
+  - WS_HCF_WM-B
+  - WS_HCF_WM-L
+  - WS_HCF_WM-N
+  hygiene:
+  - WS_PPL_H-B
+  - WS_PPL_H-L
+  - WS_PPL_H-N
+  - WS_HCF_H-B
+  - WS_HCF_H-L
+  - WS_HCF_H-N
+  - WS_SCH_H-B
+  - WS_SCH_H-L
+  - WS_SCH_H-N
+  latrine:
+  - WS_PPL_S-DIS
+  - WS_PPL_S-FST
+  - WS_SCH_S-B
+  - WS_SCH_S-L
+  - WS_SCH_S-N
+  emaciation: []
+  sanitation:
+  - WS_SCH_S-N
+  - WS_SCH_S-L
+  - WS_SCH_S-B
+  - WS_PPL_S-OD
+  - WS_PPL_S-UI
+  - WS_PPL_S-FST
+  - WS_PPL_S-DIS
+  - WS_PPL_S-B
+  - WS_PPL_S-I
+  - WS_PPL_S-L
+  - WS_PPL_S-LAT
+  - WS_PPL_S-SEP
+  - WS_PPL_S-SEW
+  - WS_PPL_S-SM
+  - WS_PPL_S-WWT
+  - WS_HCF_S-N
+  - WS_HCF_S-L
+  - WS_HCF_S-B
+  - SP_ADDPPL_S_USP
+  - SP_SCH_SEP_S
+  - SP_SCH_MHMS
+  - SP_HC_WASH_USP
+  - SP_ODF_COMM
+  - SP_CNTRY_HYG_BEH
+  - SP_UTPPL_S
+  - SP_UTPPL_MHSS
+  - SP_UTPPL_WASH
+  - PV_CHLD_DPRV-AVG-POV-S-HS
+  - PV_CHLD_DPRV-AVG-POV-HS
+  drinking water:
+  - WS_PPL_W-ALB
+  - WS_PPL_W-AVA
+  - WS_PPL_W-UI
+  - WS_PPL_W-SM
+  - WS_PPL_W-SW
+  - WS_PPL_W-B
+  - WS_PPL_W-I
+  - WS_PPL_W-L
+  - WS_PPL_W-NP
+  - WS_PPL_W-P
+  - WS_PPL_W-PRE
+  - WS_SCH_W-B
+  - WS_SCH_W-L
+  - WS_SCH_W-N
+  timely introduction: []
+  newborn:
+  - HVA_PMTCT_STAT_NUM
+  - HVA_PMTCT_PWLHIV
+  - HVA_PMTCT_STAT_CVG
+  - HVA_PMTCT_ARV_NUM
+  - HVA_PMTCT_MTCT
+  - HVA_PMTCT_ARV_CVG
+  - HVA_PMTCT_ART_NUM
+  - HVA_PMTCT_ART_CVG
+  - MNCH_LIFE_EXPECTANCY
+  - PV_MTHR_CASH_BNFTS
+  coli:
+  - WS_PPL_W-QUA
+  feeding: []
+  timely initiation: []
+  soap:
+  - WS_SCH_H-B
+  - WS_SCH_H-L
+  - WS_SCH_H-N
+  - WS_PPL_H-N
+  - WS_HCF_H-N
+  - WS_PPL_H-L
+  - WS_PPL_H-B
+  - WS_HCF_H-L
+  - WS_HCF_H-B
+  water:
+  - WS_HCF_W-N
+  - WS_HCF_W-L
+  - WS_HCF_W-B
+  - WS_PPL_W-AVA
+  - WS_PPL_W-ALB
+  - WS_PPL_W-SW
+  - WS_PPL_W-SM
+  - WS_PPL_W-UI
+  - WS_PPL_W-PRE
+  - WS_PPL_W-P
+  - WS_PPL_W-NP
+  - WS_PPL_W-L
+  - WS_PPL_W-I
+  - WS_PPL_W-B
+  - WS_SCH_W-L
+  - WS_SCH_W-B
+  - SP_ADDPPL_W_USP
+  - SP_CNTRY_W_CMM
+  - SP_CNTRY_SUS
+  - SP_PPL_SUFF_W
+  - WS_SCH_W-N
+  - PV_CHLD_DPRV-AVG-POV-HS
+  - PV_CHLD_DPRV-AVG-POV-S-HS
+  initiation: []
+  short stature: []
+  fortification: []
+  iodine: []
+  intra-uterine: []
+  premature birth: []
+  supplementation:
+  - NT_VAS_S1
+  - NT_VAS_S2
+  retinol:
+  - NT_VAS_S2
+  - NT_VAS_S1
+  wasting: []
+  unweighted: []
+  overweight:
+  - NT_ANT_WHZ_PO2_MOD_NUMTH
+  obesity: []
+  health:
+  - PV_CHLD_DPRV-AVG-POV-S-HS
+  - PV_CHLD_DPRV-AVG-POV-HS
+  - ECON_GVT_HLTH_EXP_PTEXP
+  - ECON_GVT_HLTH_EXP_PTGDP
+  - HVA_EPI_DTH_RT_10-19
+  - HVA_EPI_INF_RT_0-14
+  - HVA_EPI_INF_ANN_15-24
+  - HVA_PREV_CNDM_MULT
+  - HVA_PREV_CNDM_REG
+  - HVA_PREV_KNOW_TEST
+  - HVA_PREV_TEST_RES
+  - HVA_PREV_TEST_RES_12
+  - HVA_PMTCT_MTCT
+  - HVA_PMTCT_PWLHIV
+  - HVA_PMTCT_STAT_CVG
+  - HVA_PMTCT_STAT_NUM
+  - HVA_EPI_INF_ANN
+  - HVA_EPI_DTH_RT
+  - HVA_EPI_DTH_ANN
+  - HVA_EPI_INF_RT
+  sexually transmitted:
+  - HVA_EPI_INF_RT
+  - HVA_EPI_LHIV
+  - HVA_EPI_DTH_ANN
+  - HVA_EPI_DTH_RT
+  - HVA_EPI_INF_ANN
+  - HVA_EPI_INF_ANN_15-24
+  - HVA_EPI_INF_ANN_0-19
+  - HVA_EPI_DTH_ANN_15-24
+  - HVA_EPI_DTH_ANN_0-19
+  - HVA_EPI_INF_RT_0-14
+  - HVA_EPI_INF_RT_10-19
+  - HVA_EPI_DTH_RT_10-19
+  - HVA_EPI_DTH_RT_0-14
+  - HVA_EPI_LHIV_0-19
+  - HVA_EPI_LHIV_15-24
+  orphan:
+  - HVA_PED_LOST
+  vulnerable:
+  - HVA_PED_LOST
+  - HVA_PED_LOST_AIDS
+  mother:
+  - HVA_PMTCT_ART_CVG
+  - HVA_PMTCT_STAT_NUM
+  - HVA_PMTCT_STAT_CVG
+  - HVA_PMTCT_PWLHIV
+  - HVA_PMTCT_MTCT
+  - HVA_PMTCT_ARV_NUM
+  - HVA_PMTCT_ART_NUM
+  - HVA_PMTCT_ARV_CVG
+  - SPP_MOTHERS_CASH_BNF
+  - MNCH_BIRTH18
+  - PV_MTHR_CASH_BNFTS
+  - MNCH_PNCMOM
+  antenatal:
+  - MNCH_ANC1
+  - MNCH_IPTP
+  - MNCH_ANC4
+  - HVA_PMTCT_ARV_CVG
+  - HVA_PMTCT_ART_NUM
+  - HVA_PMTCT_ARV_NUM
+  - HVA_PMTCT_MTCT
+  - HVA_PMTCT_STAT_CVG
+  - HVA_PMTCT_PWLHIV
+  - HVA_PMTCT_STAT_NUM
+  - HVA_PMTCT_ART_CVG
+  youth:
+  - HVA_PREV_KNOW_TEST
+  - HVA_PREV_TEST_RES
+  - HVA_PREV_CNDM_MULT
+  - HVA_PREV_CNDM_REG
+  - HVA_PREV_TEST_RES_12
+  - ED_ROFST_L1
+  - ED_15-24_LR
+  sex:
+  - HVA_PREV_KNOW_TEST
+  - HVA_PREV_CNDM_REG
+  - HVA_PREV_CNDM_MULT
+  - HVA_PREV_TEST_RES_12
+  - HVA_PREV_TEST_RES
+  discrimination:
+  - HVA_PREV_STIGMA
+  - GN_IDX
+  - GN_IDX_CAT
+  physical punishment: []
+  social norms: []
+  economic activity:
+  - WT_ADLS_15-19_LAB_FRC_UNEMP
+  - WT_ADLS_15-19_ED_NEET
+  chores:
+  - PT_ADLS_10-14_LBR_HC
+  collecting wood:
+  - PT_ADLS_10-14_LBR_HC
+  fetching water:
+  - PT_ADLS_10-14_LBR_HC
+  detention: []
+  births registered: []
+  birth certificate:
+  - SP_CNTRY_BRTHREG
+  genital cutting:
+  - PT_F_15-49_FGM_ELIM
+  circumcision:
+  - PT_F_15-49_FGM_ELIM
+  - PT_F_0-14_FGM
+  - PT_F_15-49_FGM
+  excision:
+  - PT_F_15-49_FGM_ELIM
+  - PT_F_0-14_FGM
+  - PT_F_15-49_FGM
+  domestic violence: []
+  child marriage:
+  - PT_F_20-24_MRD_U15
+  - PT_F_20-24_MRD_U18
+  - PT_M_20-24_MRD_U18
+  - PT_F_20-24_MRD
+  - PT_F_15-19_MRD
+  - PT_M_20-24_MRD_U15
+  child brides:
+  - PT_F_15-19_MRD
+  - PT_F_20-24_MRD
+  - PT_F_20-24_MRD_U18
+  - PT_F_20-24_MRD_U15
+  peer violence: []
+  alternative care:
+  - SP_CNTRY_CRPL
+  institution: []
+  engagement: []
+  NEET:
+  - WT_ADLS_15-19_ED_NEET
+  education:
+  - WT_ADLS_15-19_ED_NEET
+  - ED_NERA
+  - ED_NERA_L02
+  - ED_RLRI
+  - ED_ANAR
+  - ED_ANAR_POOREST_L0
+  - ED_PUP_PER_MATH_BOOK
+  - ED_PUP_PER_READ_BOOK
+  - ED_36-59M_NAR
+  - ED_PAR_GEN_L1
+  - ED_PAR_GEN_L2
+  - ED_PAR_GEN_L3
+  - PV_CHLD_DPRV-AVG-POV-HS
+  - PV_CHLD_DPRV-AVG-POV-S-HS
+  - ECON_GVT_EDU_EXP_PTGDP
+  - ECON_GVT_EDU_EXP_PTEXP
+  training:
+  - WT_ADLS_15-19_ED_NEET
+  opportunity:
+  - WT_ADLS_15-19_LAB_FRC_UNEMP
+  health care facilities:
+  - WS_HCF_C-L
+  - WS_HCF_C-B
+  - WS_HCF_C-N
+  - WS_HCF_H-B
+  - WS_HCF_W-B
+  - WS_HCF_W-L
+  - WS_HCF_W-N
+  - WS_HCF_WM-B
+  - WS_HCF_WM-N
+  - WS_HCF_WM-L
+  - WS_HCF_H-L
+  - WS_HCF_H-N
+  - WS_HCF_S-B
+  - WS_HCF_S-L
+  - WS_HCF_S-N
+  handwashing:
+  - WS_HCF_H-N
+  - WS_PPL_H-B
+  - WS_PPL_H-L
+  - WS_PPL_H-N
+  - WS_SCH_H-N
+  - WS_SCH_H-L
+  - WS_SCH_H-B
+  - WS_HCF_H-L
+  - WS_HCF_H-B
+  toilets:
+  - WS_PPL_S-UI
+  - WS_PPL_S-OD
+  - WS_SCH_S-B
+  - WS_SCH_S-L
+  - WS_SCH_S-N
+  - WS_PPL_S-B
+  - WS_PPL_S-L
+  - WS_PPL_S-I
+  - WS_PPL_S-SM
+  - WS_PPL_S-SEW
+  - WS_PPL_S-SEP
+  - WS_PPL_S-LAT
+  - WS_HCF_S-B
+  - WS_HCF_S-N
+  - WS_HCF_S-L
+  waste:
+  - WS_HCF_WM-L
+  - WS_HCF_WM-N
+  - WS_HCF_WM-B
+  septic:
+  - WS_PPL_S-DIS
+  - WS_PPL_S-FST
+  on-site:
+  - WS_PPL_S-DIS
+  - WS_PPL_S-FST
+  human waste:
+  - WS_PPL_S-DIS
+  - WS_PPL_S-FST
+  wastewater:
+  - WS_PPL_S-WWT
+  sewer networks:
+  - WS_PPL_S-WWT
+  sewage:
+  - WS_PPL_S-WWT
+  contamination:
+  - WS_PPL_W-QUA
+  arsenic:
+  - WS_PPL_W-QUA
+  fluoride:
+  - WS_PPL_W-QUA
+  school:
+  - WS_SCH_H-B
+  - WS_SCH_H-L
+  - WS_SCH_H-N
+  - WS_SCH_S-N
+  - WS_SCH_S-B
+  - WS_SCH_S-L
+  - WS_SCH_W-B
+  - WS_SCH_W-L
+  - WS_SCH_W-N
+  - ED_ANAR_L02
+  - ED_CR_L1
+  - ED_CR_L2
+  - ED_CR_L3
+  diarrhea:
+  - MNCH_ZINC
+  - MNCH_ORTCF
+  IPTP:
+  - MNCH_IPTP
+  malaria:
+  - MNCH_IPTP
+  - MNCH_ITN2
+  - MNCH_ITNOWN
+  - MNCH_ITNPREG
+  - MNCH_MLRACT
+  - MNCH_MLRDIAG
+  - MNCH_MLRCARE
+  - MNCH_ITN
+  ITN:
+  - MNCH_ITN
+  - MNCH_ITNOWN
+  - MNCH_ITNPREG
+  - MNCH_ITN2
+  ACT:
+  - MNCH_MLRACT
+  care-seeking:
+  - MNCH_PNEUCARE
+  - MNCH_MLRCARE
+  MMR:
+  - IM_RCV1
+  - IM_MCV1
+  - IM_MCV2
+  ORS: []
+  zinc:
+  - MNCH_ZINC
+  ORT:
+  - MNCH_ORTCF
+  ARI:
+  - MNCH_PNEUCARE
+  - MNCH_PNEUMORT
+  pneumonia:
+  - MNCH_PNEUMORT
+  - MNCH_PNEUCARE
+  early childbearing:
+  - MNCH_BIRTH18
+  C-section:
+  - MNCH_CSEC
+  birth:
+  - MNCH_ABR
+  - MNCH_BIRTH18
+  - IM_HEPBB
+  - HVA_PED_EID_NUM
+  - HVA_PED_EID_CVG
+  - DM_BRT_ADLCNT
+  - DM_BRTS
+  - DM_FRATE_TOT
+  institutional birth:
+  - SP_CNTRY_BRTHREG
+  - MNCH_INSTDEL
+  postnatal care:
+  - MNCH_PNCMOM
+  - MNCH_PNCNB
+  post-natal:
+  - MNCH_PNCNB
+  - MNCH_PNCMOM
+  vaccine:
+  - IM_HPV
+  - IM_PAB
+  - IM_RCV1
+  - IM_ROTAC
+  - IM_YFV
+  - IM_VACC_CARD
+  - IM_MCV2
+  - IM_MCV1
+  - IM_HEPBB
+  - IM_HIB3
+  - IM_IPV1
+  - IM_DTP1
+  - IM_DTP3
+  - IM_HEPB3
+  - IM_BCG
+  BCG:
+  - IM_BCG
+  penta:
+  - IM_DTP1
+  DPT:
+  - IM_DTP3
+  - IM_DTP1
+  HepB:
+  - IM_HEPBB
+  - IM_HEPB3
+  hepatitis:
+  - IM_HEPB3
+  - IM_HEPBB
+  MCV:
+  - IM_MCV1
+  - IM_MCV2
+  PCV: []
+  rota:
+  - IM_ROTAC
+  NMR:
+  - CME_TMM0
+  deaths:
+  - CME_TMM0
+  - CME_TMY0
+  - CME_TMY0T4
+  - CME_MRY0
+  - CME_MRY5T14
+  - CME_MRY1T4
+  - CME_TMY5T14
+  - HVA_EPI_DTH_RT_0-14
+  - HVA_EPI_DTH_RT_10-19
+  - HVA_EPI_INF_RT_0-14
+  - HVA_EPI_DTH_ANN_0-19
+  - CME_TMY1T4
+  - HVA_EPI_DTH_RT
+  - HVA_EPI_DTH_ANN
+  - CME_TMY5T9
+  - MNCH_PNEUMORT
+  - CME_MRY10T19
+  - CME_TMY15T19
+  - CME_TMY5T24
+  - CME_TMY20T24
+  - CME_TMY15T24
+  - CME_TMY10T14
+  - CME_TMY10T19
+  - CME_MRY10T14
+  - CME_ARR_10T19
+  - CME_MRY5T9
+  - CME_MRY5T24
+  - CME_MRY20T24
+  - CME_MRY15T24
+  - CME_MRY15T19
+  under-one:
+  - CME_TMY0
+  - CME_MRY0
+  U5MR: []
+  under-five:
+  - CME_TMY0T4
+  - CME_PND
+  - DM_POP_U5
+  - ECD_CHLD_U5_BKS-HM
+  - ECD_CHLD_U5_LFT-ALN
+  - CME_ARR_U5MR
+  - MNCH_PNEUMORT
+  - MNCH_ITN
+  - MNCH_ORTCF
+  - MNCH_ZINC
+  - MNCH_MLRACT
+  adolescents:
+  - MNCH_ADO_TOBACCO
+  - HVA_EPI_INF_ANN
+  - MNCH_BIRTH18
+  - MNCH_ADO_ALCOHOL
+  - CME_MRY10T14
+  - CME_MRY10T19
+  - CME_MRY15T19
+  - CME_TMY10T14
+  - CME_TMY10T19
+  - CME_TMY15T19
+  - DM_POP_ADLCNT_PROP
+  - MNCH_ADO_INSUFF_PHYS
+  - HVA_PREV_KNOW
+  - SP_ADLSCT_CIVENG
+  - SP_CNTRY_DEV_ADLSCT
+  - DM_POP_ADLCNT
+  - DM_BRT_ADLCNT
+  - CME_TMY5T14
+  - CME_MRY5T14
+  - ED_ROFST_L2
+  - ED_CR_L2
+  - ED_ROFST_L3
+  - ED_CR_L3
+  - HVA_EPI_DTH_ANN_15-24
+  - HVA_EPI_DTH_ANN_0-19
+  - HVA_EPI_INF_ANN_15-24
+  - HVA_EPI_DTH_RT_10-19
+  - HVA_EPI_INF_RT_10-19
+  - HVA_EPI_LHIV_15-24
+  - HVA_EPI_DTH_ANN
+  - HVA_EPI_DTH_RT
+  - HVA_EPI_INF_RT
+  - HVA_EPI_LHIV
+  - WT_ADLS_15-19_LAB_FRC_UNEMP
+  - WT_ADLS_15-19_ED_NEET
+  - PT_ADLS_10-14_LBR_HC
+  out of school:
+  - ED_ROFST_L3
+  - ED_ROFST_L2
+  - ED_ROFST_L1
+  - ED_ROFST_L02
+  - ED_ROFST_L0
+  attendance:
+  - ED_ANAR_L02
+  - ED_ANAR_POOREST_L0
+  - ED_ANAR
+  - ED_36-59M_NAR
+  social security:
+  - PV_CHLD_SP
+  - PV_POP_SP
+  - SPP_CHLD_SOC_PROT
+  - SPP_DIST_SOC_PROT_BNFT
+  breastfeeding: []
+  Immunization:
+  - SP_VAC_YFM
+  - SP_VAC_VAR
+  - SP_POLIO_TRANS
+  - SP_CNTR_YFM
+  - SP_AEFI_COM
+  - SP_EVM_SCORE
+  - SP_NATHLT_SRAT
+  - SP_POL_DIS
+  - SP_MEAS_VAC
+  Child health:
+  - MNCH_PNEUCARE
+  - SP_PNEU_ANTIBIO
+  - SP_ORS_NOSTCK
+  - SP_PCV_NAT
+  - SP_CMNTY_HLTH
+  - SP_HLTHWK_SKLENH
+  - SP_ITN_USP
+  nutrition:
+  - NT_ANE_WOM_15_49
+  - SP_MICNUT_USP
+  - NT_ANT_SAM_TD
+  - NT_ANT_SAM_TR
+  - NT_ANE_IFA_PW
+  - SP_NTCNSL_PP
+  - SP_STR_STNG
+  - SP_DTDIV_PG
+  - SP_PLCY_OVRWGHT
+  - SP_IOD_PG
+  - NT_ANT_SAM_T
+  - SP_SAM_CNTR
+  - PV_CHLD_DPRV-AVG-POV-HS
+  - PV_CHLD_DPRV-AVG-POV-S-HS
+  HIV and AIDS:
+  - HVA_PED_LOST_AIDS
+  - HVA_EPI_DTH_ANN_0-19
+  - HVA_EPI_DTH_ANN_15-24
+  - HVA_PREV_KNOW
+  - HVA_PREV_STIGMA
+  - HVA_EPI_LHIV_15-24
+  - HVA_EPI_INF_ANN_15-24
+  - HVA_EPI_LHIV_0-19
+  - HVA_EPI_INF_ANN_0-19
+  - HVA_PMTCT_ARV_NUM
+  - HVA_PED_EID_CVG
+  - HVA_PED_EID_NUM
+  - HVA_PREV_TEST_RES
+  - SP_HVA_INTRVTNS
+  - SP_GNDRSP_EV
+  - SP_MIN3_ADPR
+  - SP_ECDKITS_USP
+  early childhood development:
+  - SP_ECDPACK
+  - SP_NTLECD_PLN
+  adolescent health:
+  - SP_HPV_CNTRY
+  - SP_ADLCNTH_PLN_CNTRY
+  - NT_ANE_WOM_15_19
+  - SP_SAB_15_19
+  - SP_IM_HPV
+  - SP_ANE_ADLCNT_USP
+  learning outcomes:
+  - ED_NOFST
+  - ED_CNTRY_DIS
+  - ED_CNTRY_SYS_EMPWR
+  - SP_CNTRY_GEN_NUM
+  - SP_EARLES_USP
+  - SP_EARLES_USP_PCT
+  - ED_LN
+  - ED_EEI
+  - ED_HUM_MTRIAL
+  - ED_CNTRY_MNG
+  - ED_CNTRY_SYS
+  - SP_CNTRY_SYS_NUM
+  - ED_CNTRY_GEN_TL
+  - SP_CNTRY_GEN_TL
+  skills development:
+  - WT_ADLS_15-19_ED_NEET
+  - ED_NUM_EMPWR
+  - SP_CNTRY_GESKL_PCT
+  - SP_CNTRY_GESKL_NUM
+  violence:
+  - SP_CNTRY_PLCY_CL
+  - SP_PR_NUM_PG
+  - PT_M_15-49_PS-SX_V_HLP
+  - SP_PR_NUM_PG_CH
+  - SP_CNTRY_QA_SSW
+  - SP_IOIMSS
+  - SP_CNTRY_CFLT_STRAT
+  - SP_PSYSUPP
+  - SP_FAMTRCNG
+  - SP_REUNTD
+  - SP_XPLSV_PRV
+  - SP_GDVIOL_PRVT
+  - SP_PT_USP
+  - SP_CNTRY_RAT_UNP
+  - PT_M_15-17_SX-V_HLP
+  harmful practices:
+  - PT_F_15-49_FGM_ELIM
+  - SP_PRVT_FGM_USP
+  - SP_ADLCNT_MAR_NUM
+  - SP_PAR_ELIM_FGM_NUM
+  - SP_CNTRY_END_MAR
+  justice:
+  - SP_CNTCT_JSTC_AID
+  - SP_CNTCT_JSTC_DIVORD
+  - SP_CNTRY_JSTC_NUM
+  - SP_JSTC_CRT_OFF
+  - SP_JSTC_CERT_VIC
+  disaster risk reduction:
+  - SP_DIS_EDU
+  - SP_DIS_HLTH
+  - SP_CNTRY_RISKMNGT
+  environmental sustainability:
+  - SP_CNTRY_CHLDINC_LOCARB
+  - SP_CNTRY_CLIM_USP
+  - SP_CNTRY_ACT_AIRPOL
+  child poverty:
+  - PV_CHLD_E-PVT
+  - PV_CTRY_PSEND_LOW-Q
+  - SP_CNTRY_MEAS_POV
+  - SP_CNTRY_MEAS_PUBSPD
+  - SP_CNTRY_RED_POV
+  - PV_POP_ALL-PVT
+  - PV_POP_B_NPL
+  - SPP_CHLD_POV_PROF
+  social protection:
+  - SPP_CHLD_SOC_PROT
+  - SPP_DIST_SOC_PROT_BNFT
+  - ECON_SOC_PRO_EXP_PTEXP
+  - ECON_SOC_PRO_EXP_PTGDP
+  - PV_POP_SP
+  - PV_CHLD_HLD-SCL-TRNS
+  - SP_NUM_CASH_USP
+  - SP_STRNG_SP
+  - SP_NUM_CASH_CRIS
+  adolescent nutrition:
+  - NT_ANE_WOM_15_19
+  - SP_ANE_ADLCNT_USP
+  gender:
+  - SP_CNTRY_EQL_SEX
+  - SP_GNDIS_PRG
+  - SP_WRK_GNEQL
+  - GN_IDX_CAT
+  disability:
+  - SP_DSBLT_ASS_USP
+  - SP_CNTRY_UNWGDATA
+  - SP_CNTRY_DSBLT_HUM
+  abroad: []
+  abuse: []
+  adoption: []
+  asylum:
+  - MG_RFGS_CNTRY_ASYLM
+  - MG_ASYLM_CNTRY_ASYLM
+  - MG_ASYLM_CNTRY_DEST
+  - MG_ASYLM
+  attainment:
+  - GN_ED_ATTN
+  bank:
+  - GN_FB_BNK_ACCSS
+  benefits:
+  - GN_PTNTY_LV_BNFTS
+  - GN_MTNTY_LV_BNFTS
+  - PV_MTHR_CASH_BNFTS
+  - SPP_DIST_SOC_PROT_BNFT
+  - SPP_MOTHERS_CASH_BNF
+  books:
+  - ECD_CHLD_U5_BKS-HM
+  boys:
+  - PT_M_15-17_SX-V_HLP
+  cash:
+  - PV_MTHR_CASH_BNFTS
+  child abuse: []
+  child migrant:
+  - MG_INTNL-MG-NUM_U18_IN_HOST
+  - MG_INTNL-MG-PCT_U18
+  clean fuel:
+  - DM_POP_CLN
+  clean technology:
+  - DM_POP_CLN
+  cross-border:
+  - MG_INTNL_MG_CNTRY_ORIGIN
+  - MG_INTNL-MG-PCNT_T-POP
+  - MG_INTNL_MG_CNTRY_DEST
+  - MG_INTNL_MG
+  - DM_NET_MG_RATE
+  dependency:
+  - DM_DPR_TOT
+  - DM_DPR_CHD
+  - DM_DPR_OLD
+  deprivation:
+  - PV_CHLD_DPRV-AVG-POV-S-HS
+  - PV_CHLD_DPRV-AVG-POV-HS
+  development: []
+  displaced:
+  - MG_NEW_INTERNAL_DISP
+  - MG_INTERNAL_DISP_PERS
+  early childhood: []
+  ECEP: []
+  education programmes: []
+  elderly:
+  - DM_DPR_OLD
+  employment: []
+  fertility:
+  - DM_FRATE_TOT
+  finance:
+  - GN_FB_BNK_ACCSS
+  fleeing:
+  - MG_INTERNAL_DISP_PERS
+  - MG_NEW_INTERNAL_DISP
+  food insecurity:
+  - NT_FOOD_INSEC_HH
+  foreign: []
+  foster care: []
+  gender equality:
+  - GN_IDX
+  height-for-age: []
+  housing:
+  - PV_CHLD_DPRV-AVG-POV-HS
+  - PV_CHLD_DPRV-AVG-POV-S-HS
+  human rights:
+  - MG_RTCN_RGHTS
+  income:
+  - PV_VMIR
+  - SPP_HSLD_INCOME_SHARE
+  - SPP_VMI
+  - SPP_PALMA
+  IDP:
+  - MG_NEW_INTERNAL_DISP
+  - MG_INTERNAL_DISP_PERS
+  intercountry: []
+  labour:
+  - GN_UNMPLY
+  - GN_LF_PTCPN
+  laws:
+  - MG_RTCN_RGHTS
+  learning:
+  - ED_15-24_LR
+  leaving:
+  - MG_INTERNAL_DISP_PERS
+  - MG_NEW_INTERNAL_DISP
+  left alone:
+  - ECD_CHLD_U5_LFT-ALN
+  legal framework: []
+  literacy:
+  - ED_15-24_LR
+  longevity:
+  - DM_LIFE_EXP
+  life:
+  - DM_LIFE_EXP
+  lower secondary:
+  - ED_CR_L2
+  - ED_ROFST_L2
+  - ED_MAT_L2
+  - ED_READ_L2
+  maternity leave:
+  - GN_MTNTY_LV_BNFTS
+  mathematics:
+  - ED_PUP_PER_MATH_BOOK
+  - ED_MAT_G23
+  - ED_MAT_L2
+  - ED_MAT_L1
+  meal frequency: []
+  migrants:
+  - DM_NET_MG_RATE
+  - MG_INTNL_MG
+  - MG_INTNL_MG_CNTRY_DEST
+  - MG_INTNL-MG-PCNT_T-POP
+  - MG_INTNL_MG_CNTRY_ORIGIN
+  - MG_INTNL-MG-PCT_U18
+  milk: []
+  minor:
+  - MG_INTNL-MG-PCT_U18
+  - MG_INTNL-MG-NUM_U18_IN_HOST
+  - MG_RFGS-PCT_U18
+  - PV_CHLD_B-NPL
+  mobile:
+  - GN_IT_MOB_OWN
+  - GN_FB_BNK_ACCSS
+  neonatal:
+  - CME_TMM0
+  - CME_PND
+  old age:
+  - DM_DPR_OLD
+  orphanage: []
+  parents: []
+  partner: []
+  paternity leave:
+  - GN_PTNTY_LV_BNFTS
+  persecution:
+  - MG_ASYLM
+  - MG_ASYLM_CNTRY_DEST
+  - MG_ASYLM_CNTRY_ASYLM
+  playthings: []
+  politic:
+  - MG_ASYLM_CNTRY_ASYLM
+  - MG_ASYLM_CNTRY_DEST
+  - MG_ASYLM
+  poverty:
+  - PV_CHLD_B-NPL
+  - PV_LEVEL
+  poverty line:
+  - PV_CHLD_HH_B_NPL
+  - PV_CHLD_B-NPL
+  - PV_CHLD_INCM-PL
+  pre-primary:
+  - ED_ROFST_L0
+  - ED_ANAR_L02
+  primary:
+  - ED_CR_L1
+  - ED_PUP_PER_MATH_BOOK
+  - ED_PUP_PER_READ_BOOK
+  - ED_ROFST_L1
+  - ED_MAT_L1
+  - ED_READ_G23
+  - ED_MAT_G23
+  - ED_READ_L1
+  pupils:
+  - ED_PUP_PER_READ_BOOK
+  - ED_PUP_PER_MATH_BOOK
+  ratification:
+  - MG_RTCN_RGHTS
+  reading:
+  - ED_READ_L1
+  - ED_READ_L2
+  - ED_READ_G23
+  - ED_PUP_PER_READ_BOOK
+  refugees:
+  - MG_RFGS_CNTRY_ASYLM_PER_USD_GNI
+  - MG_RFGS_CNTRY_ASYLM_PER1000
+  - MG_RFGS-PCT_U18
+  - MG_RFGS_CNTRY_ASYLM
+  - MG_RFGS_CNTRY_ORIGIN
+  - MG_RFGS
+  regulations: []
+  reliance:
+  - DM_POP_CLN
+  rules:
+  - MG_RTCN_RGHTS
+  salt: []
+  sexual:
+  - PT_M_15-17_SX-V_HLP
+  sick leave:
+  - GN_MTNTY_LV_BNFTS
+  - GN_PTNTY_LV_BNFTS
+  social institutions:
+  - GN_IDX
+  - GN_IDX_CAT
+  stillbirths:
+  - CME_ARR_SBR
+  - CME_SB
+  stimulation: []
+  stock:
+  - MG_INTNL-MG-NUM_U18_IN_HOST
+  stunting: []
+  telephone:
+  - GN_IT_MOB_OWN
+  textbook:
+  - ED_PUP_PER_READ_BOOK
+  - ED_PUP_PER_MATH_BOOK
+  - ECD_CHLD_U5_BKS-HM
+  under-eighteen:
+  - DM_POP_U18
+  - MG_INTNL-MG-NUM_U18_IN_HOST
+  - MG_INTNL-MG-PCT_U18
+  - MG_RFGS-PCT_U18
+  - PV_CHLD_B-NPL
+  under-fifteen:
+  - PT_F_0-14_FGM
+  underweight: []
+  unsupervised:
+  - ECD_CHLD_U5_LFT-ALN
+  upper secondary:
+  - ED_ROFST_L3
+  - ED_CR_L3
+  urban:
+  - DM_POP_URBN
+  - DM_POP_U_GRT
+  victim:
+  - PT_M_15-17_SX-V_HLP
+  well-being: []
+  alcohol:
+  - MNCH_ADO_ALCOHOL
+  ANC:
+  - MNCH_IPTP
+  - MNCH_ANC1
+  - MNCH_ANC4
+  antimalarial:
+  - MNCH_MLRACT
+  cesarean:
+  - MNCH_CSEC
+  cigarettes:
+  - MNCH_ADO_TOBACCO
+  diagnostic:
+  - MNCH_MLRDIAG
+  diphtheria:
+  - IM_DTP1
+  - IM_DTP3
+  fever:
+  - MNCH_MLRDIAG
+  - MNCH_MLRCARE
+  - MNCH_MLRACT
+  first dose:
+  - IM_DTP1
+  - IM_MCV1
+  - IM_RCV1
+  - IM_IPV1
+  haemophilus influenzae:
+  - IM_HIB3
+  health facility:
+  - MNCH_INSTDEL
+  healthcare provider: []
+  indoor spraying:
+  - MNCH_ITN2
+  last dose:
+  - IM_HPV
+  life expectancy:
+  - MNCH_LIFE_EXPECTANCY
+  - DM_LIFE_EXP
+  LRI:
+  - MNCH_PNEUMORT
+  maternal deaths:
+  - MNCH_MATERNAL_DEATHS
+  maternal mortality:
+  - MNCH_MMR
+  measles:
+  - IM_MCV1
+  - IM_MCV2
+  meningitis:
+  - IM_MCV2
+  - IM_MCV1
+  meningococcal:
+  - IM_MCV1
+  - IM_MCV2
+  mortality risks:
+  - MNCH_LTR_MATERNAL_DEATH
+  - MNCH_LIFE_EXPECTANCY
+  mosquito nets:
+  - MNCH_ITNOWN
+  - MNCH_ITN2
+  - MNCH_ITNPREG
+  - MNCH_ITN
+  oral rehydration salts:
+  - MNCH_ORTCF
+  pertussis:
+  - IM_DTP1
+  - IM_DTP3
+  PNC:
+  - MNCH_PNCNB
+  - MNCH_PNCMOM
+  pneumococcal: []
+  polio:
+  - IM_IPV1
+  rotavirus:
+  - IM_ROTAC
+  rubella:
+  - IM_RCV1
+  SBA: []
+  second dose:
+  - IM_MCV2
+  skilled birth attendant:
+  - MNCH_ANC1
+  smoke:
+  - MNCH_ADO_TOBACCO
+  smokeless:
+  - MNCH_ADO_TOBACCO
+  sulfadoxine-pyrimethamine:
+  - MNCH_IPTP
+  TB:
+  - IM_BCG
+  tetanus:
+  - IM_DTP3
+  - IM_DTP1
+  - IM_PAB
+  third dose:
+  - IM_DTP3
+  - IM_HIB3
+  - IM_HEPB3
+  tuberculosis:
+  - IM_BCG
+  yellow fever:
+  - IM_YFV
+  residents:
+  - DM_POP_TOT
+  total population:
+  - DM_POP_TOT
+  young adults:
+  - CME_TMY20T24
+  ODA:
+  - ECON_ODA_OUTFLOW_USD
+  - ECON_ODA_INFLOW_PTGNI
+  - ECON_ODA_INFLOW_USD
+  - ECON_ODA_OUTFLOW_PTGNI
+  gross domestic product:
+  - ECON_GVT_REV_PTGDP
+  - ECON_SOC_PRO_EXP_PTGDP
+  - ECON_GVT_EDU_EXP_PTGDP
+  - ECON_GVT_EXP_PTGDP
+  - SPP_GDPPC
+  government spending:
+  - ECON_GVT_HLTH_EXP_PTEXP
+  - ECON_GVT_EDU_EXP_PTGDP
+  - ECON_GVT_EXP_PTGDP
+  - ECON_GVT_EDU_EXP_PTEXP
+  - ECON_SOC_PRO_EXP_PTGDP
+  - ECON_SOC_PRO_EXP_PTEXP
+  - ECON_GVT_HLTH_EXP_PTGDP
+  national budget:
+  - ECON_SOC_PRO_EXP_PTEXP
+  - ECON_GVT_EDU_EXP_PTEXP
+  - ECON_GVT_HLTH_EXP_PTGDP
+  - ECON_GVT_HLTH_EXP_PTEXP
+  government aid:
+  - ECON_ODA_OUTFLOW_USD
+  - ECON_ODA_INFLOW_PTGNI
+  - ECON_ODA_OUTFLOW_PTGNI
+  - ECON_ODA_INFLOW_USD
+  national revenue:
+  - ECON_GVT_REV_PTGDP
+  human papillomavirus:
+  - IM_HPV
+  DTap:
+  - IM_PAB
+  Tdap:
+  - IM_PAB
+  host country:
+  - MG_RFGS_CNTRY_ASYLM_PER_USD_GNI
+  - MG_RFGS_CNTRY_ASYLM_PER1000
+  sport:
+  - MNCH_ADO_INSUFF_PHYS
+  physical exercise:
+  - MNCH_ADO_INSUFF_PHYS
+  fitness:
+  - MNCH_ADO_INSUFF_PHYS
+  skinniness: []
+  inequality:
+  - SPP_GINI
+  - SPP_PALMA
+  - SPP_VMI
+  wealth gap:
+  - SPP_VMI
+  - SPP_PALMA
+  - SPP_GINI
+  delivery mortality:
+  - CME_SB
+  VMIR:
+  - PV_VMIR
+  BMI-for-age: []
+  weight-for-height:
+  - NT_ANT_WHZ_PO2_MOD_NUMTH
+  weight-for-age: []
+  starches: []
+  grains: []
+  meat: []
+  poultry: []
+  fish: []
+  eggs: []
+  pulses: []
+  fruits: []
+  vegetables: []
+  minerals: []
+  migration:
+  - DM_NET_MG_RATE
+  - MG_INTNL_MG_CNTRY_DEST
+  thinness: []
+  tall stature: []
+  dairy: []
+  solid foods: []
+  punishment: []
+  antiretroviral:
+  - HVA_PED_ART_CVG
+  - HVA_PED_ART_NUM
+  - HVA_PMTCT_ART_CVG
+  - HVA_PMTCT_ART_NUM
+  - HVA_PMTCT_ARV_NUM
+  - HVA_PMTCT_ARV_CVG
+  covid:
+  - CME_COVID_DEATHS
+  - CME_COVID_CASES
+  - CME_COVID_DEATHS_SHARE
+  - CME_COVID_CASES_SHARE
+  contraception:
+  - GN_FMLY_PLN_BNFTS
+  - MNCH_DEMAND_FP
+  - HVA_PREV_CNDM_MULT
+  - HVA_PREV_CNDM_REG
+  child grooms:
+  - PT_M_20-24_MRD_U15
+  - PT_M_20-24_MRD_U18
+sdg_targets:
+- 1.3.1
+- 1.4.1
+- 1.b.1
+- 2.1.2
+- 2.2.1
+- 2.2.2a
+- 2.2.2b
+- 2.2.4
+- 3.1.1
+- 3.1.2
+- 3.2.1
+- 3.2.2
+- 3.3.1
+- 3.7.1
+- 3.7.2
+- 3.8.1
+- 4.1.1
+- 4.1.4
+- 4.2.1
+- 4.2.2
+- 5.1.1
+- 5.2.1
+- 5.2.2
+- 5.3.1
+- 5.3.2
+- 5.6.1
+- 5.b.1
+- 6.1.1
+- 6.2.1a
+- 6.2.1b
+- 8.7.1
+- 16.2.1
+- 16.2.3
+- 16.9.1

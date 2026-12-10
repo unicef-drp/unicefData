@@ -2,7 +2,7 @@ id: PT_CM
 name: 'Child Marriage'
 version: '1.0'
 agency: UNICEF
-synced_at: '2026-02-15T15:06:47Z'
+synced_at: '2026-12-10T18:58:43.397297+00:00'
 dimensions:
 - id: REF_AREA
   position: 1
@@ -43,6 +43,7 @@ dimensions:
 time_dimension: TIME_PERIOD
 primary_measure: OBS_VALUE
 attributes:
+- id: AREA_TYPE
 - id: SOWC_FLAG_D
 - id: OBS_CONF
   codelist: CL_CONF_STATUS

@@ -2,7 +2,7 @@ id: PT_FGM
 name: 'Child Protection FGM'
 version: '1.0'
 agency: UNICEF
-synced_at: '2026-02-15T15:06:47Z'
+synced_at: '2026-12-10T18:58:48.439231+00:00'
 dimensions:
 - id: REF_AREA
   position: 1
@@ -43,6 +43,9 @@ dimensions:
 - id: ETHNIC_GROUP
   position: 13
   codelist: CL_ETHNIC_GROUP
+- id: PROJ_SCENARIO
+  position: 14
+  codelist: CL_PROJECTION_SCENARIO
 time_dimension: TIME_PERIOD
 primary_measure: OBS_VALUE
 attributes:

@@ -194,109 +194,194 @@ get_dataflow_schema <- function(dataflow_id, version = "1.0", max_retries = 3) {
   )
 }
 
-#' Get sample data from a dataflow to extract values
-#' @param dataflow_id Dataflow ID
-#' @param max_rows Maximum rows to fetch
-#' @param max_retries Number of retries
-#' @param exhaustive_cols Columns to extract ALL values for
-#' @return Named list mapping column names to value statistics
-get_sample_data <- function(dataflow_id, max_rows = 10000, max_retries = 3,
-                            exhaustive_cols = NULL) {
-  
-  if (is.null(exhaustive_cols)) {
-    exhaustive_cols <- c('INDICATOR', 'SEX', 'AGE', 'WEALTH_QUINTILE', 
-                         'RESIDENCE', 'MATERNAL_EDU_LVL', 'UNIT_MEASURE')
-  }
-  
-  known_numeric_cols <- c('OBS_VALUE', 'LOWER_BOUND', 'UPPER_BOUND', 
-                          'WGTD_SAMPL_SIZE', 'STD_ERR', 'TIME_PERIOD')
+# Sample-value rules, identical in Python (python/unicefdata/schema_sync.py,
+# summarise_sample_csv). tests/fixtures/api_responses/sample_data_parity.
+# {csv,expected.yaml} pins both languages to the same output.
+SAMPLE_EXHAUSTIVE_COLS <- c("INDICATOR", "SEX", "AGE", "WEALTH_QUINTILE",
+                            "RESIDENCE", "MATERNAL_EDU_LVL", "UNIT_MEASURE")
+SAMPLE_NUMERIC_COLS <- c("OBS_VALUE", "LOWER_BOUND", "UPPER_BOUND",
+                         "WGTD_SAMPL_SIZE", "STD_ERR", "TIME_PERIOD")
+SAMPLE_TOP_N <- 10L
+SAMPLE_START_PERIOD <- "2020"
+.SAMPLE_MISSING <- c("", "..", "nan", "na")
+.SAMPLE_NUMBER <- "^[+-]?([0-9]+\\.?[0-9]*|\\.[0-9]+)([eE][+-]?[0-9]+)?$"
 
-  url <- sprintf(
-    "%s/data/UNICEF,%s,1.0/?format=csv&startPeriod=2020",
-    SDMX_BASE_URL, dataflow_id
+#' Summarise an SDMX CSV sample and say how it was drawn (pure; no network)
+#'
+#' As Python's `summarise_sample`. `columns` is the per-column summary of
+#' `.summarise_sample_csv`. `sample` records how the values were drawn,
+#' written to each schema file as `sample:`: `start_period` (only when the
+#' request set one), `max_rows`, `rows_read`, `truncated` (a data record after
+#' `max_rows` was left unread) and `top_n`.
+#'
+#' @inheritParams .summarise_sample_csv
+#' @return `list(sample = ..., columns = ...)`
+#' @keywords internal
+.summarise_sample <- function(text, max_rows = 10000, exhaustive_cols = NULL,
+                              categorical_cols = NULL, start_period = NULL) {
+  res <- .summarise_sample_rows(text, max_rows, exhaustive_cols,
+                                categorical_cols, start_period)
+  sample <- list()
+  if (!is.null(start_period)) sample$start_period <- as.character(start_period)
+  sample$max_rows <- as.integer(max_rows)
+  sample$rows_read <- as.integer(res$rows_read)
+  sample$truncated <- res$truncated
+  sample$top_n <- SAMPLE_TOP_N
+  list(sample = sample, columns = res$columns)
+}
+
+#' Summarise each column of an SDMX CSV sample (pure; no network)
+#'
+#' The rules, the same in Python so both write the same schema files:
+#' 1. Read at most `max_rows` data records, every value as text. Blank lines
+#'    are skipped and do not count. The sample is complete when no data
+#'    record is left after `max_rows` and `start_period` is NULL (the request
+#'    was not cut by period).
+#' 2. A value is missing when, trimmed and lower-cased, it is "", "..",
+#'    "nan" or "na". `total_count` counts the distinct remaining strings.
+#' 3. Categorical when the column is in `categorical_cols` (the caller passes
+#'    the dimensions and attributes that have a codelist) or in
+#'    `exhaustive_cols`. Otherwise numerical when the column is in
+#'    SAMPLE_NUMERIC_COLS and some value is a number, or when every value is a
+#'    number. A number matches `[+-]digits[.digits][e[+-]digits]`.
+#' 4. Numerical: `min` and `max` of the values that are numbers.
+#' 5. Categorical: an exhaustive column lists every value, in codepoint
+#'    order. Any other lists the 10 most frequent, ties broken by value in
+#'    codepoint order.
+#' 6. `is_exhaustive` is TRUE only when the sample is complete and, for a
+#'    column that is not exhaustive, there are 10 or fewer values (#305).
+#'
+#' @param text CSV text
+#' @param max_rows Maximum data records to read
+#' @param exhaustive_cols Columns to list every value for
+#'   (default SAMPLE_EXHAUSTIVE_COLS)
+#' @param categorical_cols Columns that are always categorical
+#' @param start_period The request's `startPeriod`, or NULL when it set none
+#' @return Named list of column summaries
+#' @keywords internal
+.summarise_sample_csv <- function(text, max_rows = 10000, exhaustive_cols = NULL,
+                                  categorical_cols = NULL, start_period = NULL) {
+  .summarise_sample_rows(text, max_rows, exhaustive_cols, categorical_cols,
+                         start_period)$columns
+}
+
+# .summarise_sample_csv's rules; also returns rows read and truncation
+.summarise_sample_rows <- function(text, max_rows, exhaustive_cols,
+                                   categorical_cols, start_period) {
+  exhaustive <- if (is.null(exhaustive_cols)) SAMPLE_EXHAUSTIVE_COLS else exhaustive_cols
+  categorical <- union(as.character(categorical_cols), exhaustive)
+  empty <- list(columns = list(), rows_read = 0L, truncated = FALSE)
+
+  # One record past max_rows tells whether the sample was cut short
+  df <- tryCatch(
+    utils::read.csv(text = text, colClasses = "character",
+                    na.strings = character(0), check.names = FALSE,
+                    strip.white = FALSE, nrows = max_rows + 1, encoding = "UTF-8"),
+    error = function(e) NULL
   )
-  
+  if (is.null(df)) return(empty)
+  truncated <- nrow(df) > max_rows
+  if (truncated) df <- df[seq_len(max_rows), , drop = FALSE]
+  complete <- !truncated && is.null(start_period)
+
+  result <- list()
+  for (col in names(df)) {
+    vals <- df[[col]]
+    vals <- vals[!(tolower(trimws(vals)) %in% .SAMPLE_MISSING)]
+    distinct <- unique(vals)
+    counts <- tabulate(match(vals, distinct), nbins = length(distinct))
+    total <- length(distinct)
+
+    numbers <- as.numeric(trimws(distinct[grepl(.SAMPLE_NUMBER, trimws(distinct))]))
+    is_numeric <- FALSE
+    if (!(col %in% categorical) && length(numbers) > 0) {
+      is_numeric <- (col %in% SAMPLE_NUMERIC_COLS) || length(numbers) == total
+    }
+
+    result[[col]] <- if (is_numeric) {
+      list(type = "numerical", min = min(numbers), max = max(numbers),
+           total_count = total)
+    } else if (col %in% exhaustive) {
+      list(type = "categorical",
+           values = as.list(sort(distinct, method = "radix")),
+           total_count = total, is_exhaustive = complete)
+    } else {
+      top <- distinct[order(-counts, distinct, method = "radix")]
+      list(type = "categorical", values = as.list(utils::head(top, SAMPLE_TOP_N)),
+           total_count = total, is_exhaustive = complete && total <= SAMPLE_TOP_N)
+    }
+  }
+  list(columns = result, rows_read = nrow(df), truncated = truncated)
+}
+
+# YAML 1.1 int and float forms with an underscore (PyYAML's resolver
+# patterns). R's emitter leaves such strings unquoted, so a YAML 1.1 reader
+# such as Python's reads the code "3_7_1" as 371 and "2023_2024" as 20232024.
+.YAML11_NUMBER <- paste0(
+  "^(?:[-+]?0b[0-1_]+|[-+]?0[0-7_]+|[-+]?(?:0|[1-9][0-9_]*)",
+  "|[-+]?0x[0-9a-fA-F_]+|[-+]?[1-9][0-9_]*(?::[0-5]?[0-9])+",
+  "|[-+]?(?:[0-9][0-9_]*)(?:\\.[0-9_]*)?(?:[eE][-+]?[0-9]+)?",
+  "|\\.[0-9_]+(?:[eE][-+][0-9]+)?",
+  "|[-+]?[0-9][0-9_]*(?::[0-5]?[0-9])+\\.[0-9_]*)$"
+)
+
+#' Quote a string a YAML 1.1 reader would take as a number
+#' @param x Character vector
+#' @keywords internal
+.quote_yaml11_number <- function(x) {
+  if (length(x) == 1 && !is.na(x) && grepl("_", x, fixed = TRUE) &&
+      grepl(.YAML11_NUMBER, x, perl = TRUE)) {
+    attr(x, "quoted") <- TRUE
+  }
+  x
+}
+
+#' Write a dataflow schema as Python writes it
+#'
+#' Logicals as true/false (yaml's default is yes/no); numbers with 15
+#' significant digits (the default, 7, wrote 1234567890.5 as 1.2345679e+09);
+#' and codes such as "3_7_1" quoted, so YAML 1.1 readers keep them as text.
+#'
+#' @param x List to write
+#' @param path File path
+#' @keywords internal
+.write_schema_yaml <- function(x, path) {
+  yaml::write_yaml(x, path,
+                   handlers = list(logical = yaml::verbatim_logical,
+                                   character = .quote_yaml11_number),
+                   precision = 15)
+}
+
+#' Get sample data from a dataflow to extract values
+#'
+#' The request asks for data from SAMPLE_START_PERIOD onwards, so no
+#' `is_exhaustive` it returns is TRUE (#305).
+#'
+#' @param dataflow_id Dataflow ID
+#' @param max_rows Maximum data records to read
+#' @param max_retries Number of retries
+#' @param exhaustive_cols Columns to list ALL sampled values for, instead of
+#'   the top 10 (default SAMPLE_EXHAUSTIVE_COLS)
+#' @param categorical_cols Columns that are always categorical, normally the
+#'   dimensions and attributes with a codelist
+#' @return `list(sample = ..., columns = ...)` (see .summarise_sample), or NULL
+#' @keywords internal
+get_sample_data <- function(dataflow_id, max_rows = 10000, max_retries = 3,
+                            exhaustive_cols = NULL, categorical_cols = NULL) {
+  url <- sprintf(
+    "%s/data/UNICEF,%s,1.0/?format=csv&startPeriod=%s",
+    SDMX_BASE_URL, dataflow_id, SAMPLE_START_PERIOD
+  )
+
   response <- fetch_with_retry(url, max_retries)
   if (is.null(response)) {
     return(NULL)
   }
-  
+
   tryCatch({
-    # Parse CSV
     content <- httr::content(response, "text", encoding = "UTF-8")
-    df <- utils::read.csv(text = content, stringsAsFactors = FALSE, nrows = max_rows)
-    
-    # Process each column
-    result <- lapply(names(df), function(col) {
-      vals <- df[[col]]
-      # Remove empty values and NAs
-      vals <- vals[!is.na(vals) & vals != "" & vals != ".." & vals != "nan" & vals != "NA"]
-      
-      total_unique <- length(unique(vals))
-      
-      if (length(vals) == 0) {
-        return(list(
-          type = "categorical",
-          values = list(),
-          total_count = 0,
-          is_exhaustive = TRUE
-        ))
-      }
-      
-      # Determine if numeric
-      is_numeric <- FALSE
-      numeric_vals <- numeric(0)
-      
-      # 1. Check if known numeric column
-      if (col %in% known_numeric_cols) {
-        is_numeric <- TRUE
-        # Force conversion, suppressing warnings for non-numeric values
-        numeric_vals <- suppressWarnings(as.numeric(vals))
-        numeric_vals <- numeric_vals[!is.na(numeric_vals)]
-      } else if (!(col %in% exhaustive_cols)) {
-        # 2. Try parsing if not exhaustive col
-        parsed <- suppressWarnings(as.numeric(vals))
-        if (sum(is.na(parsed)) == 0) { # All values parsed successfully
-          is_numeric <- TRUE
-          numeric_vals <- parsed
-        }
-      }
-      
-      if (is_numeric && length(numeric_vals) > 0) {
-        # Numerical handling
-        list(
-          type = "numerical",
-          min = min(numeric_vals),
-          max = max(numeric_vals),
-          total_count = total_unique
-        )
-      } else {
-        # Categorical handling
-        is_exhaustive_col <- col %in% exhaustive_cols
-        
-        if (is_exhaustive_col) {
-          # Get ALL values, sorted
-          values <- sort(unique(vals))
-          is_exhaustive <- TRUE
-        } else {
-          # Get top 10 most frequent
-          freq_table <- sort(table(vals), decreasing = TRUE)
-          values <- head(names(freq_table), 10)
-          is_exhaustive <- total_unique <= 10
-        }
-        
-        list(
-          type = "categorical",
-          values = as.list(values),
-          total_count = total_unique,
-          is_exhaustive = is_exhaustive
-        )
-      }
-    })
-    
-    names(result) <- names(df)
-    result
-    
+    .summarise_sample(content, max_rows, exhaustive_cols, categorical_cols,
+                      start_period = SAMPLE_START_PERIOD)
   }, error = function(e) {
     warning(sprintf("Failed to parse sample data for %s: %s", dataflow_id, e$message))
     NULL
@@ -385,9 +470,13 @@ sync_dataflow_schemas <- function(output_dir = NULL, verbose = TRUE, dataflows =
         if (verbose) {
           message("fetching samples... ", appendLF = FALSE)
         }
-        sample_data <- get_sample_data(df_id)
+        coded <- vapply(c(schema$dimensions, schema$attributes),
+                        function(x) if (!is.null(x$codelist)) x$id else NA_character_,
+                        character(1))
+        sample <- get_sample_data(df_id, categorical_cols = coded[!is.na(coded)])
+        sample_data <- if (is.null(sample)) NULL else sample$columns
         
-        if (!is.null(sample_data)) {
+        if (length(sample_data) > 0) {
           # Add sample info to each dimension
           for (j in seq_along(schema_entry$dimensions)) {
             dim_id <- schema_entry$dimensions[[j]]$id
@@ -431,12 +520,15 @@ sync_dataflow_schemas <- function(output_dir = NULL, verbose = TRUE, dataflows =
           if (time_id %in% names(sample_data)) {
             schema_entry$time_dimension_summary <- sample_data[[time_id]]
           }
+
+          # How the values above were drawn (#305)
+          schema_entry$sample <- sample$sample
         }
       }
       
       # Save individual dataflow schema
       df_path <- file.path(dataflows_dir, sprintf("%s.yaml", df_id))
-      yaml::write_yaml(schema_entry, df_path)
+      .write_schema_yaml(schema_entry, df_path)
       
       # Add to index
       index_entries[[length(index_entries) + 1]] <- list(

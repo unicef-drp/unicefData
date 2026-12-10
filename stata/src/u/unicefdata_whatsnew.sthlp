@@ -1,8 +1,12 @@
 {smcl}
-{* *! version 2.4.1  20Apr2026}{...}
+{* *! version 3.0.0  03Dec2026}{...}
 {vieweralsosee "unicefdata" "help unicefdata"}{...}
 {vieweralsosee "unicefdata_sync" "help unicefdata_sync"}{...}
 {vieweralsosee "unicefdata_examples" "help unicefdata_examples"}{...}
+{viewerjumpto "v3.0.0" "unicefdata_whatsnew##v300"}{...}
+{viewerjumpto "v2.7.0" "unicefdata_whatsnew##v270"}{...}
+{viewerjumpto "v2.6.0" "unicefdata_whatsnew##v260"}{...}
+{viewerjumpto "v2.5.0" "unicefdata_whatsnew##v250"}{...}
 {viewerjumpto "v2.4.1" "unicefdata_whatsnew##v241"}{...}
 {viewerjumpto "v2.4.0" "unicefdata_whatsnew##v240"}{...}
 {viewerjumpto "v2.3.0" "unicefdata_whatsnew##v230"}{...}
@@ -27,6 +31,226 @@
 {it:Return to {help unicefdata:main help file}}
 {p_end}
 
+
+{marker v300}{...}
+{title:What's New in v3.0.0 (03Dec2026)}
+
+{pstd}
+{bf:3.0.0 is a major version: an unchanged command can return different
+observations or return codes.} {cmd:_T} is now the default for every dimension
+where it is served; an unknown country returns rc 0 and 0 observations (was
+r(111)) and an unknown indicator r(677) (was r(111)); {cmd:attributes()} that
+matches nothing leaves 0 observations; {cmd:nometadata} also drops the RDM
+block. Use {cmd:ALL} in an option for every value. R and Python move to 3.0.0
+with the same rule. Details below and in the changelog.
+
+{pstd}
+{bf:One selection rule for every disaggregation, the same in R and Python.}
+{cmd:sex()}, {cmd:age()}, {cmd:wealth()}, {cmd:residence()}, {cmd:maternal_edu()},
+{cmd:education_level()} and {cmd:disability()} take one code, several (separated
+by spaces, {cmd:+} or commas, in any case) or {cmd:ALL}: {cmd:wealth(Q1 Q5)},
+{cmd:wealth(Q1+Q5)} and {cmd:wealth(q1, q5)} are the same request. Codes not served
+are dropped with a note listing the values served; if none is served, 0
+observations remain. The cases are shared with R and Python
+({cmd:tests/fixtures/selection_cases.txt}, QA DL-15).
+
+{pstd}
+{bf:The default is {cmd:_T} wherever it is served.} A dimension you do not select
+keeps its total, for every dimension (including head_of_house, ethnic_group and
+the WASH school and facility types), whatever the indicator metadata says. Where
+{cmd:_T} is not served, age takes the first of {cmd:Y0T4 Y0T14 Y0T17 Y15T49 ALLAGE}
+and disability {cmd:PD}. The default is applied after the download, so every
+value is requested; NT_ANT_HAZ_NE2 for ETH now gives 7 rows, as in R and Python,
+not 109. Under {cmd:nofilter} no default is applied.
+
+{pstd}
+{bf:You are told when a default left values out}, and which:
+
+{p 8 8 2}{txt}Note: CME_MRY0T4 - defaults applied; other values are available:{p_end}
+{p 8 8 2}{txt}  sex: _T (default); also F M{p_end}
+{p 8 8 2}{txt}  wealth: _T (default); also Q1 Q2 Q3 Q4 Q5{p_end}
+{p 8 8 2}{txt}  Select them with the option, e.g. sex(F), or ALL for every value.{p_end}
+
+{pstd}
+{bf:{cmd:attributes()} follows the same rule.} The documented {cmd:_Q1} now matches
+the served {cmd:Q1}, and a filter that matches nothing leaves 0 observations, not
+the unfiltered data. It filters the rows already selected: use
+{cmd:wealth(ALL) attributes(_T _Q1 _Q5) wide_attributes}.
+
+{pstd}
+{bf:{cmd:nometadata} gives the brief display}: the indicator, dataflow and
+observations, without the RDM block (the {cmd:rdm_*} characteristics are still
+set). The RDM block ends with a link to the RDM record. R and Python now print
+the same display after a download.
+
+{pstd}
+{bf:Errors, empty results and {cmd:raw} give the same answer as R and Python.}
+{cmd:raw} applies {cmd:countries()} and the selections you give, and no default
+(it kept every country, then failed with r(110)). Exact duplicate observations
+are dropped with a note; {cmd:keepduplicates} keeps them. Without {cmd:diagnose},
+an empty result sets {cmd:r(query_status)} and {cmd:char _dta[unicefdata_query_status]}
+to {cmd:country_not_found} (served, not for these countries) or
+{cmd:filtered_to_empty} (a selection matched nothing). QA DL-19, DL-20.
+
+{pstd}
+{bf:Country codes are checked against the shipped list.} A code that is not in
+{cmd:_unicefdata_countries.yaml} (the warehouse's CL_COUNTRY codelist) or
+{cmd:_unicefdata_regions.yaml} (CL_WORLD_REGIONS: {cmd:WB_MI}, {cmd:UNDEV_*}) is still
+requested and named in a note; if none of the codes is known and nothing comes
+back, {cmd:r(query_status)} is {cmd:country_unknown}. {cmd:r(message)} says why
+a result is empty, and with {cmd:diagnose} {cmd:r(available_countries)} lists up
+to 20 codes that have data. {cmd:char _dta[unicefdata_retrieved_at]} records when
+the data came back, in UTC as in R and Python when Stata's Python integration is
+set up. {cmd:wide_attributes} without a dimension now pivots every disaggregation,
+as documented; it was ignored. QA DL-21, EXT-04.
+
+{pstd}
+{bf:Fixes.} The dataflow schemas are installed on first use; without them a new
+install returned totals for requested breakdowns (QA DL-08). {cmd:wide} with
+{cmd:wide_indicators} or {cmd:wide_attributes} is refused before anything is
+downloaded. A query with no rows returns 0 observations instead of r(111); an
+indicator missing from the shipped metadata is looked for on the server.
+
+{marker v270}{...}
+{title:What's New in v2.7.0 (20Oct2026)}
+
+{pstd}
+{bf:Where a country sits now comes from one shipped store.} Its UNICEF reporting
+and programme region, World Bank income level and region, WHO region, UNSD M49
+region and SIDS / LDC / LLDC status are read from
+{cmd:_unicefdata_country_aggregates.yaml}, a vintage-stamped extract of UNICEF
+DAPM's Country-and-Region-Metadata ETL (155 aggregates from 11 agencies, 249
+countries), pulled at sync time and mirrored into the Stata, R and Python trees.
+Three hand-maintained tables that disagreed with each other are now fallbacks.
+
+{pstd}
+{bf:New subcommand: {cmd:unicefdata aggregates}.} {cmd:members(UNICEF_LAC)} lists an
+aggregate's ISO3 codes, {cmd:country(BRA)} a country's aggregates,
+{cmd:list [agency() type()]} the aggregates themselves; each displays a table and
+sets {cmd:r()}, and {cmd:clear} replaces the data in memory with the columns the
+Python and R functions return. Offline. See
+{help unicefdata##aggregates:Country aggregates}.
+
+{pstd}
+{bf:{cmd:addmeta()} is data-driven, and grows.} {cmd:region} stays the UNICEF
+reporting region at its top level and unmatched countries still read
+{cmd:Unknown}, but the 12 Caribbean small states the embedded table dropped to
+{cmd:Unknown} now resolve to Latin America and Caribbean, Western Europe is no
+longer split out of Europe and Central Asia (matching R and Python), Djibouti
+and Sudan move to Sub-Saharan Africa per the SDMX hierarchy, and
+{cmd:income_group} is the current World Bank classification. New keys:
+{cmd:reporting_region}, {cmd:programme_region}, {cmd:wb_region}, {cmd:who_region}
+and the 0/1 flags {cmd:sids}, {cmd:ldc}, {cmd:lldc}. Every classification key
+also adds its {cmd:_code} companion ({cmd:region_code} = {cmd:UNICEF_SSA}, ...).
+Aggregate rows are left empty instead of {cmd:Unknown}.
+
+{pstd}
+{bf:{cmd:geo_type} tags every served aggregate.} CL_WORLD_REGIONS misses whole
+families the warehouse serves (African Union regions and economic communities,
+SDGRC, UNICEF_ROSA, WORLD); on a 2023 under-five mortality pull 22 of 69
+aggregate rows were tagged as countries. The store's codes are unioned in and
+any REF_AREA that is not a 3-letter ISO code is an aggregate.
+
+{pstd}
+{bf:{cmd:sync(aggregates)}} re-fetches the store into the installed tree,
+checking it before it replaces the current copy.
+
+{pstd}
+QA: META-04 (offline query surface), META-05 (data-driven {cmd:addmeta}) and
+SYNC-05 ({cmd:sync(aggregates)}).
+Example: {cmd:unicefdata_examples example13}.
+
+
+{marker v260}{...}
+{title:What's New in v2.6.0 (28Aug2026)}
+
+{pstd}
+{bf:{cmd:circa} answers the question you asked.} Two defects made it answer a
+different one.
+
+{pstd}
+It could not reach a nearby year at all. {cmd:year(2019)} narrows the request to
+2019 alone, so when 2019 held no observation there was nothing for
+{cmd:circa} to be {it:near} — the option documented as "find the closest
+available year" returned an empty result instead of the closest year. The
+request is no longer narrowed when {cmd:circa} is in play; the target year still
+drives the matching, so {cmd:year(2010) circa} on a survey indicator now returns
+the 2011 round rather than nothing.
+
+{pstd}
+It also discarded disaggregations. Picking the nearest year keyed on country and
+indicator only, so a query asking for {cmd:sex(M F _T)} came back with one sex —
+not fewer rows than requested, but a different slice, and silently. The key now
+carries whichever breakdowns are present (sex, age, wealth, residence, maternal
+education, unit), so every series keeps its own nearest year.
+
+{pstd}
+{bf:Corrected documentation:} the Technical section described a {cmd:curl}
+option, a {cmd:nocurl} option and a {cmd:"unicefdata/2.5.0 (Stata)"} User-Agent
+header. No such header is sent and neither option does anything — downloads go
+through Stata's own {helpb copy} command. Because the syntax ends in a catch-all
+for legacy options, {cmd:nocurl} was absorbed silently rather than refused,
+which is why the claim survived so long. The section now describes what the
+command actually does.
+
+{pstd}
+{bf:Test fixtures are authoritative again:} the QA suite unpacked its baseline
+archive only when no loose copy was already present, so a working tree holding
+superseded fixtures kept them indefinitely and the regression check compared
+live data against numbers nobody could see. It now unpacks every run.
+
+
+{marker v250}{...}
+{title:What's New in v2.5.0 (17Aug2026)}
+
+{pstd}
+{bf:Indicator reference metadata, offline:} every indicator now carries the
+UNICEF Reference Data Management (RDM) record alongside the SDMX codelist —
+definition, numerator and denominator, method of computation, unit of measure,
+sector and domain, SDG target, custodian agency, data sources, tags and related
+indicators. It ships inside the package, so none of it costs a network call.
+{p_end}
+
+{pstd}
+{bf:{cmd:unicefdata, info(}{it:CODE}{cmd:)} is a full indicator card:} one
+screen that answers "what is this number, who computes it, how, and what can I
+break it down by". The card redraws itself to your {cmd:c(linesize)}
+(tested at 79, 110 and 160), keeps every label and value on one column-15
+gutter, wraps long indicator names instead of truncating them, and prints the
+real disaggregations read from the dataflow schema rather than a guess. Add
+{cmd:verbose} for the per-dimension code lists, or click the card's
+{cmd:fullmetadata} link for the long-form narrative (definition, limitations,
+interpretation). Clicking the card's {cmd:Fetch:} link now downloads {it:all}
+countries — it used to hand you a two-country example by mistake.
+{p_end}
+
+{pstd}
+{bf:{cmd:unicefdata search} filters on the reference metadata:} narrow the
+738-indicator catalogue with {cmd:text()}, {cmd:sdg()}, {cmd:sector()},
+{cmd:custodian()}, {cmd:tag()}, {cmd:type()} and {cmd:flags()}, alone or
+combined. {cmd:sdg(1)} matches SDG
+targets under goal 1 only (it used to also match 16.2.1), an unrecognised
+{cmd:flags()} name now matches nothing and is reported in
+{cmd:r(flags_unknown)}, and {cmd:limit(0)} means "no cap". Hits print with a
+clickable code that fetches the indicator.
+{p_end}
+
+{pstd}
+{bf:Export a card to YAML or JSON:} run
+{cmd:unicefdata describe, indicator(}{it:CODE}{cmd:) saving(card.yaml)} — or
+{cmd:saving(card.json)} — writes the whole card to a file; the format follows
+the extension, or force it with {cmd:format(yaml|json)}. Output is
+byte-reproducible by default (the timestamp is opt-in via {cmd:stamp} /
+{cmd:generated_at()}), so exports can be diffed. The same document is produced
+by the R and Python packages, field for field.
+{p_end}
+
+{pstd}
+{bf:One answer in all three languages:} Stata, R and Python now read the same
+metadata stores and apply the same rules, so the same query returns the same
+indicator card, the same disaggregation code lists and the same search result
+set in each. A cross-language parity harness enforces it.
+{p_end}
 
 {marker v241}{...}
 {title:What's New in v2.4.1 (20Apr2026)}

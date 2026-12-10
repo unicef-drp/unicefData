@@ -1,4 +1,4 @@
-# .Rprofile for unicefData-dev project
+# .Rprofile for the unicefData project
 # Ensures user library is always first in library paths
 # Supports Windows, macOS, and Linux
 

@@ -1,7 +1,38 @@
 * =============================================================================
 * unicefdata_sync.ado - Sync UNICEF metadata from SDMX API to local YAML
 * =============================================================================
-*! v 2.0.0   24Jan2026               by Joao Pedro Azevedo (UNICEF)
+*! v 2.10.0  10Dec2026               by Joao Pedro Azevedo (UNICEF)
+*
+* PATHS: which parser each step can use (decision D1, #225)
+*
+*   Step                       Target      default          forcestata  forcepython
+*   -------------------------  ----------  ---------------  ----------  -----------
+*   Dataflows list             dataflows   Stata            refused     Python
+*   Dataflow index + schemas   dataflows   Python           refused     Python
+*   Codelists                  codelists   Stata            Stata       Python
+*   Countries, regions         countries,  Stata            Stata       Python
+*                              regions
+*   Indicator list             indicators  by size          refused     Python
+*   Indicator metadata         indicators  Python           refused     Python
+*   Enrichment (always on)     indicators  Python           refused     Python
+*   Fallback sequences         indicators  Python           refused     Python
+*   RDM, aggregates (download) rdm,        no parser        refused     refused
+*                              aggregates
+*
+*   An option a step cannot honour stops the command with r(198) before
+*   anything is fetched or written; it used to be ignored. forcestata is
+*   refused for the whole indicators target (enrichment and fallback
+*   sequences have no Stata path, and the indicator metadata is too large
+*   for Stata's macros) and for the whole dataflows target (the index and
+*   schemas have none either: the Stata parser stopped with r(920) and left
+*   an index with no entries). Native Stata versions of these steps are
+*   planned (internal/PLAN_metadata_download.md, stage D); until then the
+*   refusals stand (D1, amended 8 Dec 2026).
+*
+*   One writer per file: for the dataflows list, codelists, countries,
+*   regions and the indicator list, either parser yields the entries and
+*   one writer builds the file, so both parsers give the same bytes (#225;
+*   DET-26, DET-27, DET-35).
 *
 * PURPOSE:
 *   Synchronizes metadata from the UNICEF SDMX Data Warehouse API.
@@ -21,6 +52,50 @@
 *  10. Update Sync History - _unicefdata_update_sync_history
 *
 * CHANGELOG:
+* v2.10.0: one quoting helper for every value written (#225, PLAN_v3.0.1
+*         §6): _unicef_yaml_scalar quotes names, descriptions, versions and
+*         stamps always and ids, codes, the agency and urls when plain YAML
+*         would misread them (NO, 1, 007, true, 2024-01-01, ": "); its
+*         reader, _unicef_yaml_unscalar, reads the Python parser's files.
+*         The dataflows, codelists, countries and regions parsers and
+*         writers moved to Mata, as the indicator list's did: text held in
+*         macros crashed a step ("too few quotes") on a name with a double
+*         quote before '. Files end lines with LF on every platform (CRLF on
+*         Windows before). Output unchanged otherwise (DET-26, 27, 35, 37).
+* v2.9.0: the indicator list: one writer for both parsers (#225). The Stata
+*         parser, used when Python fails, wrote another layout ("- id:"
+*         items with a name only, no description, urn or parent). Now either
+*         parser yields entry lines and one writer builds the file, keyed by
+*         code, under a _metadata: header (Python's file had a metadata:
+*         header). A codelist with no indicators fails the step. The
+*         texts hold quotes, $, \ and backticks, so the Stata parser and
+*         the writer work in Mata.
+* v2.8.0: the enrichment (tiers, disaggregations) runs in any folder, or
+*         fails the step (#225, SYNC-02). It took its inputs from the output
+*         folder only, so outside the installed one it printed a note, left
+*         the file without tiers and the sync reported success. Its base is
+*         now the file the step just wrote, which holds each indicator's
+*         dataflows, so the dataflow map is not needed; the dimension values
+*         come from the output folder, else the installed copy. suffix() now
+*         reaches the step (sfx was never set there).
+* v2.7.0: dataflows, countries and regions: one writer for both parsers, as
+*         codelists in v2.6.0, so forcepython and the default give the same
+*         file; forcepython used to write another layout, which the country-
+*         name reader cannot read. A code with no English name is named by the
+*         first Latin-script name, else the code, and no longer dropped. No
+*         entries parsed is an error, not a file with a placeholder or an
+*         invented count. forcestata is refused for dataflows, and the index
+*         step no longer falls back to a Stata parser that wrote an empty
+*         index (#225)
+* v2.6.0: codelists honour forcepython: the Python parser reads each XML,
+*         and one writer builds the file for both parsers (#225)
+* v2.5.0: a failed Python parser on the indicator list is reported in the
+*         summary, verbose or not, and in r(python_failed) (#225)
+* v2.4.0: forcestata / forcepython on a step without that path is refused
+*         with r(198), not ignored (D1, #225); see PATHS above
+* v2.2.2: names and descriptions decode XML entities (&amp; &lt; &gt; &apos;)
+* v2.2.1: dataflow name/description and codelist_name written as valid YAML
+*         (single-quoted, ' doubled); unquoted names broke on ": " and "[DRAFT]"
 * v2.0.0: Fixed enrichment path extraction bug (SYNC-02 test now passing)
 * v1.5.0: Added staleness detection (warns if metadata >30 days old)
 * v1.4.0: Added fallbacksequences option to auto-generate fallback sequences file
@@ -96,21 +171,82 @@ program define unicefdata_sync, rclass
     version 14.0
     
     syntax [, PATH(string) SUFFIX(string) VERBOSE FORCE FORCEPYTHON FORCESTATA ///
-              ALL DATAFLOWS CODELISTS COUNTRIES REGIONS INDICATORS HISTORY ///
-              ENRICHDATAFLOWS FALLBACKSEQUENCES]
+              ALL DATAFLOWS CODELISTS COUNTRIES REGIONS INDICATORS HISTORY RDM ///
+              AGGREGATES FROM(string) ENRICHDATAFLOWS FALLBACKSEQUENCES]
     
     * Validate parser options
     if ("`forcepython'" != "" & "`forcestata'" != "") {
         di as err "Cannot specify both forcepython and forcestata options"
         error 198
     }
-    
+
+    * The rdm and aggregates targets download shipped stores and parse no
+    * XML, so a parser option cannot apply to them (D1, #225).
+    if (("`rdm'" != "" | "`aggregates'" != "") & "`forcepython'`forcestata'" != "") {
+        local _tgt = cond("`rdm'" != "", "rdm", "aggregates")
+        di as err "`forcepython'`forcestata' does not apply to the `_tgt' target, which downloads a shipped store and parses no XML"
+        di as err "  Leave out `forcepython'`forcestata'."
+        error 198
+    }
+
+    * from() is an aggregates-only option. Check it before the history and
+    * rdm branches, which exit early: otherwise `rdm from(<checkout>)' would
+    * silently ignore the source and refresh from the default remote.
+    if (`"`from'"' != "" & "`aggregates'" == "") {
+        di as error "from() applies only to the aggregates target"
+        error 198
+    }
+
     * Handle HISTORY option - display sync history and exit
     if ("`history'" != "") {
         _unicefdata_show_history, path("`path'") suffix("`suffix'")
         exit 0
     }
-    
+
+    * Handle RDM option - re-fetch the shipped RDM reference stores and exit.
+    * The SDMX regeneration below cannot CREATE rdm_* keys (only the Python
+    * RDM sync stamps them); _unicef_rdm_preserve merely keeps whatever the
+    * previous copy carried, which is nothing on a pre-RDM tree. The honest
+    * refresh is to pull the shipped stores again - setup's rdmfiles path.
+    * Runs before the 30-day staleness gate on purpose: that gate governs
+    * SDMX regeneration, not fetching reference stores.
+    if ("`rdm'" != "") {
+        * path()/suffix() steer every OTHER target's writes; setup's rdmonly
+        * path always writes to the installed PLUS/_/ tree, so accepting them
+        * here would silently escape a caller's sandbox. Refuse instead.
+        if ("`path'" != "" | "`suffix'" != "") {
+            di as error "the rdm target always writes to the installed PLUS/_/ tree - path() and suffix() are not supported with it"
+            error 198
+        }
+        _unicefdata_setup, rdmonly replace `verbose'
+        * Failures must be visible. The rdmfiles group is deliberately
+        * non-fatal inside a full setup (an absent store degrades one
+        * feature), but fetching that group is this target's ENTIRE job:
+        * zero installed is a failed command, not a degraded one.
+        local _rdm_in  = r(rdm_installed)
+        local _rdm_bad = r(rdm_failed)
+        return add
+        if (`_rdm_in' == 0 & `_rdm_bad' > 0) {
+            di as error "sync(rdm): none of the `_rdm_bad' RDM stores could be fetched - check the connection, or point at a checkout: _unicefdata_setup, rdmonly replace from(<path-to>/stata/src)"
+            error 601
+        }
+        exit 0
+    }
+
+    * Handle AGGREGATES option - re-fetch the shipped country-aggregates store
+    * and exit. Same contract as rdm: the store is built by the Python sync
+    * from the Country-and-Region-Metadata ETL; Stata pulls the shipped copy,
+    * validates it, and replaces the installed one. Writes to PLUS/_/ only.
+    if ("`aggregates'" != "") {
+        if ("`path'" != "" | "`suffix'" != "") {
+            di as error "the aggregates target always writes to the installed PLUS/_/ tree - path() and suffix() are not supported with it"
+            error 198
+        }
+        _unicefdata_sync_aggregates, from(`"`from'"') `verbose'
+        return add
+        exit 0
+    }
+
     *---------------------------------------------------------------------------
     * Staleness Detection: Check when metadata was last synced
     *---------------------------------------------------------------------------
@@ -207,12 +343,6 @@ program define unicefdata_sync, rclass
         local do_countries 1
         local do_regions 1
         local do_indicators 1
-        * ALWAYS enable enrichdataflows when syncing ALL
-        * Indicator metadata is ONLY useful with complete enrichment
-        if ("`enrichdataflows'" == "") {
-            local enrichdataflows "enrichdataflows"
-            di as text "  Note: Indicator metadata enrichment enabled (always on)"
-        }
     }
     else {
         local do_dataflows = ("`dataflows'" != "")
@@ -220,14 +350,33 @@ program define unicefdata_sync, rclass
         local do_countries = ("`countries'" != "")
         local do_regions = ("`regions'" != "")
         local do_indicators = ("`indicators'" != "")
-
-        * ALWAYS enable enrichment when syncing indicators specifically
-        if ("`indicators'" != "" & "`enrichdataflows'" == "") {
-            local enrichdataflows "enrichdataflows"
-            di as text "  Note: Indicator metadata enrichment enabled (always on)"
-        }
     }
-    
+
+    * Each step declares its paths (D1, #225; the PATHS table at the top).
+    * An option a step cannot honour is refused here, before anything is
+    * fetched or written. It used to be ignored, step by step.
+    if ("`forcestata'" != "" & `do_indicators') {
+        di as err "forcestata does not apply to the indicators target: its metadata,"
+        di as err "  enrichment and fallback sequences have no Stata path"
+        di as err "  Leave out forcestata, or name the targets without indicators:"
+        di as err "  {cmd:unicefdata_sync, codelists countries regions forcestata}"
+        error 198
+    }
+    if ("`forcestata'" != "" & `do_dataflows') {
+        di as err "forcestata does not apply to the dataflows target: its index and"
+        di as err "  schemas have no Stata path (the structures exceed Stata's macro limits)"
+        di as err "  Leave out forcestata, or name the targets without dataflows:"
+        di as err "  {cmd:unicefdata_sync, codelists countries regions forcestata}"
+        error 198
+    }
+
+    * Indicator metadata is ONLY useful with complete enrichment, so it is
+    * always on when the indicators are synced
+    if (`do_indicators' & "`enrichdataflows'" == "") {
+        local enrichdataflows "enrichdataflows"
+        di as text "  Note: Indicator metadata enrichment enabled (always on)"
+    }
+
     * Set parser option for helper functions
     local parser_opt ""
     if ("`forcepython'" != "") {
@@ -259,8 +408,8 @@ program define unicefdata_sync, rclass
     local FILE_FALLBACK "_dataflow_fallback_sequences`sfx'.yaml"
     
     * Get current timestamp
-    local synced_at : di %tcCCYY-NN-DD!THH:MM:SS clock("`c(current_date)' `c(current_time)'", "DMYhms")
-    local synced_at = trim("`synced_at'") + "Z"
+    _unicef_utc_now
+    local synced_at "`r(stamp)'"
     local vintage_date : di %tdCCYY-NN-DD date("`c(current_date)'", "DMY")
     local vintage_date = trim("`vintage_date'")
     
@@ -398,6 +547,8 @@ program define unicefdata_sync, rclass
     local n_regions = 0
     local n_indicators = 0
     local errors ""
+    local first_rc = 0
+    local python_failed ""
     local files_created ""
     
     *---------------------------------------------------------------------------
@@ -413,6 +564,7 @@ program define unicefdata_sync, rclass
         }
     }
     
+    local sync_step_reason ""
     capture {
         _unicefdata_sync_dataflows, ///
             url("`base_url'/dataflow/`agency'?references=none&detail=full") ///
@@ -425,9 +577,15 @@ program define unicefdata_sync, rclass
     }
     
     if (_rc != 0) {
-        local errors "`errors' Dataflows: `=_rc'"
+        local step_rc = _rc
+        if (`first_rc' == 0) local first_rc = `step_rc'
+        if (`"`macval(errors)'"' != "") local errors `"`macval(errors)'; "'
+        local errors `"`macval(errors)'Dataflows (r(`step_rc'))"'
+        if (`"`macval(sync_step_reason)'"' != "") {
+            local errors `"`macval(errors)': `macval(sync_step_reason)'"'
+        }
         if ("`verbose'" != "") {
-            di as err "     ✗ Dataflows error: " _rc
+            di as err "     ✗ Dataflows error: " `step_rc'
         }
     }
     else if ("`verbose'" != "") {
@@ -444,22 +602,33 @@ program define unicefdata_sync, rclass
     
     if ("`verbose'" != "") {
         di as text "  📁 Fetching codelists..."
+        if ("`parser_opt'" != "") {
+            di as text "     (using `parser_opt' parser)"
+        }
     }
     
+    local sync_step_reason ""
     capture {
         _unicefdata_sync_codelists, ///
             baseurl("`base_url'") ///
             outfile("`current_dir'`FILE_CODELISTS'") ///
             version("`metadata_version'") ///
-            agency("`agency'")
+            agency("`agency'") ///
+            `parser_opt'
         local n_codelists = r(count)
         local files_created "`files_created' `FILE_CODELISTS'"
     }
     
     if (_rc != 0) {
-        local errors "`errors' Codelists: `=_rc'"
+        local step_rc = _rc
+        if (`first_rc' == 0) local first_rc = `step_rc'
+        if (`"`macval(errors)'"' != "") local errors `"`macval(errors)'; "'
+        local errors `"`macval(errors)'Codelists (r(`step_rc'))"'
+        if (`"`macval(sync_step_reason)'"' != "") {
+            local errors `"`macval(errors)': `macval(sync_step_reason)'"'
+        }
         if ("`verbose'" != "") {
-            di as err "     ✗ Codelists error: " _rc
+            di as err "     ✗ Codelists error: " `step_rc'
         }
     }
     else if ("`verbose'" != "") {
@@ -478,6 +647,7 @@ program define unicefdata_sync, rclass
         di as text "  📁 Fetching country codes..."
     }
     
+    local sync_step_reason ""
     capture noisily {
         _unicefdata_sync_cl_single, ///
             url("`base_url'/codelist/`agency'/CL_COUNTRY/latest") ///
@@ -492,9 +662,15 @@ program define unicefdata_sync, rclass
     }
     
     if (_rc != 0) {
-        local errors "`errors' Countries: `=_rc'"
+        local step_rc = _rc
+        if (`first_rc' == 0) local first_rc = `step_rc'
+        if (`"`macval(errors)'"' != "") local errors `"`macval(errors)'; "'
+        local errors `"`macval(errors)'Countries (r(`step_rc'))"'
+        if (`"`macval(sync_step_reason)'"' != "") {
+            local errors `"`macval(errors)': `macval(sync_step_reason)'"'
+        }
         if ("`verbose'" != "") {
-            di as err "     ✗ Countries error: " _rc
+            di as err "     ✗ Countries error: " `step_rc'
         }
     }
     else if ("`verbose'" != "") {
@@ -513,6 +689,7 @@ program define unicefdata_sync, rclass
         di as text "  📁 Fetching regional codes..."
     }
     
+    local sync_step_reason ""
     capture noisily {
         _unicefdata_sync_cl_single, ///
             url("`base_url'/codelist/`agency'/CL_WORLD_REGIONS/latest") ///
@@ -527,9 +704,15 @@ program define unicefdata_sync, rclass
     }
     
     if (_rc != 0) {
-        local errors "`errors' Regions: `=_rc'"
+        local step_rc = _rc
+        if (`first_rc' == 0) local first_rc = `step_rc'
+        if (`"`macval(errors)'"' != "") local errors `"`macval(errors)'; "'
+        local errors `"`macval(errors)'Regions (r(`step_rc'))"'
+        if (`"`macval(sync_step_reason)'"' != "") {
+            local errors `"`macval(errors)': `macval(sync_step_reason)'"'
+        }
         if ("`verbose'" != "") {
-            di as err "     ✗ Regions error: " _rc
+            di as err "     ✗ Regions error: " `step_rc'
         }
     }
     else if ("`verbose'" != "") {
@@ -543,11 +726,24 @@ program define unicefdata_sync, rclass
     *---------------------------------------------------------------------------
     
     if (`do_indicators') {
-    
+
     if ("`verbose'" != "") {
         di as text "  📁 Syncing indicator catalog from API..."
     }
-    
+
+    * Snapshot the existing enriched indicators YAML BEFORE regeneration so
+    * the RDM enrichment keys can be re-merged afterwards (incident fix:
+    * the regenerated file used to clobber the RDM-enriched schema)
+    local rdm_prev ""
+    capture confirm file "`current_dir'`FILE_INDICATORS'"
+    if (_rc == 0) {
+        tempfile rdm_prev_f
+        capture copy "`current_dir'`FILE_INDICATORS'" "`rdm_prev_f'", replace
+        if (_rc == 0) local rdm_prev "`rdm_prev_f'"
+    }
+
+    local sync_step_reason ""
+    local ind_python_rc = 0
     capture noisily {
         _unicefdata_sync_indicators, ///
             outfile("`current_dir'`FILE_INDICATORS'") ///
@@ -555,19 +751,55 @@ program define unicefdata_sync, rclass
             agency("`agency'") ///
             `parser_opt'
         local n_indicators = r(count)
+        local ind_python_rc = r(python_rc)
         local files_created "`files_created' `FILE_INDICATORS'"
     }
-    
+
     if (_rc != 0) {
-        local errors "`errors' Indicators: `=_rc'"
+        local step_rc = _rc
+        if (`first_rc' == 0) local first_rc = `step_rc'
+        if (`"`macval(errors)'"' != "") local errors `"`macval(errors)'; "'
+        local errors `"`macval(errors)'Indicators (r(`step_rc'))"'
+        if (`"`macval(sync_step_reason)'"' != "") {
+            local errors `"`macval(errors)': `macval(sync_step_reason)'"'
+        }
         if ("`verbose'" != "") {
-            di as err "     ✗ Indicators error: " _rc
+            di as err "     ✗ Indicators error: " `step_rc'
         }
     }
-    else if ("`verbose'" != "") {
-        di as text "     ✓ `FILE_INDICATORS' - " as result "`n_indicators'" as text " indicators"
+    else {
+        if ("`verbose'" != "") {
+            di as text "     ✓ `FILE_INDICATORS' - " as result "`n_indicators'" as text " indicators"
+        }
+        * The size switch sent the list to Python, which failed; the Stata
+        * parser wrote it. Not an error, but not to be passed over (#225).
+        if (`ind_python_rc' != 0 & `ind_python_rc' < .) {
+            local python_failed "`python_failed' Indicators(r(`ind_python_rc'))"
+        }
+
+        * Re-merge the RDM enrichment into the regenerated file (map-schema
+        * output; see _unicef_rdm_preserve.ado - factored standalone so QA
+        * can exercise the merge offline against fixtures)
+        if ("`rdm_prev'" != "") {
+            tempfile rdm_merged
+            capture noisily _unicef_rdm_preserve, ///
+                oldfile("`rdm_prev'") ///
+                newfile("`current_dir'`FILE_INDICATORS'") ///
+                outfile("`rdm_merged'") `verbose'
+            if (_rc == 0) {
+                local _n_pres = r(preserved)
+                capture copy "`rdm_merged'" "`current_dir'`FILE_INDICATORS'", replace
+                if (_rc == 0 & `_n_pres' > 0) {
+                    di as text "{p 5 7 2}Note: RDM enrichment preserved for " as result `_n_pres' as text " indicator blocks across the regeneration.{p_end}"
+                }
+            }
+            else {
+                di as err "     ⚠ RDM enrichment merge failed (rc=" _rc ") - regenerated file kept as-is"
+            }
+        }
+        di as text "{p 5 7 2}Note: RDM enrichment fields are refreshed by the Python metadata sync; run {cmd:python -m unicefdata.run_sync} to restore them (see {helpb unicefdata}, RDM Reference Metadata).{p_end}"
     }
-    
+
     } // end do_indicators
     
     *---------------------------------------------------------------------------
@@ -582,6 +814,7 @@ program define unicefdata_sync, rclass
     }
     
     local n_schemas = 0
+    local sync_step_reason ""
     capture noisily {
         _unicefdata_sync_dataflow_index, ///
             outdir("`current_dir'") ///
@@ -593,9 +826,15 @@ program define unicefdata_sync, rclass
     }
     
     if (_rc != 0) {
-        local errors "`errors' DataflowIndex: `=_rc'"
+        local step_rc = _rc
+        if (`first_rc' == 0) local first_rc = `step_rc'
+        if (`"`macval(errors)'"' != "") local errors `"`macval(errors)'; "'
+        local errors `"`macval(errors)'DataflowIndex (r(`step_rc'))"'
+        if (`"`macval(sync_step_reason)'"' != "") {
+            local errors `"`macval(errors)': `macval(sync_step_reason)'"'
+        }
         if ("`verbose'" != "") {
-            di as err "     ✗ Dataflow index error: " _rc
+            di as err "     ✗ Dataflow index error: " `step_rc'
         }
     }
     else if ("`verbose'" != "") {
@@ -623,10 +862,11 @@ program define unicefdata_sync, rclass
     
     local n_full_indicators = 0
     local ind_cached = 0
+    local sync_step_reason ""
     capture noisily {
         _unicefdata_sync_ind_meta, ///
             outfile("`current_dir'`FILE_IND_META'") ///
-            agency("`agency'") ///
+            agency("`agency'") suffix("`sfx'") ///
             `force' `parser_opt' `enrichdataflows' `fallback_opt'
         local n_full_indicators = r(count)
         local ind_cached = r(cached)
@@ -637,9 +877,15 @@ program define unicefdata_sync, rclass
     }
     
     if (_rc != 0) {
-        local errors "`errors' IndicatorCatalog: `=_rc'"
+        local step_rc = _rc
+        if (`first_rc' == 0) local first_rc = `step_rc'
+        if (`"`macval(errors)'"' != "") local errors `"`macval(errors)'; "'
+        local errors `"`macval(errors)'IndicatorCatalog (r(`step_rc'))"'
+        if (`"`macval(sync_step_reason)'"' != "") {
+            local errors `"`macval(errors)': `macval(sync_step_reason)'"'
+        }
         if ("`verbose'" != "") {
-            di as err "     ✗ Indicator catalog error: " _rc
+            di as err "     ✗ Indicator catalog error: " `step_rc'
         }
     }
     else if ("`verbose'" != "") {
@@ -688,16 +934,21 @@ program define unicefdata_sync, rclass
     * 9. Update sync history
     *---------------------------------------------------------------------------
     
-    capture noisily _unicefdata_update_sync_history, ///
-        filepath("`path'`FILE_SYNC_HISTORY'") ///
-        vintagedate("`vintage_date'") ///
-        syncedat("`synced_at'") ///
-        dataflows(`n_dataflows') ///
-        indicators(`n_indicators') ///
-        codelists(`n_codelists') ///
-        countries(`n_countries') ///
-        regions(`n_regions')
-    local files_created "`files_created' `FILE_SYNC_HISTORY'"
+    * Only a sync with no failed step is recorded (dev #223): the history's
+    * vintage_date drives the 30-day staleness warning, which a failed sync
+    * must not reset.
+    if (`first_rc' == 0) {
+        capture noisily _unicefdata_update_sync_history, ///
+            filepath("`path'`FILE_SYNC_HISTORY'") ///
+            vintagedate("`vintage_date'") ///
+            syncedat("`synced_at'") ///
+            dataflows(`n_dataflows') ///
+            indicators(`n_indicators') ///
+            codelists(`n_codelists') ///
+            countries(`n_countries') ///
+            regions(`n_regions')
+        local files_created "`files_created' `FILE_SYNC_HISTORY'"
+    }
     
     *---------------------------------------------------------------------------
     * Display summary
@@ -714,13 +965,10 @@ program define unicefdata_sync, rclass
         di as text "  - Regions:     " as result "`n_regions'"
         di as text "  - Schemas:     " as result "`n_schemas'" as text " (extended)"
         di as text "  - Full catalog:" as result "`n_full_indicators'" as text " (extended)"
-        if ("`errors'" != "") {
-            di as err "  ⚠️  Errors: `errors'"
-        }
         di as text "  Vintage: " as result "`vintage_date'"
         di as text _dup(80) "="
     }
-    else {
+    else if (`first_rc' == 0) {
         di as text "[OK] Sync complete: " ///
             as result "`n_dataflows'" as text " dataflows, " ///
             as result "`n_indicators'" as text " indicators, " ///
@@ -728,7 +976,19 @@ program define unicefdata_sync, rclass
             as result "`n_countries'" as text " countries, " ///
             as result "`n_regions'" as text " regions"
     }
-    
+
+    * A Python parser that failed, so that Stata's wrote the file, is shown
+    * verbose or not (#225)
+    if ("`python_failed'" != "") {
+        di as err "Note: the Python parser failed for:`python_failed'; the Stata parser wrote those files"
+    }
+
+    * A failed step is an error, verbose or not (dev #223). It used to be
+    * listed only under -verbose-, after "[OK] Sync complete" otherwise.
+    if (`first_rc' != 0) {
+        di as err `"Sync finished with errors: `macval(errors)'"'
+    }
+
     *---------------------------------------------------------------------------
     * Invalidate discovery cache (frame may hold stale metadata)
     *---------------------------------------------------------------------------
@@ -749,7 +1009,11 @@ program define unicefdata_sync, rclass
     return local vintage_date "`vintage_date'"
     return local synced_at "`synced_at'"
     return local path "`path'"
-    
+    return local python_failed = trim("`python_failed'")
+
+    * Exit with the first failed step's return code (dev #223)
+    if (`first_rc' != 0) exit `first_rc'
+
 end
 
 
@@ -816,15 +1080,15 @@ end
 * =============================================================================
 * #### 3. Sync Dataflows ####
 * =============================================================================
-* Uses wbopendata-style line-by-line XML parsing with filefilter preprocessing
-* Optionally uses Python-based unicefdata_xmltoyaml for robust large-file parsing
+* The Stata parser and the writer are in Mata (end of this file); forcepython
+* reads the list with the Python-based unicefdata_xmltoyaml instead.
 
 program define _unicefdata_sync_dataflows, rclass
     syntax, URL(string) OUTFILE(string) VERSION(string) AGENCY(string) [FORCEPYTHON FORCESTATA]
     
     * Get timestamp
-    local synced_at : di %tcCCYY-NN-DD!THH:MM:SS clock("`c(current_date)' `c(current_time)'", "DMYhms")
-    local synced_at = trim("`synced_at'") + "Z"
+    _unicef_utc_now
+    local synced_at "`r(stamp)'"
     
     * Download XML using 'public' option (critical for HTTPS)
     tempfile xmlfile txtfile
@@ -832,208 +1096,76 @@ program define _unicefdata_sync_dataflows, rclass
     
     if (_rc != 0) {
         di as err "     Failed to download dataflows from API"
+        c_local sync_step_reason "could not download the dataflow list"
         return scalar count = 0
-        exit
+        exit 677
     }
     
-    local n_dataflows = 0
-    local use_python = 0
-    
-    * Try Python parser if forcepython is specified
+    * Parse the list into entry lines (id, version, name, description) with
+    * the Python parser (forcepython) or the Stata one; the writer below
+    * builds the file from those lines, so the two parsers give one file
+    * (#225; forcepython wrote another layout).
+    tempfile lines
     if ("`forcepython'" != "") {
-        capture noisily unicefdata_xmltoyaml, ///
-            type(dataflows) ///
-            xmlfile("`xmlfile'") ///
-            outfile("`outfile'") ///
-            agency("`agency'") ///
-            version("`version'") ///
-            contenttype(dataflows) ///
-            syncedat("`synced_at'") ///
-            source("`url'") ///
-            forcepython
-        
-        if (_rc == 0) {
-            local use_python = 1
-            return scalar count = r(count)
-            exit
-        }
-        else {
-            di as err "     Python parser failed (rc=`=_rc'), cannot proceed with forcepython"
-            error _rc
+        capture noisily _unicefdata_df_lines_py, xmlfile("`xmlfile'") ///
+            linesfile("`lines'") agency("`agency'")
+        if (_rc != 0) {
+            local rc = _rc
+            di as err "     Python parser failed (r(`rc')), cannot proceed with forcepython"
+            c_local sync_step_reason "the Python parser failed on the dataflow list"
+            return scalar count = 0
+            error `rc'
         }
     }
-    
-    * Use inline Stata parsing (default or forcestata)
-    * Create temporary file to store parsed dataflows
-    tempfile df_data
-    tempname dfh
-    file open `dfh' using "`df_data'", write text replace
-    
-    * Split XML into lines using filefilter (XML comes as single line)
-    capture filefilter "`xmlfile'" "`txtfile'", from("<str:Dataflow") to("\n<str:Dataflow") replace
-    
-    if (_rc == 0) {
-        * Parse line-by-line (wbopendata approach)
-        tempname infh
-        capture file open `infh' using "`txtfile'", read
-        
-        if (_rc == 0) {
-            file read `infh' line
-            
-            while !r(eof) {
-                * Match dataflow: <str:Dataflow ... id="XXXX" version="Y.Y" ...>
-                if (strmatch(`"`line'"', "*<str:Dataflow *id=*") == 1) {
-                    local tmp = `"`line'"'
-                    local current_id ""
-                    local current_version ""
-                    local current_name ""
-                    local current_desc ""
-                    
-                    * Extract id
-                    local pos = strpos(`"`tmp'"', `"id=""')
-                    if (`pos' > 0) {
-                        local tmp2 = substr(`"`tmp'"', `pos' + 4, .)
-                        local pos2 = strpos(`"`tmp2'"', `"""')
-                        if (`pos2' > 0) {
-                            local current_id = substr(`"`tmp2'"', 1, `pos2' - 1)
-                            local current_id = trim("`current_id'")
-                        }
-                    }
-                    
-                    * Extract version
-                    local pos = strpos(`"`tmp'"', `"version=""')
-                    if (`pos' > 0) {
-                        local tmp2 = substr(`"`tmp'"', `pos' + 9, .)
-                        local pos2 = strpos(`"`tmp2'"', `"""')
-                        if (`pos2' > 0) {
-                            local current_version = substr(`"`tmp2'"', 1, `pos2' - 1)
-                            local current_version = trim("`current_version'")
-                        }
-                    }
-                    
-                    * Extract name from <com:Name xml:lang="en">...</com:Name>
-                    local pos = strpos(`"`tmp'"', `"<com:Name xml:lang="en">"')
-                    if (`pos' > 0) {
-                        local tmp2 = substr(`"`tmp'"', `pos' + 24, .)
-                        local pos2 = strpos(`"`tmp2'"', "</com:Name>")
-                        if (`pos2' > 0) {
-                            local current_name = substr(`"`tmp2'"', 1, `pos2' - 1)
-                            local current_name = trim("`current_name'")
-                            * Escape single quotes for YAML
-                            local current_name = subinstr(`"`current_name'"', "'", "''", .)
-                        }
-                    }
-                    
-                    * Extract description from <com:Description xml:lang="en">...</com:Description>
-                    local pos = strpos(`"`tmp'"', `"<com:Description xml:lang="en">"')
-                    if (`pos' > 0) {
-                        local tmp2 = substr(`"`tmp'"', `pos' + 31, .)
-                        local pos2 = strpos(`"`tmp2'"', "</com:Description>")
-                        if (`pos2' > 0) {
-                            local current_desc = substr(`"`tmp2'"', 1, `pos2' - 1)
-                            local current_desc = trim("`current_desc'")
-                            * Escape single quotes for YAML
-                            local current_desc = subinstr(`"`current_desc'"', "'", "''", .)
-                        }
-                    }
-                    
-                    * Store dataflow info (id|version|name|description)
-                    if ("`current_id'" != "") {
-                        local n_dataflows = `n_dataflows' + 1
-                        file write `dfh' "`current_id'|`current_version'|`current_name'|`current_desc'" _n
-                    }
-                }
-                
-                file read `infh' line
-            }
-            
-            file close `infh'
-        }
+    else {
+        _unicefdata_df_lines_stata, xmlfile("`xmlfile'") linesfile("`lines'")
     }
-    
-    file close `dfh'
-    
-    * Fallback if parsing failed
+    local n_dataflows = r(count)
+
+    * No entries is a failure: the file is not written. This used to write a
+    * file with no dataflows and an invented count of 69.
     if (`n_dataflows' == 0) {
-        local n_dataflows = 69
-        di as text "     Note: Using cached dataflow count (parsing failed)"
+        di as err "     No dataflows found in the API's answer"
+        c_local sync_step_reason "no dataflows found in the API's answer"
+        return scalar count = 0
+        error 677
     }
-    
-    * Write YAML with watermark
-    tempname fh
-    file open `fh' using "`outfile'", write text replace
-    
-    * Write watermark
-    file write `fh' "_metadata:" _n
-    file write `fh' "  platform: Stata" _n
-    file write `fh' "  version: '`version''" _n
-    file write `fh' "  synced_at: '`synced_at''" _n
-    file write `fh' "  source: `url'" _n
-    file write `fh' "  agency: `agency'" _n
-    file write `fh' "  content_type: dataflows" _n
-    file write `fh' "  total_dataflows: `n_dataflows'" _n
-    file write `fh' "dataflows:" _n
-    
-    * Write dataflow details from temp file
-    capture confirm file "`df_data'"
-    if (_rc == 0) {
-        tempname infh
-        capture file open `infh' using "`df_data'", read
-        if (_rc == 0) {
-            file read `infh' line
-            while !r(eof) {
-                * Parse pipe-delimited: id|version|name|description
-                local df_id = ""
-                local df_ver = ""
-                local df_name = ""
-                local df_desc = ""
-                
-                local pos1 = strpos(`"`line'"', "|")
-                if (`pos1' > 0) {
-                    local df_id = substr(`"`line'"', 1, `pos1' - 1)
-                    local rest = substr(`"`line'"', `pos1' + 1, .)
-                    local pos2 = strpos(`"`rest'"', "|")
-                    if (`pos2' > 0) {
-                        local df_ver = substr(`"`rest'"', 1, `pos2' - 1)
-                        local rest2 = substr(`"`rest'"', `pos2' + 1, .)
-                        local pos3 = strpos(`"`rest2'"', "|")
-                        if (`pos3' > 0) {
-                            local df_name = substr(`"`rest2'"', 1, `pos3' - 1)
-                            local df_desc = substr(`"`rest2'"', `pos3' + 1, .)
-                        }
-                        else {
-                            local df_name = `"`rest2'"'
-                        }
-                    }
-                }
-                
-                if ("`df_id'" != "") {
-                    file write `fh' "  `df_id':" _n
-                    file write `fh' "    id: `df_id'" _n
-                    file write `fh' "    name: `df_name'" _n
-                    file write `fh' "    agency: `agency'" _n
-                    file write `fh' "    version: '`df_ver''" _n
-                    * Add fields to match Python format
-                    if (`"`df_desc'"' != "") {
-                        file write `fh' `"    description: `df_desc'"' _n
-                    }
-                    else {
-                        file write `fh' "    description: null" _n
-                    }
-                    file write `fh' "    dimensions: null" _n
-                    file write `fh' "    indicators: null" _n
-                    file write `fh' "    last_updated: '`synced_at''" _n
-                }
-                
-                file read `infh' line
-            }
-            file close `infh'
-        }
-    }
-    
-    file close `fh'
-    
+
+    * The file, from the entry lines (_unicefdata_write_df, in Mata below):
+    * every value through _unicef_yaml_scalar.
+    mata: st_local("n_dataflows", strofreal(_unicefdata_write_df(st_local("lines"), ///
+        st_local("outfile"), st_local("version"), st_local("synced_at"), ///
+        st_local("url"), st_local("agency"))))
+
     return scalar count = `n_dataflows'
+end
+
+
+* _unicefdata_df_lines_stata: the dataflow list's XML to entry lines (id,
+* version, name, description; _unicefdata_xml2lines, in Mata below). Name
+* and description follow Python's rule (unicefdata_xml2yaml.py,
+* get_text_en): the English text, else the first Latin-script one, else the
+* id (name) or nothing (description). r(count): lines written.
+program define _unicefdata_df_lines_stata, rclass
+    syntax, XMLFILE(string) LINESFILE(string)
+    mata: st_local("n", strofreal(_unicefdata_xml2lines(st_local("xmlfile"), "str:Dataflow", st_local("linesfile"))))
+    return scalar count = `n'
+end
+
+
+* _unicefdata_df_lines_py: the dataflow list's XML to entry lines, as
+* _unicefdata_df_lines_stata, with the Python parser (unicefdata_xml2yaml.py,
+* through unicefdata_xmltoyaml, forcepython). Its file is read back with
+* _unicef_yaml_unscalar (_unicefdata_py2lines, in Mata below). r(count):
+* lines written. Fails when the parser fails.
+program define _unicefdata_df_lines_py, rclass
+    syntax, XMLFILE(string) LINESFILE(string) AGENCY(string)
+
+    tempfile pyyaml
+    unicefdata_xmltoyaml, type(dataflows) xmlfile("`xmlfile'") ///
+        outfile("`pyyaml'") agency("`agency'") version("1.0") forcepython
+    mata: st_local("n", strofreal(_unicefdata_py2lines(st_local("pyyaml"), st_local("linesfile"))))
+    return scalar count = `n'
 end
 
 
@@ -1043,125 +1175,94 @@ end
 * Sync multiple codelists with actual code values
 
 program define _unicefdata_sync_codelists, rclass
-    syntax, BASEURL(string) OUTFILE(string) VERSION(string) AGENCY(string)
+    syntax, BASEURL(string) OUTFILE(string) VERSION(string) AGENCY(string) [FORCEPYTHON FORCESTATA]
     
     * Get timestamp
-    local synced_at : di %tcCCYY-NN-DD!THH:MM:SS clock("`c(current_date)' `c(current_time)'", "DMYhms")
-    local synced_at = trim("`synced_at'") + "Z"
+    _unicef_utc_now
+    local synced_at "`r(stamp)'"
     
     * Codelists to fetch (matching Python/R implementations)
     * Note: CL_SEX does not exist on UNICEF SDMX API
     local codelist_ids "CL_AGE CL_WEALTH_QUINTILE CL_RESIDENCE CL_UNIT_MEASURE CL_OBS_STATUS"
     local n_codelists : word count `codelist_ids'
-    
-    * Write YAML with watermark
-    tempname fh
-    file open `fh' using "`outfile'", write text replace
-    
-    * Write watermark
-    file write `fh' "_metadata:" _n
-    file write `fh' "  platform: Stata" _n
-    file write `fh' "  version: '`version''" _n
-    file write `fh' "  synced_at: '`synced_at''" _n
-    file write `fh' "  source: `baseurl'/codelist/`agency'" _n
-    file write `fh' "  agency: `agency'" _n
-    file write `fh' "  content_type: codelists" _n
-    file write `fh' "  total_codelists: `n_codelists'" _n
-    file write `fh' "  codes_per_list:" _n
-    
-    * First pass: download, split, and count codes for each codelist
+
+    * Download every codelist before touching the output file (dev #223): a
+    * failed download used to be skipped silently, which overwrote the file
+    * with an empty list for that codelist and still reported success.
+    local failed_cl ""
     foreach cl of local codelist_ids {
         local url "`baseurl'/codelist/`agency'/`cl'/latest"
-        tempfile xmlfile_`cl' txtfile_`cl'
+        tempfile xmlfile_`cl'
         capture copy "`url'" "`xmlfile_`cl''", public replace
-        
-        local count_`cl' = 0
-        if (_rc == 0) {
-            * Split XML into lines at each Code element
-            capture filefilter "`xmlfile_`cl''" "`txtfile_`cl''", from("<str:Code") to("\n<str:Code") replace
-            if (_rc == 0) {
-                * Count codes using line-by-line parsing
-                tempname infh
-                capture file open `infh' using "`txtfile_`cl''", read
-                if (_rc == 0) {
-                    file read `infh' line
-                    while !r(eof) {
-                        * Match <str:Code (with space) to exclude <str:Codelist
-                        if (strmatch(`"`line'"', "*<str:Code *id=*") == 1) {
-                            local count_`cl' = `count_`cl'' + 1
-                        }
-                        file read `infh' line
-                    }
-                    file close `infh'
-                }
-            }
-        }
-        file write `fh' "    `cl': `count_`cl''" _n
+        if (_rc != 0) local failed_cl "`failed_cl' `cl'"
     }
-    
-    file write `fh' "codelists:" _n
-    
-    * Second pass: write full codelist details with codes
+    local failed_cl = strtrim("`failed_cl'")
+    if ("`failed_cl'" != "") {
+        di as err "     Failed to download codelists from API: `failed_cl'"
+        c_local sync_step_reason "could not download `failed_cl'"
+        return scalar count = 0
+        error 677
+    }
+
+    * Parse each codelist into entry lines (code, name), with the Python
+    * parser (forcepython) or the Stata one (default, forcestata). The
+    * writer below builds the file from those lines, so the two parsers give
+    * one layout (#225; forcepython was ignored here).
     foreach cl of local codelist_ids {
-        file write `fh' "  `cl':" _n
-        file write `fh' "    id: `cl'" _n
-        file write `fh' "    agency: `agency'" _n
-        file write `fh' "    version: latest" _n
-        file write `fh' "    codes:" _n
-        
-        * Parse XML and write codes
-        capture confirm file "`txtfile_`cl''"
-        if (_rc == 0) {
-            tempname infh
-            capture file open `infh' using "`txtfile_`cl''", read
-            if (_rc == 0) {
-                file read `infh' line
-                
-                while !r(eof) {
-                    * Match code ID and name in same line: <str:Code (with space, not Codelist)
-                    if (strmatch(`"`line'"', "*<str:Code *id=*") == 1) {
-                        local tmp = `"`line'"'
-                        
-                        * Extract code ID
-                        local pos = strpos(`"`tmp'"', `"id=""')
-                        if (`pos' > 0) {
-                            local tmp2 = substr(`"`tmp'"', `pos' + 4, .)
-                            local pos2 = strpos(`"`tmp2'"', `"""')
-                            if (`pos2' > 0) {
-                                local current_code = substr(`"`tmp2'"', 1, `pos2' - 1)
-                                local current_code = trim("`current_code'")
-                                
-                                * Extract name from same line
-                                local pos3 = strpos(`"`tmp'"', `"<com:Name xml:lang="en">"')
-                                if (`pos3' > 0) {
-                                    local tmp3 = substr(`"`tmp'"', `pos3' + 24, .)
-                                    local pos4 = strpos(`"`tmp3'"', "</com:Name>")
-                                    if (`pos4' > 0) {
-                                        local current_name = substr(`"`tmp3'"', 1, `pos4' - 1)
-                                        local current_name = trim("`current_name'")
-                                        * Escape single quotes
-                                        local current_name = subinstr(`"`current_name'"', "'", "''", .)
-                                        * Write code: name pair
-                                        if ("`current_code'" != "") {
-                                            file write `fh' "      `current_code': '`current_name''" _n
-                                        }
-                                    }
-                                }
-                            }
-                        }
-                    }
-                    
-                    file read `infh' line
-                }
-                
-                file close `infh'
+        tempfile lines_`cl'
+        if ("`forcepython'" != "") {
+            capture noisily _unicefdata_cl_lines_py, xmlfile("`xmlfile_`cl''") ///
+                linesfile("`lines_`cl''") agency("`agency'") codelistid("`cl'")
+            if (_rc != 0) {
+                local rc = _rc
+                di as err "     Python parser failed for `cl' (r(`rc')), cannot proceed with forcepython"
+                c_local sync_step_reason "the Python parser failed for `cl'"
+                return scalar count = 0
+                error `rc'
             }
         }
+        else {
+            _unicefdata_cl_lines_stata, xmlfile("`xmlfile_`cl''") linesfile("`lines_`cl''")
+        }
+        local count_`cl' = r(count)
     }
-    
-    file close `fh'
-    
+
+    * The file, from each codelist's entry lines (_unicefdata_write_cl, in
+    * Mata below; it reads the locals lines_<id>).
+    mata: st_local("n_codelists", strofreal(_unicefdata_write_cl(st_local("outfile"), ///
+        st_local("version"), st_local("synced_at"), ///
+        st_local("baseurl") + "/codelist/" + st_local("agency"), ///
+        st_local("agency"), st_local("codelist_ids"))))
+
     return scalar count = `n_codelists'
+end
+
+
+* _unicefdata_cl_lines_stata: one codelist's XML to its entry lines (code,
+* name; _unicefdata_xml2lines, in Mata below). The name by Python's rule:
+* the English one, else the first Latin-script one, else the code.
+* r(count): lines written.
+program define _unicefdata_cl_lines_stata, rclass
+    syntax, XMLFILE(string) LINESFILE(string)
+    mata: st_local("n", strofreal(_unicefdata_xml2lines(st_local("xmlfile"), "str:Code", st_local("linesfile"))))
+    return scalar count = `n'
+end
+
+
+* _unicefdata_cl_lines_py: one codelist's XML to its entry lines, with the
+* Python parser (unicefdata_xml2yaml.py, through unicefdata_xmltoyaml,
+* forcepython), its file read back with _unicef_yaml_unscalar
+* (_unicefdata_py2lines, in Mata below). r(count): lines written. Fails when
+* the parser fails.
+program define _unicefdata_cl_lines_py, rclass
+    syntax, XMLFILE(string) LINESFILE(string) AGENCY(string) CODELISTID(string)
+
+    tempfile pyyaml
+    unicefdata_xmltoyaml, type(codelists) xmlfile("`xmlfile'") ///
+        outfile("`pyyaml'") agency("`agency'") version("1.0") ///
+        codelistid("`codelistid'") forcepython
+    mata: st_local("n", strofreal(_unicefdata_py2lines(st_local("pyyaml"), st_local("linesfile"))))
+    return scalar count = `n'
 end
 
 
@@ -1174,182 +1275,61 @@ program define _unicefdata_sync_cl_single, rclass
     syntax, URL(string) OUTFILE(string) CONTENTTYPE(string) VERSION(string) AGENCY(string) CODELISTID(string) [FORCEPYTHON FORCESTATA]
     
     * Get timestamp
-    local synced_at : di %tcCCYY-NN-DD!THH:MM:SS clock("`c(current_date)' `c(current_time)'", "DMYhms")
-    local synced_at = trim("`synced_at'") + "Z"
+    _unicef_utc_now
+    local synced_at "`r(stamp)'"
     
     * Download XML using the 'public' option (critical for HTTPS)
-    tempfile xmlfile txtfile
+    tempfile xmlfile
     capture copy "`url'" "`xmlfile'", public replace
     
     if (_rc != 0) {
         di as err "     Failed to download codelist from API"
+        c_local sync_step_reason "could not download `codelistid'"
         return scalar count = 0
-        exit
+        exit 677
     }
     
-    * Try Python parser if forcepython is specified
+    * The codelist's own name, for the header (either parser)
+    mata: st_local("codelist_name", _unicefdata_cl_name(st_local("xmlfile")))
+
+    * The code lines, from the Python parser (forcepython) or the inline Stata
+    * one, by one rule (the English name, else the first Latin-script one,
+    * else the code); the writer below builds the file from them, so the two
+    * parsers give one file (#225). forcepython used to write another layout,
+    * which the country-name reader cannot read, and the Stata parser left out
+    * a code with no English name while still counting it.
+    tempfile lines
     if ("`forcepython'" != "") {
-        * First extract codelist name for metadata
-        local codelist_name ""
-        capture filefilter "`xmlfile'" "`txtfile'", from("<str:Codelist") to("\n<str:Codelist") replace
-        if (_rc == 0) {
-            tempname infh
-            capture file open `infh' using "`txtfile'", read
-            if (_rc == 0) {
-                file read `infh' line
-                while !r(eof) & "`codelist_name'" == "" {
-                    if (strmatch(`"`line'"', "*<str:Codelist*") == 1) {
-                        local tmp = `"`line'"'
-                        local pos = strpos(`"`tmp'"', `"<com:Name xml:lang="en">"')
-                        if (`pos' > 0) {
-                            local tmp2 = substr(`"`tmp'"', `pos' + 24, .)
-                            local pos2 = strpos(`"`tmp2'"', "</com:Name>")
-                            if (`pos2' > 0) {
-                                local codelist_name = substr(`"`tmp2'"', 1, `pos2' - 1)
-                                local codelist_name = trim("`codelist_name'")
-                            }
-                        }
-                    }
-                    file read `infh' line
-                }
-                file close `infh'
-            }
-        }
-        
-        capture noisily unicefdata_xmltoyaml, ///
-            type(`contenttype') ///
-            xmlfile("`xmlfile'") ///
-            outfile("`outfile'") ///
-            agency("`agency'") ///
-            version("`version'") ///
-            contenttype(`contenttype') ///
-            codelistid("`codelistid'") ///
-            codelistname("`codelist_name'") ///
-            syncedat("`synced_at'") ///
-            source("`url'") ///
-            forcepython
-        
-        if (_rc == 0) {
-            return scalar count = r(count)
-            exit
-        }
-        else {
-            di as err "     Python parser failed (rc=`=_rc'), cannot proceed with forcepython"
-            error _rc
-        }
-    }
-    
-    * Use inline Stata parsing (default or forcestata)
-    local n_codes = 0
-    local api_success = 0
-    local codelist_name ""
-    
-    * Split XML into lines at each Code element
-    capture filefilter "`xmlfile'" "`txtfile'", from("<str:Code") to("\n<str:Code") replace
-    if (_rc == 0) {
-        local api_success = 1
-        
-        * First pass: count codes and extract codelist name
-        tempname infh
-        capture file open `infh' using "`txtfile'", read
-        if (_rc == 0) {
-            file read `infh' line
-            while !r(eof) {
-                * Extract codelist name from <str:Codelist ...><com:Name...>NAME</com:Name>
-                if (strmatch(`"`line'"', "*<str:Codelist*") == 1 & "`codelist_name'" == "") {
-                    local tmp = `"`line'"'
-                    local pos = strpos(`"`tmp'"', `"<com:Name xml:lang="en">"')
-                    if (`pos' > 0) {
-                        local tmp2 = substr(`"`tmp'"', `pos' + 24, .)
-                        local pos2 = strpos(`"`tmp2'"', "</com:Name>")
-                        if (`pos2' > 0) {
-                            local codelist_name = substr(`"`tmp2'"', 1, `pos2' - 1)
-                            local codelist_name = trim("`codelist_name'")
-                        }
-                    }
-                }
-                * Match <str:Code (with space) to exclude <str:Codelist
-                if (strmatch(`"`line'"', "*<str:Code *id=*") == 1) {
-                    local n_codes = `n_codes' + 1
-                }
-                file read `infh' line
-            }
-            file close `infh'
-        }
-    }
-    
-    * Write YAML with watermark
-    tempname fh
-    file open `fh' using "`outfile'", write text replace
-    
-    * Write watermark header (including codelist_id and codelist_name)
-    file write `fh' "_metadata:" _n
-    file write `fh' "  platform: Stata" _n
-    file write `fh' "  version: '`version''" _n
-    file write `fh' "  synced_at: '`synced_at''" _n
-    file write `fh' "  source: `url'" _n
-    file write `fh' "  agency: `agency'" _n
-    file write `fh' "  content_type: `contenttype'" _n
-    file write `fh' "  total_`contenttype': `n_codes'" _n
-    file write `fh' "  codelist_id: `codelistid'" _n
-    file write `fh' "  codelist_name: '`codelist_name''" _n
-    file write `fh' "`contenttype':" _n
-    
-    * Second pass: write actual codes if API succeeded
-    if (`api_success' == 1) {
-        tempname infh
-        capture file open `infh' using "`txtfile'", read
-        
-        if (_rc == 0) {
-            file read `infh' line
-            
-            while !r(eof) {
-                * Match code ID and name in same line (<str:Code with space, not <str:Codelist)
-                if (strmatch(`"`line'"', "*<str:Code *id=*") == 1) {
-                    local tmp = `"`line'"'
-                    
-                    * Extract code ID
-                    local pos = strpos(`"`tmp'"', `"id=""')
-                    if (`pos' > 0) {
-                        local tmp2 = substr(`"`tmp'"', `pos' + 4, .)
-                        local pos2 = strpos(`"`tmp2'"', `"""')
-                        if (`pos2' > 0) {
-                            local current_code = substr(`"`tmp2'"', 1, `pos2' - 1)
-                            local current_code = trim("`current_code'")
-                            
-                            * Extract name from same line
-                            local pos3 = strpos(`"`tmp'"', `"<com:Name xml:lang="en">"')
-                            if (`pos3' > 0) {
-                                local tmp3 = substr(`"`tmp'"', `pos3' + 24, .)
-                                local pos4 = strpos(`"`tmp3'"', "</com:Name>")
-                                if (`pos4' > 0) {
-                                    local current_name = substr(`"`tmp3'"', 1, `pos4' - 1)
-                                    local current_name = trim("`current_name'")
-                                    * Escape single quotes
-                                    local current_name = subinstr(`"`current_name'"', "'", "''", .)
-                                    * Write code: name pair
-                                    if ("`current_code'" != "") {
-                                        file write `fh' "  `current_code': '`current_name''" _n
-                                    }
-                                }
-                            }
-                        }
-                    }
-                }
-                
-                file read `infh' line
-            }
-            
-            file close `infh'
+        capture noisily _unicefdata_cl_lines_py, xmlfile("`xmlfile'") ///
+            linesfile("`lines'") agency("`agency'") codelistid("`codelistid'")
+        if (_rc != 0) {
+            local rc = _rc
+            di as err "     Python parser failed for `codelistid' (r(`rc')), cannot proceed with forcepython"
+            c_local sync_step_reason "the Python parser failed for `codelistid'"
+            return scalar count = 0
+            error `rc'
         }
     }
     else {
-        * API failed - write placeholder
-        file write `fh' "  _note: API unavailable - no codes extracted" _n
+        _unicefdata_cl_lines_stata, xmlfile("`xmlfile'") linesfile("`lines'")
     }
-    
-    file close `fh'
-    
+    local n_codes = r(count)
+
+    * No codes is a failure: the file is not written. This used to write a
+    * file holding a placeholder note instead of codes.
+    if (`n_codes' == 0) {
+        di as err "     No codes found in `codelistid'"
+        c_local sync_step_reason "no codes found in `codelistid'"
+        return scalar count = 0
+        error 677
+    }
+
+    * The file, from the entry lines (_unicefdata_write_cls, in Mata below).
+    mata: st_local("n_codes", strofreal(_unicefdata_write_cls(st_local("lines"), ///
+        st_local("outfile"), st_local("version"), st_local("synced_at"), ///
+        st_local("url"), st_local("agency"), st_local("contenttype"), ///
+        st_local("codelistid"), st_local("codelist_name"))))
+
     return scalar count = `n_codes'
 end
 
@@ -1360,47 +1340,115 @@ end
 
 program define _unicefdata_sync_indicators, rclass
     syntax, OUTFILE(string) VERSION(string) AGENCY(string) ///
-        [FORCEPYTHON FORCESTATA]
-    
+        [URL(string) FORCEPYTHON FORCESTATA]
+
     * =========================================================================
-    * API-based indicator sync (replaces hardcoded file writes)
-    * Fetches from SDMX codelist CL_UNICEF_INDICATOR and converts to YAML
+    * The indicator list, from the SDMX codelist CL_UNICEF_INDICATOR. Either
+    * parser reads the XML into entry lines (code, name, description,
+    * parent) and the writer below builds the
+    * file, so the two parsers give one file (#225). The Stata parser used to
+    * write another layout ("- id:" items with a name only) whenever Python
+    * failed. url() points the step at local XML (QA, DET-35).
     * =========================================================================
-    
-    local api_url "https://sdmx.data.unicef.org/ws/public/sdmxapi/rest/codelist/`agency'/CL_UNICEF_INDICATOR/latest"
-    
+
+    if (`"`url'"' == "") {
+        local url "https://sdmx.data.unicef.org/ws/public/sdmxapi/rest/codelist/`agency'/CL_UNICEF_INDICATOR/latest"
+    }
+
+    _unicef_utc_now
+    local synced_at "`r(stamp)'"
+
     di as text "  Fetching indicator codelist from SDMX API..."
-    di as text "    URL: `api_url'"
-    
-    * Fetch XML from API
+    di as text "    URL: `url'"
+
     tempfile xml_data
-    capture copy "`api_url'" "`xml_data'", public
+    capture copy "`url'" "`xml_data'", public replace
     if (_rc != 0) {
         di as err "  Error: Failed to fetch indicator codelist from API"
-        di as err "  URL: `api_url'"
+        di as err "  URL: `url'"
+        c_local sync_step_reason "could not download the indicator codelist"
         error 631
     }
-    
-    * Determine parser to use
-    local parser_opts ""
-    if ("`forcepython'" != "") {
-        local parser_opts "forcepython"
+
+    * The parser: forcepython, forcestata, or by size (Python above 500 KB,
+    * the rule unicefdata_xmltoyaml applies). When the size switch picks
+    * Python and it fails, the failure is reported with its return code and
+    * the Stata parser reads the XML instead; both give the same file.
+    local use_py = ("`forcepython'" != "")
+    if ("`forcepython'`forcestata'" == "") {
+        capture checksum "`xml_data'"
+        if (_rc == 0 & !missing(r(filelen))) local use_py = (r(filelen) > 500000)
     }
-    else if ("`forcestata'" != "") {
-        local parser_opts "forcestata"
-    }
-    
-    * Parse XML to YAML using the standard parser
+    local python_rc 0
+    tempfile lines
     di as text "  Parsing indicator codelist to YAML..."
-    unicefdata_xmltoyaml, type(indicators) xmlfile("`xml_data'") ///
-        outfile("`outfile'") agency(`agency') version(`version') ///
-        source("`api_url'") `parser_opts'
-    
+    if (`use_py') {
+        capture noisily _unicefdata_ind_lines_py, xmlfile("`xml_data'") ///
+            linesfile("`lines'") agency("`agency'")
+        if (_rc != 0) {
+            local python_rc = _rc
+            if ("`forcepython'" != "") {
+                di as err "     Python parser failed (r(`python_rc')), cannot proceed with forcepython"
+                c_local sync_step_reason "the Python parser failed on the indicator codelist"
+                error `python_rc'
+            }
+            di as err "  Python XML parser failed (r(`python_rc')); the Stata parser reads the indicator codelist instead"
+            local use_py 0
+        }
+    }
+    if (!`use_py') {
+        _unicefdata_ind_lines_stata, xmlfile("`xml_data'") linesfile("`lines'")
+    }
     local count = r(count)
-    
+
+    * No entries is a failure: the file is not written.
+    if (`count' == 0) {
+        di as err "     No indicators found in the API's answer"
+        c_local sync_step_reason "no indicators found in the API's answer"
+        error 677
+    }
+
+    * The file: one block per indicator, keyed by its code, in the order and
+    * with the fields of unicefdata_xml2yaml.py (code, name, description,
+    * urn, parent), written in Mata (_unicefdata_write_ind, below) because
+    * the texts hold characters Stata macros cannot carry.
+    * _unicef_rdm_preserve then merges the RDM keys into it.
+    mata: st_local("count", strofreal(_unicefdata_write_ind(st_local("lines"), ///
+        st_local("outfile"), st_local("version"), st_local("synced_at"), ///
+        st_local("url"), st_local("agency"))))
+
     di as result "  Synced `count' indicators from API"
-    
+
     return scalar count = `count'
+    return scalar python_rc = `python_rc'
+end
+
+
+* _unicefdata_ind_lines_stata: the indicator codelist's XML to entry lines
+* (code, name, description, parent; _unicefdata_xml2lines, in Mata below).
+* Name and description follow Python's rule (unicefdata_xml2yaml.py,
+* get_text_en): the English text, else the first Latin-script one, else the
+* code (name) or nothing (description). r(count): lines written.
+program define _unicefdata_ind_lines_stata, rclass
+    syntax, XMLFILE(string) LINESFILE(string)
+    mata: st_local("n", strofreal(_unicefdata_xml2lines(st_local("xmlfile"), "str:Code", st_local("linesfile"))))
+    return scalar count = `n'
+end
+
+
+* _unicefdata_ind_lines_py: the indicator codelist's XML to entry lines, as
+* _unicefdata_ind_lines_stata, with the Python parser (unicefdata_xml2yaml.py,
+* through unicefdata_xmltoyaml, forcepython), its file read back with
+* _unicef_yaml_unscalar (_unicefdata_py2lines, in Mata below). r(count):
+* lines written. Fails when the parser fails.
+program define _unicefdata_ind_lines_py, rclass
+    syntax, XMLFILE(string) LINESFILE(string) AGENCY(string)
+
+    tempfile pyyaml
+    unicefdata_xmltoyaml, type(indicators) xmlfile("`xmlfile'") ///
+        outfile("`pyyaml'") agency("`agency'") version("1.0") forcepython
+    mata: st_local("n", strofreal(_unicefdata_py2lines(st_local("pyyaml"), st_local("linesfile"))))
+    return scalar count = `n'
 end
 
 
@@ -1414,8 +1462,8 @@ program define _unicefdata_sync_dataflow_index, rclass
     syntax, OUTDIR(string) AGENCY(string) [SUFFIX(string) FORCEPYTHON FORCESTATA]
     
     * Get timestamp
-    local synced_at : di %tcCCYY-NN-DD!THH:MM:SS clock("`c(current_date)' `c(current_time)'", "DMYhms")
-    local synced_at = trim("`synced_at'") + "Z"
+    _unicef_utc_now
+    local synced_at "`r(stamp)'"
     
     local base_url "https://sdmx.data.unicef.org/ws/public/sdmxapi/rest"
     
@@ -1494,354 +1542,54 @@ program define _unicefdata_sync_dataflow_index, rclass
             shell `cmd' > "`pyout'" 2>&1
         }
         
-        * Read output to get count
-        local n_success = 0
-        tempname pyfh
-        capture file open `pyfh' using "`pyout'", read
-        if (_rc == 0) {
-            file read `pyfh' line
-            while !r(eof) {
-                * Look for "Success: Synced N dataflow schemas"
-                if (strmatch(`"`line'"', "*Success: Synced*")) {
-                    * Extract number
-                    local tmp = regexr(`"`line'"', ".*Synced ", "")
-                    local tmp = regexr("`tmp'", " dataflow.*", "")
-                    local n_success = real("`tmp'")
-                }
-                * Display Python output
-                di as text "  `line'"
-                file read `pyfh' line
-            }
-            file close `pyfh'
-        }
-        
-        * Verify output file was created
+        * Echo the helper's output and fail the step if the helper failed
+        * (dev #223): a traceback, an "Error:" line, no "Success: Synced"
+        * line, or no index file. A stale index from an earlier run does not
+        * count as success: the Success line is required too.
         local index_file "`outdir'_dataflow_index`sfx'.yaml"
-        capture confirm file "`index_file'"
-        if (_rc != 0) {
-            di as err "     Python schema sync failed to create index file"
+        _unicefdata_pyhelper_result, output("`pyout'") ///
+            success("Success: Synced") outfile("`index_file'")
+        * Copy r() through Mata: expanding `r(reason)' would expand a second
+        * time any macro reference the helper's output carries ($ref).
+        local pyfailed = r(failed)
+        mata: st_local("why", st_global("r(reason)"))
+        mata: st_local("pymatch", st_global("r(match)"))
+        if (`pyfailed') {
+            di as err `"     Dataflow schemas failed: `macval(why)'"'
+            c_local sync_step_reason `"`macval(why)'"'
             return scalar count = 0
             error 601
         }
-        
+
+        * "Success: Synced N dataflow schemas". N is 0 when every schema
+        * download failed: the index then lists each dataflow with an error.
+        local tmp = regexr(`"`macval(pymatch)'"', ".*Synced ", "")
+        local tmp = regexr("`tmp'", " dataflow.*", "")
+        local n_success = real("`tmp'")
+        if (missing(`n_success')) local n_success = 0
+        if (`n_success' == 0) {
+            local why "the helper synced 0 dataflow schemas"
+            di as err "     Dataflow schemas failed: `why'"
+            c_local sync_step_reason "`why'"
+            return scalar count = 0
+            error 601
+        }
+
         return scalar count = `n_success'
         exit
     }
     
-    *---------------------------------------------------------------------------
-    * Native Stata parsing (only if forcestata or Python unavailable)
-    * WARNING: Will fail on large XML responses due to macro length limits
-    *---------------------------------------------------------------------------
-    
-    di as text "  Note: Using Stata parser (may hit macro length limits with many dataflows)"
-    
-    * First get list of all dataflows
-    local df_url "`base_url'/dataflow/`agency'?references=none&detail=full"
-    tempfile df_xml df_txt
-    capture copy "`df_url'" "`df_xml'", public replace
-    
-    if (_rc != 0) {
-        di as err "Failed to fetch dataflow list"
-        return scalar count = 0
-        exit
-    }
-    
-    * Parse dataflow list to get IDs
-    capture filefilter "`df_xml'" "`df_txt'", from("<str:Dataflow") to("\n<str:Dataflow") replace
-    
-    * Build list of dataflows
-    local df_ids ""
-    local df_names ""
-    local df_versions ""
-    local n_dataflows = 0
-    
-    tempname infh
-    capture file open `infh' using "`df_txt'", read
-    if (_rc == 0) {
-        file read `infh' line
-        while !r(eof) {
-            if (strmatch(`"`line'"', `"*<str:Dataflow *id=*"') == 1) {
-                * Extract ID
-                local tmp = `"`line'"'
-                local pos = strpos(`"`tmp'"', `"id=""')
-                if (`pos' > 0) {
-                    local tmp2 = substr(`"`tmp'"', `pos' + 4, .)
-                    local pos2 = strpos(`"`tmp2'"', `"""')
-                    if (`pos2' > 0) {
-                        local df_id = substr(`"`tmp2'"', 1, `pos2' - 1)
-                        local df_ids "`df_ids' `df_id'"
-                        local n_dataflows = `n_dataflows' + 1
-                        
-                        * Extract version
-                        local pos3 = strpos(`"`tmp'"', `"version=""')
-                        if (`pos3' > 0) {
-                            local tmp3 = substr(`"`tmp'"', `pos3' + 9, .)
-                            local pos4 = strpos(`"`tmp3'"', `"""')
-                            if (`pos4' > 0) {
-                                local df_ver = substr(`"`tmp3'"', 1, `pos4' - 1)
-                                local df_versions "`df_versions' `df_ver'"
-                            }
-                        }
-                        else {
-                            local df_versions "`df_versions' 1.0"
-                        }
-                        
-                        * Extract name
-                        local pos5 = strpos(`"`tmp'"', `"<com:Name xml:lang="en">"')
-                        if (`pos5' > 0) {
-                            local tmp4 = substr(`"`tmp'"', `pos5' + 24, .)
-                            local pos6 = strpos(`"`tmp4'"', "</com:Name>")
-                            if (`pos6' > 0) {
-                                local df_name = substr(`"`tmp4'"', 1, `pos6' - 1)
-                                local df_name = subinstr(`"`df_name'"', "'", "''", .)
-                                local df_names `"`df_names'"`df_name'" "'
-                            }
-                        }
-                        else {
-                            local df_names `"`df_names'"" "'
-                        }
-                    }
-                }
-            }
-            file read `infh' line
-        }
-        file close `infh'
-    }
-    
-    * Individual dataflow schema files will be created in _dataflows/ subfolder:
-    * _dataflows/{DATAFLOW_ID}.yaml
-    local dataflows_dir "`outdir'_dataflows/"
-    capture mkdir "`dataflows_dir'"
-    
-    * Open index file
-    local index_file "`outdir'_dataflow_index`sfx'.yaml"
-    tempname fh
-    file open `fh' using "`index_file'", write text replace
-    
-    file write `fh' "metadata_version: '1.0'" _n
-    file write `fh' "synced_at: '`synced_at''" _n
-    file write `fh' "source: SDMX API Data Structure Definitions" _n
-    file write `fh' "agency: `agency'" _n
-    file write `fh' "total_dataflows: `n_dataflows'" _n
-    file write `fh' "dataflows:" _n
-    
-    * For each dataflow, fetch DSD and count dimensions/attributes
-    local success_count = 0
-    forvalues i = 1/`n_dataflows' {
-        local df_id : word `i' of `df_ids'
-        local df_ver : word `i' of `df_versions'
-        local df_name : word `i' of `df_names'
-        
-        * Fetch DSD for this dataflow
-        local dsd_url "`base_url'/dataflow/`agency'/`df_id'/`df_ver'?references=all"
-        tempfile dsd_xml dsd_txt
-        capture copy "`dsd_url'" "`dsd_xml'", public replace
-        
-        if (_rc == 0) {
-            * Count dimensions (str:Dimension elements with id attribute)
-            capture filefilter "`dsd_xml'" "`dsd_txt'", from("<str:Dimension") to("\n<str:Dimension") replace
-            
-            local n_dims = 0
-            tempname dsdh
-            capture file open `dsdh' using "`dsd_txt'", read
-            if (_rc == 0) {
-                file read `dsdh' line
-                while !r(eof) {
-                    if (strmatch(`"`line'"', `"*<str:Dimension *id=*"') == 1) {
-                        local n_dims = `n_dims' + 1
-                    }
-                    file read `dsdh' line
-                }
-                file close `dsdh'
-            }
-            
-            * Count attributes
-            capture filefilter "`dsd_xml'" "`dsd_txt'", from("<str:Attribute") to("\n<str:Attribute") replace
-            
-            local n_attrs = 0
-            capture file open `dsdh' using "`dsd_txt'", read
-            if (_rc == 0) {
-                file read `dsdh' line
-                while !r(eof) {
-                    if (strmatch(`"`line'"', `"*<str:Attribute *id=*"') == 1) {
-                        local n_attrs = `n_attrs' + 1
-                    }
-                    file read `dsdh' line
-                }
-                file close `dsdh'
-            }
-            
-            * Write to index
-            file write `fh' "- id: `df_id'" _n
-            file write `fh' "  name: '`df_name''" _n
-            file write `fh' "  version: '`df_ver''" _n
-            file write `fh' "  dimensions_count: `n_dims'" _n
-            file write `fh' "  attributes_count: `n_attrs'" _n
-            
-            * Write individual dataflow schema file (in _dataflows/ subfolder)
-            _unicefdata_sync_df_schema, ///
-                dsdxml("`dsd_xml'") ///
-                outfile("`dataflows_dir'`df_id'.yaml") ///
-                dfid("`df_id'") ///
-                dfname("`df_name'") ///
-                dfver("`df_ver'") ///
-                agency("`agency'") ///
-                syncedat("`synced_at'")
-            
-            if ("`verbose'" != "") {
-                di as text "       ✓ _dataflows/`df_id'.yaml"
-            }
-            
-            local success_count = `success_count' + 1
-        }
-        else {
-            * Failed to fetch DSD
-            file write `fh' "- id: `df_id'" _n
-            file write `fh' "  name: '`df_name''" _n
-            file write `fh' "  version: '`df_ver''" _n
-            file write `fh' "  dimensions_count: null" _n
-            file write `fh' "  attributes_count: null" _n
-            file write `fh' "  error: 'Failed to fetch DSD'" _n
-        }
-        
-        * Small delay to avoid rate limiting
-        sleep 200
-    }
-    
-    file close `fh'
-    
-    return scalar count = `success_count'
-    return scalar total = `n_dataflows'
-end
-
-
-* =============================================================================
-* #### 8. Sync Dataflow Schema ####
-* =============================================================================
-
-program define _unicefdata_sync_df_schema
-    syntax, DSDXML(string) OUTFILE(string) DFID(string) DFNAME(string) ///
-            DFVER(string) AGENCY(string) SYNCEDAT(string)
-    
-    tempfile txt_file
-    tempname fh dsdh
-    
-    file open `fh' using "`outfile'", write text replace
-    
-    * Write header
-    file write `fh' "id: `dfid'" _n
-    file write `fh' "name: '`dfname''" _n
-    file write `fh' "version: '`dfver''" _n
-    file write `fh' "agency: `agency'" _n
-    file write `fh' "synced_at: '`syncedat''" _n
-    
-    * Parse dimensions
-    file write `fh' "dimensions:" _n
-    
-    capture filefilter "`dsdxml'" "`txt_file'", from("<str:Dimension") to("\n<str:Dimension") replace
-    
-    local pos_num = 0
-    capture file open `dsdh' using "`txt_file'", read
-    if (_rc == 0) {
-        file read `dsdh' line
-        while !r(eof) {
-            if (strmatch(`"`line'"', `"*<str:Dimension *id=*"') == 1) {
-                local tmp = `"`line'"'
-                
-                * Extract id
-                local pos = strpos(`"`tmp'"', `"id=""')
-                if (`pos' > 0) {
-                    local tmp2 = substr(`"`tmp'"', `pos' + 4, .)
-                    local pos2 = strpos(`"`tmp2'"', `"""')
-                    if (`pos2' > 0) {
-                        local dim_id = substr(`"`tmp2'"', 1, `pos2' - 1)
-                        local pos_num = `pos_num' + 1
-                        
-                        * Extract position
-                        local dim_pos = `pos_num'
-                        local pos3 = strpos(`"`tmp'"', `"position=""')
-                        if (`pos3' > 0) {
-                            local tmp3 = substr(`"`tmp'"', `pos3' + 10, .)
-                            local pos4 = strpos(`"`tmp3'"', `"""')
-                            if (`pos4' > 0) {
-                                local dim_pos = substr(`"`tmp3'"', 1, `pos4' - 1)
-                            }
-                        }
-                        
-                        * Extract codelist reference
-                        local codelist = ""
-                        local pos5 = strpos(`"`tmp'"', `"<Ref id=""')
-                        if (`pos5' > 0) {
-                            local tmp4 = substr(`"`tmp'"', `pos5' + 9, .)
-                            local pos6 = strpos(`"`tmp4'"', `"""')
-                            if (`pos6' > 0) {
-                                local codelist = substr(`"`tmp4'"', 1, `pos6' - 1)
-                            }
-                        }
-                        
-                        file write `fh' "- id: `dim_id'" _n
-                        file write `fh' "  position: `dim_pos'" _n
-                        if ("`codelist'" != "") {
-                            file write `fh' "  codelist: `codelist'" _n
-                        }
-                    }
-                }
-            }
-            file read `dsdh' line
-        }
-        file close `dsdh'
-    }
-    
-    * Parse time dimension
-    file write `fh' "time_dimension: TIME_PERIOD" _n
-    
-    * Parse primary measure
-    file write `fh' "primary_measure: OBS_VALUE" _n
-    
-    * Parse attributes
-    file write `fh' "attributes:" _n
-    
-    capture filefilter "`dsdxml'" "`txt_file'", from("<str:Attribute") to("\n<str:Attribute") replace
-    
-    capture file open `dsdh' using "`txt_file'", read
-    if (_rc == 0) {
-        file read `dsdh' line
-        while !r(eof) {
-            if (strmatch(`"`line'"', `"*<str:Attribute *id=*"') == 1) {
-                local tmp = `"`line'"'
-                
-                * Extract id
-                local pos = strpos(`"`tmp'"', `"id=""')
-                if (`pos' > 0) {
-                    local tmp2 = substr(`"`tmp'"', `pos' + 4, .)
-                    local pos2 = strpos(`"`tmp2'"', `"""')
-                    if (`pos2' > 0) {
-                        local attr_id = substr(`"`tmp2'"', 1, `pos2' - 1)
-                        
-                        * Extract codelist reference
-                        local codelist = ""
-                        local pos5 = strpos(`"`tmp'"', `"<Ref id=""')
-                        if (`pos5' > 0) {
-                            local tmp4 = substr(`"`tmp'"', `pos5' + 9, .)
-                            local pos6 = strpos(`"`tmp4'"', `"""')
-                            if (`pos6' > 0) {
-                                local codelist = substr(`"`tmp4'"', 1, `pos6' - 1)
-                            }
-                        }
-                        
-                        file write `fh' "- id: `attr_id'" _n
-                        if ("`codelist'" != "") {
-                            file write `fh' "  codelist: `codelist'" _n
-                        }
-                    }
-                }
-            }
-            file read `dsdh' line
-        }
-        file close `dsdh'
-    }
-    
-    file close `fh'
+    * No Stata path (D1, #225). The Stata parser stopped with r(920) on the
+    * dataflow structures after writing an index with no entries over the
+    * good one, so it is not used: without Python the step fails and writes
+    * nothing. A native Stata build is planned
+    * (internal/PLAN_metadata_download.md, stage D). The schema writer it
+    * called stays in _unicefdata_sync_df_schema.ado.
+    local why "the dataflow index and schemas need Python (no Stata path yet)"
+    di as err "     Dataflow schemas not built: `why'"
+    c_local sync_step_reason "`why'"
+    return scalar count = 0
+    error 601
 end
 
 
@@ -1852,14 +1600,18 @@ end
 * Generates _unicefdata_indicators_metadata.yaml matching Python/R format
 
 program define _unicefdata_sync_ind_meta, rclass
-    syntax, OUTFILE(string) AGENCY(string) [FORCE FORCEPYTHON FORCESTATA ENRICHDATAFLOWS FALLBACKSEQUENCESOUT(string)]
+    syntax, OUTFILE(string) AGENCY(string) [SUFFIX(string) FORCE FORCEPYTHON FORCESTATA ENRICHDATAFLOWS FALLBACKSEQUENCESOUT(string)]
+
+    * The file suffix, for the dimension-values input (#225: sfx was used
+    * below and never set here, so suffix() was ignored)
+    local sfx "`suffix'"
     
     local cache_max_age_days = 30
     local codelist_url "https://sdmx.data.unicef.org/ws/public/sdmxapi/rest/codelist/UNICEF/CL_UNICEF_INDICATOR/1.0"
     
     * Get timestamp
-    local synced_at : di %tcCCYY-NN-DD!THH:MM:SS clock("`c(current_date)' `c(current_time)'", "DMYhms")
-    local synced_at = trim("`synced_at'") + "Z"
+    _unicef_utc_now
+    local synced_at "`r(stamp)'"
     
     *---------------------------------------------------------------------------
     * Staleness check: skip if file exists and is less than 30 days old
@@ -1904,19 +1656,10 @@ program define _unicefdata_sync_ind_meta, rclass
                         
                         if (`found_date' == 1 & `file_age' < `cache_max_age_days') {
                             * File is fresh enough - count existing indicators and return
+                            * Counted in Mata: a line held in a macro
+                            * broke on text ending in a double quote.
                             local n_cached = 0
-                            tempname infh
-                            capture file open `infh' using "`outfile'", read
-                            if (_rc == 0) {
-                                file read `infh' line
-                                while !r(eof) {
-                                    if (strmatch(`"`line'"', "  *:") & !strmatch(`"`line'"', "    *")) {
-                                        local n_cached = `n_cached' + 1
-                                    }
-                                    file read `infh' line
-                                }
-                                file close `infh'
-                            }
+                            capture mata: st_local("n_cached", strofreal(_unicefdata_count_blocks(st_local("outfile"))))
                             * Subtract 1 for metadata entry
                             local n_cached = `n_cached' - 1
                             di as text "     → Using cached file (`file_age' days old, threshold: `cache_max_age_days' days)"
@@ -1941,9 +1684,10 @@ program define _unicefdata_sync_ind_meta, rclass
     
     if (_rc != 0) {
         di as err "     Failed to download indicator codelist from API"
+        c_local sync_step_reason "could not download CL_UNICEF_INDICATOR"
         return scalar count = 0
         return scalar cached = 0
-        exit
+        exit 677
     }
     
     *---------------------------------------------------------------------------
@@ -1968,7 +1712,18 @@ program define _unicefdata_sync_ind_meta, rclass
     if ("`fallbacksequencesout'" != "") {
         local fallback_opt `"fallbacksequencesout("`fallbacksequencesout'")"'
     }
-    
+
+    * Keep the current file: if the enrichment below fails, it is put back
+    * (dev #223). Otherwise the unenriched regeneration would stay, and the
+    * next sync would take it as a fresh cache and report success.
+    tempfile prev_outfile
+    local had_outfile 0
+    capture confirm file "`outfile'"
+    if (_rc == 0) {
+        capture copy "`outfile'" "`prev_outfile'", replace
+        if (_rc == 0) local had_outfile 1
+    }
+
     capture noisily unicefdata_xmltoyaml, ///
         type(indicators) ///
         xmlfile("`xmlfile'") ///
@@ -1991,65 +1746,85 @@ program define _unicefdata_sync_ind_meta, rclass
             di as text "  Running complete enrichment pipeline..."
             di as text "  Adding tier and disaggregation fields..."
 
-            * Find enrichment script
-            quietly findfile enrich_stata_metadata_complete.py
-            if (_rc == 0) {
-                local enrich_script "`r(fn)'"
-                local enrich_script = subinstr("`enrich_script'", "\", "/", .)
-
-                * Find required input files in same directory as outfile
-                * Extract directory from full path
-                local outdir = subinstr("`outfile'", "\", "/", .)
-                
-                * Get basename by finding last / and taking everything after it
-                local lastslash = 0
-                forvalues i = 1/`=length("`outdir'")' {
-                    if (substr("`outdir'", `i', 1) == "/") {
-                        local lastslash = `i'
-                    }
-                }
-                
-                if (`lastslash' > 0) {
-                    local outdir = substr("`outdir'", 1, `lastslash')
-                }
-                else {
-                    local outdir = "./"
-                }
-                
-                local base_ind_file "`outdir'_unicefdata_indicators`sfx'.yaml"
-                local dataflow_map_file "`outdir'_indicator_dataflow_map.yaml"
-                local dataflow_meta_file "`outdir'_unicefdata_dataflow_metadata.yaml"
-                
-                * Verify input files exist
-                local all_exist = 1
-                foreach file in "`base_ind_file'" "`dataflow_map_file'" "`dataflow_meta_file'" {
-                    capture confirm file "`file'"
-                    if (_rc != 0) {
-                        di as text "     Warning: Missing `file' for complete enrichment"
-                        local all_exist = 0
-                    }
-                }
-
-                if (`all_exist' == 1) {
-                    * Run complete enrichment
-                    local py_cmd `"python "`enrich_script'" --base-indicators "`base_ind_file'" --dataflow-map "`dataflow_map_file'" --dataflow-metadata "`dataflow_meta_file'" --output "`outfile'""'
-
-                    capture noisily shell `py_cmd'
-
-                    if (_rc == 0) {
-                        di as result "  ✓ Complete enrichment successful (tier + disaggregations added)"
-                    }
-                    else {
-                        di as text "     Note: Complete enrichment failed, file has Phase 1 only (dataflows)"
-                    }
-                }
-                else {
-                    di as text "     Note: Skipping complete enrichment (missing input files)"
-                }
+            * THE ENRICHMENT FAILS ALOUD (#225). Whenever an input was missing
+            * - in any folder but the installed one, so in SYNC-02's - it
+            * printed a Note, left the file without tiers, and the sync
+            * reported success. A missing script ended the step with an
+            * uncaptured findfile.
+            local enrich_why ""
+            local enrich_hint ""
+            capture findfile enrich_stata_metadata_complete.py
+            if (_rc != 0) {
+                local enrich_why "enrich_stata_metadata_complete.py is not on the adopath"
             }
             else {
-                di as text "     Note: enrich_stata_metadata_complete.py not found, file has Phase 1 only"
+                local enrich_script = subinstr("`r(fn)'", "\", "/", .)
             }
+
+            * The output folder
+            local outdir = subinstr("`outfile'", "\", "/", .)
+            local lastslash = 0
+            forvalues i = 1/`=length("`outdir'")' {
+                if (substr("`outdir'", `i', 1) == "/") local lastslash = `i'
+            }
+            if (`lastslash' > 0) local outdir = substr("`outdir'", 1, `lastslash')
+            else local outdir "./"
+
+            * THE INPUTS. The base is the file just written: the parse with
+            * enrichdataflows queried every dataflow and holds each
+            * indicator's dataflows, so the script needs no separate map
+            * (_indicator_dataflow_map.yaml, which no sync step writes). It
+            * used to read _unicefdata_indicators.yaml with the map instead.
+            * The dimension values per dataflow come from the output folder,
+            * else from the installed package's copy (decision of 10 Dec
+            * 2026: no extra API calls); unicefdata_refresh_all rebuilds them.
+            local dfmeta "`outdir'_unicefdata_dataflow_metadata`sfx'.yaml"
+            if ("`enrich_why'" == "") {
+                capture confirm file "`dfmeta'"
+                if (_rc != 0) {
+                    capture findfile _unicefdata_dataflow_metadata.yaml
+                    if (_rc == 0) {
+                        local dfmeta = subinstr("`r(fn)'", "\", "/", .)
+                    }
+                    else {
+                        local enrich_why "no _unicefdata_dataflow_metadata`sfx'.yaml in `outdir', and none installed"
+                        local enrich_hint "unicefdata_refresh_all builds it"
+                    }
+                }
+            }
+
+            if ("`enrich_why'" == "") {
+                di as text "     Dimension values from `dfmeta'"
+                local py_cmd `"python "`enrich_script'" --base-indicators "`outfile'" --dataflow-metadata "`dfmeta'" --output "`outfile'""'
+
+                * -shell- returns no exit code, so read what the script
+                * printed (dev #223). It used to report success always.
+                tempfile enrich_out
+                quietly shell `py_cmd' > "`enrich_out'" 2>&1
+                _unicefdata_pyhelper_result, output("`enrich_out'") ///
+                    success("ENRICHMENT COMPLETE!")
+                local pyfailed = r(failed)
+                mata: st_local("why", st_global("r(reason)"))
+                if (`pyfailed') local enrich_why `"`macval(why)'"'
+            }
+
+            if (`"`macval(enrich_why)'"' != "") {
+                di as err `"     Complete enrichment failed: `macval(enrich_why)'"'
+                if ("`enrich_hint'" != "") di as err "     `enrich_hint'"
+                c_local sync_step_reason `"enrichment failed: `macval(enrich_why)'"'
+                * put the file from before this sync back
+                if (`had_outfile') {
+                    capture copy "`prev_outfile'" "`outfile'", replace
+                    if (_rc == 0) di as text "     The previous `outfile' was kept."
+                }
+                else {
+                    capture erase "`outfile'"
+                }
+                return scalar count = 0
+                return scalar cached = 0
+                error 601
+            }
+            di as result "  ✓ Complete enrichment successful (tier + disaggregations added)"
         }
 
         return scalar count = `n_indicators'
@@ -2097,4 +1872,557 @@ program define _unicefdata_update_sync_history
     file write `fh' "  errors: []" _n
     
     file close `fh'
+end
+
+*******************************************************************************
+* Mata: the YAML writer and reader helpers, the XML reading, and the sync's
+* parsers and writers (#225, PLAN_v3.0.1 §6). Texts hold double quotes,
+* dollar signs, backslashes and backticks, which Stata macros cannot carry
+* safely, so text is handled here. Mata functions in an ado-file are private
+* to it, and the package manifest is full (100 files), so
+* _xmltoyaml_parse_lines.ado carries a copy of the shared helpers under its
+* own prefix; DET-36 checks the two copies match.
+*******************************************************************************
+
+capture mata: mata drop _unicef_xml_readall()
+capture mata: mata drop _unicef_xml_decode()
+capture mata: mata drop _unicef_xml_attr()
+capture mata: mata drop _unicef_xml_elements()
+capture mata: mata drop _unicef_xml_text()
+capture mata: mata drop _unicef_yaml_needsq()
+capture mata: mata drop _unicef_yaml_scalar()
+capture mata: mata drop _unicef_yaml_unscalar()
+capture mata: mata drop _unicefdata_put_entry()
+capture mata: mata drop _unicefdata_entries()
+capture mata: mata drop _unicefdata_fcreate()
+capture mata: mata drop _unicefdata_put()
+capture mata: mata drop _unicefdata_xml2lines()
+capture mata: mata drop _unicefdata_py2lines()
+capture mata: mata drop _unicefdata_put_header()
+capture mata: mata drop _unicefdata_write_df()
+capture mata: mata drop _unicefdata_write_cl()
+capture mata: mata drop _unicefdata_write_cls()
+capture mata: mata drop _unicefdata_cl_name()
+capture mata: mata drop _unicefdata_write_ind()
+capture mata: mata drop _unicefdata_count_blocks()
+
+mata:
+
+// ---- BEGIN shared YAML and XML helpers ----
+// One writer helper and one reader helper for the YAML the Stata code writes
+// by hand (PLAN_v3.0.1 §6, #225), and the XML reading they rely on.
+
+// The whole file as one string.
+string scalar _unicef_xml_readall(string scalar fn)
+{
+    real scalar   fh
+    string scalar s, chunk
+
+    fh = fopen(fn, "r")
+    s  = ""
+    while ((chunk = fread(fh, 1048576)) != J(0, 0, "")) s = s + chunk
+    fclose(fh)
+    return(s)
+}
+
+// XML character references to text, in one pass from the left (so "&amp;lt;"
+// gives "&lt;", as an XML parser does). Unknown references stay as they are.
+string scalar _unicef_xml_decode(string scalar s)
+{
+    real scalar   p, q, cp, k, d
+    string scalar out, rest, ent, rep
+
+    out  = ""
+    rest = s
+    while ((p = strpos(rest, "&")) > 0) {
+        out  = out + substr(rest, 1, p - 1)
+        rest = substr(rest, p, .)
+        q    = strpos(rest, ";")
+        rep  = ""
+        if (q > 2 & q <= 12) {
+            ent = substr(rest, 2, q - 2)
+            if      (ent == "lt")   rep = "<"
+            else if (ent == "gt")   rep = ">"
+            else if (ent == "amp")  rep = "&"
+            else if (ent == "quot") rep = char(34)
+            else if (ent == "apos") rep = "'"
+            else if (substr(ent, 1, 2) == "#x" | substr(ent, 1, 2) == "#X") {
+                cp = 0
+                for (k = 3; k <= strlen(ent); k++) {
+                    d = strpos("0123456789abcdef", strlower(substr(ent, k, 1))) - 1
+                    if (d < 0) {
+                        cp = 0
+                        break
+                    }
+                    cp = cp * 16 + d
+                }
+                if (cp > 0) rep = uchar(cp)
+            }
+            else if (substr(ent, 1, 1) == "#") {
+                cp = strtoreal(substr(ent, 2, .))
+                if (cp < . & cp > 0) rep = uchar(cp)
+            }
+        }
+        if (rep != "") {
+            out  = out + rep
+            rest = substr(rest, q + 1, .)
+        }
+        else {
+            out  = out + "&"
+            rest = substr(rest, 2, .)
+        }
+    }
+    return(out + rest)
+}
+
+// The value of attribute a in the start-tag text t ("" when absent).
+string scalar _unicef_xml_attr(string scalar t, string scalar a)
+{
+    real scalar   p, q
+    string scalar rest
+
+    p = strpos(" " + t, " " + a + "=" + char(34))
+    if (p == 0) return("")
+    rest = substr(t, p + strlen(a) + 2, .)
+    q    = strpos(rest, char(34))
+    if (q == 0) return("")
+    return(_unicef_xml_decode(substr(rest, 1, q - 1)))
+}
+
+// The elements <tag ...> in s: for each, its text from just after the tag
+// name to its end tag (or to the next <tag, or the end): the attributes, ">"
+// and the content. "<str:Code" does not match "<str:Codelist".
+string colvector _unicef_xml_elements(string scalar s, string scalar tag)
+{
+    string colvector E
+    string scalar    open, rest, nx, c
+    real scalar      p, q, k
+
+    open = "<" + tag
+    E    = J(0, 1, "")
+    rest = s
+    p    = strpos(rest, open)
+    while (p > 0) {
+        rest = substr(rest, p + strlen(open), .)
+        q    = strpos(rest, open)
+        nx   = substr(rest, 1, 1)
+        if (nx == " " | nx == ">" | nx == "/" | nx == char(9) | nx == char(10) | nx == char(13)) {
+            c = (q > 0 ? substr(rest, 1, q - 1) : rest)
+            k = strpos(c, "</" + tag + ">")
+            if (k > 0) c = substr(c, 1, k - 1)
+            E = E \ c
+        }
+        p = q
+    }
+    return(E)
+}
+
+// An element's text for its child <elem> by Python's rule (get_text_en in
+// unicefdata_xml2yaml.py): the first non-empty English text, else the first
+// non-empty Latin-script one, else "". Line ends as an XML parser reads
+// them, references decoded, trimmed as Python's strip(), the known source
+// typo corrected (_LABEL_CORRECTIONS).
+string scalar _unicef_xml_text(string scalar s, string scalar elem)
+{
+    real scalar   p, q
+    string scalar open, close, rest, attrs, nx, tx, found, latin
+
+    open  = "<" + elem
+    close = "</" + elem + ">"
+    found = ""
+    latin = ""
+    rest  = s
+    while ((p = strpos(rest, open)) > 0) {
+        rest = substr(rest, p + strlen(open), .)
+        nx   = substr(rest, 1, 1)
+        if (nx != " " & nx != ">") continue
+        q = strpos(rest, ">")
+        if (q == 0) break
+        attrs = substr(rest, 1, q - 1)
+        rest  = substr(rest, q + 1, .)
+        if (substr(attrs, -1, 1) == "/") continue
+        q = strpos(rest, close)
+        if (q == 0) break
+        tx   = substr(rest, 1, q - 1)
+        rest = substr(rest, q + strlen(close), .)
+        tx = subinstr(subinstr(tx, char(13) + char(10), char(10)), char(13), char(10))
+        tx = ustrtrim(_unicef_xml_decode(tx))
+        if (tx == "") continue
+        if (_unicef_xml_attr(attrs, "xml:lang") == "en") {
+            found = tx
+            break
+        }
+        if (latin == "" & !ustrregexm(tx, "[\x{0600}-\x{06FF}\x{0400}-\x{04FF}\x{4E00}-\x{9FFF}]")) {
+            latin = tx
+        }
+    }
+    if (found == "") found = latin
+    if (found == "SDS Susceptiblity") found = "SDS Susceptibility"
+    return(found)
+}
+
+// 1 when plain YAML would not read v back as the same string: empty; space
+// at either end; a line end, tab or other control character; a first
+// character YAML reserves; ": " or " #" inside, or ":" at the end; a null,
+// boolean, number, date or other special word in YAML 1.1 or 1.2. Y and N
+// stay plain, as PyYAML reads them.
+real scalar _unicef_yaml_needsq(string scalar v)
+{
+    string scalar lv
+
+    if (v == "") return(1)
+    if (ustrtrim(v) != v) return(1)
+    if (ustrregexm(v, "[\x{0}-\x{1F}\x{7F}]")) return(1)
+    if (strpos("-?:,[]{}#&*!|>'%@" + char(34) + char(96), substr(v, 1, 1))) return(1)
+    if (strpos(v, ": ") | strpos(v, " #") | substr(v, -1, 1) == ":") return(1)
+    lv = strlower(v)
+    if (anyof(("null", "~", "true", "false", "yes", "no", "on", "off", "=", "<<"), lv)) return(1)
+    if (ustrregexm(v, "^[-+]?(\.[0-9]+|[0-9][0-9_]*(\.[0-9_]*)?)([eE][-+]?[0-9]+)?$")) return(1)
+    if (ustrregexm(v, "^[-+]?0[xXoObB][0-9a-fA-F_]+$")) return(1)
+    if (ustrregexm(v, "^[-+]?[0-9][0-9_]*(:[0-5]?[0-9])+(\.[0-9_]*)?$")) return(1)
+    if (ustrregexm(lv, "^[-+]?\.(inf|nan)$")) return(1)
+    if (ustrregexm(v, "^[0-9]{4}-[0-9]{1,2}-[0-9]{1,2}")) return(1)
+    return(0)
+}
+
+// THE WRITER HELPER: v as a YAML scalar. A line end becomes a space and a
+// carriage return is dropped, as escape_yaml_string does. always = 1 quotes
+// it in any case (names, descriptions, versions, stamps: the fields the
+// Python parser always quotes); always = 0 quotes it only when plain YAML
+// would misread it (ids, codes, agency, urls). Quoting is single quotes
+// with ' doubled, YAML's one escape there.
+string scalar _unicef_yaml_scalar(string scalar v0, real scalar always)
+{
+    string scalar v
+
+    v = subinstr(subinstr(v0, char(10), " "), char(13), "")
+    if (always | _unicef_yaml_needsq(v)) return("'" + subinstr(v, "'", "''") + "'")
+    return(v)
+}
+
+// THE READER HELPER: undoes _unicef_yaml_scalar, and reads what the Python
+// parser writes. 'single' gives single with '' read as '; "double" gives
+// double with \" \\ \n \t \/ read; anything else is returned trimmed, as
+// written: a plain null is the text null (the Python parser writes codes
+// unquoted, and the writer writes an empty value as '').
+string scalar _unicef_yaml_unscalar(string scalar v0)
+{
+    real scalar   n, k
+    string scalar v, out, c
+
+    v = strtrim(v0)
+    n = strlen(v)
+    if (n >= 2 & substr(v, 1, 1) == "'" & substr(v, -1, 1) == "'") {
+        return(subinstr(substr(v, 2, n - 2), "''", "'"))
+    }
+    if (n >= 2 & substr(v, 1, 1) == char(34) & substr(v, -1, 1) == char(34)) {
+        v   = substr(v, 2, n - 2)
+        out = ""
+        for (k = 1; k <= strlen(v); k++) {
+            c = substr(v, k, 1)
+            if (c == char(92) & k < strlen(v)) {
+                k++
+                c = substr(v, k, 1)
+                if      (c == "n") c = char(10)
+                else if (c == "t") c = char(9)
+            }
+            out = out + c
+        }
+        return(out)
+    }
+    return(v)
+}
+
+// ---- END shared YAML and XML helpers ----
+
+// ---- The sync's parsers and writers (unicefdata_sync.ado only) ----
+// Each step's parser, Stata (_unicefdata_xml2lines) or Python
+// (_unicefdata_py2lines), writes entry lines: id, version, name, description,
+// parent, separated by char(31), the text raw (no YAML quoting) with line
+// ends turned to spaces. One writer per file builds the YAML from them with
+// _unicef_yaml_scalar, so the two parsers give one file. Every file ends its
+// lines with LF.
+
+// One entry line from its fields.
+void _unicefdata_put_entry(real scalar fh, string rowvector f)
+{
+    real scalar   k
+    string scalar s, v
+
+    s = ""
+    for (k = 1; k <= cols(f); k++) {
+        v = subinstr(subinstr(f[k], char(10), " "), char(13), "")
+        s = s + (k > 1 ? char(31) : "") + v
+    }
+    fwrite(fh, s + char(10))
+}
+
+// The entry lines of a file, as an n x 5 matrix.
+string matrix _unicefdata_entries(string scalar linesfile)
+{
+    string colvector L
+    string matrix    M
+    string scalar    rest
+    real scalar      i, k, p
+
+    L = cat(linesfile)
+    M = J(rows(L), 5, "")
+    for (i = 1; i <= rows(L); i++) {
+        rest = L[i]
+        for (k = 1; k <= 4; k++) {
+            p = strpos(rest, char(31))
+            if (p == 0) break
+            M[i, k] = substr(rest, 1, p - 1)
+            rest    = substr(rest, p + 1, .)
+        }
+        M[i, k] = rest
+    }
+    return(M)
+}
+
+// A file opened for writing, replacing any.
+real scalar _unicefdata_fcreate(string scalar fn)
+{
+    if (fileexists(fn)) unlink(fn)
+    return(fopen(fn, "w"))
+}
+
+void _unicefdata_put(real scalar fh, string scalar s)
+{
+    fwrite(fh, s + char(10))
+}
+
+// The Stata parser: the <tag> elements of an SDMX structure file (Dataflow
+// or Code) to entry lines: the id and version attributes, the name (the id
+// when it has none), the description, the parent code. Returns the number
+// written.
+real scalar _unicefdata_xml2lines(string scalar xmlfile, string scalar tag,
+    string scalar linesfile)
+{
+    string colvector E
+    string scalar    e, head, id, nm, ds, parent
+    real scalar      fh, i, n, q
+
+    E  = _unicef_xml_elements(_unicef_xml_readall(xmlfile), tag)
+    fh = _unicefdata_fcreate(linesfile)
+    n  = 0
+    for (i = 1; i <= rows(E); i++) {
+        e = E[i]
+        q = strpos(e, ">")
+        if (q == 0) continue
+        head = substr(e, 1, q - 1)
+        id   = _unicef_xml_attr(head, "id")
+        if (id == "") continue
+        nm = _unicef_xml_text(e, "com:Name")
+        if (nm == "") nm = id
+        ds = _unicef_xml_text(e, "com:Description")
+        parent = ""
+        q = strpos(e, "<str:Parent>")
+        if (q > 0) {
+            parent = substr(e, q + 12, .)
+            parent = _unicef_xml_attr(substr(parent, 1, strpos(parent, ">")), "id")
+        }
+        _unicefdata_put_entry(fh, (id, _unicef_xml_attr(head, "version"), nm, ds, parent))
+        n++
+    }
+    fclose(fh)
+    return(n)
+}
+
+// The Python parser's file (unicefdata_xml2yaml.py: one block per item,
+// keyed by its code) to the same entry lines, each value read back with
+// _unicef_yaml_unscalar. Returns the number written.
+real scalar _unicefdata_py2lines(string scalar pyfile, string scalar linesfile)
+{
+    string colvector L
+    string rowvector f
+    string scalar    l
+    real scalar      fh, i, n, k
+    string rowvector keys
+
+    keys = ("    code: ", "    version: ", "    name: ", "    description: ", "    parent: ")
+    L  = cat(pyfile)
+    fh = _unicefdata_fcreate(linesfile)
+    n  = 0
+    f  = J(1, 5, "")
+    for (i = 1; i <= rows(L) + 1; i++) {
+        l = (i <= rows(L) ? L[i] : "")
+        if (substr(l, -1, 1) == char(13)) l = substr(l, 1, strlen(l) - 1)
+        // a new item, or the end, writes the one before
+        if ((substr(l, 1, 10) == keys[1] | i > rows(L)) & f[1] != "") {
+            if (f[3] == "") f[3] = f[1]
+            _unicefdata_put_entry(fh, f)
+            n++
+            f = J(1, 5, "")
+        }
+        for (k = 1; k <= 5; k++) {
+            if (substr(l, 1, strlen(keys[k])) == keys[k]) {
+                f[k] = _unicef_yaml_unscalar(substr(l, strlen(keys[k]) + 1, .))
+                break
+            }
+        }
+    }
+    fclose(fh)
+    return(n)
+}
+
+// The _metadata: header every sync file starts with.
+void _unicefdata_put_header(real scalar fh, string scalar ver, string scalar stamp,
+    string scalar source, string scalar agency, string scalar ctype)
+{
+    _unicefdata_put(fh, "_metadata:")
+    _unicefdata_put(fh, "  platform: Stata")
+    _unicefdata_put(fh, "  version: " + _unicef_yaml_scalar(ver, 1))
+    _unicefdata_put(fh, "  synced_at: " + _unicef_yaml_scalar(stamp, 1))
+    _unicefdata_put(fh, "  source: " + _unicef_yaml_scalar(source, 0))
+    _unicefdata_put(fh, "  agency: " + _unicef_yaml_scalar(agency, 0))
+    _unicefdata_put(fh, "  content_type: " + ctype)
+}
+
+// _unicefdata_dataflows.yaml. Returns the number of dataflows.
+real scalar _unicefdata_write_df(string scalar linesfile, string scalar outfile,
+    string scalar ver, string scalar stamp, string scalar url, string scalar agency)
+{
+    string matrix M
+    string scalar id, ag
+    real scalar   fh, i
+
+    M  = _unicefdata_entries(linesfile)
+    ag = _unicef_yaml_scalar(agency, 0)
+    fh = _unicefdata_fcreate(outfile)
+    _unicefdata_put_header(fh, ver, stamp, url, agency, "dataflows")
+    _unicefdata_put(fh, "  total_dataflows: " + strofreal(rows(M)))
+    _unicefdata_put(fh, "dataflows:")
+    for (i = 1; i <= rows(M); i++) {
+        id = _unicef_yaml_scalar(M[i, 1], 0)
+        _unicefdata_put(fh, "  " + id + ":")
+        _unicefdata_put(fh, "    id: " + id)
+        _unicefdata_put(fh, "    name: " + _unicef_yaml_scalar(M[i, 3], 1))
+        _unicefdata_put(fh, "    agency: " + ag)
+        _unicefdata_put(fh, "    version: " + _unicef_yaml_scalar(M[i, 2], 1))
+        _unicefdata_put(fh, "    description: " + (M[i, 4] == "" ? "null" : _unicef_yaml_scalar(M[i, 4], 1)))
+        _unicefdata_put(fh, "    dimensions: null")
+        _unicefdata_put(fh, "    indicators: null")
+        _unicefdata_put(fh, "    last_updated: " + _unicef_yaml_scalar(stamp, 1))
+    }
+    fclose(fh)
+    return(rows(M))
+}
+
+// _unicefdata_codelists.yaml: the codelists named in idlist, each read
+// from the entry lines in the caller's local lines_<id>.
+real scalar _unicefdata_write_cl(string scalar outfile, string scalar ver,
+    string scalar stamp, string scalar source, string scalar agency,
+    string scalar idlist)
+{
+    string rowvector ids
+    pointer(string matrix) rowvector P
+    string scalar    ag
+    real scalar      fh, i, j
+
+    ids = tokens(idlist)
+    P   = J(1, cols(ids), NULL)
+    for (j = 1; j <= cols(ids); j++) P[j] = &(_unicefdata_entries(st_local("lines_" + ids[j])))
+    ag = _unicef_yaml_scalar(agency, 0)
+    fh = _unicefdata_fcreate(outfile)
+    _unicefdata_put_header(fh, ver, stamp, source, agency, "codelists")
+    _unicefdata_put(fh, "  total_codelists: " + strofreal(cols(ids)))
+    _unicefdata_put(fh, "  codes_per_list:")
+    for (j = 1; j <= cols(ids); j++) {
+        _unicefdata_put(fh, "    " + _unicef_yaml_scalar(ids[j], 0) + ": " + strofreal(rows(*P[j])))
+    }
+    _unicefdata_put(fh, "codelists:")
+    for (j = 1; j <= cols(ids); j++) {
+        _unicefdata_put(fh, "  " + _unicef_yaml_scalar(ids[j], 0) + ":")
+        _unicefdata_put(fh, "    id: " + _unicef_yaml_scalar(ids[j], 0))
+        _unicefdata_put(fh, "    agency: " + ag)
+        _unicefdata_put(fh, "    version: latest")
+        _unicefdata_put(fh, "    codes:")
+        for (i = 1; i <= rows(*P[j]); i++) {
+            _unicefdata_put(fh, "      " + _unicef_yaml_scalar((*P[j])[i, 1], 0) + ": " +
+                _unicef_yaml_scalar((*P[j])[i, 3], 1))
+        }
+    }
+    fclose(fh)
+    return(cols(ids))
+}
+
+// The countries or regions file (one codelist). Returns the number of codes.
+real scalar _unicefdata_write_cls(string scalar linesfile, string scalar outfile,
+    string scalar ver, string scalar stamp, string scalar url, string scalar agency,
+    string scalar ctype, string scalar clid, string scalar clname)
+{
+    string matrix M
+    real scalar   fh, i
+
+    M  = _unicefdata_entries(linesfile)
+    fh = _unicefdata_fcreate(outfile)
+    _unicefdata_put_header(fh, ver, stamp, url, agency, ctype)
+    _unicefdata_put(fh, "  total_" + ctype + ": " + strofreal(rows(M)))
+    _unicefdata_put(fh, "  codelist_id: " + _unicef_yaml_scalar(clid, 0))
+    _unicefdata_put(fh, "  codelist_name: " + _unicef_yaml_scalar(clname, 1))
+    _unicefdata_put(fh, ctype + ":")
+    for (i = 1; i <= rows(M); i++) {
+        _unicefdata_put(fh, "  " + _unicef_yaml_scalar(M[i, 1], 0) + ": " + _unicef_yaml_scalar(M[i, 3], 1))
+    }
+    fclose(fh)
+    return(rows(M))
+}
+
+// A codelist's own name (the Codelist element's, not its codes'), by the
+// rule of _unicef_xml_text.
+string scalar _unicefdata_cl_name(string scalar xmlfile)
+{
+    string colvector E
+    string scalar    c
+    real scalar      q
+
+    E = _unicef_xml_elements(_unicef_xml_readall(xmlfile), "str:Codelist")
+    if (rows(E) == 0) return("")
+    c = E[1]
+    q = strpos(c, "<str:Code ")
+    if (q > 0) c = substr(c, 1, q - 1)
+    return(_unicef_xml_text(c, "com:Name"))
+}
+
+// _unicefdata_indicators.yaml: one block per indicator keyed by its code, in
+// the order and with the fields of unicefdata_xml2yaml.py (code, name,
+// description, urn, parent). Returns the number of indicators.
+real scalar _unicefdata_write_ind(string scalar linesfile, string scalar outfile,
+    string scalar ver, string scalar stamp, string scalar url, string scalar agency)
+{
+    string matrix M
+    string scalar id
+    real scalar   fh, i
+
+    M  = _unicefdata_entries(linesfile)
+    fh = _unicefdata_fcreate(outfile)
+    _unicefdata_put_header(fh, ver, stamp, url, agency, "indicators")
+    _unicefdata_put(fh, "  total_indicators: " + strofreal(rows(M)))
+    _unicefdata_put(fh, "indicators:")
+    for (i = 1; i <= rows(M); i++) {
+        id = _unicef_yaml_scalar(M[i, 1], 0)
+        _unicefdata_put(fh, "  " + id + ":")
+        _unicefdata_put(fh, "    code: " + id)
+        _unicefdata_put(fh, "    name: " + _unicef_yaml_scalar(M[i, 3], 1))
+        _unicefdata_put(fh, "    description: " + _unicef_yaml_scalar(M[i, 4], 1))
+        _unicefdata_put(fh, "    urn: urn:sdmx:org.sdmx.infomodel.codelist.Code=UNICEF:CL_UNICEF_INDICATOR(1.0)." + M[i, 1])
+        if (M[i, 5] != "") _unicefdata_put(fh, "    parent: " + _unicef_yaml_scalar(M[i, 5], 0))
+    }
+    fclose(fh)
+    return(rows(M))
+}
+
+// The blocks in a cached indicator-metadata file: lines "  KEY:" at two
+// spaces, less the header's. Counted here: a line held in a Stata macro
+// breaks on text that ends in a double quote.
+real scalar _unicefdata_count_blocks(string scalar fn)
+{
+    string colvector L
+
+    L = cat(fn)
+    L = subinstr(L, char(13), "")
+    return(sum(strmatch(L, "  *:") :& !strmatch(L, "    *")))
+}
+
 end

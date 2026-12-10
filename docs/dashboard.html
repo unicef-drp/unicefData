@@ -54,7 +54,7 @@
 <body>
 
 <h1>unicefData — Download Statistics</h1>
-<p class="subtitle">Trilingual R, Python, and Stata package for UNICEF SDMX data</p>
+<p class="subtitle">Trilingual R, Python, and Stata package for UNICEF SDMX data &middot; <span id="last-updated" style="color:var(--muted)">Loading...</span></p>
 
 <div id="app">
   <div class="error" id="loading">Loading stats.json...</div>
@@ -62,9 +62,10 @@
 
 <div class="footer">
   Generated from <code>stats.json</code> by <code>scripts/package_stats.py</code>
-  &middot; <a href="https://github.com/unicef-drp/unicefData">GitHub</a>
-  &middot; <a href="https://pypi.org/project/unicefdata/">PyPI</a>
-  &middot; <a href="https://cran.r-project.org/package=unicefData">CRAN</a>
+  &middot; <a href="https://github.com/unicef-drp/unicefData" target="_blank" rel="noopener noreferrer">GitHub</a>
+  &middot; <a href="https://pypi.org/project/unicefdata/" target="_blank" rel="noopener noreferrer">PyPI</a>
+  &middot; <a href="https://cran.r-project.org/package=unicefData" target="_blank" rel="noopener noreferrer">CRAN</a>
+  &middot; <a href="https://ideas.repec.org/c/boc/bocode/s459598.html" target="_blank" rel="noopener noreferrer">SSC</a>
 </div>
 
 <script>
@@ -96,11 +97,21 @@ function esc(s) {
 function render(data) {
   const { cran, pypi, ssc } = data;
   const gh = data.github || {};
+  const logecSsc = (data.logec || {}).unicefdata || {};
   const app = document.getElementById('app');
+
+  if (data.generated_at) {
+    const d = new Date(data.generated_at);
+    document.getElementById('last-updated').textContent =
+      'Last updated: ' + d.toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric' });
+  } else {
+    document.getElementById('last-updated').textContent = '';
+  }
 
   const cranTotal = cran.total_since_publish || 0;
   const pypiTotal = pypi.total_all_time || 0;
   const sscTotal = ssc.total_period || 0;
+  const logecViews = logecSsc.total_views || 0;
   const ghClones = gh.clones_unique || 0;
   const combined = cranTotal + pypiTotal + sscTotal;
 
@@ -123,13 +134,20 @@ function render(data) {
       </div>
       <div class="card stata">
         <div class="label">SSC (Stata)</div>
-        <div class="value">${sscTotal ? fmt(sscTotal) : '—'}</div>
-        <div class="detail">v${esc(ssc.version || '?')} &middot; ${ssc.monthly ? ssc.monthly.length + ' months' : 'No data'}</div>
+        <div class="value">${sscTotal ? fmt(sscTotal) : (logecViews ? fmt(logecViews) + ' views' : '—')}</div>
+        <div class="detail">v${esc(ssc.version || '?')} &middot; ${sscTotal ? ssc.monthly.length + ' months' : (logecViews ? 'LogEc page views' : 'Data available May 2026')}</div>
       </div>
       <div class="card github">
         <div class="label">GitHub (14 days)</div>
         <div class="value">${ghClones ? fmt(ghClones) : '—'}</div>
         <div class="detail">${fmt(gh.views_unique || 0)} unique visitors &middot; ${fmt(gh.clones_total || 0)} clones</div>
+      </div>
+    </div>
+
+    <div class="chart-full">
+      <div class="chart-box">
+        <h2>Cumulative Downloads — CRAN vs PyPI</h2>
+        <canvas id="cumulativeChart"></canvas>
       </div>
     </div>
 
@@ -151,9 +169,16 @@ function render(data) {
       </div>
     </div>
 
+    <div class="chart-full">
+      <div class="chart-box">
+        <h2>Monthly Downloads by Platform — CRAN, PyPI &amp; SSC</h2>
+        <canvas id="monthlyStackedChart"></canvas>
+      </div>
+    </div>
+
     <div class="chart-row">
       <div class="chart-box">
-        <h2>Monthly Hits (SSC/Stata)</h2>
+        <h2 id="sscChartTitle">Monthly Hits (SSC/Stata)</h2>
         <canvas id="sscChart"></canvas>
       </div>
       <div class="chart-box">
@@ -173,43 +198,68 @@ function render(data) {
       </div>
     </div>
 
-    <div class="chart-row">
-      <div class="chart-box">
-        <h2>PyPI — By Operating System</h2>
-        <canvas id="osChart"></canvas>
-      </div>
-    </div>
   `;
 
-  // --- Daily downloads line chart ---
+  // --- SSC data source (hits if available, else LogEc views) ---
+  const sscMonthly = ssc.monthly || [];
+  const logecMonthly = logecSsc.monthly || [];
+  const sscSrc = (sscMonthly.length > 0)
+    ? sscMonthly.map(m => ({ month: m.month, value: m.hits }))
+    : logecMonthly.map(m => ({ month: m.month, value: m.views }));
+  const sscBarLabel = (sscMonthly.length > 0) ? 'SSC (hits)' : 'SSC (LogEc views)';
+  const sscMonthMap = Object.fromEntries(sscSrc.map(m => [m.month, m.value]));
+
+  // --- Cumulative downloads line chart (CRAN + PyPI only) ---
+  {
+    const cranAll = (cran.daily || []).slice().sort((a, b) => a.date < b.date ? -1 : 1);
+    const pypiAll = (pypi.daily || []).slice().sort((a, b) => a.date < b.date ? -1 : 1);
+    const cumDates = [...new Set([...cranAll.map(d => d.date), ...pypiAll.map(d => d.date)])].sort();
+    const cranDayMap = Object.fromEntries(cranAll.map(d => [d.date, d.count]));
+    const pypiDayMap = Object.fromEntries(pypiAll.map(d => [d.date, d.count]));
+
+    let cranBase = (cran.total_since_publish || 0) - cranAll.reduce((s, d) => s + d.count, 0);
+    let pypiBase = (pypi.total_all_time || 0) - pypiAll.reduce((s, d) => s + d.count, 0);
+
+    let cranCum = cranBase, pypiCum = pypiBase;
+    const cranCumData = [], pypiCumData = [];
+    for (const date of cumDates) {
+      cranCum += cranDayMap[date] ?? 0;
+      pypiCum += pypiDayMap[date] ?? 0;
+      cranCumData.push(cranCum);
+      pypiCumData.push(pypiCum);
+    }
+
+    new Chart(document.getElementById('cumulativeChart'), {
+      type: 'line',
+      data: {
+        labels: cumDates.map(d => d.slice(5)),
+        datasets: [
+          { label: 'CRAN', data: cranCumData, borderColor: COLORS.cran, backgroundColor: COLORS.cran + '20', tension: 0.3, fill: true },
+          { label: 'PyPI', data: pypiCumData, borderColor: COLORS.pypi, backgroundColor: COLORS.pypi + '20', tension: 0.3, fill: true },
+        ]
+      },
+      options: {
+        responsive: true,
+        plugins: { legend: { position: 'top' } },
+        scales: { y: { beginAtZero: false, title: { display: true, text: 'Total downloads' } } }
+      }
+    });
+  }
+
+  // --- Daily downloads line chart (CRAN + PyPI only) ---
   const cranDaily = (cran.daily || []).map(d => ({ x: d.date, y: d.count }));
   const pypiDaily = (pypi.daily || []).map(d => ({ x: d.date, y: d.count }));
-  // Align dates: use union of both date sets
-  const allDates = [...new Set([
-    ...cranDaily.map(d => d.x),
-    ...pypiDaily.map(d => d.x)
-  ])].sort();
-
+  const allDates = [...new Set([...cranDaily.map(d => d.x), ...pypiDaily.map(d => d.x)])].sort();
   const cranMap = Object.fromEntries(cranDaily.map(d => [d.x, d.y]));
   const pypiMap = Object.fromEntries(pypiDaily.map(d => [d.x, d.y]));
 
   new Chart(document.getElementById('dailyChart'), {
     type: 'line',
     data: {
-      labels: allDates.map(d => d.slice(5)), // MM-DD
+      labels: allDates.map(d => d.slice(5)),
       datasets: [
-        {
-          label: 'CRAN',
-          data: allDates.map(d => cranMap[d] ?? null),
-          borderColor: COLORS.cran, backgroundColor: COLORS.cran + '20',
-          tension: 0.3, fill: true, spanGaps: true,
-        },
-        {
-          label: 'PyPI',
-          data: allDates.map(d => pypiMap[d] ?? null),
-          borderColor: COLORS.pypi, backgroundColor: COLORS.pypi + '20',
-          tension: 0.3, fill: true, spanGaps: true,
-        }
+        { label: 'CRAN', data: allDates.map(d => cranMap[d] ?? null), borderColor: COLORS.cran, backgroundColor: COLORS.cran + '20', tension: 0.3, fill: true, spanGaps: true },
+        { label: 'PyPI', data: allDates.map(d => pypiMap[d] ?? null), borderColor: COLORS.pypi, backgroundColor: COLORS.pypi + '20', tension: 0.3, fill: true, spanGaps: true },
       ]
     },
     options: {
@@ -218,6 +268,37 @@ function render(data) {
       scales: { y: { beginAtZero: true, title: { display: true, text: 'Downloads' } } }
     }
   });
+
+  // --- Monthly stacked bar chart (CRAN + PyPI + SSC) ---
+  {
+    // Aggregate CRAN and PyPI daily data by month
+    const cranMonthMap = {}, pypiMonthMap = {};
+    for (const { x: date, y: count } of cranDaily) { const m = date.slice(0,7); cranMonthMap[m] = (cranMonthMap[m] || 0) + count; }
+    for (const { x: date, y: count } of pypiDaily) { const m = date.slice(0,7); pypiMonthMap[m] = (pypiMonthMap[m] || 0) + count; }
+
+    const allMonths = [...new Set([
+      ...Object.keys(cranMonthMap),
+      ...Object.keys(pypiMonthMap),
+      ...sscSrc.map(m => m.month)
+    ])].sort();
+
+    new Chart(document.getElementById('monthlyStackedChart'), {
+      type: 'bar',
+      data: {
+        labels: allMonths,
+        datasets: [
+          { label: 'CRAN', data: allMonths.map(m => cranMonthMap[m] || 0), backgroundColor: COLORS.cran + 'CC', borderColor: COLORS.cran, borderWidth: 1 },
+          { label: 'PyPI', data: allMonths.map(m => pypiMonthMap[m] || 0), backgroundColor: COLORS.pypi + 'CC', borderColor: COLORS.pypi, borderWidth: 1 },
+          { label: sscBarLabel, data: allMonths.map(m => sscMonthMap[m] || 0), backgroundColor: COLORS.stata + 'CC', borderColor: COLORS.stata, borderWidth: 1 },
+        ]
+      },
+      options: {
+        responsive: true,
+        plugins: { legend: { position: 'top' } },
+        scales: { x: { stacked: true }, y: { stacked: true, beginAtZero: true, title: { display: true, text: 'Downloads / hits' } } }
+      }
+    });
+  }
 
   // --- Weekly bar chart ---
   const weeks = (cran.weekly || []);
@@ -281,9 +362,9 @@ function render(data) {
     }
   });
 
-  // --- GitHub traffic chart ---
-  const ghViews = (gh.views_daily || []);
-  const ghCloneDaily = (gh.clones_daily || []);
+  // --- GitHub traffic chart — use cumulative history when available ---
+  const ghViews = (gh.views_history || gh.views_daily || []);
+  const ghCloneDaily = (gh.clones_history || gh.clones_daily || []);
   const ghDates = [...new Set([
     ...ghViews.map(d => d.date),
     ...ghCloneDaily.map(d => d.date)
@@ -316,15 +397,21 @@ function render(data) {
     }
   });
 
-  // --- SSC monthly bar chart ---
-  const sscMonthly = ssc.monthly || [];
+  // --- SSC monthly bar chart (falls back to LogEc page views) ---
+  const useLogec = sscMonthly.length === 0 && logecMonthly.length > 0;
+  const sscLabels = useLogec ? logecMonthly.map(m => m.month) : sscMonthly.map(m => m.month);
+  const sscValues = useLogec ? logecMonthly.map(m => m.views) : sscMonthly.map(m => m.hits);
+  const sscDatasetLabel = useLogec ? 'LogEc page views' : 'SSC monthly hits';
+  if (useLogec) {
+    document.getElementById('sscChartTitle').textContent = 'Monthly Page Views (LogEc/RePEC)';
+  }
   new Chart(document.getElementById('sscChart'), {
     type: 'bar',
     data: {
-      labels: sscMonthly.map(m => m.month),
+      labels: sscLabels,
       datasets: [{
-        label: 'SSC monthly hits',
-        data: sscMonthly.map(m => m.hits),
+        label: sscDatasetLabel,
+        data: sscValues,
         backgroundColor: COLORS.stata + '80',
         borderColor: COLORS.stata, borderWidth: 1,
       }]
@@ -357,22 +444,6 @@ function render(data) {
     }
   });
 
-  // --- PyPI OS donut ---
-  const osData = pypi.by_os || {};
-  const osLabels = Object.keys(osData).filter(k => k !== 'null' && k !== 'unknown');
-  const osValues = osLabels.map(k => osData[k]);
-  const osColors = ['#0072B2', '#E69F00', '#009E73', '#CC79A7'];
-  new Chart(document.getElementById('osChart'), {
-    type: 'doughnut',
-    data: {
-      labels: osLabels,
-      datasets: [{ data: osValues, backgroundColor: osColors.slice(0, osLabels.length) }]
-    },
-    options: {
-      responsive: true,
-      plugins: { legend: { position: 'right' } }
-    }
-  });
 }
 
 loadStats().then(data => {

@@ -2,7 +2,7 @@ id: WASH_SCHOOLS
 name: 'WASH Schools'
 version: '1.0'
 agency: UNICEF
-synced_at: '2026-02-15T15:06:47Z'
+synced_at: '2026-12-10T18:59:00.902561+00:00'
 dimensions:
 - id: REF_AREA
   position: 1

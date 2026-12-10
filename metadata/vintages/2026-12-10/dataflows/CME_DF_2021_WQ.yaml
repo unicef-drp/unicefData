@@ -1,0 +1,345 @@
+id: CME_DF_2021_WQ
+name: IGME Child Mortality Estimates wq
+version: '1.0'
+agency: UNICEF
+synced_at: '2026-12-10T18:56:55.563312+00:00'
+dimensions:
+- id: REF_AREA
+  position: 1
+  codelist: CL_REF_AREA_SDG
+  values:
+  - UZB
+  - COL
+  - SUR
+  - BLZ
+  - ALB
+  - MDV
+  - DOM
+  - ARG
+  - LBN
+  - NLD
+  is_exhaustive: false
+  total_values_count: 243
+- id: INDICATOR
+  position: 2
+  codelist: CL_INDICATOR_CME
+  values:
+  - MRM0
+  - MRM1T11
+  - MRM1T59
+  - MRY0
+  - MRY0T4
+  - MRY10T14
+  - MRY10T19
+  - MRY15T19
+  - MRY15T24
+  - MRY1T4
+  - MRY20T24
+  - MRY5T14
+  - MRY5T24
+  - MRY5T9
+  - PR_MRM0
+  - PR_MRY0T4
+  - SB
+  - SBR
+  - TMM0
+  - TMM1T11
+  - TMM1T59
+  - TMY0
+  - TMY0T4
+  - TMY10T14
+  - TMY10T19
+  - TMY15T19
+  - TMY15T24
+  - TMY1T4
+  - TMY20T24
+  - TMY5T14
+  - TMY5T24
+  - TMY5T9
+  is_exhaustive: false
+  total_values_count: 32
+- id: SEX
+  position: 3
+  codelist: CL_SEX
+  values:
+  - F
+  - M
+  - _T
+  is_exhaustive: false
+  total_values_count: 3
+- id: WEALTH_QUINTILE
+  position: 4
+  codelist: CL_WEALTH_QUINTILE
+  values:
+  - Q1
+  - Q2
+  - Q3
+  - Q4
+  - Q5
+  - _T
+  is_exhaustive: false
+  total_values_count: 6
+- id: SERIES_NAME
+  position: 5
+  codelist: CL_SERIES_CME
+  values:
+  - UN_IGME
+  - '2869'
+  - '2873'
+  - '2870'
+  - '2255'
+  - '2503'
+  - '2750'
+  - '2468'
+  - '2872'
+  - '2720'
+  is_exhaustive: false
+  total_values_count: 69
+- id: SERIES_YEAR
+  position: 6
+  codelist: CL_SERIES_YEAR_CME
+  values:
+  - '2024'
+  - '2025'
+  - '2023'
+  - '2022'
+  - '2021'
+  - '2023_2024'
+  - '2020'
+  - '2022_2023'
+  - '2021_2022'
+  - '2024_2025'
+  is_exhaustive: false
+  total_values_count: 10
+time_dimension: TIME_PERIOD
+primary_measure: OBS_VALUE
+attributes:
+- id: COUNTRY_NOTES
+  codelist: null
+  values:
+  - The UN IGME estimates are not the official statistics of the United Arab Emirates.
+  - 'Some UN IGME indicators are calculated using population and live birth numbers
+    from the World Population Prospects: The 2024 revision (WPP). The WPP numbers
+    for Cyprus refer to the entire country. However, the underlying data used to calculate
+    mortality rates estimates, provided by the Health Monitoring Unit of the Cyprus
+    Ministry of Health, cover only the government-controlled areas, whereas according
+    to Eurostat, the number of live births in 2024 was 9,766 (https://doi.org/10.2908/DEMO_FASEC).
+    The population on 1 January 2024 was 966,365 (https://doi.org/10.2908/DEMO_PJAN),
+    the population under 5 was 51,042, the adolescent population was 95,884, and the
+    number of women of reproductive age was 233,867 (https://doi.org/10.2908/DEMO_PJANGROUP).'
+  - The UN IGME estimates are not the official statistics of India. The Sample Registration
+    System (SRS) of ORGI is the official data source of India for all mortality estimates.
+  - The State Statistics Service of Ukraine (SSSU) have suspended the compilation
+    of impartial statistical information on births and deaths starting from 2022 and
+    on the number of population starting from data as of January 1, 2023, onwards.
+    Consequently, no data is available for 2022.
+  - The UN IGME estimates are not the official statistics of Nicaragua. The most recent
+    national official estimates of neonatal, infant and under-five mortality rates
+    available to the UN IGME come from the Ministerio de Salud (MINSA) for 2024.
+  - The most recent official national estimates of neonatal, infant and under-five
+    mortality rates in Uzbekistan are from the vital registration system, with a rate
+    of 5.8, 8.5 and 12.3 deaths per 1,000 live births for both sexes, respectively,
+    in 2023. The most recent official sex-specific estimates from the vital registration
+    system for infant and under-five mortality for males are 9.5 and 13.6 deaths per
+    1,000 live births and 7.5 and 10.8 deaths per 1,000 live births for females, respectively,
+    in 2023.
+  - 'All references to Kosovo in the UN IGME estimates should be understood in the
+    context of United Nations Security Council resolution 1244 (1999). '
+  - The UN IGME estimates are not the official statistics of the Democratic People's
+    Republic of Korea.
+  - The most recent official national estimates of neonatal, infant and under-five
+    mortality rates in Qatar are from the vital registration system, with a rate of
+    4.6, 6.5 and 8.0 deaths per 1,000 live births for both sexes, respectively, in
+    2022 (https://www.npc.qa).
+  - The most recent official national estimates of the stillbirth rate and the number
+    of stillbirths for Uzbekistan from the vital registration system are 7.7 stillbirths
+    per 1,000 total births and 6,977 stillbirths in 2021.
+  is_exhaustive: false
+  total_values_count: 10
+- id: REGIONAL_GROUP
+  codelist: CL_REGIONAL_GROUPS
+  values: []
+  is_exhaustive: false
+  total_values_count: 0
+- id: CONNECTION
+  codelist: null
+  values: []
+  is_exhaustive: false
+  total_values_count: 0
+- id: DEATH_CATEGORY
+  codelist: null
+  values: []
+  is_exhaustive: false
+  total_values_count: 0
+- id: CATEGORY
+  codelist: null
+  values:
+  - Already achieved by 2024
+  - '>=2050'
+  - 2031-2049
+  - Projected to achieve before 2050
+  - 2025-2030
+  is_exhaustive: false
+  total_values_count: 5
+- id: OBS_STATUS
+  codelist: CL_OBS_STATUS_CME
+  values:
+  - A
+  - IN
+  - EX
+  is_exhaustive: false
+  total_values_count: 3
+- id: UNIT_MEASURE
+  codelist: CL_UNIT_MEASURE
+  values:
+  - D
+  - D_PER_1000_1
+  - D_PER_1000_10
+  - D_PER_1000_15
+  - D_PER_1000_1M
+  - D_PER_1000_20
+  - D_PER_1000_5
+  - D_PER_1000_B
+  - SB_PER_1000_B
+  - STILLBIRTHS
+  is_exhaustive: false
+  total_values_count: 10
+- id: SERIES_CATEGORY
+  codelist: CL_SERIES_CATEGORY_CME
+  values:
+  - VR
+  - DHS
+  - CEN
+  - SVR
+  - MICS
+  - HMIS
+  - OTH
+  - NDHS
+  is_exhaustive: false
+  total_values_count: 8
+- id: SERIES_TYPE
+  codelist: CL_SERIES_TYPE_CME
+  values:
+  - VR
+  - D
+  - HD
+  - ID
+  is_exhaustive: false
+  total_values_count: 4
+- id: STD_ERR
+  codelist: null
+  values_min: 0.0
+  values_max: 24.39362867
+  total_values_count: 432
+- id: REF_DATE
+  codelist: null
+  values_min: 2020.0
+  values_max: 2024.5
+  total_values_count: 31
+- id: AGE_GROUP_OF_WOMEN
+  codelist: CL_AGE
+  values:
+  - Y20T24
+  - Y25T29
+  is_exhaustive: false
+  total_values_count: 2
+- id: TIME_SINCE_FIRST_BIRTH
+  codelist: CL_TSFB_CME
+  values: []
+  is_exhaustive: false
+  total_values_count: 0
+- id: DEFINITION
+  codelist: null
+  values:
+  - GA 28wks
+  - GA 22wks
+  - BWT 1000g
+  - Any/Not Defined
+  is_exhaustive: false
+  total_values_count: 4
+- id: INTERVAL
+  codelist: null
+  values_min: 1.0
+  values_max: 6.0
+  total_values_count: 6
+- id: SERIES_METHOD
+  codelist: CL_METHOD_CME
+  values:
+  - VR
+  - FBH
+  - HD
+  - SSH
+  - HMIS
+  - SBH
+  - OTH
+  is_exhaustive: false
+  total_values_count: 7
+- id: LOWER_BOUND
+  codelist: null
+  values_min: 0.0
+  values_max: 2953508.0
+  total_values_count: 6908
+- id: UPPER_BOUND
+  codelist: null
+  values_min: 0.0
+  values_max: 3191380.0
+  total_values_count: 7267
+- id: STATUS
+  codelist: null
+  values:
+  - Achieved
+  - Acceleration Needed
+  - On track
+  is_exhaustive: false
+  total_values_count: 3
+- id: YEAR_TO_ACHIEVE
+  codelist: null
+  values:
+  - <=1990
+  - '>=2050'
+  - '1996'
+  - '2015'
+  - '2032'
+  - '2033'
+  - '1992'
+  - '1995'
+  - '2002'
+  - '2005'
+  is_exhaustive: false
+  total_values_count: 18
+- id: MODEL
+  codelist: CL_MODEL
+  values:
+  - BSR
+  - B3
+  - BNUR
+  - BHTSRM
+  - NONSTANDARD
+  is_exhaustive: false
+  total_values_count: 5
+primary_measure_summary:
+  type: numerical
+  min: 0.0
+  max: 3061593.0
+  total_count: 8164
+time_dimension_summary:
+  type: categorical
+  values:
+  - 2020-06
+  - 2021-06
+  - 2022-06
+  - 2023-06
+  - 2024-06
+  - 2024-01
+  - 2020-01
+  - 2022-01
+  - 2020-04
+  - 2020-02
+  total_count: 32
+  is_exhaustive: false
+sample:
+  start_period: '2020'
+  max_rows: 10000
+  rows_read: 10000
+  truncated: true
+  top_n: 10

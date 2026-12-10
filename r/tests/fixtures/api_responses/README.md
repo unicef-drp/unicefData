@@ -93,7 +93,7 @@ cd stata/tests
 stata-mp -b do run_tests.do
 ```
 
-See: [stata/tests/README.md](../../../stata/tests/README.md)
+See: [stata/tests/README.md](../../../../stata/tests/README.md)
 
 ### R
 
@@ -114,4 +114,4 @@ When updating these fixtures:
 ## Reference
 
 - UNICEF SDMX API: https://data.unicef.org/sdmx-api-documentation/
-- Mock Design Documentation: ../mock_design/
+- Python fixtures that load these files: [python/tests/conftest.py](../../../../python/tests/conftest.py)

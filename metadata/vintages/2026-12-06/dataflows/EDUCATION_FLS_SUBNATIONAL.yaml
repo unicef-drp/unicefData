@@ -1,0 +1,226 @@
+id: EDUCATION_FLS_SUBNATIONAL
+name: 'Foundational learning skills: subnational'
+version: '1.0'
+agency: UNICEF
+synced_at: '2026-12-05T22:19:28.939232+00:00'
+dimensions:
+- id: REF_AREA
+  position: 1
+  codelist: CL_MICS_REF_AREA_SUBNAT
+  values:
+  - _T
+  - AFG_SNG1_10_2022_MICS6
+  - AFG_SNG1_11_2022_MICS6
+  - AFG_SNG1_12_2022_MICS6
+  - AFG_SNG1_13_2022_MICS6
+  - AFG_SNG1_14_2022_MICS6
+  - AFG_SNG1_15_2022_MICS6
+  - AFG_SNG1_17_2022_MICS6
+  - AFG_SNG1_18_2022_MICS6
+  - AFG_SNG1_19_2022_MICS6
+  is_exhaustive: false
+  total_values_count: 152
+- id: REF_AREA_PARENT
+  position: 2
+  codelist: CL_COUNTRY
+  values:
+  - NGA
+  - AFG
+  - LAO
+  - JAM
+  - THA
+  - BEN
+  - NPL
+  - VUT
+  - FJI
+  - SWZ
+  is_exhaustive: false
+  total_values_count: 11
+- id: INDICATOR
+  position: 3
+  codelist: CL_UNICEF_INDICATOR
+  values:
+  - ED_FLS_NUM
+  - ED_FLS_NUM_GAP_RESIDENCE
+  - ED_FLS_NUM_GAP_SEX
+  - ED_FLS_NUM_GAP_WEALTH
+  - ED_FLS_READ
+  - ED_FLS_READ_GAP_RESIDENCE
+  - ED_FLS_READ_GAP_SEX
+  - ED_FLS_READ_GAP_WEALTH
+  is_exhaustive: true
+  total_values_count: 8
+- id: SEX
+  position: 4
+  codelist: CL_SEX
+  values:
+  - F
+  - M
+  - _T
+  is_exhaustive: true
+  total_values_count: 3
+- id: WEALTH_QUINTILE
+  position: 5
+  codelist: CL_WEALTH_QUINTILE
+  values:
+  - B40
+  - R60
+  - _T
+  is_exhaustive: true
+  total_values_count: 3
+- id: RESIDENCE
+  position: 6
+  codelist: CL_RESIDENCE
+  values:
+  - R
+  - U
+  - _T
+  is_exhaustive: true
+  total_values_count: 3
+- id: SURVEY_ID
+  position: 7
+  codelist: CL_MICS_SURVEY_ID
+  values:
+  - NGA_2021_MICS6
+  - AFG_2022_MICS6
+  - LAO_2023_MICS6
+  - JAM_2022_MICS6
+  - THA_2022_MICS6
+  - BEN_2021_MICS6
+  - NPL_2024_MICS7
+  - VUT_2023_MICS6
+  - FJI_2021_MICS6
+  - SWZ_2021_MICS6
+  is_exhaustive: false
+  total_values_count: 11
+time_dimension: TIME_PERIOD
+primary_measure: OBS_VALUE
+attributes:
+- id: GEOGRAPHY_TYPE
+  codelist: CL_MICS_GEOGRAPHY_TYPE
+  values:
+  - PROVINCE
+  - STATE
+  - PARISH
+  - PRIORITY_PROVINCE
+  - DEPARTEMENT
+  - DIVISION
+  - REGION
+  - ILE
+  is_exhaustive: true
+  total_values_count: 8
+- id: UNIT_MEASURE
+  codelist: CL_UNIT_MEASURE
+  values:
+  - PCNT
+  - PPOINT
+  is_exhaustive: true
+  total_values_count: 2
+- id: AGE
+  codelist: CL_AGE
+  values:
+  - Y7T14
+  is_exhaustive: true
+  total_values_count: 1
+- id: UNIT_MULTIPLIER
+  codelist: CL_UNIT_MULT
+  values:
+  - '0'
+  is_exhaustive: true
+  total_values_count: 1
+- id: ADMIN_LEVEL
+  codelist: CL_ADMIN_LEVEL
+  values:
+  - '1'
+  is_exhaustive: true
+  total_values_count: 1
+- id: UCODE
+  codelist: null
+  values:
+  - AFG_0001_V1
+  - AFG_0002_V1
+  - AFG_0003_V1
+  - AFG_0004_V1
+  - AFG_0005_V1
+  - AFG_0006_V1
+  - AFG_0007_V1
+  - AFG_0008_V1
+  - AFG_0009_V1
+  - AFG_0010_V1
+  is_exhaustive: false
+  total_values_count: 151
+- id: BOUNDARY_VERSION
+  codelist: null
+  values:
+  - _V1
+  - _V2
+  is_exhaustive: true
+  total_values_count: 2
+- id: SURVEY_LEVEL
+  codelist: CL_MICS_SURVEY_LEVEL
+  values:
+  - SNG1
+  - SNG2
+  is_exhaustive: true
+  total_values_count: 2
+- id: OBS_STATUS
+  codelist: CL_OBS_STATUS
+  values: []
+  is_exhaustive: true
+  total_values_count: 0
+- id: OBS_FOOTNOTE
+  codelist: null
+  values: []
+  is_exhaustive: true
+  total_values_count: 0
+- id: N_OBS
+  codelist: null
+  values_min: 2.0
+  values_max: 13173.0
+  total_values_count: 483
+- id: WGTD_SAMPL_SIZE
+  codelist: null
+  values_min: 0.5
+  values_max: 42763.3
+  total_values_count: 1062
+- id: LOWER_BOUND
+  codelist: null
+  values_min: -74.4
+  values_max: 84.8
+  total_values_count: 868
+- id: UPPER_BOUND
+  codelist: null
+  values_min: -8.6
+  values_max: 99.8
+  total_values_count: 894
+- id: P_VALUE
+  codelist: null
+  values_min: 2.489999999999999e-236
+  values_max: 0.998
+  total_values_count: 829
+- id: DATA_VERSION
+  codelist: null
+  values:
+  - fls_v01/v18
+  is_exhaustive: true
+  total_values_count: 1
+- id: DATASET_FOOTNOTE
+  codelist: null
+  values: []
+  is_exhaustive: true
+  total_values_count: 0
+- id: LAST_UPDATED
+  codelist: null
+  values: []
+  is_exhaustive: true
+  total_values_count: 0
+primary_measure_summary:
+  type: numerical
+  min: -24.7
+  max: 94.9
+  total_count: 861
+time_dimension_summary:
+  type: numerical
+  min: 2021.0
+  max: 2024.0
+  total_count: 4

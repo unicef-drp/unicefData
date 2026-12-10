@@ -1,0 +1,322 @@
+id: PT_FGM
+name: Child Protection FGM
+version: '1.0'
+agency: UNICEF
+synced_at: '2026-12-05T22:20:57.100129+00:00'
+dimensions:
+- id: REF_AREA
+  position: 1
+  codelist: CL_COUNTRY
+  values:
+  - KEN
+  - BFA
+  - MLI
+  - NGA
+  - GMB
+  - SEN
+  - MRT
+  - TZA
+  - LBR
+  - SOM
+  is_exhaustive: false
+  total_values_count: 74
+- id: INDICATOR
+  position: 2
+  codelist: CL_UNICEF_INDICATOR
+  values:
+  - PT_F_0-14_FGM
+  - PT_F_15-19_FGM_PRJ
+  - PT_F_15-19_FGM_TND
+  - PT_F_15-49_FGM
+  - PT_F_15-49_FGM_ELIM
+  - PT_M_15-49_FGM_ELIM
+  is_exhaustive: true
+  total_values_count: 6
+- id: FGM_PRACTITIONER
+  position: 3
+  codelist: CL_FGM_PRACTITIONER
+  values:
+  - _T
+  is_exhaustive: true
+  total_values_count: 1
+- id: FGM_TYPE
+  position: 4
+  codelist: CL_TYPE_FGM
+  values:
+  - _T
+  is_exhaustive: true
+  total_values_count: 1
+- id: AGE
+  position: 5
+  codelist: CL_AGE
+  values:
+  - Y0T14
+  - Y0T4
+  - Y10T14
+  - Y15T19
+  - Y15T49
+  - Y20T24
+  - Y25T29
+  - Y30T34
+  - Y35T39
+  - Y40T44
+  - Y45T49
+  - Y5T9
+  is_exhaustive: true
+  total_values_count: 12
+- id: AGE_FGM
+  position: 6
+  codelist: CL_AGE
+  values:
+  - _T
+  is_exhaustive: true
+  total_values_count: 1
+- id: MTH_FGM_STATUS
+  position: 7
+  codelist: CL_MTH_FGM_STATUS
+  values:
+  - _T
+  is_exhaustive: true
+  total_values_count: 1
+- id: EDUCATION_LEVEL
+  position: 8
+  codelist: CL_EDU_LEVEL
+  values:
+  - _T
+  - ISCED11A_01
+  - ISCED11_1
+  - AGG_3S_H
+  is_exhaustive: true
+  total_values_count: 4
+- id: WEALTH_QUINTILE
+  position: 9
+  codelist: CL_WEALTH_QUINTILE
+  values:
+  - Q1
+  - Q2
+  - Q3
+  - Q4
+  - Q5
+  - _T
+  is_exhaustive: true
+  total_values_count: 6
+- id: MARITAL_STATUS
+  position: 10
+  codelist: CL_MARITAL_STATUS
+  values:
+  - _T
+  is_exhaustive: true
+  total_values_count: 1
+- id: RESIDENCE
+  position: 11
+  codelist: CL_RESIDENCE
+  values:
+  - R
+  - U
+  - _T
+  is_exhaustive: true
+  total_values_count: 3
+- id: RELIGIOUS_GROUP
+  position: 12
+  codelist: CL_RELIGIOUS_GROUP
+  values:
+  - _T
+  - MU
+  - RC
+  - NR
+  - PR
+  - TR
+  - AN
+  - CR
+  - OR
+  - AI
+  is_exhaustive: false
+  total_values_count: 13
+- id: ETHNIC_GROUP
+  position: 13
+  codelist: CL_ETHNIC_GROUP
+  values:
+  - _T
+  is_exhaustive: true
+  total_values_count: 1
+- id: PROJ_SCENARIO
+  position: 14
+  codelist: CL_PROJECTION_SCENARIO
+  values:
+  - _T
+  - AARR10
+  - AARR10_DOUBLE
+  - AARR30
+  - AARR30_DOUBLE
+  is_exhaustive: true
+  total_values_count: 5
+time_dimension: TIME_PERIOD
+primary_measure: OBS_VALUE
+attributes:
+- id: SOWC_FLAG_D
+  codelist: CL_OBS_SOWC_NOTES
+  values: []
+  is_exhaustive: true
+  total_values_count: 0
+- id: SOWC_FLAG_C
+  codelist: CL_OBS_SOWC_NOTES
+  values:
+  - p
+  is_exhaustive: true
+  total_values_count: 1
+- id: SOWC_FLAG_A
+  codelist: CL_OBS_SOWC_NOTES
+  values: []
+  is_exhaustive: true
+  total_values_count: 0
+- id: SOWC_FLAG_B
+  codelist: CL_OBS_SOWC_NOTES
+  values:
+  - y
+  is_exhaustive: true
+  total_values_count: 1
+- id: UNIT_MULTIPLIER
+  codelist: CL_UNIT_MULT
+  values: []
+  is_exhaustive: true
+  total_values_count: 0
+- id: UNIT_MEASURE
+  codelist: CL_UNIT_MEASURE
+  values:
+  - PCNT
+  is_exhaustive: true
+  total_values_count: 1
+- id: OBS_STATUS
+  codelist: CL_OBS_STATUS
+  values:
+  - E
+  - RP
+  - RA
+  - U
+  is_exhaustive: true
+  total_values_count: 4
+- id: OBS_CONF
+  codelist: CL_CONF_STATUS
+  values: []
+  is_exhaustive: true
+  total_values_count: 0
+- id: DATA_SOURCE
+  codelist: null
+  values:
+  - UNICEF estimates based on DHS, MICS and other national surveys
+  - DHS, MICS and other national surveys
+  - DHS 2023-24
+  - DHS 2022
+  - DHS 2019-20
+  - DHS 2021
+  - Continuous DHS 2023
+  - DHS 2019-21
+  - SHDS 2020
+  - UNICEF estimates based on DHS 2004
+  is_exhaustive: false
+  total_values_count: 51
+- id: LOWER_BOUND
+  codelist: null
+  values: []
+  is_exhaustive: true
+  total_values_count: 0
+- id: UPPER_BOUND
+  codelist: null
+  values: []
+  is_exhaustive: true
+  total_values_count: 0
+- id: UNWGTD_SAMPL_SIZE
+  codelist: null
+  values: []
+  is_exhaustive: true
+  total_values_count: 0
+- id: WGTD_SAMPL_SIZE
+  codelist: null
+  values: []
+  is_exhaustive: true
+  total_values_count: 0
+- id: SOURCE_LINK
+  codelist: null
+  values: []
+  is_exhaustive: true
+  total_values_count: 0
+- id: TIME_PERIOD_METHOD
+  codelist: null
+  values:
+  - EOF
+  is_exhaustive: true
+  total_values_count: 1
+- id: COVERAGE_TIME
+  codelist: null
+  values:
+  - 2014-24
+  - '2030'
+  - '2035'
+  - '2040'
+  - '2045'
+  - '2050'
+  - '2022'
+  - 2023-24
+  - 2019-20
+  - '2021'
+  is_exhaustive: false
+  total_values_count: 14
+- id: FREQ_COLL
+  codelist: CL_FREQ_COLL
+  values: []
+  is_exhaustive: true
+  total_values_count: 0
+- id: SERIES_FOOTNOTE
+  codelist: null
+  values:
+  - Work is underway to populate the UNICEF global database with historical country-level
+    data.
+  is_exhaustive: true
+  total_values_count: 1
+- id: OBS_FOOTNOTE
+  codelist: null
+  values:
+  - Mandera County could not be visited due to insecurity
+  - Due to security concerns, only secure and accessible clusters were surveyed, especially
+    in Kidal and Ménaka.
+  - Some parts of Boucle Du Mouhoun, Cascades, Center North, East, North and Sahel
+    could not be visited due to insecurity
+  - Due to insecurity concerns, some parts of states, including  Zamfara (10 clusters),
+    Katsina (one cluster), Borno (three clusters), Kaduna (one cluster), Niger (one
+    cluster), Benue (two clusters), and Imo (two clusters), were not visited
+  - Based on 27 countries with a population coverage 68 per cent of the regional female
+    population aged 15-19 years. These estimates are derived from available data sources
+    within the reference period of 2004 to 2024 and are applied some adjustments to
+    account for countries with missing data.
+  - Based on 14 countries with a population coverage 100 per cent of the regional
+    female population aged 15-19 years. These estimates are derived from available
+    data sources within the reference period of 2004 to 2024 and are applied some
+    adjustments to account for countries with missing data.
+  - Based on 18 countries with a population coverage 82 per cent of the regional female
+    population aged 15-19 years. These estimates are derived from available data sources
+    within the reference period of 2004 to 2024 and are applied some adjustments to
+    account for countries with missing data.
+  - Based on 25 countries with a population coverage 70 per cent of the regional female
+    population aged 15-19 years. These estimates are derived from available data sources
+    within the reference period of 2004 to 2024 and are applied some adjustments to
+    account for countries with missing data.
+  - Based on 10 countries with a population coverage 100 per cent of the regional
+    female population aged 15-19 years. These estimates are derived from available
+    data sources within the reference period of 2004 to 2024 and are applied some
+    adjustments to account for countries with missing data.
+  - Based on 11 countries with a population coverage 100 per cent of the regional
+    female population aged 15-19 years. These estimates are derived from available
+    data sources within the reference period of 2004 to 2024 and are applied some
+    adjustments to account for countries with missing data.
+  is_exhaustive: false
+  total_values_count: 242
+primary_measure_summary:
+  type: numerical
+  min: 0.0
+  max: 99.8
+  total_count: 1768
+time_dimension_summary:
+  type: numerical
+  min: 2020.0
+  max: 2050.0
+  total_count: 10

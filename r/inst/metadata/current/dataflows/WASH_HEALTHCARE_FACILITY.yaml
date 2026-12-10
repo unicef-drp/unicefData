@@ -2,24 +2,24 @@ id: WASH_HEALTHCARE_FACILITY
 name: WASH Healthcare Facility
 version: '1.0'
 agency: UNICEF
-synced_at: '2025-12-09T02:28:13Z'
+synced_at: '2026-12-10T18:58:53.274688+00:00'
 dimensions:
 - id: REF_AREA
   position: 1
   codelist: CL_COUNTRY
   values:
-  - AUREC_AMU
-  - AUREC_IGAD
-  - IRN
-  - AU_EASTERN_AFRICA
-  - AUREC_EAC
-  - GEO
-  - AUREC_COMESA
-  - AU_AFRICA
-  - AUREC_CEN_SAD
-  - AUREC_ECOWAS
-  is_exhaustive: no
-  total_values_count: 74
+  - SOM
+  - IRQ
+  - MNG
+  - RWA
+  - GHA
+  - MNE
+  - WB_LI
+  - KEN
+  - SDGRC_ESCWA_ARAB_HIGH
+  - VUT
+  is_exhaustive: false
+  total_values_count: 178
 - id: INDICATOR
   position: 2
   codelist: CL_UNICEF_INDICATOR
@@ -39,7 +39,7 @@ dimensions:
   - WS_HCF_WM-B
   - WS_HCF_WM-L
   - WS_HCF_WM-N
-  is_exhaustive: yes
+  is_exhaustive: false
   total_values_count: 15
 - id: SERVICE_TYPE
   position: 3
@@ -50,7 +50,7 @@ dimensions:
   - SAN
   - HYG
   - CLEAN
-  is_exhaustive: yes
+  is_exhaustive: false
   total_values_count: 5
 - id: HCF_TYPE
   position: 4
@@ -61,7 +61,7 @@ dimensions:
   - HOS
   - GOV
   - NON_GOV
-  is_exhaustive: yes
+  is_exhaustive: false
   total_values_count: 5
 - id: RESIDENCE
   position: 5
@@ -70,7 +70,7 @@ dimensions:
   - R
   - U
   - _T
-  is_exhaustive: yes
+  is_exhaustive: false
   total_values_count: 3
 time_dimension: TIME_PERIOD
 primary_measure: OBS_VALUE
@@ -78,67 +78,73 @@ attributes:
 - id: UNIT_MULTIPLIER
   codelist: CL_UNIT_MULT
   values: []
-  is_exhaustive: yes
-  total_values_count: 0.0
+  is_exhaustive: false
+  total_values_count: 0
 - id: UNIT_MEASURE
   codelist: CL_UNIT_MEASURE
   values:
   - PCNT
-  is_exhaustive: yes
+  is_exhaustive: false
   total_values_count: 1
 - id: SERIES_FOOTNOTE
-  codelist: ~
+  codelist: null
   values: []
-  is_exhaustive: yes
-  total_values_count: 0.0
+  is_exhaustive: false
+  total_values_count: 0
 - id: SOURCE_LINK
-  codelist: ~
+  codelist: null
   values: []
-  is_exhaustive: yes
-  total_values_count: 0.0
+  is_exhaustive: false
+  total_values_count: 0
 - id: OBS_STATUS
   codelist: CL_OBS_STATUS
   values: []
-  is_exhaustive: yes
-  total_values_count: 0.0
+  is_exhaustive: false
+  total_values_count: 0
 - id: OBS_CONF
   codelist: CL_CONF_STATUS
   values: []
-  is_exhaustive: yes
-  total_values_count: 0.0
+  is_exhaustive: false
+  total_values_count: 0
 - id: DATA_SOURCE
-  codelist: ~
+  codelist: null
   values:
-  - WHO/UNICEF Joint Monitoring Programme () WASH in Health Care Facilities
-  is_exhaustive: yes
+  - WHO/UNICEF Joint Monitoring Programme (2026) WASH in Health Care Facilities
+  is_exhaustive: false
   total_values_count: 1
 - id: TIME_PERIOD_METHOD
-  codelist: ~
+  codelist: null
   values: []
-  is_exhaustive: yes
-  total_values_count: 0.0
+  is_exhaustive: false
+  total_values_count: 0
 - id: COVERAGE_TIME
-  codelist: ~
+  codelist: null
   values: []
-  is_exhaustive: yes
-  total_values_count: 0.0
+  is_exhaustive: false
+  total_values_count: 0
 - id: FREQ_COLL
   codelist: CL_FREQ_COLL
   values: []
-  is_exhaustive: yes
-  total_values_count: 0.0
+  is_exhaustive: false
+  total_values_count: 0
 - id: OBS_FOOTNOTE
-  codelist: ~
+  codelist: null
   values: []
-  is_exhaustive: yes
-  total_values_count: 0.0
+  is_exhaustive: false
+  total_values_count: 0
 primary_measure_summary:
   type: numerical
   min: 0.0
   max: 100.0
-  total_count: 5420
+  total_count: 5816
 time_dimension_summary:
   type: numerical
   min: 2020.0
-  max: 2023.0
-  total_count: 4
+  max: 2025.0
+  total_count: 6
+sample:
+  start_period: '2020'
+  max_rows: 10000
+  rows_read: 10000
+  truncated: true
+  top_n: 10

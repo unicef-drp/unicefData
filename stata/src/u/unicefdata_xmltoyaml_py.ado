@@ -1,8 +1,12 @@
 *******************************************************************************
 * unicefdata_xmltoyaml_py
-*! v 1.2.0   16Jan2026               by Joao Pedro Azevedo (UNICEF)
+*! v 1.3.1   10Dec2026               by Joao Pedro Azevedo (UNICEF)
 * SDMX XML to YAML converter using Python backend
 * Handles large XML files that Stata cannot process natively
+* v1.3.1: Counts the items in Mata; text ending in a double quote stopped
+*         the count with "too few quotes" (#225)
+* v1.3.0: Writes a temporary file, copied over outfile only when the run
+*         succeeded; a stale outfile no longer passes (dev #223)
 * v1.2.0: Show enrichment progress inline instead of capturing to temp file
 * v1.1.0: Added ENRICHDATAFLOWS option to add dataflow info to indicators
 * v1.0.1: Fixed adopath search to use actual sysdir paths
@@ -152,9 +156,15 @@ program define unicefdata_xmltoyaml_py, rclass
     
     * Create temporary file for Python output
     tempfile pyout
-    
+
+    * The script writes a temporary file, copied over outfile only when the
+    * run succeeded (dev #223). Checking outfile itself let a file left by an
+    * earlier run pass for this one, and a failed run could leave it half
+    * written.
+    tempfile pyyaml
+
     * Build and execute Python command
-    local cmd `""`python'" "`script_path'" `type' "`xmlfile'" "`outfile'" `meta_args'"'
+    local cmd `""`python'" "`script_path'" `type' "`xmlfile'" "`pyyaml'" `meta_args'"'
     
     * Debug: show the command
     di as text "  Script: `script_path'"
@@ -187,39 +197,36 @@ program define unicefdata_xmltoyaml_py, rclass
         }
     }
     
-    * Verify output file was created
-    capture confirm file "`outfile'"
-    if (_rc != 0) {
-        * Show Python output for debugging
-        di as err "Output file was not created: `outfile'"
-        di as err "Python output:"
-        capture {
-            tempname fh
-            file open `fh' using "`pyout'", read text
-            file read `fh' line
-            while !r(eof) {
-                di as err "  `line'"
-                file read `fh' line
-            }
-            file close `fh'
+    * Did this run succeed? In normal mode its output was captured: a
+    * traceback, an "Error:" line or no "Success: Parsed" line fails it. In
+    * both modes it must have written the temporary file.
+    if ("`enrichdataflows'" == "") {
+        _unicefdata_pyhelper_result, output("`pyout'") ///
+            success("Success: Parsed") outfile("`pyyaml'") noecho
+        local pyfailed = r(failed)
+        mata: st_local("why", st_global("r(reason)"))
+    }
+    else {
+        capture confirm file "`pyyaml'"
+        local pyfailed = (_rc != 0)
+        local why "the parser wrote no output"
+    }
+    if (`pyfailed') {
+        di as err `"Python XML parser failed: `macval(why)'"'
+        if ("`enrichdataflows'" == "") {
+            di as err "Python output:"
+            capture noisily _unicefdata_pyhelper_result, output("`pyout'")
         }
+        di as err "`outfile' was not changed"
         error 603
     }
+    copy "`pyyaml'" "`outfile'", replace
     
     * Count items by counting "    code: " lines in output file (dict format)
-    * The Python script outputs dict format: each item has "    code: XXX" line
-    local count = 0
-    tempname fh
-    file open `fh' using "`outfile'", read text
-    file read `fh' line
-    while !r(eof) {
-        * Match lines that start with "    code: " (4 spaces + code:)
-        if (strmatch(`"`line'"', "    code: *") == 1) {
-            local count = `count' + 1
-        }
-        file read `fh' line
-    }
-    file close `fh'
+    * The Python script outputs dict format: each item has "    code: XXX" line.
+    * Counted in Mata: a line in a Stata macro broke on text that ends in a
+    * double quote ("too few quotes", #225).
+    mata: st_local("count", strofreal(sum(substr(cat(st_local("outfile")), 1, 10) :== "    code: ")))
     
     * Return results
     return scalar count = `count'
