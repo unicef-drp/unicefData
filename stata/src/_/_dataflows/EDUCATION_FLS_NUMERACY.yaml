@@ -1,0 +1,35 @@
+id: EDUCATION_FLS_NUMERACY
+name: 'Foundational learning skills: unpacking numeracy'
+version: '1.0'
+agency: UNICEF
+synced_at: '2026-12-10T18:57:47.872297+00:00'
+dimensions:
+- id: REF_AREA
+  position: 1
+- id: INDICATOR
+  position: 2
+  codelist: CL_UNICEF_INDICATOR
+- id: SEX
+  position: 3
+- id: WEALTH_QUINTILE
+  position: 4
+- id: RESIDENCE
+  position: 5
+- id: SUB_DOMAIN
+  position: 6
+  codelist: CL_FLS_NUM_SUBDOMAIN
+- id: N_CORRECT
+  position: 7
+  codelist: CL_FLS_NUM_CORRECT
+- id: SURVEY_ID
+  position: 8
+  codelist: CL_MICS_SURVEY_ID
+time_dimension: TIME_PERIOD
+primary_measure: OBS_VALUE
+attributes:
+- id: UNIT_MEASURE
+  codelist: CL_UNIT_MEASURE
+- id: AGE
+- id: UNIT_MULTIPLIER
+- id: N_OBS
+- id: DATA_VERSION

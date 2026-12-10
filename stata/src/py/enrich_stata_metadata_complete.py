@@ -11,7 +11,11 @@ Phase 3: Add `disaggregations` and `disaggregations_with_totals` fields
 
 Input:
   - Base indicator metadata (from API): code, name, description, urn, parent
-  - _indicator_dataflow_map.yaml: indicator → dataflow(s) mapping
+  - _indicator_dataflow_map.yaml: indicator → dataflow(s) mapping. Optional:
+    without it, each indicator's own `dataflows` in the base file is used,
+    as unicefdata_xml2yaml.py --enrich-dataflows writes it (#225). That is
+    how unicefdata_sync calls this script: the map is a separate file that
+    no sync step writes.
   - _unicefdata_dataflow_metadata.yaml: dimension values per dataflow
 
 Output:
@@ -59,9 +63,13 @@ def sort_dataflows_global_last(dataflows):
     GLOBAL_DATAFLOW is the generic catch-all dataflow with fewer disaggregation
     dimensions. More specific dataflows (NUTRITION, EDUCATION, etc.) should be
     listed first so auto-detection picks the richer dataflow.
+
+    Always returns a list, even for a single dataflow: a plain string reached
+    the shipped metadata for 109 codes, and Stata's line-by-line search parser
+    cannot read it (#286).
     """
     if isinstance(dataflows, str):
-        return dataflows  # Single dataflow, no sorting needed
+        return [dataflows]
 
     other_flows = sorted([df for df in dataflows if df != 'GLOBAL_DATAFLOW'])
     if 'GLOBAL_DATAFLOW' in dataflows:
@@ -132,8 +140,28 @@ def enrich_complete(base_indicators_file, dataflow_map_file, dataflow_metadata_f
     print()
     print("[Step 2/5] Adding dataflows field...")
 
-    dataflow_map = load_yaml(dataflow_map_file)
-    indicator_to_dataflow = dataflow_map.get('indicator_to_dataflow', {})
+    if dataflow_map_file:
+        dataflow_map = load_yaml(dataflow_map_file)
+        indicator_to_dataflow = dataflow_map.get('indicator_to_dataflow', {})
+        print(f"  Source: {dataflow_map_file}")
+    else:
+        # No map: the base file's own dataflows, as the --enrich-dataflows
+        # parse wrote them from the API. 'nodata' is a placeholder, not a
+        # dataflow (#225).
+        indicator_to_dataflow = {}
+        for indicator_code, indicator_data in indicators_dict.items():
+            dfs = [d for d in normalize_dataflows_to_list(indicator_data.get('dataflows'))
+                   if d and d != 'nodata']
+            if dfs:
+                indicator_to_dataflow[indicator_code] = dfs
+        print("  Source: the base file's own dataflows")
+        if not indicator_to_dataflow:
+            # Every indicator would be tier 2. The parse that should have
+            # added the dataflows did not (requests missing, or the API
+            # unreachable): stop rather than write that file.
+            print("ERROR: no indicator in the base file has a dataflow; "
+                  "the base was not parsed with --enrich-dataflows", file=sys.stderr)
+            return False
 
     dataflows_added = 0
     for indicator_code, indicator_data in indicators_dict.items():
@@ -141,6 +169,10 @@ def enrich_complete(base_indicators_file, dataflow_map_file, dataflow_metadata_f
             # Sort dataflows with GLOBAL_DATAFLOW always last
             indicator_data['dataflows'] = sort_dataflows_global_last(indicator_to_dataflow[indicator_code])
             dataflows_added += 1
+        elif not normalize_dataflows_to_list(indicator_data.get('dataflows')):
+            # An empty list (dataflows: []) reads as a dataflow named "[]" in
+            # Stata's search; the shipped file leaves the key out instead.
+            indicator_data.pop('dataflows', None)
 
     print(f"  Added dataflows to {dataflows_added} indicators")
 
@@ -312,8 +344,9 @@ def main():
 
     parser.add_argument(
         '--dataflow-map',
-        required=True,
-        help='Path to _indicator_dataflow_map.yaml'
+        default=None,
+        help="Path to _indicator_dataflow_map.yaml (optional: without it, the "
+             "base file's own dataflows are used)"
     )
 
     parser.add_argument(
@@ -332,7 +365,7 @@ def main():
 
     # Verify input files exist
     for file_path in [args.base_indicators, args.dataflow_map, args.dataflow_metadata]:
-        if not Path(file_path).exists():
+        if file_path is not None and not Path(file_path).exists():
             print(f"Error: File not found: {file_path}", file=sys.stderr)
             sys.exit(1)
 

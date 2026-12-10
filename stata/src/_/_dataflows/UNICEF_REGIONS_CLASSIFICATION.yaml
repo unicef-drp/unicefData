@@ -1,0 +1,18 @@
+id: UNICEF_REGIONS_CLASSIFICATION
+name: 'UNICEF Regions classification'
+version: '1.0'
+agency: UNICEF
+synced_at: '2026-12-10T18:58:52.104707+00:00'
+dimensions:
+- id: CLASSIFICATION_TYPE
+  position: 1
+  codelist: CL_COUNTRY
+- id: CODE_PARENT
+  position: 2
+  codelist: CL_COUNTRY
+- id: CODE_CHILD
+  position: 3
+  codelist: CL_COUNTRY
+time_dimension: TIME_PERIOD
+primary_measure: OBS_VALUE
+attributes:

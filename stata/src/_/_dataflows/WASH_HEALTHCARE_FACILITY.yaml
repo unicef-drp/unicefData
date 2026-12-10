@@ -2,7 +2,7 @@ id: WASH_HEALTHCARE_FACILITY
 name: 'WASH Healthcare Facility'
 version: '1.0'
 agency: UNICEF
-synced_at: '2026-02-15T15:06:47Z'
+synced_at: '2026-12-10T18:58:53.274688+00:00'
 dimensions:
 - id: REF_AREA
   position: 1

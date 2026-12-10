@@ -2,14 +2,14 @@ id: CCRI
 name: 'Children’s Climate and Environment Risk Index'
 version: '1.0'
 agency: UNICEF
-synced_at: '2026-02-15T15:06:47Z'
+synced_at: '2026-12-10T18:56:29.749090+00:00'
 dimensions:
 - id: REF_AREA
   position: 1
   codelist: CL_COUNTRY
 - id: INDICATOR
   position: 2
-  codelist: CCRI_INDICATORS
+  codelist: CL_CCRI_INDICATORS
 time_dimension: TIME_PERIOD
 primary_measure: OBS_VALUE
 attributes:

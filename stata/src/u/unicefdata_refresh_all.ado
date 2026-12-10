@@ -1,6 +1,6 @@
 *******************************************************************************
 * unicefdata_refresh_all
-*! v 1.0.0   18Jan2026               by Joao Pedro Azevedo (UNICEF)
+*! v 1.0.1   08Dec2026               by Joao Pedro Azevedo (UNICEF)
 * Unified metadata refresh command - regenerates ALL metadata in correct order
 *
 * Purpose: Single command to sync all metadata from UNICEF SDMX API
@@ -113,8 +113,8 @@ program define unicefdata_refresh_all, rclass
     }
     
     * Get current timestamp for history
-    local synced_at : di %tcCCYY-NN-DD!THH:MM:SS clock("`c(current_date)' `c(current_time)'", "DMYhms")
-    local synced_at = trim("`synced_at'") + "Z"
+    _unicef_utc_now
+    local synced_at "`r(stamp)'"
     local vintage_date : di %tdCCYY-NN-DD date("`c(current_date)'", "DMY")
     local vintage_date = trim("`vintage_date'")
     
@@ -336,5 +336,5 @@ program define unicefdata_refresh_all, rclass
     
 end
 
-*! v 1.0.0   18Jan2026               by Joao Pedro Azevedo (UNICEF)
+*! v 1.0.1   08Dec2026               by Joao Pedro Azevedo (UNICEF)
 * Part of Phase 7.1: Metadata Drift Prevention Infrastructure

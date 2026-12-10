@@ -1,0 +1,55 @@
+id: EDUCATION_FLS_SUBNATIONAL
+name: 'Foundational learning skills: subnational'
+version: '1.0'
+agency: UNICEF
+synced_at: '2026-12-10T18:57:48.963205+00:00'
+dimensions:
+- id: REF_AREA
+  position: 1
+  codelist: CL_MICS_REF_AREA_SUBNAT
+- id: REF_AREA_PARENT
+  position: 2
+  codelist: CL_COUNTRY
+- id: INDICATOR
+  position: 3
+  codelist: CL_UNICEF_INDICATOR
+- id: SEX
+  position: 4
+  codelist: CL_SEX
+- id: WEALTH_QUINTILE
+  position: 5
+  codelist: CL_WEALTH_QUINTILE
+- id: RESIDENCE
+  position: 6
+  codelist: CL_RESIDENCE
+- id: SURVEY_ID
+  position: 7
+  codelist: CL_MICS_SURVEY_ID
+time_dimension: TIME_PERIOD
+primary_measure: OBS_VALUE
+attributes:
+- id: GEOGRAPHY_TYPE
+  codelist: CL_MICS_GEOGRAPHY_TYPE
+- id: UNIT_MEASURE
+  codelist: CL_UNIT_MEASURE
+- id: AGE
+  codelist: CL_AGE
+- id: UNIT_MULTIPLIER
+  codelist: CL_UNIT_MULT
+- id: ADMIN_LEVEL
+  codelist: CL_ADMIN_LEVEL
+- id: UCODE
+- id: BOUNDARY_VERSION
+- id: SURVEY_LEVEL
+  codelist: CL_MICS_SURVEY_LEVEL
+- id: OBS_STATUS
+  codelist: CL_OBS_STATUS
+- id: OBS_FOOTNOTE
+- id: N_OBS
+- id: WGTD_SAMPL_SIZE
+- id: LOWER_BOUND
+- id: UPPER_BOUND
+- id: P_VALUE
+- id: DATA_VERSION
+- id: DATASET_FOOTNOTE
+- id: LAST_UPDATED

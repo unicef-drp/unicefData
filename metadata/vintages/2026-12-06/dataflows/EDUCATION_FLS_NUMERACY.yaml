@@ -1,0 +1,141 @@
+id: EDUCATION_FLS_NUMERACY
+name: 'Foundational learning skills: unpacking numeracy'
+version: '1.0'
+agency: UNICEF
+synced_at: '2026-12-05T22:19:27.143700+00:00'
+dimensions:
+- id: REF_AREA
+  position: 1
+  codelist: null
+  values:
+  - AFG
+  - AZE
+  - BEN
+  - COM
+  - FJI
+  - JAM
+  - KAZ
+  - KGZ
+  - LAO
+  - NGA
+  is_exhaustive: false
+  total_values_count: 19
+- id: INDICATOR
+  position: 2
+  codelist: CL_UNICEF_INDICATOR
+  values:
+  - ED_FLS_NUM
+  - ED_FLS_NUM_CORRECT_DIST
+  - ED_FLS_NUM_ITEMS
+  - ED_FLS_NUM_MEAN_CORRECT
+  - ED_FLS_NUM_SUBDOM
+  - ED_FLS_NUM_SUBDOM_COUNT
+  is_exhaustive: true
+  total_values_count: 6
+- id: SEX
+  position: 3
+  codelist: null
+  values:
+  - _T
+  is_exhaustive: true
+  total_values_count: 1
+- id: WEALTH_QUINTILE
+  position: 4
+  codelist: null
+  values:
+  - _T
+  is_exhaustive: true
+  total_values_count: 1
+- id: RESIDENCE
+  position: 5
+  codelist: null
+  values:
+  - _T
+  is_exhaustive: true
+  total_values_count: 1
+- id: SUB_DOMAIN
+  position: 6
+  codelist: CL_FLS_NUM_SUBDOMAIN
+  values:
+  - _T
+  - ADD
+  - NUMDIS
+  - NUMREAD
+  - PATTERN
+  is_exhaustive: true
+  total_values_count: 5
+- id: N_CORRECT
+  position: 7
+  codelist: CL_FLS_NUM_CORRECT
+  values:
+  - _T
+  - '0'
+  - '1'
+  - '2'
+  - '3'
+  - '4'
+  - '10'
+  - '11'
+  - '12'
+  - '13'
+  is_exhaustive: false
+  total_values_count: 23
+- id: SURVEY_ID
+  position: 8
+  codelist: CL_MICS_SURVEY_ID
+  values:
+  - AFG_2022_MICS6
+  - AZE_2023_MICS6
+  - BEN_2021_MICS6
+  - COM_2022_MICS6
+  - FJI_2021_MICS6
+  - JAM_2022_MICS6
+  - KAZ_2024_MICS7
+  - KGZ_2023_MICS6
+  - LAO_2023_MICS6
+  - NGA_2021_MICS6
+  is_exhaustive: false
+  total_values_count: 19
+time_dimension: TIME_PERIOD
+primary_measure: OBS_VALUE
+attributes:
+- id: UNIT_MEASURE
+  codelist: CL_UNIT_MEASURE
+  values:
+  - MEAN_SCORE
+  - NUMBER
+  - PCNT
+  is_exhaustive: true
+  total_values_count: 3
+- id: AGE
+  codelist: null
+  values:
+  - Y7T14
+  is_exhaustive: true
+  total_values_count: 1
+- id: UNIT_MULTIPLIER
+  codelist: null
+  values_min: 0.0
+  values_max: 0.0
+  total_values_count: 1
+- id: N_OBS
+  codelist: null
+  values_min: 161.0
+  values_max: 13173.0
+  total_values_count: 19
+- id: DATA_VERSION
+  codelist: null
+  values:
+  - fls_v01/v18
+  is_exhaustive: true
+  total_values_count: 1
+primary_measure_summary:
+  type: numerical
+  min: 0.0
+  max: 93.972
+  total_count: 564
+time_dimension_summary:
+  type: numerical
+  min: 2020.0
+  max: 2024.0
+  total_count: 5

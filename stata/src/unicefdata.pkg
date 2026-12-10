@@ -1,4 +1,4 @@
-v 2.4.1
+v 3.1.0
 d unicefData. Download indicators from UNICEF Data Warehouse
 d
 d Author: Joao Pedro Azevedo
@@ -18,6 +18,8 @@ d   - PT subdataflow support (PT_CM, PT_FGM)
 d   - Enriched indicator metadata with dataflow mappings
 d   - Indicator tier classification (1-5 tiers)
 d   - Geographic type classification (country vs aggregate)
+d   - Country aggregates: UNICEF/WB/WHO/UNSD memberships offline
+d     (unicefdata aggregates; addmeta region income_group ...)
 d   - YAML-based metadata with sync capabilities
 d   - Comprehensive dataflow dimension metadata (69+ dataflows)
 d   - Intelligent SDMX query engine with three modes
@@ -33,10 +35,10 @@ d   - Stata 16+ frames support for better isolation
 d
 d Requires: Stata 14.0+ (Stata 16+ recommended)
 d
-d Distribution-Date: 20260420
+d Distribution-Date: 20261210
 d
 d Quality Assurance:
-d   - 16 test families (63 tests): ENV, DL, DISC, SYNC, TRANS, EDGE, XPLAT, ERR, EXT, DET, DATA, MULTI, PERF, REGR, DOC, TIDY
+d   - 16 test families (70 tests): ENV, DL, DISC, SYNC, TRANS, EDGE, XPLAT, ERR, EXT, DET, DATA, MULTI, PERF, REGR, DOC, TIDY
 d   - Error condition tests (Gould 2001) and deterministic offline tests
 d   - Regression baselines for API stability monitoring
 d
@@ -88,9 +90,30 @@ f _/_unicef_load_indicators_cache.ado
 f _/_unicef_build_schema_key.ado
 f _/_unicef_list_dataflows.ado
 f _/_unicef_list_indicators.ado
+f _/_unicef_list_sectors.ado
 f _/_unicef_search_indicators.ado
 f _/_unicef_indicator_info.ado
 f _/_unicef_dataflow_info.ado
+
+* RDM reference metadata helpers (describe subcommand + default rdm_* chars/display)
+f _/_unicef_rdm_describe.ado
+f _/__unicef_rdm_lookup.ado
+f _/_unicef_rdm_preserve.ado
+
+* Indicator card: one assembler, many renderers (describe, info, search, export)
+f _/_unicef_indicator_card.ado
+f _/_unicef_card_search.ado
+f _/_unicef_card_export.ado
+
+* Raw RDM record download (export path A - "what RDM says", live)
+f _/_unicef_rdm_record.ado
+
+* Country-mapping helpers (standalone + data-driven, roadmap decision 7)
+f _/_unicef_add_region.ado
+f _/_unicef_add_country_name.ado
+f _/_unicef_add_income_group.ado
+f _/_unicef_add_continent.ado
+f _/_unicef_aggregates.ado
 
 * Dataflow resolution helper programs
 f _/_set_default_dataflows.ado
@@ -105,10 +128,12 @@ f _/_unicef_get_disagg_totals.ado
 f _/__unicef_get_indicator_filters.ado
 
 * Sync helper programs
-f _/_unicefdata_sync_dataflow_index.ado
+f _/_unicefdata_pyhelper_result.ado
 f _/_unicefdata_sync_df_schema.ado
 f _/_unicefdata_sync_ind_meta.ado
+f _/_unicef_utc_now.ado
 f _/_unicefdata_update_sync_history.ado
+f _/_unicefdata_sync_aggregates.ado
 
 * XML parsing helper programs
 f _/_xmltoyaml_get_schema.ado
@@ -121,6 +146,7 @@ f _/_xmltoyaml_parse_stata.ado
 f _/__unicef_parse_indicator_yaml.ado
 f _/__unicef_parse_ind_yaml_v2.ado
 f _/__unicef_get_indicator_dataflow.ado
+f _/_unicef_resolve_dataflows.ado
 
 * YAML parser internals
 f _/_yaml_collapse.ado
@@ -130,7 +156,6 @@ f _/_yaml_tokenize_line.ado
 f _/_unicefdata_check_yaml.ado
 
 * Country metadata
-F _/_unicefdata_countries.dta
 
 * Metadata display helper
 f _/_metadata_linewrap.ado
@@ -145,7 +170,10 @@ F _/_unicefdata_indicators.yaml
 F _/_unicefdata_codelists.yaml
 F _/_unicefdata_countries.yaml
 F _/_unicefdata_regions.yaml
+F _/_unicefdata_country_aggregates.yaml
 F _/_unicefdata_sync_history.yaml
+F _/_frozen.yaml
+F _/_retired_dataflows.yaml
 F _/_dataflow_index.yaml
 
 * Dataflow fallback sequences
@@ -154,13 +182,25 @@ F _/_dataflow_fallback_sequences.yaml
 * Comprehensive indicators metadata (748+ indicators with tier and dataflow mappings)
 F _/_unicefdata_indicators_metadata.yaml
 
+* RDM long-form indicator details (loaded on demand by the describe subcommand)
+F _/_unicefdata_indicator_details.yaml
+
+* RDM vocabulary catalog (classifications, indicator types, taxonomy,
+* custodians, data sources, tags - emitted by the RDM sync, vintage-stamped)
+F _/_unicefdata_rdm_vocabulary.yaml
+
+* RDM reference-only records: indicators with reference metadata but NO SDMX
+* data (unpublished in RDM).  They are named as related indicators by
+* published ones, so info() must resolve them instead of erroring.
+F _/_unicefdata_rdm_reference_only.yaml
+
 * Indicator to dataflow mapping (NEW in 1.9.1 - 748 indicators across 69 dataflows)
 F _/_indicator_dataflow_map.yaml
 
 * Dataflow metadata (dimensions and attributes for all dataflows - used in enrichment)
 F _/_unicefdata_dataflow_metadata.yaml
 
-* NOTE: Individual dataflow schema files (_dataflows/*.yaml, 70 files) are
+* NOTE: Individual dataflow schema files (_dataflows/*.yaml, 46 files) are
 * installed automatically on first use via _unicefdata_setup.
 * This is required because Stata's pkg format has a line limit.
 
@@ -170,9 +210,6 @@ f _/_dataflow_indicators_list.txt
 * Python enrichment and validation scripts
 f py/unicefdata_xml2yaml.py
 f py/build_dataflow_metadata.py
-f py/build_indicator_dataflow_map.py
 f py/enrich_indicators_metadata.py
 f py/enrich_stata_metadata_complete.py
-f py/validate_yaml_schema.py
-f py/python_xml_helper.py
 f py/stata_schema_sync.py

@@ -1,0 +1,45 @@
+id: CME_RISK_FACTORS
+name: 'CME Risk factors'
+version: '1.0'
+agency: UNICEF
+synced_at: '2026-12-10T18:57:02.561834+00:00'
+dimensions:
+- id: REF_AREA
+  position: 1
+  codelist: CL_REF_AREA_SDG
+- id: INDICATOR
+  position: 2
+  codelist: CL_UNICEF_INDICATOR
+- id: SEX
+  position: 3
+  codelist: CL_SEX
+- id: RESIDENCE
+  position: 4
+  codelist: CL_RESIDENCE
+- id: WEALTH_QUINTILE
+  position: 5
+  codelist: CL_WEALTH_QUINTILE
+- id: EDUCATION_LEVEL
+  position: 6
+  codelist: CL_EDU_LEVEL
+- id: MATERNAL_AGE_AT_BIRTH
+  position: 7
+  codelist: CL_AGE
+- id: BIRTH_INTERVAL
+  position: 8
+- id: BIRTH_ORDER
+  position: 9
+- id: SERIES_YEAR
+  position: 10
+  codelist: CL_SERIES_YEAR_CME
+time_dimension: TIME_PERIOD
+primary_measure: OBS_VALUE
+attributes:
+- id: STD_ERR
+- id: OBS_FOOTNOTE
+- id: SHORT_SURVEY_NAME
+- id: IN_AGGREGATE
+- id: SERIES_METHOD
+- id: SERIES_TYPE
+- id: SERIES_CATEGORY
+- id: SERIES_NAME

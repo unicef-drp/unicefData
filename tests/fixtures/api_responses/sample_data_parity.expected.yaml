@@ -1,0 +1,202 @@
+# Expected output of summarise_sample_csv (Python) and .summarise_sample_csv (R)
+# on sample_data_parity.csv. Both languages must produce exactly this.
+# max_rows_3 reads 3 of the 14 records, so the sample is truncated and no
+# column is exhaustive (#305). sample_* is summarise_sample's `sample` block.
+categorical_cols:
+- REF_AREA
+- INDICATOR
+- SEX
+- OBS_CONF
+- SERIES_YEAR
+full:
+  REF_AREA:
+    type: categorical
+    values:
+    - BRA
+    - AGO
+    - ALB
+    - COL
+    - DZA
+    - EGY
+    - FJI
+    - GHA
+    - XKX
+    - YEM
+    total_count: 11
+    is_exhaustive: false
+  INDICATOR:
+    type: categorical
+    values:
+    - CME_MRM0
+    - CME_MRY0T4
+    - cme_lower
+    total_count: 3
+    is_exhaustive: true
+  SEX:
+    type: categorical
+    values:
+    - F
+    - M
+    - _T
+    - f
+    total_count: 4
+    is_exhaustive: true
+  TIME_PERIOD:
+    type: numerical
+    min: 2020.0
+    max: 2022.0
+    total_count: 4
+  OBS_VALUE:
+    type: numerical
+    min: -4.1
+    max: 1234567890.5
+    total_count: 10
+  OBS_CONF:
+    type: categorical
+    values:
+    - F
+    total_count: 1
+    is_exhaustive: true
+  SERIES_YEAR:
+    type: categorical
+    values:
+    - '2020'
+    - '2021'
+    - '20232024'
+    - '2022'
+    total_count: 4
+    is_exhaustive: true
+  IN_AGGREGATE:
+    type: categorical
+    values:
+    - 'FALSE'
+    - 'TRUE'
+    total_count: 2
+    is_exhaustive: true
+  DATA_SOURCE:
+    type: categorical
+    values:
+    - Admin
+    - Model
+    - Survey
+    - 'Line one
+
+      line two'
+    - Quote "inside"
+    - Survey, round 1
+    total_count: 6
+    is_exhaustive: true
+  LOWER_BOUND:
+    type: categorical
+    values: []
+    total_count: 0
+    is_exhaustive: true
+  Geographic area:
+    type: categorical
+    values:
+    - Brazil
+    - Angola
+    - Albania
+    - Algeria
+    - Colombia
+    - Egypt
+    - Fiji
+    - Ghana
+    - Kosovo
+    - Yemen
+    total_count: 11
+    is_exhaustive: false
+max_rows_3:
+  REF_AREA:
+    type: categorical
+    values:
+    - AGO
+    - BRA
+    - ZWE
+    total_count: 3
+    is_exhaustive: false
+  INDICATOR:
+    type: categorical
+    values:
+    - CME_MRM0
+    - CME_MRY0T4
+    - cme_lower
+    total_count: 3
+    is_exhaustive: false
+  SEX:
+    type: categorical
+    values:
+    - F
+    - M
+    - _T
+    total_count: 3
+    is_exhaustive: false
+  TIME_PERIOD:
+    type: numerical
+    min: 2020.0
+    max: 2021.0
+    total_count: 3
+  OBS_VALUE:
+    type: numerical
+    min: 1.0
+    max: 1.0
+    total_count: 2
+  OBS_CONF:
+    type: categorical
+    values:
+    - F
+    total_count: 1
+    is_exhaustive: false
+  SERIES_YEAR:
+    type: categorical
+    values:
+    - '2020'
+    - '20232024'
+    total_count: 2
+    is_exhaustive: false
+  IN_AGGREGATE:
+    type: categorical
+    values:
+    - 'TRUE'
+    - 'FALSE'
+    total_count: 2
+    is_exhaustive: false
+  DATA_SOURCE:
+    type: categorical
+    values:
+    - Admin
+    - 'Line one
+
+      line two'
+    - Survey, round 1
+    total_count: 3
+    is_exhaustive: false
+  LOWER_BOUND:
+    type: categorical
+    values: []
+    total_count: 0
+    is_exhaustive: false
+  Geographic area:
+    type: categorical
+    values:
+    - Angola
+    - Brazil
+    - Zimbabwe
+    total_count: 3
+    is_exhaustive: false
+sample_full:
+  max_rows: 10000
+  rows_read: 14
+  truncated: false
+  top_n: 10
+sample_max_rows_3:
+  max_rows: 3
+  rows_read: 3
+  truncated: true
+  top_n: 10
+sample_start_period:
+  start_period: '2020'
+  max_rows: 10000
+  rows_read: 14
+  truncated: false
+  top_n: 10

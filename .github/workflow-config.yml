@@ -1,0 +1,25 @@
+repo_mode: public
+
+paths:
+  r_pkg_dir: r
+  py_pkg_dir: python
+  stata_metadata_dir: stata/src/_
+  metadata_dir: metadata/current
+  validation_script: validation/scripts/validate_yaml_schema.py
+  stata_validation_script: stata/src/py/validate_yaml_schema.py
+
+branches:
+  default: main
+  integration: develop
+
+sync:
+  # On since 2026-12-10 (#258: #248 fixed in #437, audit in #441). The sync
+  # runs on a push to main with main's copy of this file, so it goes live
+  # with the 3.1.0 merge of develop into main.
+  enabled: true
+  target_repo: unicef-drp/unicefData
+  target_branch: stage
+
+quality_gates:
+  schema_strict: true
+  require_cross_language_tests: true

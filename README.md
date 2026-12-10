@@ -16,35 +16,29 @@ The **unicefData** package provides lightweight, consistent interfaces to the [U
 ## Repository Structure
 
 ```
-unicefData-dev/
-├── r/                  # R package (CRAN) - branch here for devtools::release()
-│   ├── R/              # 16 source files
-│   ├── tests/          # R package tests
-│   ├── NEWS.md         # R-specific changelog
-│   ├── DESCRIPTION     # Package metadata
-│   └── ...other R package files
-├── python/             # Python package (PyPI)
-│   ├── CHANGELOG.md    # Python-specific changelog
-│   └── ...Python package files
-├── stata/              # Stata package (SSC)
-│   ├── CHANGELOG.md    # Stata-specific changelog
-│   └── ...Stata package files
-├── paper/              # Academic documentation (LaTeX)
-├── tests/              # Cross-language validation tests
-├── metadata/           # Shared YAML/CSV metadata
-├── docs/               # Technical documentation
-├── README.md           # This file (repository overview)
-├── CHANGELOG.md        # Multi-language changelog (overview)
-└── CONTRIBUTING.md     # Developer guidelines
+unicefData/
+├── r/                  # R package (CRAN): R/, tests/testthat/, vignettes/, NEWS.md
+├── python/             # Python package (PyPI): unicefdata/, tests/, CHANGELOG.md
+├── stata/              # Stata package (SSC): src/, qa/ test suite, tests/, CHANGELOG.md
+├── metadata/           # Live metadata tree shared by the three languages
+├── tests/              # Shared fixtures and cross-language output tests
+├── paper/              # The software paper (PDF)
+├── docs/               # Documentation (start at docs/INDEX.md)
+├── CHANGELOG.md        # Changelog for all three languages
+├── CONTRIBUTING.md     # How to contribute and run the checks
+└── README.md           # This file
 ```
+
+The development repository also holds `scripts/` (the pre-merge gate, link
+checks, parity) and `validation/`; they are not part of the public copy.
 
 ## Platform Documentation
 
 | Platform | README | Changelog | Version |
 |----------|--------|-----------|---------|
-| **R** | [r/README.md](r/README.md) | [r/NEWS.md](r/NEWS.md) | 2.4.1 ([CRAN](https://cran.r-project.org/package=unicefData)) |
-| **Python** | [python/README.md](python/README.md) | [python/CHANGELOG.md](python/CHANGELOG.md) | 2.4.2 ([PyPI](https://pypi.org/project/unicefdata/)) |
-| **Stata** | [stata/README.md](stata/README.md) | [stata/CHANGELOG.md](stata/CHANGELOG.md) | 2.4.1 ([SSC](https://ideas.repec.org/c/boc/bocode/s459598.html)) |
+| **R** | [r/README.md](r/README.md) | [r/NEWS.md](r/NEWS.md) | 3.1.0 ([CRAN](https://cran.r-project.org/package=unicefData)) |
+| **Python** | [python/README.md](python/README.md) | [python/CHANGELOG.md](python/CHANGELOG.md) | 3.1.0 ([PyPI](https://pypi.org/project/unicefdata/)) |
+| **Stata** | [stata/README.md](stata/README.md) | [stata/CHANGELOG.md](stata/CHANGELOG.md) | 3.1.0 ([SSC](https://ideas.repec.org/c/boc/bocode/s459598.html)) |
 
 ## Repository Documentation
 
@@ -53,6 +47,7 @@ unicefData-dev/
 | [CHANGELOG.md](CHANGELOG.md) | Multi-language changelog overview |
 | [CONTRIBUTING.md](CONTRIBUTING.md) | How to contribute (all languages) |
 | [docs/](docs/INDEX.md) | Technical documentation index |
+| [docs/ROADMAP.md](docs/ROADMAP.md) | Planned improvements, by release |
 
 ---
 
@@ -107,12 +102,36 @@ unicefdata, indicator(CME_MRY0T4) countries(ALB USA BRA) year(2015:2023) clear
 
 ---
 
+## Examples
+
+The same nine examples exist in R, Python and Stata: the same calls, with the same indicators, countries and years. Each one is rendered as a page showing every command, the output it produced and its figures, so you can read the syntax of each language side by side.
+
+| # | Example | R | Python | Stata |
+|---|---|---|---|---|
+| 00 | Quick start | [page](r/examples/output/00_quick_start.md) | [page](python/examples/output/00_quick_start.md) | [page](stata/examples/output/00_quick_start.md) |
+| 01 | Finding indicators | [page](r/examples/output/01_indicator_discovery.md) | [page](python/examples/output/01_indicator_discovery.md) | [page](stata/examples/output/01_indicator_discovery.md) |
+| 02 | SDG indicators | [page](r/examples/output/02_sdg_indicators.md) | [page](python/examples/output/02_sdg_indicators.md) | [page](stata/examples/output/02_sdg_indicators.md) |
+| 03 | Data formats (long, wide, latest, most recent values) | [page](r/examples/output/03_data_formats.md) | [page](python/examples/output/03_data_formats.md) | [page](stata/examples/output/03_data_formats.md) |
+| 04 | Adding metadata (region, income group, indicator name) | [page](r/examples/output/04_metadata_options.md) | [page](python/examples/output/04_metadata_options.md) | [page](stata/examples/output/04_metadata_options.md) |
+| 05 | Disaggregation (sex, wealth, residence) | [page](r/examples/output/05_disaggregation.md) | [page](python/examples/output/05_disaggregation.md) | [page](stata/examples/output/05_disaggregation.md) |
+| 06 | Dataflow fallback | [page](r/examples/output/06_fallback.md) | [page](python/examples/output/06_fallback.md) | [page](stata/examples/output/06_fallback.md) |
+| 07 | Country aggregates | [page](r/examples/output/07_country_aggregates.md) | [page](python/examples/output/07_country_aggregates.md) | [page](stata/examples/output/07_country_aggregates.md) |
+| 08 | Figures | [page](r/examples/output/08_figures.md) | [page](python/examples/output/08_figures.md) | [page](stata/examples/output/08_figures.md) |
+
+The scripts are in [r/examples](r/examples/), [python/examples](python/examples/) and [stata/examples](stata/examples/), and each folder's README says how to render the pages again. Every step also saves the data behind it, and before the pages are updated a check confirms that the three languages returned the same rows and values. [docs/EXAMPLES.md](docs/EXAMPLES.md) defines the examples all three follow.
+
+---
+
 ## Installation
 
 ### R
 
 ```r
-devtools::install_github("unicef-drp/unicefData")
+remotes::install_github(
+  "unicef-drp/unicefData",
+  subdir = "r",
+  upgrade = "never"
+)
 library(unicefData)
 ```
 
@@ -142,14 +161,20 @@ See platform-specific READMEs for detailed installation options.
 |---------|:-:|:------:|:-----:|
 | Unified API | `unicefData()` | `unicefData()` | `unicefdata` |
 | Search indicators | `search_indicators()` | `search_indicators()` | `unicefdata, search()` |
-| List categories | `list_categories()` | `list_categories()` | `unicefdata, categories` |
+| List categories | `list_categories()` | `list_categories()` | none; `unicefdata, flows` lists dataflows |
 | Auto dataflow detection | ✅ | ✅ | ✅ |
 | Filter by country, year, sex | ✅ | ✅ | ✅ |
+| One selection rule for every disaggregation: one code, several, or `ALL`; `_T` by default | ✅ | ✅ | ✅ |
+| Note naming the values a default left out | ✅ | ✅ | ✅ |
+| Indicator and RDM metadata shown after a download (`nometadata`, `fullmetadata`) | ✅ | ✅ | ✅ |
 | Wide/long formats | ✅ | ✅ | ✅ |
 | Latest value per country | ✅ | ✅ | ✅ |
 | MRV (most recent values) | ✅ | ✅ | ✅ |
 | Circa (nearest year) | ✅ | ✅ | ✅ |
-| Add metadata (region, income) | ✅ | ✅ | 🔜 |
+| Indicator card + RDM reference metadata | `unicefCard()` / `unicefDescribe()` | `info()` / `describe_indicator()` | `unicefdata, info()` / `unicefdata describe` |
+| RDM-store refresh | 🔜 (planned: `sync_rdm()`) | CLI (`python -m unicefdata.run_sync`) | `unicefdata, sync(rdm)` |
+| Add metadata (region, programme region, income, continent, WB/WHO region, SIDS/LDC/LLDC; labels + `_code` companions) | ✅ | ✅ | ✅ |
+| Country aggregates, offline (memberships of UNICEF, WB, WHO, UNSD, ... aggregates) | `unicefCountryAggregates()` / `unicefAggregateMembers()` / `unicefListAggregates()` | `country_aggregates()` / `aggregate_members()` / `list_aggregates()` | `unicefdata aggregates` |
 | 700+ indicators | ✅ | ✅ | ✅ |
 | Automatic retries | ✅ | ✅ | ✅ |
 | Cache management | `clear_unicef_cache()` | `clear_cache()` | `unicefdata, clearcache` |
@@ -162,15 +187,214 @@ See platform-specific READMEs for detailed installation options.
 | Parameter | Type | Description |
 |-----------|------|-------------|
 | `indicator` | string/vector | Indicator code(s), e.g., `"CME_MRY0T4"` |
-| `countries` | vector | ISO3 codes, e.g., `["ALB", "USA"]` |
+| `countries` | vector | ISO3 codes, e.g., `["ALB", "USA"]`, or aggregate codes the warehouse publishes values for, e.g., `"UNICEF_SSA"`, `"WB_LMI"` |
 | `year` | int/string | Single (`2020`), range (`"2015:2023"`), or list |
-| `sex` | string | `"_T"` (total), `"F"`, `"M"`, or `"ALL"` |
-| `format` | string | `"long"`, `"wide"`, or `"wide_indicators"` |
+| `sex`, `age`, `wealth`, `residence`, `maternal_edu`, `education_level`, `disability` | string/vector | One code (`"F"`), several (`["Q1", "Q5"]`, `"Q1+Q5"`, `"Q1 Q5"`; any case), or `"ALL"`; omitted: the total `_T` (see below) |
+| `format` | string | `"long"`, `"wide"`, `"wide_indicators"`, or `"wide_attributes"` |
 | `latest` | boolean | Keep only most recent value per country |
 | `mrv` | integer | Keep N most recent values per country |
 | `circa` | boolean | Find closest available year |
+| `nometadata` | boolean | Show only the indicator, dataflow and observations after a download |
+| `fullmetadata` | boolean | Show every paragraph of the RDM sections after a download |
 
 See platform READMEs for complete parameter documentation.
+
+### Selections and defaults
+
+Python, R and Stata (3.0.0) select disaggregations by one
+rule, tested on the same live cases (`tests/fixtures/selection_cases.txt`):
+
+- **A selection** keeps the codes asked for: one, several, or `ALL` for every
+  value, the total included. Codes not served are dropped with a warning that
+  lists the values served; if none is served the result is empty. A
+  selection on a dimension the indicator does not have is ignored, with a
+  warning.
+- **No selection** keeps the total `_T` wherever it is served, for every
+  dimension, whatever the indicator metadata says. Where `_T` is not served,
+  age takes the first of `Y0T4 Y0T14 Y0T17 Y15T49 ALLAGE`, disability `PD`,
+  and any other dimension keeps every value.
+- **When a default leaves values out**, a note says which and how to get them:
+
+```
+Note: CME_MRY0T4 - defaults applied; other values are available:
+  sex: _T (default); also F M
+  wealth: _T (default); also Q1 Q2 Q3 Q4 Q5
+  Select them with the option, e.g. sex="F", or "ALL" for every value.
+```
+
+After a download all three show the indicator, the dataflow that served it,
+its name, description and number of observations, then its RDM reference
+metadata (definition, sector, SDG target, custodian, sources, and the first
+paragraph of why it matters, concepts, computation method and limitations)
+with links to the full record. `nometadata` shortens this to the indicator,
+dataflow and observations; `fullmetadata` prints every paragraph.
+
+### circa: the nearest year
+
+`circa` returns, for each series, the observation nearest the year asked for.
+It is for indicators measured by surveys, which have data only in some years.
+The rule is the same in all three (3.0.0):
+
+| | Python | R | Stata |
+|---|---|---|---|
+| Call | `year=2016, circa=True` | `year = 2016, circa = TRUE` | `year(2016) circa` |
+| No year given | raises `InvalidRequestError` | error, class `unicef_invalid_request` | error r(198) |
+| Which year each row is nearest | column `target_year` | column `target_year` | not kept |
+
+- **A series is a country and its dimension values.** With `sex` set to ALL,
+  F, M and _T each get their own nearest year. Several indicators each get
+  their own.
+- **Every year is requested,** and the nearest is chosen among them. That is
+  slower than an exact year. With a range (`2010:2020`), each end gets its
+  nearest year; with a list, each year in it does. An observation nearest
+  two of them appears once.
+- **On a tie the earlier year wins,** as for `nearest_year`. Rows with no
+  value are skipped.
+- **The period is the survey's date,** not the year asked for: for stunting
+  (NT_ANT_HAZ_NE2) in BGD, `2016` with circa returns 2015.917, a survey that
+  ended in November 2015.
+- **No warning that the exact year had no data;** compare `period` with the
+  year asked for. A country with no data in any year gives 0 rows and
+  `country_not_found`, as without circa.
+
+Before 3.0.0, `circa` worked only in Stata when the year itself had no data:
+Python and R asked the API for that year alone and returned 0 rows marked
+`year_not_found`. Python and R also kept one row per country and indicator,
+whatever its sex or age, and Stata ended with r(2000) for a country with no
+data. The shared cases Y01–Y08 in `tests/fixtures/selection_cases.txt` hold
+the three to this rule.
+
+### Errors, empty results and raw data
+
+The three clients give the same answer here too (3.0.0):
+
+| Case | Python | R | Stata |
+|---|---|---|---|
+| No dataflow serves the indicator | raises `SDMXNotFoundError` | error of class `unicef_not_found` | r(677) |
+| Served, not for these countries | empty, `attrs["query_status"] = "country_not_found"`, warning | 0 rows, `attr(x, "query_status")`, warning | 0 obs, `r(query_status)`, note |
+| A selection matches nothing | empty, `"filtered_to_empty"` | 0 rows, `"filtered_to_empty"` | 0 obs, `"filtered_to_empty"` |
+| Exact duplicate rows | dropped, warning; `keep_duplicates=True` keeps | dropped, warning; `keep_duplicates = TRUE` | dropped, note; `keepduplicates` |
+| `raw` | served columns (`REF_AREA`, `TIME_PERIOD`, `OBS_VALUE`, ...); no default; countries, years and your selections apply | the same | the same (lower case) |
+| Silence the output | `quiet=True` | `quiet = TRUE` | `quietly unicefdata ...` |
+| No requested code is in the shipped country or region list | empty, `"country_unknown"`, warning | the same | 0 obs, `"country_unknown"`, note |
+| An unknown code among known ones | requested; a warning names it | the same | the same (a note) |
+| Country codes in lower case (`bgd`) | matched | matched | matched |
+| Why it is empty, in words | `attrs["message"]` | `attr(x, "message")` | `r(message)` |
+| When the data came back | `attrs["retrieved_at"]` (UTC) | `attr(x, "retrieved_at")` (UTC) | `char _dta[unicefdata_retrieved_at]` (UTC with Python integration set up; else local) |
+
+The lists are `_unicefdata_countries.yaml` (the warehouse's CL_COUNTRY
+codelist, countries and aggregates) and `_unicefdata_regions.yaml`
+(CL_WORLD_REGIONS, which adds a few aggregates such as `WB_MI`), shipped
+with each client. Every status and where it is stored:
+[docs/QUERY_STATUS_CODES.md](docs/QUERY_STATUS_CODES.md).
+
+The shared cases cover these paths too. To run them in the three clients
+and see one table, a case per row and a language per column:
+
+```bash
+python scripts/parity.py --rscript Rscript --stata /path/to/stata-mp
+```
+
+It calls the live API, takes a few minutes and exits with status 1 if a
+case fails in any language (`--only python,r` skips Stata).
+
+### What is printed, and where the metadata is kept
+
+After a download all three print the same blocks, in this order: the
+defaults note (when a default left values out), a summary (indicator,
+dataflow, name, description, observations; with several indicators "Retrieved
+N indicators from dataflow A, B" and the observations), then the RDM
+reference metadata of each indicator.
+
+| | Python | R | Stata |
+|---|---|---|---|
+| Summary and RDM block printed with | `print()` (stdout) | `message()` (stderr) | `display` |
+| Short form: indicator, dataflow, observations | `nometadata=True` | `nometadata = TRUE` | `nometadata` |
+| Every paragraph of the RDM sections | `fullmetadata=True` | `fullmetadata = TRUE` | `fullmetadata` |
+| No RDM block, and no RDM record stored | `rdm_metadata=False` | `rdm_metadata = FALSE` | `nordmmeta` |
+| Silence everything | `quiet=True` | `quiet = TRUE` or `suppressMessages()` | `quietly unicefdata ...` |
+| More progress lines | `logging.basicConfig(level=logging.INFO)` | — | `verbose` |
+| Label columns from the API | — (codes only) | `labels = "id"` (default), `"both"`, `"none"` | `labels(id)` (default), `both`, `none` |
+| Tip printed for the indicator card | `info("CODE")` | `unicefInfo("CODE")` | `unicefdata, info(CODE)` (clickable) |
+| Tip printed for the full RDM record | `describe_indicator("CODE")` (prints the record, returns a dict) | `unicefDescribe("CODE")` | `unicefdata describe, indicator(CODE)` |
+
+What is kept with the data, for later use:
+
+| Kept | Python `df.attrs[...]` | R `attr(df, ...)` | Stata |
+|---|---|---|---|
+| RDM record of each indicator (definition, sector, domain, custodian, sources, SDG target, flags, rationale, concepts, method, limitations) | `"rdm_metadata"` (a dict per code) | `"rdm_metadata"` (a list per code) | `char _dta[rdm_<field>_<code>]` (`char list _dta[]`) |
+| Why the result is empty | `"query_status"`, `"message"` | `"query_status"`, `"message"` | `r(query_status)`, `r(message)`, `char _dta[unicefdata_query_status]` |
+| Years with data, nearest year (year misses) | `"available_years"`, `"nearest_year"` | the same | `r(available_years)`, `r(nearest_year)` |
+| Countries with data (`diagnose`) | `"available_countries"` | the same | `r(available_countries)` |
+| Dataflow(s) that served the data | `"dataflow"` (one indicator), `"dataflows"` (a list, several) | `"dataflow"` (a vector, several) | `r(dataflow)`, `char _dta[unicefdata_dataflow]` |
+| When the data came back (UTC) | `"retrieved_at"` | `"retrieved_at"` | `char _dta[unicefdata_retrieved_at]` |
+| The call | with an empty result: `"query_indicator"`, `"query_countries"`, `"query_year"` | the same | `char _dta[unicefdata_syntax]`, `_dta[unicefdata_version]` |
+| The defaults notes | `"defaults_note"` (one indicator), `"defaults_notes"` (a list, several) | not kept | not kept |
+| Several indicators: why each one with no rows has none | `"missing_notes"`; with `diagnose`, `"failed_indicators"` | one warning each, not kept | one note each, not kept |
+| Indicator name, description (one indicator) | in the summary only | in the summary; also `"indicator_definition"`, `"indicator_custodian"` (from the RDM record) | `r(indicator_name)`, `r(indicator_description)`, `char value[name]` |
+
+pandas does not promise to keep `attrs` through every operation: read them
+right after the call. Stata's `r()` lasts until the next r-class command;
+the chars are saved with the dataset (`nochar` writes none).
+
+### How errors and warnings are raised and shown
+
+An **error** stops the call; a **warning** (Stata: a note) comes with a
+result, often an empty one, and says why. The words are the same in all
+three.
+
+| What happened | Python | R | Stata |
+|---|---|---|---|
+| No dataflow serves the indicator, or `dataflow()` does not exist | raises `SDMXNotFoundError` | error, class `unicef_not_found` | error r(677) |
+| Malformed request (year `20x0`, no indicator) | raises `InvalidRequestError` | error, class `unicef_invalid_request` | error r(198) |
+| Server or connection failure (no connection, a 5xx, a 429 rate limit) | after the retries, raises `SDMXServerError` (`SDMXUnavailableError` for a 503); a timeout raises `SDMXTimeoutError` | error (from `httr`, class `http_<code>`) | error with the request's own code (r(631) for a refused connection) and "Request failed", not r(677) |
+| No dataflow tried has a schema shipped with the package | — | — | error r(601) |
+| No data in the years (`year_not_found`, `year_beyond_range`) | `UserWarning`, empty frame | `warning()`, 0 rows | note, 0 obs, rc 0 |
+| Served, not for these countries (`country_not_found`, `country_unknown`) | `UserWarning`, empty frame | `warning()`, 0 rows | note, 0 obs, rc 0 |
+| A code not in the shipped country list, among known ones | `UserWarning` | `warning()` | note |
+| A selected code not served (`wealth="Q9"`) | `UserWarning`; none served: empty, `filtered_to_empty` | `warning()`; the same | note (in red when nothing is left); the same |
+| A selection on a dimension the indicator lacks | `UserWarning` | `warning()` | note |
+| A default left values out | `DefaultsAppliedWarning` | `message()` | note |
+| Exact duplicate rows dropped | `UserWarning` | `warning()` | note |
+| Several indicators, one with no rows | a `UserWarning` for it; the others' rows kept | a `warning()` for it; the same | a note for it; the same |
+
+How they appear on the screen:
+
+- **Python:** exceptions end the call with a traceback. Warnings go to
+  stderr as `<file>:<line>: UserWarning: <message>`, by default once per
+  message and place in a session (Python's warning filter;
+  `warnings.simplefilter("always")` shows every one). Filter them by class:
+  `DefaultsAppliedWarning` for the defaults note; `quiet=True` drops it.
+- **R:** errors end the call (`tryCatch(..., unicef_not_found = function(e) ...)`
+  catches one by class). Warnings are collected and printed after the call
+  returns, under `Warning message(s):`, so they come after the summary;
+  `withCallingHandlers()` or `suppressWarnings()` handle them. The summary
+  and the defaults note are messages, which `suppressMessages()` silences.
+- **Stata:** an error prints in red and sets the return code (`capture`
+  keeps going, `_rc` holds it; `noerror` prints nothing and sets
+  `r(success)` 0 and `r(successcode)`). Notes are plain text lines starting
+  `Note:`, printed before the summary, and the reason is also in
+  `r(query_status)` and `r(message)`.
+
+### Output columns
+
+The options have the same names in all three (`sex`, `age`, `wealth`,
+`residence`, `maternal_edu`, `education_level`, `disability`; Python also
+takes `wealth_quintile` and `disability_status`). The columns that come back (measured on NT_ANT_HAZ_NE2 and CME_MRY0T4 for
+BGD with every value selected, 3 Dec 2026):
+
+| Columns | Python | R | Stata |
+|---|---|---|---|
+| `iso3 country period geo_type indicator value unit sex age wealth_quintile residence maternal_edu_lvl lower_bound upper_bound obs_status data_source` | yes | yes | yes, those the data serve |
+| `indicator_name unit_name obs_status_name ref_period country_notes` | yes | yes | no |
+| A dimension the indicator does not have (`age` for CME_MRY0T4) | a column of missing values | the same | no variable |
+| Other dimensions and attributes served (`head_of_house`, `reporting_lvl`, `std_err`, `freq_coll`, ...) | not returned | not returned | kept |
+
+With `raw`, all three keep the names the API serves (`REF_AREA`,
+`WEALTH_QUINTILE`, ...; Stata in lower case). R and Python have no
+`attributes()` option: the selection options do the same job
+(`wealth = c("_T", "Q1", "Q5")` keeps the rows Stata's
+`wealth(ALL) attributes(_T _Q1 _Q5)` keeps).
 
 ---
 
@@ -208,41 +432,13 @@ Use `list_categories()` for the complete list (733 indicators across 22 categori
 
 ---
 
-## Project Structure
-
-```
-unicefData/
-├── R/                      # R package source
-├── python/                 # Python package source
-├── stata/                  # Stata package source
-│   └── qa/                 # Stata QA test suite (63 tests)
-├── tests/
-│   ├── fixtures.zip        # Authoritative test fixtures (single source)
-│   ├── fixtures/           # Unpacked fixtures (auto-extracted)
-│   └── testthat/           # R unit tests (105 tests)
-├── scripts/
-│   ├── generate_fixtures.py  # Download + pack fixtures from API
-│   └── unpack_fixtures.py    # Extract ZIP to all platform dirs
-├── .githooks/              # Auto-unpack on clone/pull
-├── validation/             # Cross-platform validation
-├── internal/docs/          # Dev-only documentation
-│   ├── TEST_REFERENCE.md   # Full cross-platform test map
-│   ├── QA_SETUP.md         # Environment setup guide
-│   └── FIXTURE_INFRASTRUCTURE.md  # ZIP fixture system
-├── DESCRIPTION             # R package metadata
-├── NEWS.md                 # Changelog
-└── README.md               # This file
-```
-
----
-
 ## CRAN Submission (R)
 
 The R package is in the `r/` directory and ready for CRAN submission:
 
 ```r
-# Navigate to R package
-setwd("C:/GitHub/myados/unicefData-dev/r")
+# Navigate to the R package (from the repository root)
+setwd("r")
 
 # Final validation
 devtools::check(args = "--as-cran")
@@ -263,31 +459,7 @@ See [r/cran-comments.md](r/cran-comments.md) for current submission status and r
 
 ---
 
-## Project Structure Old
-
-```
-unicefData/
-├── R/                      # R package source
-├── python/                 # Python package source
-├── stata/                  # Stata package source
-│   └── qa/                 # Stata QA test suite (63 tests)
-├── tests/
-│   ├── fixtures.zip        # Authoritative test fixtures (single source)
-│   ├── fixtures/           # Unpacked fixtures (auto-extracted)
-│   └── testthat/           # R unit tests (105 tests)
-├── scripts/
-│   ├── generate_fixtures.py  # Download + pack fixtures from API
-│   └── unpack_fixtures.py    # Extract ZIP to all platform dirs
-├── .githooks/              # Auto-unpack on clone/pull
-├── validation/             # Cross-platform validation
-├── internal/docs/          # Dev-only documentation
-│   ├── TEST_REFERENCE.md   # Full cross-platform test map
-│   ├── QA_SETUP.md         # Environment setup guide
-│   └── FIXTURE_INFRASTRUCTURE.md  # ZIP fixture system
-├── DESCRIPTION             # R package metadata
-├── NEWS.md                 # Changelog
-└── README.md               # This file
-```
+## Earlier releases (v1.5.2 to v2.3.0)
 
 ### v2.3.0 (2026-02-18) — Stata only
 
@@ -332,7 +504,7 @@ unicefData/
 - Added dynamic User-Agent strings
 - Added comprehensive test coverage
 
-See [NEWS.md](NEWS.md) for complete changelog.
+See [CHANGELOG.md](CHANGELOG.md) for the complete changelog, and each language's own: [r/NEWS.md](r/NEWS.md), [python/CHANGELOG.md](python/CHANGELOG.md), [stata/CHANGELOG.md](stata/CHANGELOG.md).
 
 ---
 
@@ -349,7 +521,7 @@ unicefdata_refresh_all, verbose
 
 **Python:**
 ```python
-from unicef_api import refresh_indicator_cache
+from unicefdata.indicator_registry import refresh_indicator_cache
 refresh_indicator_cache()
 ```
 
@@ -376,14 +548,30 @@ clear_unicef_cache()  # Clears all 6 cache layers, reloads YAML
 unicefdata, clearcache
 ```
 
-### Cross-Language Sync
+### Country Aggregates Store
 
-```powershell
-# Sync metadata across all platforms
-.\scripts\sync_metadata_cross_language.ps1
+The country-to-aggregate memberships behind `add_metadata` / `addmeta`,
+`geo_type` and the `aggregates` functions ship as
+`_unicefdata_country_aggregates.yaml` (UNICEF DAPM's
+Country-and-Region-Metadata ETL). Refresh and mirror it into all three trees
+from Python:
+
+```bash
+python -m unicefdata.crm_client            # auto source: ETL DB artifact (token) or Solr
+python -m unicefdata.crm_client --report   # also show how it differs from the embedded tables
 ```
 
-See [docs/METADATA_GENERATION_GUIDE.md](docs/METADATA_GENERATION_GUIDE.md) for detailed metadata sync documentation.
+An installed package picks up a newer shipped store without reinstalling:
+R `sync_country_aggregates()`, Python `sync_country_aggregates()`, Stata
+`unicefdata, sync(aggregates)`.
+
+### Regenerating the shipped metadata
+
+Maintainers regenerate the metadata the packages ship with
+`python -m unicefdata.run_sync`, R `sync_all_metadata()` and Stata
+`unicefdata_sync`; a weekly workflow refreshes it and opens a pull request.
+See [docs/METADATA_GENERATION_GUIDE.md](docs/METADATA_GENERATION_GUIDE.md)
+for the files, the trees and the commands.
 
 ---
 
@@ -426,21 +614,15 @@ Tests are organized into 16 families aligned across platforms:
 | REGR | 1 | 4 | 2 | Regression baselines (value pinning) |
 | Other | 25 | 27 | 122 | DATA, TIER, META, MULTI, EDGE, EXT, PERF, ENV, XPLAT |
 
-See [internal/docs/TEST_REFERENCE.md](internal/docs/TEST_REFERENCE.md) for the
-complete cross-platform test map.
+See [CONTRIBUTING.md](CONTRIBUTING.md) for how to run the tests, including the
+local gate that runs all three languages before a merge.
 
 ### Fixture Infrastructure
 
-Test fixtures are stored in a single ZIP file (`tests/fixtures.zip`) and
-auto-extracted by git hooks on clone and pull:
-
-```bash
-git config core.hooksPath .githooks    # one-time setup
-python scripts/unpack_fixtures.py      # manual alternative
-```
-
-See [internal/docs/FIXTURE_INFRASTRUCTURE.md](internal/docs/FIXTURE_INFRASTRUCTURE.md)
-for the full extraction map and regeneration workflow.
+Shared test fixtures (API responses, expected outputs, metadata samples) are
+committed under `tests/fixtures/`. The deterministic CSV fixtures live in one
+archive, `stata/qa/fixtures/fixtures.zip`;
+`scripts/prepare_r_test_fixtures.py` extracts the ones the R tests need.
 
 ### Cross-Platform Validation
 
@@ -449,7 +631,7 @@ cd validation
 python run_validation.py --limit 10 --languages python r stata
 ```
 
-See [validation/](validation/) for validation documentation, including the [Quick Start](validation/docs/00_START_HERE.md), [Indicator Testing Guide](validation/docs/INDICATOR_TESTING_GUIDE.md), and [Documentation Index](validation/docs/DOCUMENTATION_INDEX.md).
+The validation scripts and their documentation are in `validation/` (development repository).
 
 ---
 
@@ -466,7 +648,7 @@ See [CONTRIBUTING.md](CONTRIBUTING.md) for full guidelines.
 ```bash
 git clone https://github.com/unicef-drp/unicefData.git
 cd unicefData
-git config core.hooksPath .githooks    # enable auto-unpack fixtures
+git config core.hooksPath .githooks    # pre-commit check of r/ directory casing
 
 # Python
 cd python && pip install -e ".[dev]"
@@ -478,8 +660,8 @@ devtools::load_all()
 cd stata && do install_local.do
 ```
 
-See [internal/docs/QA_SETUP.md](internal/docs/QA_SETUP.md) for detailed
-setup instructions across all three platforms.
+See [CONTRIBUTING.md](CONTRIBUTING.md) for setup and the checks to run across
+all three platforms.
 
 ---
 
@@ -533,9 +715,9 @@ Official statistics are subject to revisions as new information becomes availabl
 
 **Example citations for data used in research:**
 
-- **R**: `Under-5 mortality data (indicator: CME_MRY0T4) accessed from UNICEF Data Warehouse via unicefData R package (v2.4.1) on 2026-04-20. Data available at: https://sdmx.data.unicef.org/`
-- **Python**: `Under-5 mortality data (indicator: CME_MRY0T4) accessed from UNICEF Data Warehouse via unicefData Python package (v2.4.2) on 2026-04-20. Data available at: https://sdmx.data.unicef.org/`
-- **Stata**: `Under-5 mortality data (indicator: CME_MRY0T4) accessed from UNICEF Data Warehouse via unicefData Stata package (v2.4.1) on 2026-04-20. Data available at: https://sdmx.data.unicef.org/`
+- **R**: `Under-5 mortality data (indicator: CME_MRY0T4) accessed from UNICEF Data Warehouse via unicefData R package (v3.0.0) on 2026-12-04. Data available at: https://sdmx.data.unicef.org/`
+- **Python**: `Under-5 mortality data (indicator: CME_MRY0T4) accessed from UNICEF Data Warehouse via unicefData Python package (v3.0.0) on 2026-12-04. Data available at: https://sdmx.data.unicef.org/`
+- **Stata**: `Under-5 mortality data (indicator: CME_MRY0T4) accessed from UNICEF Data Warehouse via unicefData Stata package (v3.0.0) on 2026-12-04. Data available at: https://sdmx.data.unicef.org/`
 
 This practice ensures that others can verify your results and understand any differences that may arise from data updates. For official UNICEF statistics in publications, always cross-reference with the current version at [data.unicef.org](https://data.unicef.org/).
 
@@ -576,4 +758,4 @@ Chief Statistician, UNICEF Data and Analytics Section
 
 ## License
 
-MIT License — See [LICENSE](LICENSE)
+MIT License — See [r/LICENSE](r/LICENSE)

@@ -1,0 +1,31 @@
+# Canonical disaggregation grammar (internal/R_PYTHON_ALIGNMENT_PLAN.md, G1/G2
+# resolution, decided 2026-09-02). One row per user-facing parameter; the
+# parity tests in tests/test_canonical_grammar.py and
+# r/tests/testthat/test-canonical-grammar.R pin each language's surface to
+# this file so a rename cannot silently re-point a filter.
+#
+# CRITICAL invariant: maternal_edu and education_level are TWO DISTINCT SDMX
+# dimensions (MATERNAL_EDU_LVL/MOTHER_EDUCATION vs EDUCATION_LEVEL) - they
+# must never be aliased to each other.
+canonical:
+  sex:
+    sdmx_dimension: SEX
+    aliases: []
+  age:
+    sdmx_dimension: AGE
+    aliases: []
+  residence:
+    sdmx_dimension: RESIDENCE
+    aliases: []
+  wealth:
+    sdmx_dimension: WEALTH_QUINTILE
+    aliases: [wealth_quintile]
+  maternal_edu:
+    sdmx_dimension: MATERNAL_EDU_LVL
+    aliases: [maternal_edu_lvl]
+  education_level:
+    sdmx_dimension: EDUCATION_LEVEL
+    aliases: []
+  disability:
+    sdmx_dimension: DISABILITY_STATUS
+    aliases: [disability_status]

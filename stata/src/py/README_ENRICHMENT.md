@@ -158,7 +158,7 @@ For NEW enrichment from scratch, use Script #3 (complete enrichment).
 **Steps**:
 
 ```bash
-cd C:\GitHub\myados\unicefData-dev\stata\src\py
+cd <repo>\stata\src\py
 
 # Step 1: Build indicator→dataflow mapping (~5-10 min)
 python build_indicator_dataflow_map.py -o ../_/_indicator_dataflow_map.yaml
@@ -173,8 +173,8 @@ python enrich_stata_metadata_complete.py \
   --dataflow-metadata ../_/_unicefdata_dataflow_metadata.yaml \
   --output ../_/_unicefdata_indicators_metadata.yaml
 
-# Step 4: Deploy to ado path
-cp ../_/_unicefdata_indicators_metadata.yaml "C:\Users\jpazevedo\ado\plus\_\"
+# Step 4: Deploy to ado path (<PLUS> is your Stata PLUS folder; `sysdir` shows it)
+cp ../_/_unicefdata_indicators_metadata.yaml "<PLUS>\_\"
 ```
 
 **Total Time**: ~15-25 minutes (first 2 steps can be cached, step 3 is fast)
@@ -196,7 +196,7 @@ python enrich_stata_metadata_complete.py \
   --output ../_/_unicefdata_indicators_metadata.yaml
 
 # Deploy
-cp ../_/_unicefdata_indicators_metadata.yaml "C:\Users\jpazevedo\ado\plus\_\"
+cp ../_/_unicefdata_indicators_metadata.yaml "<PLUS>\_\"
 ```
 
 **Time**: ~30 seconds
@@ -273,7 +273,7 @@ stata/src/_/
 
 For deployment to users, copy to:
 ```
-C:\Users\jpazevedo\ado\plus\_\
+<PLUS>\_\
 └── _unicefdata_indicators_metadata.yaml
 ```
 

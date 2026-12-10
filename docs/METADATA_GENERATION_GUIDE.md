@@ -1,489 +1,249 @@
 # Metadata Generation Guide
 
-This document provides instructions for generating all YAML metadata files for the unicefData trilingual package (Python, R, Stata).
+The three packages answer discovery questions (which indicators exist, which
+dataflow holds them, which dimensions and codes they take, which countries
+belong to which aggregates) from YAML files they ship. This guide says where
+those files live, what each holds, and how to regenerate them. It describes
+release 3.0.0 (3 December 2026).
 
-## Overview
+Every file opens with a `_metadata` (or `metadata`) block that records when it
+was synced, from which source, and how many records it holds. Read that block
+rather than this guide for a file's current state.
 
-The package uses YAML metadata files to cache information from the UNICEF SDMX API. Each platform has its own metadata directory with consistent file naming conventions.
+## Where the metadata lives
 
-## Directory Structure
+| Tree | Used by |
+|------|---------|
+| `python/unicefdata/metadata/current/` | the Python package (shipped in the wheel) |
+| `r/inst/metadata/current/` | the R package (installed as `metadata/current/`) |
+| `stata/src/_/` | the Stata package, next to its ado-files and found on the adopath |
+| `metadata/current/` (repository root) | the one tree that updates: every refresh writes it; not shipped |
 
-```
-unicefData/
-├── python/metadata/current/
-│   ├── _unicefdata_dataflows.yaml      # Dataflow definitions
-│   ├── _unicefdata_codelists.yaml      # Valid dimension codes
-│   ├── _unicefdata_countries.yaml      # Country ISO3 codes
-│   ├── _unicefdata_regions.yaml        # Regional aggregate codes
-│   ├── _unicefdata_indicators.yaml     # Indicator → dataflow mappings (25 items)
-│   ├── unicef_indicators_metadata.yaml # Full indicator codelist (733 items)
-│   ├── dataflow_index.yaml             # Index of dataflow schemas
-│   └── dataflows/                      # Individual dataflow schema files (69)
-│       ├── CME.yaml
-│       ├── NUTRITION.yaml
-│       └── ...
-├── R/metadata/current/
-│   ├── _unicefdata_dataflows.yaml      # Dataflow definitions
-│   ├── _unicefdata_codelists.yaml      # Valid dimension codes
-│   ├── _unicefdata_countries.yaml      # Country ISO3 codes
-│   ├── _unicefdata_regions.yaml        # Regional aggregate codes
-│   ├── _unicefdata_indicators.yaml     # Indicator → dataflow mappings
-│   ├── unicef_indicators_metadata.yaml # Full indicator codelist (733 items)
-│   ├── dataflow_index.yaml             # Index of dataflow schemas
-│   └── dataflows/                      # Individual dataflow schema files (69)
-│       └── ...
-└── stata/src/_/                             # Co-located with ado files (adopath-resolved)
-    ├── _unicefdata_dataflows.yaml           # Dataflow definitions
-    ├── _unicefdata_codelists.yaml           # Valid dimension codes
-    ├── _unicefdata_countries.yaml           # Country ISO3 codes
-    ├── _unicefdata_regions.yaml             # Regional aggregate codes
-    ├── _unicefdata_indicators.yaml          # Indicator → dataflow mappings
-    ├── _unicefdata_indicators_metadata.yaml # Full indicator codelist (748 items)
-    ├── _unicefdata_dataflow_metadata.yaml   # Dataflow dimensions and attributes
-    ├── _indicator_dataflow_map.yaml         # Indicator to dataflow mapping
-    ├── _dataflow_index.yaml                 # Index of dataflow schemas
-    ├── _dataflow_fallback_sequences.yaml    # Fallback dataflow order
-    └── _dataflows/                          # Individual dataflow schemas (70)
-        └── ...
-```
+The three package trees hold the same files, with three exceptions: Stata
+names the schema folder and index `_dataflows/` and `_dataflow_index.yaml`
+(Python and R: `dataflows/` and `dataflow_index.yaml`), Stata ships three extra
+files, and only Python and R ship the indicator registry's cache.
 
-## Complete File List by Platform
+This is decision D7 in [ARCHITECTURE.md](ARCHITECTURE.md): root
+`metadata/current/` is the one live tree, and each package's tree is frozen
+from one vintage of it at that package's release
+(`scripts/freeze_metadata.py`, recorded in the tree's `_frozen.yaml`). Between
+releases nothing writes the package trees; the gate step `frozen` checks it.
 
-### Python (7 files + 69 dataflows)
+## The files
 
-| File | Records | Lines | Description | Generator |
-|------|---------|-------|-------------|-----------|
-| `_unicefdata_dataflows.yaml` | 69 | 630 | Dataflow definitions | `metadata.sync_all()` |
-| `_unicefdata_codelists.yaml` | 5 | 633 | Dimension codelists | `metadata.sync_all()` |
-| `_unicefdata_countries.yaml` | 453 | 464 | Country ISO3 codes | `metadata.sync_all()` |
-| `_unicefdata_regions.yaml` | 111 | 123 | Regional aggregate codes | `metadata.sync_all()` |
-| `_unicefdata_indicators.yaml` | 25 | 248 | Indicator → dataflow mappings | `metadata.sync_all()` |
-| `unicef_indicators_metadata.yaml` | 733 | 4,406 | Full indicator codelist | `indicator_registry.refresh_indicator_cache()` |
-| `dataflow_index.yaml` | 69 | 351 | Index of dataflow schemas | `schema_sync.sync_dataflow_schemas()` |
-| `dataflows/*.yaml` | 69 | ~15,000 | Individual dataflow schemas | `schema_sync.sync_dataflow_schemas()` |
+Counts are for the 3.0.0 package trees. The fields of each file are in
+[YAML_SCHEMA.md](YAML_SCHEMA.md).
 
-### R (7 files + 69 dataflows)
+**Dataflows**
 
-| File | Records | Lines | Description | Generator |
-|------|---------|-------|-------------|-----------|
-| `_unicefdata_dataflows.yaml` | 69 | 493 | Dataflow definitions | `metadata_sync.R::sync_all_metadata()` |
-| `_unicefdata_codelists.yaml` | 5 | 634 | Dimension codelists | `metadata_sync.R::sync_all_metadata()` |
-| `_unicefdata_countries.yaml` | 453 | 465 | Country ISO3 codes | `metadata_sync.R::sync_all_metadata()` |
-| `_unicefdata_regions.yaml` | 111 | 124 | Regional aggregate codes | `metadata_sync.R::sync_all_metadata()` |
-| `_unicefdata_indicators.yaml` | 24 | 141 | Indicator → dataflow mappings | `metadata_sync.R::sync_all_metadata()` |
-| `unicef_indicators_metadata.yaml` | 733 | 4,406 | Full indicator codelist | `indicator_registry.R::refresh_indicator_cache()` |
-| `dataflow_index.yaml` | 69 | 351 | Index of dataflow schemas | `schema_sync.R::sync_dataflow_schemas()` |
-| `dataflows/*.yaml` | 69 | ~15,000 | Individual dataflow schemas | `schema_sync.R::sync_dataflow_schemas()` |
+| File | Holds |
+|------|-------|
+| `_unicefdata_dataflows.yaml` | the 46 dataflows the packages query, with names and versions |
+| `dataflows/<ID>.yaml` (Stata `_dataflows/`) | one schema per dataflow: dimensions, attributes and sample values (46) |
+| `dataflow_index.yaml` (Stata `_dataflow_index.yaml`) | the index of those schemas |
+| `_unicefdata_dataflow_metadata.yaml` | the dimension values each dataflow actually carries, read from its series keys |
+| `_dataflow_fallback_sequences.yaml` | for each indicator prefix, the dataflows to try after the indicator's own; generated offline by `spec/tools/make_fallback_sequences.py` |
 
-### Stata (7 standard files + 7 stataonly files + 69 dataflows)
+**Indicators**
 
-Stata supports two parser modes:
-- **Standard** (default): Uses Python for large XML files, falls back to Stata
-- **Stata-only** (`suffix("_stataonly")`): Pure Stata parser, no Python required
+| File | Holds |
+|------|-------|
+| `_unicefdata_indicators_metadata.yaml` | the 821 codes of the `CL_UNICEF_INDICATOR` codelist, each with its dataflows, tier and disaggregations |
+| `_unicefdata_indicators.yaml` | the indicator map (821 codes, one per code of the metadata): primary dataflow, unit and dimensions, plus the RDM fields (definition, sector, SDG and other flags, related indicators) |
+| `_unicefdata_indicator_details.yaml` | long-form RDM text (definition, numerator, denominator, ...), loaded on demand |
+| `_unicefdata_rdm_vocabulary.yaml` | RDM classification vocabularies and the values observed in them (see [RDM_API_REFERENCE.md](RDM_API_REFERENCE.md), section 5) |
+| `_unicefdata_rdm_reference_only.yaml` | RDM records for related indicators that have no SDMX data, so that links between indicators resolve |
+| `unicef_indicators_metadata.yaml` (Python and R) | the indicator registry's own cache, written by `refresh_indicator_cache()` |
 
-#### Standard Files (Python-assisted)
+**Countries, regions and codes**
 
-| File | Records | Lines | Description | Generator |
-|------|---------|-------|-------------|-----------|
-| `_unicefdata_dataflows.yaml` | 69 | 354 | Dataflow definitions | `unicefdata_sync, verbose` |
-| `_unicefdata_codelists.yaml` | 5 | 623 | Dimension codelists | `unicefdata_sync, verbose` |
-| `_unicefdata_countries.yaml` | 453 | 464 | Country ISO3 codes | `unicefdata_sync, verbose` |
-| `_unicefdata_regions.yaml` | 111 | 122 | Regional aggregate codes | `unicefdata_sync, verbose` |
-| `_unicefdata_indicators.yaml` | 25 | 198 | Indicator → dataflow mappings | `unicefdata_sync, verbose` |
-| `unicef_indicators_metadata.yaml` | 733 | 3,666 | Full indicator codelist | `unicefdata_sync, verbose` |
-| `dataflow_index.yaml` | 69 | 351 | Index of dataflow schemas | Python `schema_sync` |
-| `dataflows/*.yaml` | 69 | ~15,000 | Individual dataflow schemas | Python `schema_sync` |
+| File | Holds |
+|------|-------|
+| `_unicefdata_countries.yaml` | 458 codes from `CL_COUNTRY`, with names |
+| `_unicefdata_regions.yaml` | 111 regional and other aggregate codes |
+| `_unicefdata_codelists.yaml` | 5 codelists: age, wealth quintile, residence, unit of measure, observation status |
+| `_unicefdata_country_aggregates.yaml` | country-to-aggregate memberships for 249 countries, from UNICEF DAPM's [Country-and-Region-Metadata](https://github.com/unicef-drp/Country-and-Region-Metadata-API) ETL; behind `add_metadata` / `addmeta`, `geo_type` and the `aggregates` functions |
 
-#### Stata-only Files (Pure Stata parser)
+**Stata only**
 
-| File | Records | Lines | Description | Generator |
-|------|---------|-------|-------------|-----------|
-| `_unicefdata_dataflows_stataonly.yaml` | 69 | 354 | Dataflow definitions | `unicefdata_sync, suffix("_stataonly")` |
-| `_unicefdata_codelists_stataonly.yaml` | 5 | 623 | Dimension codelists | `unicefdata_sync, suffix("_stataonly")` |
-| `_unicefdata_countries_stataonly.yaml` | 453 | 464 | Country ISO3 codes | `unicefdata_sync, suffix("_stataonly")` |
-| `_unicefdata_regions_stataonly.yaml` | 111 | 122 | Regional aggregate codes | `unicefdata_sync, suffix("_stataonly")` |
-| `_unicefdata_indicators_stataonly.yaml` | 25 | 198 | Indicator → dataflow mappings | `unicefdata_sync, suffix("_stataonly")` |
-| `unicef_indicators_metadata_stataonly.yaml` | 733 | 3,666 | Full indicator codelist | `unicefdata_sync, suffix("_stataonly")` |
-| `dataflow_index_stataonly.yaml` | - | ~6 | Index (incomplete*) | `unicefdata_sync, suffix("_stataonly")` |
+| File | Holds |
+|------|-------|
+| `_indicator_dataflow_map.yaml` | the indicator-to-dataflow lookup the Stata resolver reads |
+| `_retired_dataflows.yaml` | dataflows the API no longer serves (retired, unpublished or delisted), so the refresh does not treat their absence as a failed fetch |
+| `_unicefdata_sync_history.yaml` | when each part was last synced, and the record counts |
 
-*Note: The pure Stata parser has macro length limitations that prevent full dataflow schema generation. Use Python for dataflow schemas.
+**Root tree only**
 
----
+| File | Holds |
+|------|-------|
+| `_unicefdata_rdm_sync_report.yaml` | the last RDM sync: matched and unmatched codes, published-state changes |
+| `unicef_language_coverage.yaml` | how many indicator names and descriptions exist in each language |
 
-## Generation Commands
+## Regenerating
 
-### Option 1: Using the Unified Python Script
+All commands call the live UNICEF APIs. Run them from the repository root
+unless a step says otherwise.
 
-The simplest way to regenerate all metadata:
+### Python
+
+Install the package from the checkout first (`pip install -e ./python`). Then:
 
 ```bash
-# From repository root
-python tests/regenerate_all_metadata.py --all
+# Dataflow schemas, indicator registry, then the RDM enrichment
+python -m unicefdata.run_sync
 
-# Or specific platforms
-python tests/regenerate_all_metadata.py --python
-python tests/regenerate_all_metadata.py -R
-python tests/regenerate_all_metadata.py --stata
+# RDM enrichment alone: writes root metadata/current/
+python -m unicefdata.rdm_client
+
+# Country aggregates: writes root metadata/current/
+python -m unicefdata.crm_client            # --source auto|db|solr|csv, --no-mirror
+python -m unicefdata.crm_client --report   # also show how it differs from the embedded tables
 ```
 
-### Option 2: Platform-Specific Commands
+In a checkout, `run_sync` writes the dataflow schemas (`dataflows/`,
+`dataflow_index.yaml`) and the registry cache (`unicef_indicators_metadata.yaml`)
+into root `metadata/current/`, never into the package's frozen tree;
+`UNICEF_DATA_HOME_PY` or `UNICEF_DATA_HOME`, when set, still wins for the
+registry cache. The packages take the result at their next freeze. Its exit
+status is not a full check: it exits 1 only when the RDM step
+fails. A failed registry refresh prints a `WARNING` and the run goes on, and
+dataflows whose schema could not be fetched are reported in the output but do
+not change the exit status. Read the output before committing a refresh.
 
-#### Python
+The consolidated files (`_unicefdata_dataflows.yaml`,
+`_unicefdata_countries.yaml`, ...) come from `unicefdata.metadata.sync_metadata()`.
+To regenerate the root tree, run it from the repository root and name the
+folder: `sync_metadata("metadata", force=True)`. Called with no folder it
+writes to `UNICEF_METADATA_HOME` if that is set, otherwise to the per-user
+cache `~/.unicef_data/python/metadata/`, never to the working directory
+(dev #233; until then the default was `./metadata/`).
 
-```bash
-cd python
+### R
 
-# Step 1: Generate consolidated metadata files
-python -c "from unicef_api.metadata import sync_metadata; sync_metadata(cache_dir='metadata', force=True, verbose=True)"
+R does not regenerate the shipped metadata. `r/inst/metadata/current/` is a
+byte copy of a root vintage, written by `scripts/freeze_metadata.py` at R's
+release, so R ships what Python's generator wrote to root (D7).
 
-# Step 2: Generate full indicator metadata (733 indicators)
-python -c "from unicef_api.indicator_registry import refresh_indicator_cache; print(refresh_indicator_cache())"
-
-# Step 3: Generate individual dataflow schemas
-python -m unicef_api.run_sync
-```
-
-#### R
+R's sync functions refresh the user cache from `tools::R_user_dir()`, even in a
+checkout, and never write `inst/`. In a checkout the package still reads
+`inst/`, so a sync there does not change what that session reads.
 
 ```r
-# From R console, set working directory to R/
-setwd("R")
+sync_all_metadata()          # dataflows, codelists, countries, regions, indicators, schemas
+refresh_indicator_cache()    # the indicator registry cache (a temporary session folder by default)
 
-# Step 1: Generate consolidated metadata files (dataflows, codelists, countries, regions, indicators)
-source("metadata_sync.R")
-sync_all_metadata()
-
-# Step 2: Generate full indicator metadata (733 indicators)  
-source("indicator_registry.R")
-refresh_indicator_cache()
-
-# Step 3: Generate dataflow schemas
-source("schema_sync.R")
-sync_dataflow_schemas()
+# RDM and country aggregates stores, copied from root after a Python refresh
+sync_rdm(from = normalizePath("../metadata/current"))
+sync_country_aggregates(from = normalizePath("../metadata/current"))
 ```
 
-Or from command line:
-```bash
-# All metadata (consolidated files)
-Rscript --vanilla -e "setwd('R'); source('metadata_sync.R'); sync_all_metadata()"
+Do not point `UNICEF_DATA_HOME_R` at `inst/` to refresh it: that writes the
+frozen tree, which the gate's `frozen` step then fails.
 
-# Indicator metadata
-Rscript --vanilla -e "setwd('R'); source('indicator_registry.R'); refresh_indicator_cache()"
+`sync_rdm()` and `sync_country_aggregates()` copy stores that the Python sync
+has already built; they do not call RDM or the ETL themselves. Without `from`,
+they download the stores published on the public repository's `main` branch.
+That default is for an installed package picking up newer stores without
+reinstalling.
 
-# Dataflow schemas
-Rscript --vanilla -e "setwd('R'); source('schema_sync.R'); sync_dataflow_schemas()"
-```
-
-#### Stata
+### Stata
 
 ```stata
-// Step 1: Add package to adopath
 adopath ++ "stata/src/u"
 adopath ++ "stata/src/_"
 
-// Step 2: Generate all consolidated metadata files (standard)
-unicefdata_sync, verbose
-
-// Step 3: Generate dataflow schemas using Python (recommended)
-cd "python"
-python -c "from unicefdata.schema_sync import sync_dataflow_schemas; sync_dataflow_schemas(output_dir='../stata/src/_')"
+unicefdata_sync, all verbose          // or pick parts: dataflows codelists countries
+                                      // regions indicators history rdm aggregates
+unicefdata_refresh_all, verbose       // the full refresh in dependency order
 ```
 
-##### Stata Suffix Option
+`unicefdata_sync` parses the dataflow list, codelists, countries and regions
+in Stata by default; `forcepython` and `forcestata` choose a parser. For those
+four files either parser only reads the XML, and one Stata writer builds the
+file, so the two parsers write the same file apart from the sync stamps. The
+dataflow index and schemas need Python: the Stata parser hit Stata's macro
+length limit on the dataflow structures (r(920)), so without Python that step
+fails and writes nothing. A step without the parser asked for stops the
+command with r(198): the dataflow index and the indicator steps (metadata,
+enrichment, fallback sequences) have no Stata parser, so `forcestata` needs
+named targets, e.g. `unicefdata_sync, codelists countries regions forcestata`.
+Every step has a Python path, so `forcepython` runs with any target. The table is under
+"Parsers" in `help unicefdata_sync`. `suffix("_stataonly")` writes a second set of files beside the shipped
+ones, for comparing the two parsers. See `help unicefdata_sync`.
 
-To generate files with a custom suffix (e.g., for pure Stata versions):
+### Fallback sequences (offline)
 
-```stata
-// Generate metadata with _stataonly suffix
-unicefdata_sync, suffix("_stataonly") verbose
-
-// This creates files like:
-//   _unicefdata_dataflows_stataonly.yaml
-//   _unicefdata_countries_stataonly.yaml
-//   unicef_indicators_metadata_stataonly.yaml
-//   dataflow_index_stataonly.yaml
-//   dataflows_stataonly/ folder
-```
-
-##### Parser Options for unicefdata_xmltoyaml
-
-The `unicefdata_xmltoyaml` command supports parser selection:
-
-```stata
-// Auto-detect (uses Python for files >500KB, Stata otherwise)
-unicefdata_xmltoyaml, type(dataflows) xmlfile("input.xml") outfile("output.yaml")
-
-// Force Python parser (requires Python 3.6+)
-unicefdata_xmltoyaml, type(dataflows) xmlfile("input.xml") outfile("output.yaml") forcepython
-
-// Force pure Stata parser (no Python required)
-unicefdata_xmltoyaml, type(dataflows) xmlfile("input.xml") outfile("output.yaml") forcestata
-```
-
-**Supported types:** `dataflows`, `codelists`, `countries`, `regions`, `dimensions`, `attributes`, `indicators`
-
----
-
-## Cleaning Metadata Before Regeneration
-
-To ensure a clean regeneration, delete existing files first:
-
-### PowerShell (Windows)
-
-```powershell
-# Clean Python
-Remove-Item "python/metadata/current/*.yaml" -Force -ErrorAction SilentlyContinue
-Remove-Item "python/metadata/current/dataflows/*.yaml" -Force -ErrorAction SilentlyContinue
-
-# Clean R
-Remove-Item "R/metadata/current/*.yaml" -Force -ErrorAction SilentlyContinue
-Remove-Item "R/metadata/current/dataflows/*.yaml" -Force -ErrorAction SilentlyContinue
-
-# Clean Stata
-Remove-Item "stata/src/_/*.yaml" -Force -ErrorAction SilentlyContinue
-Remove-Item "stata/src/_/_dataflows/*.yaml" -Force -ErrorAction SilentlyContinue
-```
-
-### Bash (Linux/macOS)
+`_dataflow_fallback_sequences.yaml` is not fetched: it is written from the
+shipped files by stated rules (R1-R6, in [YAML_SCHEMA.md](YAML_SCHEMA.md) and
+the script's docstring). Run it after `_indicator_dataflow_map.yaml`, the
+dataflow schemas or the indicator metadata change:
 
 ```bash
-# Clean Python
-rm -f python/metadata/current/*.yaml
-rm -f python/metadata/current/dataflows/*.yaml
-
-# Clean R
-rm -f R/metadata/current/*.yaml
-rm -f R/metadata/current/dataflows/*.yaml
-
-# Clean Stata
-rm -f stata/src/_/*.yaml
-rm -f stata/src/_/_dataflows/*.yaml
+python spec/tools/make_fallback_sequences.py           # writes root metadata/current (the packages take it at the next freeze)
+python spec/tools/make_fallback_sequences.py --report  # what each rule did
+python spec/tools/compute_expectations.py --check      # the resolver cases
 ```
 
----
+The map is rebuilt from the API's series keys with
+`python stata/src/py/build_indicator_dataflow_map.py -o stata/src/_/_indicator_dataflow_map.yaml`
+(live; without `-o` it writes to the current folder). Its sha256 is in
+the sequences file's header, so after a new map
+`python/tests/test_fallback_sequences.py` fails until the script is run again.
 
-## Verification Checklist
+### The weekly refresh
 
-After regeneration, verify these file counts:
+The workflow `metadata-sync.yml` runs every Monday. It rebuilds
+`_unicefdata_dataflow_metadata.yaml` and `_unicefdata_indicators_metadata.yaml`
+in root `metadata/current/` (with `stata/src/py/build_dataflow_metadata.py` and
+`enrich_indicators_metadata.py`). It then rebuilds the indicator map from the
+refreshed metadata, keeping its RDM fields, and refreshes the RDM stores and
+the country aggregates store, all in root `metadata/current/`. The rebuild,
+the history entry and the guard below are `.github/scripts/refresh_trees.py`,
+which can be run locally.
 
-| Platform | Consolidated Files | Indicator Metadata | Dataflow Index | Dataflow Schemas |
-|----------|-------------------|-------------------|----------------|------------------|
-| Python | 5 `_unicefdata_*.yaml` | 1 (733 indicators) | 1 | 69 |
-| R | 5 `_unicefdata_*.yaml` | 1 (733 indicators) | 1 | 69 |
-| Stata (Python) | 5 `_unicefdata_*.yaml` | 1 (733 indicators) | 1 | 69 |
-| Stata (only) | 5 `_unicefdata_*_stataonly.yaml` | 1 (733 indicators) | 1 (incomplete) | 0* |
+The refresh never writes the packages' trees (`python/unicefdata/metadata/current/`,
+`r/inst/metadata/current/`, `stata/src/_/`). Each is frozen from one vintage of
+root at its release, with `scripts/freeze_metadata.py`, and records it in its
+`_frozen.yaml` (D7, #234); see `.github/RELEASE_GUIDE.md`.
 
-*Note: Pure Stata parser cannot generate dataflow schemas due to macro length limits. Use Python.
+The result is checked before anything is committed:
+- against the integration branch: a fetch that would shrink a store, or drop
+  dataflows that are not declared retired, stops the run;
+- in root: every store must have LF line ends, the map must hold exactly the
+  metadata's codes and count its RDM links in its header, and `rdm_synced_at`
+  must stay within the map's first 40 lines;
+- the packages' trees: each must still equal its frozen vintage
+  (`scripts/freeze_metadata.py check`).
 
-### Metadata File Status Summary
+If anything changed, it commits root `metadata/` to the `metadata-sync` branch
+and opens a pull request to `develop`; the pull request says whether the RDM
+and country-aggregates refreshes ran. A run started by hand is a dry run
+unless `commit` is ticked.
 
-| File | Python | R | Stata (Python) | Stata (only) |
-|------|--------|---|----------------|--------------|
-| `_unicefdata_dataflows.yaml` | ✓ (69) | ✓ (69) | ✓ (69) | ✓ (69) |
-| `_unicefdata_codelists.yaml` | ✓ (5) | ✓ (5) | ✓ (5) | ✓ (5) |
-| `_unicefdata_countries.yaml` | ✓ (453) | ✓ (453) | ✓ (453) | ✓ (453) |
-| `_unicefdata_regions.yaml` | ✓ (111) | ✓ (111) | ✓ (111) | ✓ (111) |
-| `_unicefdata_indicators.yaml` | ✓ (25) | ✓ (24) | ✓ (25) | ✓ (25) |
-| `unicef_indicators_metadata.yaml` | ✓ (733) | ✓ (733) | ✓ (733) | ✓ (733) |
-| `dataflow_index.yaml` | ✓ (69) | ✓ (69) | ✓ (69) | ✗ (incomplete) |
-| `dataflows/*.yaml` | ✓ (69) | ✓ (69) | ✓ (69) | ✗ |
+## Checking a refresh
 
-**Legend:**
-- **Python**: Files in `python/metadata/current/`
-- **R**: Files in `R/metadata/current/`
-- **Stata**: Files in `stata/src/_/` (co-located with ado files, adopath-resolved at runtime)
+- Read the `_metadata` block of each file you regenerated: `synced_at` should
+  be today and the counts close to the previous ones.
+- Compare the package trees: the dataflow, indicator, country and region
+  counts should agree across Python, R and Stata.
+- Run the tests (see [CONTRIBUTING.md](../CONTRIBUTING.md)); the discovery
+  tests read these files.
+- `python spec/tools/make_fallback_sequences.py --check`: the fallback
+  sequences match the refreshed map, schemas and metadata.
 
-### Verification Commands
-
-```powershell
-# Check Python
-(Get-ChildItem "python/metadata/current/_unicefdata_*.yaml").Count  # Should be 5
-Test-Path "python/metadata/current/unicef_indicators_metadata.yaml"  # Should be True
-(Get-ChildItem "python/metadata/current/dataflows/*.yaml").Count  # Should be 69
-
-# Check R
-(Get-ChildItem "R/metadata/current/_unicefdata_*.yaml").Count  # Should be 5 (or 0 if not implemented)
-Test-Path "R/metadata/current/unicef_indicators_metadata.yaml"  # Should be True
-(Get-ChildItem "R/metadata/current/dataflows/*.yaml").Count  # Should be 69
-
-# Check Stata (standard files)
-(Get-ChildItem "stata/src/_/_unicefdata_*.yaml").Count  # Should be 7+
-Test-Path "stata/src/_/_unicefdata_indicators_metadata.yaml"  # Should be True
-(Get-ChildItem "stata/src/_/_dataflows/*.yaml").Count  # Should be 70
-
-# Check Stata (stataonly files, if generated)
-(Get-ChildItem "stata/src/_/*_stataonly.yaml").Count  # Should be 7
-```
-
----
-
-## Troubleshooting
-
-### Python Issues
-
-1. **Import errors**: Ensure you're in the `python/` directory or have the package installed
-2. **Network errors**: The SDMX API may be temporarily unavailable; retry after a few minutes
-3. **Permission errors**: Ensure write access to the metadata directory
-
-### R Issues
-
-1. **Package not found**: Install required packages: `install.packages(c("httr", "xml2", "yaml", "dplyr"))`
-2. **Working directory**: Ensure `setwd()` points to the `R/` directory
-3. **Rscript not in PATH**: Use full path, e.g., `"C:\Program Files\R\R-4.5.0\bin\Rscript.exe"`
-
-### Stata Issues
-
-1. **Command not found**: Ensure adopath includes `stata/src/u` and `stata/src/_`
-2. **Python not found** (for xmltoyaml): Use `forcestata` option or install Python 3.6+
-3. **YAML write errors**: Ensure `yaml.ado` is installed: `ssc install yaml`
-4. **Macro substitution too long (error 920)**: This occurs when parsing large XML files with pure Stata. Use Python for dataflow schemas:
-   ```stata
-   // From Stata, call Python directly
-   cd "python"
-   shell python -c "from unicef_api.schema_sync import sync_dataflow_schemas; sync_dataflow_schemas(output_dir='../stata/src/_')"
-   ```
-5. **Suffix option**: Use `suffix("_stataonly")` to create files with custom suffixes for comparison or backup
-
----
-
-## API Data Sources
-
-All metadata is fetched from the UNICEF SDMX Data Warehouse API:
+## API sources
 
 | Endpoint | Data |
 |----------|------|
-| `/dataflow/UNICEF` | List of 69 dataflows |
-| `/codelist/UNICEF/CL_UNICEF_INDICATOR/1.0` | 733 indicator codes |
-| `/codelist/UNICEF/CL_COUNTRY/1.0` | Country codes |
-| `/codelist/UNICEF/CL_WORLD_REGIONS/1.0` | Regional codes |
-| `/dataflow/UNICEF/{ID}/{VERSION}?references=all` | Per-dataflow schema |
+| `/dataflow/UNICEF` | the dataflow list |
+| `/codelist/UNICEF/CL_UNICEF_INDICATOR/1.0` | indicator codes |
+| `/codelist/UNICEF/CL_COUNTRY/1.0` | country codes |
+| `/codelist/UNICEF/CL_WORLD_REGIONS/1.0` | regional codes |
+| `/dataflow/UNICEF/{ID}/{VERSION}?references=all` | one dataflow's schema |
+| `/data/UNICEF,{ID},{VERSION}/all?detail=serieskeysonly` | the dimension values a dataflow carries |
 
 Base URL: `https://sdmx.data.unicef.org/ws/public/sdmxapi/rest`
 
----
-
-## Notes for AI Assistants
-
-When asked to regenerate metadata, follow these steps in order:
-
-1. **Clean existing files** (optional but recommended for fresh start)
-2. **Python**: Run all three generators (metadata.sync_all, indicator_registry, run_sync)
-3. **R**: Run schema_sync.R and indicator_registry.R
-4. **Stata**: Run unicefdata_sync and unicefdata_xmltoyaml
-
-Key files to reference:
-- `python/unicef_api/metadata.py` - Main Python metadata sync
-- `python/unicef_api/indicator_registry.py` - Python indicator cache
-- `python/unicef_api/schema_sync.py` - Python dataflow schemas
-- `R/schema_sync.R` - R dataflow schemas
-- `R/indicator_registry.R` - R indicator cache
-- `stata/src/u/unicefdata_sync.ado` - Stata metadata sync (supports `suffix()` option)
-- `stata/src/u/unicefdata_xmltoyaml.ado` - XML to YAML parser (supports `forcepython`/`forcestata`)
-- `stata/src/u/unicefdata_xmltoyaml_py.ado` - Python-based XML parser
-- `stata/src/u/unicefdata_xml2yaml.py` - Python helper script for XML parsing
-- `tests/regenerate_all_metadata.py` - Unified regeneration script
-
-
-
-
-cd "D:\jazevedo\GitHub\unicefData"; python -c "
-import yaml
-from pathlib import Path
-
-print('=' * 80)
-print('FULL INDICATOR REGISTRY COMPARISON')
-print('=' * 80)
-
-py_dir = Path('python/metadata/current')
-r_dir = Path('R/metadata/current')
-
-print('\n### unicef_indicators_metadata.yaml')
-print('-' * 60)
-
-with open(py_dir / 'unicef_indicators_metadata.yaml', 'r', encoding='utf-8') as f:
-    py_data = yaml.safe_load(f)
-with open(r_dir / 'unicef_indicators_metadata.yaml', 'r', encoding='utf-8') as f:
-    r_data = yaml.safe_load(f)
-
-py_indicators = set(py_data.get('indicators', {}).keys())
-r_indicators = set(r_data.get('indicators', {}).keys())
-
-print(f'Python indicators: {len(py_indicators)}')
-print(f'R indicators: {len(r_indicators)}')
-
-if py_indicators == r_indicators:
-    print('IDENTICAL indicator sets!')
-else:
-    print('DIFFERENT indicator sets!')
-    only_py = py_indicators - r_indicators
-    only_r = r_indicators - py_indicators
-    if only_py:
-        print(f'  In Python only ({len(only_py)}): {sorted(only_py)[:5]}')
-    if only_r:
-        print(f'  In R only ({len(only_r)}): {sorted(only_r)[:5]}')
-
-# Sample content check
-print('\n### Sample indicator content check')
-print('-' * 60)
-sample_codes = list(py_indicators)[:3]
-for code in sample_codes:
-    py_ind = py_data['indicators'].get(code, {})
-    r_ind = r_data['indicators'].get(code, {})
-    py_name = py_ind.get('name', '')[:50]
-    r_name = r_ind.get('name', '')[:50]
-    name_match = (py_name == r_name)
-    status = 'MATCH' if name_match else 'DIFF'
-    print(f'{code}: {status}')
-    print(f'  Python: {py_name}')
-    print(f'  R:      {r_name}')
-
-
-
-    cd "D:\jazevedo\GitHub\unicefData"; python -c "
-import yaml
-from pathlib import Path
-
-py_dir = Path('python/metadata/current')
-r_dir = Path('R/metadata/current')
-
-print('=' * 80)
-print('COMPLETE FILE CONTENT COMPARISON')
-print('=' * 80)
-
-files = [
-    ('_unicefdata_dataflows.yaml', 'dataflows'),
-    ('_unicefdata_codelists.yaml', 'codelists'),
-    ('_unicefdata_countries.yaml', 'countries'),
-    ('_unicefdata_regions.yaml', 'regions'),
-]
-
-for filename, key in files:
-    print(f'\n### {filename}')
-    print('-' * 60)
-    
-    with open(py_dir / filename, 'r', encoding='utf-8') as f:
-        py_data = yaml.safe_load(f)
-    with open(r_dir / filename, 'r', encoding='utf-8') as f:
-        r_data = yaml.safe_load(f)
-    
-    py_keys = set(py_data.get(key, {}).keys())
-    r_keys = set(r_data.get(key, {}).keys())
-    
-    print(f'Python {key}: {len(py_keys)}')
-    print(f'R {key}: {len(r_keys)}')
-    
-    if py_keys == r_keys:
-        print('Status: IDENTICAL')
-    else:
-        print('Status: DIFFERENT')
-        only_py = py_keys - r_keys
-        only_r = r_keys - py_keys
-        if only_py:
-            print(f'  In Python only ({len(only_py)}): {sorted(only_py)[:3]}')
-        if only_r:
-            print(f'  In R only ({len(only_r)}): {sorted(only_r)[:3]}')
-
-print('\n' + '=' * 80)
-print('SUMMARY: All core metadata files have IDENTICAL record keys')
-print('=' * 80)
-"
+RDM metadata comes from `https://rdmapi.unicef.org` (see
+[RDM_API_REFERENCE.md](RDM_API_REFERENCE.md)).

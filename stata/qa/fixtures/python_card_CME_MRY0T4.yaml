@@ -1,0 +1,133 @@
+_metadata:
+  generated_by: unicefData python 2.8.1
+  content_type: indicator_card
+  code: CME_MRY0T4
+  metadata_vintage: '2026-08-17T08:33:44.843865+00:00'
+  rdm_record: https://rdmapi.unicef.org/api/indicators/CME_MRY0T4
+  api_query: https://sdmx.data.unicef.org/ws/public/sdmxapi/rest/data/UNICEF,CME,1.0/..CME_MRY0T4._T
+code: CME_MRY0T4
+found: true
+identity:
+  code: CME_MRY0T4
+  name: Under-five mortality rate
+  category: CME
+  dataflows:
+  - CME
+  - GLOBAL_DATAFLOW
+  found: true
+  has_rdm: true
+  has_details: true
+reference:
+  definition: Probability of dying between birth and exactly 5 years of age, expressed per 1,000 live
+    births
+long_form:
+  rationale: Mortality rates among young children are a key output indicator for child health and well-being,
+    and, more broadly, for social and economic development. This is a closely watched public health indicator
+    because it reflects the access of children and communities to basic health interventions such as vaccination,
+    medical treatment of infectious diseases and adequate nutrition.
+  concepts: The under-five mortality rate as defined here is, strictly speaking, not a rate (i.e. the
+    number of deaths divided by the number of population at risk during a certain period of time), but
+    a probability of death derived from a life table and expressed as a rate per 1000 live births.
+  computation_method: |-
+    The UN Inter-agency Group for Child Mortality Estimation (UN IGME) estimates are derived from national data from censuses, surveys or vital registration systems. The UN IGME does not use any covariates to derive its estimates. It only applies a curve fitting method to good-quality empirical data to derive trend estimates after data quality assessment. In most cases, the UN IGME estimates are close to the underlying data. The UN IGME aims to minimize the errors for each estimate, harmonize trends over time and produce up-to-date and properly assessed estimates. The UN IGME applies the Bayesian B-splines bias-reduction model to empirical data to derive trend estimates of under-five mortality for all countries. See references for details.
+
+    For the underlying data mentioned above, the most frequently used methods are as follows:
+
+    Civil registration: The under-five mortality rate can be derived from a standard period abridged life table using the age-specific deaths and mid-year population counts from civil registration data to calculate death rates, which are then converted into age-specific probabilities of dying.
+
+    Census and surveys: An indirect method is used based on a summary birth history, a series of questions asked of each woman of reproductive age as to how many children she has ever given birth to and how many are still alive. The Brass method and model life tables are then used to obtain an estimate of under-five and infant mortality rates. Censuses often include questions on household deaths in the last 12 months, which can be used to calculate mortality estimates.
+
+    Surveys: A direct method is used based on a full birth history, a series of detailed questions on each child a woman has given birth to during her lifetime. Neonatal, post-neonatal, infant, child and under-five mortality estimates can be derived from the full birth history module.
+  limitations: |-
+    The UN IGME estimates are derived based on national data. Countries often use a single source as their official estimates or apply methods different from the UN IGME methods to derive estimates. The differences between the UN IGME estimates and national official estimates are usually not large if empirical data has good quality.
+
+    Many countries lack a single source of high-quality data covering the last several decades. Data from different sources require different calculation methods and may suffer from different errors, for example random errors in sample surveys or systematic errors due to misreporting. As a result, different surveys often yield widely different estimates of under-five mortality for a given time period and available data collected by countries are often inconsistent across sources. It is important to analyse, reconcile and evaluate all data sources simultaneously for each country. Each new survey or data point must be examined in the context of all other sources, including previous data. Data suffer from sampling or non-sampling errors (such as misreporting of age and survivor selection bias; underreporting of child deaths is also common). UN IGME assesses the quality of underlying data sources and adjusts data when necessary. Furthermore, the latest data produced by countries often are not current estimates but refer to an earlier reference period. Thus, the UN IGME also projects estimates to a common reference year. In order to reconcile these differences and take better account of the systematic biases associated with the various types of data inputs, the UN IGME has developed an estimation method to fit a smoothed trend curve to a set of observations and to extrapolate that trend to a defined time point. The UN IGME aims to minimize the errors for each estimate, harmonize trends over time and produce up-to-date and properly assessed estimates of child mortality. In the absence of error-free data, there will always be uncertainty around data and estimates. To allow for added comparability, the UN IGME generates such estimates with uncertainty bounds. Applying a consistent methodology also allows for comparisons between countries, despite the varied number and types of data sources. UN IGME applies a common methodology across countries and uses original empirical data from each country but does not report figures produced by individual countries using other methods, which would not be comparable to other country estimates.
+  sdg_progress_methodology: |-
+    The data presented in the country profiles for indicators 3.2.1 and 3.2.2 refer to estimates, not the latest year of available data.
+
+    Under-five and neonatal mortality rate estimates produced by the United Nations Inter-agency Group for Child Mortality Estimation (UN IGME) were used to assess progress. Projections were based on the current mortality level in 2021 and the annual rate of reduction (ARR) in the mortality rate from 2010 to 2021. Crisis-free estimates were used for the projections.
+
+    For countries with mortality rates above the SDG targets (25 under- five deaths and 12 neonatal deaths per 1,000 live births) in 2021, the ARR was used to project the 2030 mortality rates. For countries with a neonatal mortality rate above the SDG target of 12 deaths per 1,000 live births in 2021, the neonatal mortality rate in 2030 (based on the ARR) was calculated and constrained to not exceed the projected under-five mortality rate in 2030.
+taxonomy:
+  sector: Child mortality
+  domain: Child mortality
+  indicator_type: Impact
+classification:
+  sdg_target: 3.2.1
+  is_sdg: true
+  is_sowc: false
+  is_covid: false
+  is_emergency: false
+  is_countdown2030: false
+  is_unicef_custodian: false
+related:
+- code: SP_NUM_CEF
+- code: MNCH_ANC4
+  name: Antenatal care 4+ visits - percentage of women (aged 15-49 years) attended at least four times
+    during pregnancy by any provider
+- code: MNCH_SAB
+  name: Skilled birth attendant - percentage of deliveries attended by skilled health personnel
+- code: MNCH_PNCNB
+  name: Postnatal care for newborns - percentage of newborns who have a postnatal contact with a health
+    provider within 2 days of delivery
+- code: SP_HMIS_NB
+- code: SP_ELM_TET
+- code: SP_QLTY_MNHC
+- code: SP_VAC_YFM
+- code: SP_VAC_VAR
+- code: SP_POLIO_TRANS
+- code: SP_CNTR_YFM
+- code: SP_AEFI_COM
+- code: SP_EVM_SCORE
+- code: SP_NATHLT_SRAT
+- code: SP_POL_DIS
+- code: SP_MEAS_VAC
+- code: MNCH_ORSZINC
+  name: Diarrhoea treatment - percentage of children (under age 5) with diarrhoea who received ORS and
+    zinc
+- code: MNCH_PNEUCARE
+  name: Careseeking for ARI - percentage of children (under age 5) with acute respiratory infection symptoms
+    whom advice or treatment was sought from a health facility or provider
+- code: SP_PNEU_ANTIBIO
+- code: MNCH_ITN
+  name: ITN use by children - percentage of children (under age 5) who slept under an insecticide-treated
+    mosquito net the night prior to the survey
+- code: SP_ORS_NOSTCK
+- code: SP_PCV_NAT
+- code: SP_CMNTY_HLTH
+- code: SP_HLTHWK_SKLENH
+- code: SP_ITN_USP
+- code: CME_MRM0
+  name: Neonatal mortality rate
+dims:
+- dimension: SEX
+  codes:
+  - F
+  - M
+  - _T
+- dimension: WEALTH_QUINTILE
+  codes:
+  - Q1
+  - Q2
+  - Q3
+  - Q4
+  - Q5
+  - _T
+  names:
+  - Lowest
+  - Second
+  - Middle
+  - Fourth
+  - Highest
+  - Total
+links:
+  urn: urn:sdmx:org.sdmx.infomodel.codelist.Code=UNICEF:CL_UNICEF_INDICATOR(1.0).CME_MRY0T4
+  api_query: https://sdmx.data.unicef.org/ws/public/sdmxapi/rest/data/UNICEF,CME,1.0/..CME_MRY0T4._T
+  rdm_record: https://rdmapi.unicef.org/api/indicators/CME_MRY0T4
+provenance:
+  rdm_id: 138
+  rdm_published: true
+  metadata_vintage: '2026-08-17T08:33:44.843865+00:00'
+  source: UNICEF RDM + SDMX
+  retrieved: '2026-08-17'
+  citation: UNICEF. Under-five mortality rate (CME_MRY0T4). UNICEF RDM + SDMX, vintage 2026-08-17.

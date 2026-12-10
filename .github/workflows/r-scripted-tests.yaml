@@ -6,23 +6,13 @@
 
 name: R Scripted Tests
 
+# Manual only (workflow_dispatch) since 4 Dec 2026: the local gate,
+# `python scripts/gate.py GO`, is the pre-merge check (internal/PLAN_v3.0.1.md,
+# decision D5). Running this matrix on every push and PR used up the
+# account's Actions minutes. Start it by hand before a release, or when a
+# platform the gate does not cover (macOS, Linux, other R/Python versions)
+# needs checking.
 on:
-  push:
-    branches: [main, develop]
-    paths:
-      - 'r/**'
-      - 'tests/**'
-      - 'r/DESCRIPTION'
-      - 'r/NAMESPACE'
-      - '.github/workflows/r-scripted-tests.yaml'
-  pull_request:
-    branches: [main, develop]
-    paths:
-      - 'r/**'
-      - 'tests/**'
-      - 'r/DESCRIPTION'
-      - 'r/NAMESPACE'
-      - '.github/workflows/r-scripted-tests.yaml'
   workflow_dispatch:
 
 concurrency:
@@ -59,10 +49,13 @@ jobs:
             libjpeg-dev \
             libwebp-dev
 
-      - name: Install minimal dependencies for OFFLINE tests
+      - name: Install the packages the scripted tests use
         run: |
-          # OFFLINE tests only need yaml package (no full package dependencies)
-          Rscript -e "install.packages('yaml', repos='https://cloud.r-project.org')"
+          # The pipeline scripts need the package's own dependencies; with only
+          # yaml installed they printed SKIP and exited 0, so they never ran
+          # in CI (dev #223). They now fail on a missing package.
+          Rscript -e "install.packages(c('remotes', 'pkgload'), repos='https://cloud.r-project.org')"
+          Rscript -e "remotes::install_deps('r', dependencies = TRUE, repos = 'https://cloud.r-project.org')"
           Rscript -e "cat('Installed packages:', paste(installed.packages()[,'Package'], collapse=', '))"
 
       - name: Run scripted tests (YAML metadata)

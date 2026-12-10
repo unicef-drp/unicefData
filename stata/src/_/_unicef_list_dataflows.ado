@@ -1,9 +1,13 @@
 *******************************************************************************
 * _unicef_list_dataflows.ado
-*! v 1.6.0   20Jan2026               by Joao Pedro Azevedo (UNICEF)
+*! v 1.6.1   06Dec2026               by Joao Pedro Azevedo (UNICEF)
 * List available UNICEF SDMX dataflows with indicator counts
 * Uses direct file parsing for robust, yaml.ado-independent operation
 *
+* v1.6.1: BUGFIX (#344) - an indicator starts only at two spaces of indentation
+*         - nested disaggregations: keys were taken for indicators, so 19
+*           tier-1 indicators lost their dataflows (481 of 500 counted, 27 of
+*           29 dataflows)
 * v1.5.3: BUGFIX - Include hyphen in indicator pattern regex
 *         - Indicator codes like PT_F_15-19_FGM_TND were being skipped
 * v1.5.2: BUGFIX - Check dataflows patterns BEFORE indicator pattern
@@ -233,8 +237,15 @@ program define _unicef_list_dataflows, rclass
                 }
                 
                 * NOW detect new indicator entry (after checking for dataflows)
-                * Pattern includes hyphen for codes like PT_F_15-19_FGM_TND
-                if (regexm("`trimmed'", "^[A-Za-z][A-Za-z0-9_-]*:$")) {
+                * Pattern includes hyphen for codes like PT_F_15-19_FGM_TND.
+                * Only a key indented by exactly two spaces is an indicator
+                * (#344): the nested keys disaggregations: and
+                * disaggregations_with_totals: (four spaces) also look like
+                * "word:", and taking them for indicators lost the dataflows of
+                * every record that lists them before dataflows:.  Same test as
+                * the card search (_unicef_card_search.ado).
+                local ind_indent = (substr(`"`macval(orig_line)'"', 1, 2) == "  " & substr(`"`macval(orig_line)'"', 3, 1) != " ")
+                if (`ind_indent' & regexm("`trimmed'", "^[A-Za-z][A-Za-z0-9_-]*:$")) {
                     
                     * Process previous indicator if exists
                     if ("`current_ind'" != "") {
@@ -457,6 +468,10 @@ end
 *******************************************************************************
 * Version history
 *******************************************************************************
+* v 1.6.1   06Dec2026   by Joao Pedro Azevedo
+*   - BUGFIX (#344): only a key indented by exactly two spaces starts an
+*     indicator; nested disaggregations: keys no longer do
+*
 * v 1.6.0   20Jan2026   by Joao Pedro Azevedo
 *   - NEW: Tier-aware filtering (default Tier 1; showtier2/showtier3/showall)
 *   - Display and return tier filter metadata (r(tier_mode), r(tier_filter))

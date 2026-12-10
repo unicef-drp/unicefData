@@ -10,7 +10,8 @@ Usage:
     python build_dataflow_metadata.py --outdir <path> [--verbose] [--agency UNICEF]
     
 Example:
-    python build_dataflow_metadata.py --outdir "C:/Users/jpazevedo/ado/plus/_/" --verbose
+    python build_dataflow_metadata.py --outdir "<PLUS>/_/" --verbose
+    (<PLUS> is the Stata PLUS folder; `sysdir` in Stata shows it)
 
 Author: João Pedro Azevedo (UNICEF)
 Date: January 2026
@@ -41,6 +42,14 @@ MAX_RETRIES = 3
 RETRY_DELAY = 2.0  # seconds
 REQUEST_DELAY = 0.5  # seconds between requests (rate limiting)
 MAX_CONSECUTIVE_FAILURES = 5  # Fail fast if too many consecutive errors
+MAX_RETRY_AFTER = 60.0  # seconds: the longest Retry-After a 429 is allowed to ask for
+# Seconds a run may spend waiting on 429s in all. The workflow step's 15
+# minutes cover its three attempts, so a server that keeps refusing must end
+# the run with its list of failed dataflows, not have the step killed before
+# the YAML is written. Reset by build_consolidated_metadata.
+MAX_RATE_LIMIT_WAIT = 120.0
+_rate_limit_waited = 0.0
+_rate_limit_spent = False  # a 429 was raised because the budget could not cover its wait
 
 
 def yaml_escape(value):
@@ -57,8 +66,27 @@ def yaml_escape(value):
     return f"'{s}'"
 
 
+def _retry_after_seconds(error, attempt):
+    """How long to wait after an HTTP 429: the server's Retry-After when it
+    gives a number of seconds (capped at MAX_RETRY_AFTER), else the same
+    backoff as a connection failure."""
+    try:
+        seconds = float((error.headers or {}).get("Retry-After"))
+    except (TypeError, ValueError):
+        seconds = float("nan")  # absent, or an HTTP date
+    if seconds != seconds or seconds == float("inf"):
+        return RETRY_DELAY * (attempt + 1)
+    return min(max(seconds, 0.0), MAX_RETRY_AFTER)
+
+
 def fetch_url_with_retry(url, timeout=60, max_retries=MAX_RETRIES, verbose=False):
-    """Fetch URL with retry logic for transient failures"""
+    """Fetch URL with retry logic for transient failures.
+
+    Connection failures and HTTP 429 (too many requests) are retried, up to
+    max_retries attempts in all; any other HTTP error is raised at once. A 429
+    still refused on the last attempt, or whose wait would take the run past
+    MAX_RATE_LIMIT_WAIT, is raised as it is (#199)."""
+    global _rate_limit_waited, _rate_limit_spent
     last_error = None
     for attempt in range(max_retries):
         try:
@@ -68,9 +96,19 @@ def fetch_url_with_retry(url, timeout=60, max_retries=MAX_RETRIES, verbose=False
             )
             with urllib.request.urlopen(req, timeout=timeout) as response:
                 return response.read()
-        except urllib.error.HTTPError:
-            # Don't retry HTTP errors (4xx, 5xx) - they're typically permanent
-            raise
+        except urllib.error.HTTPError as e:
+            # Other HTTP errors (404, 5xx) are answers, not retried. A 429 asks
+            # the client to slow down: wait and try again (#199).
+            if e.code != 429 or attempt >= max_retries - 1:
+                raise
+            wait = _retry_after_seconds(e, attempt)
+            if _rate_limit_waited + wait > MAX_RATE_LIMIT_WAIT:
+                _rate_limit_spent = True
+                raise
+            _rate_limit_waited += wait
+            if verbose:
+                print(f"    [!] Attempt {attempt + 1}/{max_retries}: HTTP 429, waiting {wait:g} s")
+            time.sleep(wait)
         except (urllib.error.URLError, socket.timeout, ConnectionError) as e:
             last_error = e
             if verbose:
@@ -130,7 +168,10 @@ def fetch_dataflow_dimensions(dataflow_id, dataflow_version, agency="UNICEF", ve
     Query /data/ endpoint with serieskeysonly to extract actual dimension values
     
     Returns:
-        dict: {dimension_name: [list of unique values]}
+        tuple: ({dimension_name: [list of unique values]}, http_status)
+        http_status is the HTTP error code when the data query was refused
+        (404 = a registered dataflow with nothing published) and None otherwise,
+        including on success and on non-HTTP failures (timeout, parse error).
     """
     url = f"https://sdmx.data.unicef.org/ws/public/sdmxapi/rest/data/{agency},{dataflow_id},{dataflow_version}/all?format=sdmx-compact-2.1&detail=serieskeysonly"
     
@@ -175,16 +216,16 @@ def fetch_dataflow_dimensions(dataflow_id, dataflow_version, agency="UNICEF", ve
             total_values = sum(len(v) for v in result.values())
             print(f"    -> {dim_count} dimensions, {total_values} unique values")
         
-        return result
+        return result, None
     
     except urllib.error.HTTPError as e:
         if verbose:
             print(f"    [!] HTTP {e.code}: {e.reason}")
-        return {}
+        return {}, e.code
     except Exception as e:
         if verbose:
             print(f"    [!] Error: {e}")
-        return {}
+        return {}, None
 
 def build_consolidated_metadata(outdir, agency="UNICEF", verbose=False):
     """Build consolidated dataflow metadata YAML file"""
@@ -204,10 +245,28 @@ def build_consolidated_metadata(outdir, agency="UNICEF", verbose=False):
         print("Error: No dataflows found", file=sys.stderr)
         return False
     
+    global _rate_limit_waited, _rate_limit_spent
+    _rate_limit_waited = 0.0
+    _rate_limit_spent = False
+
     # Query each dataflow for dimensions
     all_metadata = {}
     success_count = 0
     consecutive_failures = 0
+    # Which dataflows did NOT answer. The guard in _reusable-metadata-refresh.yml
+    # needs the identities, not just the count: a shortfall caused by an upstream
+    # retirement is expected, one caused by anything else must block the sync.
+    failed_dataflows = []
+    # Two subsets of failed_dataflows, both read by the partial-fetch guard
+    # (.github/scripts/partial_fetch_guard.sh), which accepts a declared loss
+    # only with this same-run evidence:
+    #   nodata_dataflows - the data query answered a clean HTTP 404, the API's
+    #                      definitive "registered, nothing published". A
+    #                      timeout, 5xx or unparseable response is NOT in it.
+    #   draft_dataflows  - nodata AND the upstream name starts with "[DRAFT]",
+    #                      UNICEF's own marker for an unfinished dataflow.
+    nodata_dataflows = []
+    draft_dataflows = []
     all_indicators = set()  # Collect ALL unique indicators across all dataflows
     
     for i, df in enumerate(dataflows, 1):
@@ -218,7 +277,7 @@ def build_consolidated_metadata(outdir, agency="UNICEF", verbose=False):
         if verbose:
             print(f"\n[{i}/{len(dataflows)}] {df_id}")
         
-        dimensions = fetch_dataflow_dimensions(df_id, df_version, agency, verbose)
+        dimensions, http_status = fetch_dataflow_dimensions(df_id, df_version, agency, verbose)
         
         if dimensions:
             consecutive_failures = 0  # Reset on success
@@ -243,10 +302,33 @@ def build_consolidated_metadata(outdir, agency="UNICEF", verbose=False):
             }
             success_count += 1
         else:
-            consecutive_failures += 1
-            if consecutive_failures >= MAX_CONSECUTIVE_FAILURES:
-                print(f"Error: {MAX_CONSECUTIVE_FAILURES} consecutive failures - aborting", file=sys.stderr)
-                break
+            failed_dataflows.append(df_id)
+            if http_status == 404:
+                # A clean 404 is an answer, not an outage: it must not count
+                # toward the abort below, or a run of registered shells (three
+                # sit side by side upstream) would stop the loop and silently
+                # skip every live dataflow after them.
+                nodata_dataflows.append(df_id)
+                if (df_name or '').strip().upper().startswith('[DRAFT]'):
+                    draft_dataflows.append(df_id)
+            elif http_status == 429:
+                # Still rate-limited after fetch_url_with_retry's attempts. The
+                # API is up and asking us to slow down, so this is not the
+                # outage the abort is for: aborting skipped the rest of the
+                # run on main (4 Dec, #199). The dataflow stays in
+                # failed_dataflows, so the partial-fetch guard still blocks
+                # the sync. Once the run's 429 budget is spent, the server
+                # has refused for long enough: stop, and write what we have.
+                if _rate_limit_spent:
+                    print(f"Error: still rate-limited after {_rate_limit_waited:g} s of waits - aborting; "
+                          f"{len(dataflows) - i} dataflows not queried", file=sys.stderr)
+                    break
+            else:
+                consecutive_failures += 1
+                if consecutive_failures >= MAX_CONSECUTIVE_FAILURES:
+                    print(f"Error: {MAX_CONSECUTIVE_FAILURES} consecutive failures - aborting; "
+                          f"{len(dataflows) - i} dataflows not queried", file=sys.stderr)
+                    break
         
         # Delay to avoid rate limiting
         time.sleep(REQUEST_DELAY)
@@ -287,6 +369,16 @@ def build_consolidated_metadata(outdir, agency="UNICEF", verbose=False):
             f.write(f"  content_type: dataflow_schemas\n")
             f.write(f"  total_dataflows: {len(dataflows)}\n")
             f.write(f"  successful_queries: {success_count}\n")
+            # Always emit the key, even when empty, so a consumer can tell
+            # "nothing failed" from "this file predates the field".
+            f.write("  failed_dataflows: [%s]\n"
+                    % ", ".join(sorted(failed_dataflows)))
+            # Subsets of failed_dataflows (see where they are collected). Always
+            # emitted, for the same reason as failed_dataflows.
+            f.write("  nodata_dataflows: [%s]\n"
+                    % ", ".join(sorted(nodata_dataflows)))
+            f.write("  draft_dataflows: [%s]\n"
+                    % ", ".join(sorted(draft_dataflows)))
             f.write(f"  unique_indicators_in_dataflows: {len(all_indicators)}\n")
             f.write("\n")
             f.write("dataflows:\n")

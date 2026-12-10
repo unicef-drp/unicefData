@@ -1,0 +1,63 @@
+case|indicator|country|option|request|expect|why
+W01|CME_MRY0T4|BGD|||sex=_T wealth=_T|no selection: the total of every dimension
+W02|CME_MRY0T4|BGD|wealth|Q1|sex=_T wealth=Q1|one code
+W03|CME_MRY0T4|BGD|wealth|Q1 Q5|sex=_T wealth=Q1+Q5|codes separated by spaces
+W04|CME_MRY0T4|BGD|wealth|q1+Q5|sex=_T wealth=Q1+Q5|separated by +, in any case
+W05|CME_MRY0T4|BGD|wealth|Q1, Q5|sex=_T wealth=Q1+Q5|separated by commas
+W06|CME_MRY0T4|BGD|wealth|ALL|sex=_T wealth=Q1+Q2+Q3+Q4+Q5+_T|ALL: every value, the total included
+W07|CME_MRY0T4|BGD|wealth|Q1 Q9|sex=_T wealth=Q1|a code not served is dropped, with a warning
+W08|CME_MRY0T4|BGD|wealth|Q9|rows=0 warn=not_in_the_data|no code served: 0 rows, not an error, and a warning naming the values served
+S01|CME_MRY0T4|BGD|sex|F|sex=F wealth=_T|another dimension, same rule
+S02|CME_MRY0T4|BGD|sex|all|sex=F+M+_T wealth=_T|all, in any case
+X01|CME_MRY0T4|BGD|residence|U|sex=_T wealth=_T|a dimension the indicator lacks is ignored, with a warning
+A01|NT_ANT_HAZ_NE2|ETH|||sex=_T age=_T wealth=_T residence=_T maternal_edu=_T head_of_house=_T|age _T, not every month band
+A02|NT_ANT_HAZ_NE2|ETH|age|M0T11|age=M0T11 sex=_T wealth=_T residence=_T|
+A03|PT_CHLD_Y0T4_REG|NGA|||age=Y0T4 sex=_T wealth=_T residence=_T|no age _T served: the first of Y0T4 Y0T14 Y0T17 Y15T49 ALLAGE
+A04|PT_CHLD_Y0T4_REG|NGA|age|M0T11 M12T23|age=M0T11+M12T23 sex=_T|
+A05|PT_CHLD_Y0T4_REG|NGA|age|_T|age=Y0T4 sex=_T wealth=_T residence=_T|an explicit _T that is not served means the default, as with no option (#276)
+R01|NT_ANT_HAZ_NE2|ETH|residence|U R|residence=R+U sex=_T age=_T wealth=_T|
+R02|NT_ANT_HAZ_NE2|ETH|residence|URBAN RURAL|residence=R+U sex=_T age=_T wealth=_T|the words users type mean the codes: URBAN is U, RURAL is R (#239)
+R03|NT_ANT_HAZ_NE2|ETH|residence|total|residence=_T sex=_T age=_T wealth=_T|TOTAL means _T, in any case (#239)
+M01|NT_ANT_HAZ_NE2|ETH|maternal_edu|ISCED11_1|maternal_edu=ISCED11_1 sex=_T age=_T wealth=_T residence=_T|
+E01|ED_ROFST_L1|NGA|||education_level=ISCED11_1 sex=_T wealth=_T residence=_T|no education_level _T served: the value served is kept, not emptied
+E02|ED_ROFST_L1|NGA|education_level|ISCED11_1|education_level=ISCED11_1 sex=_T|
+D01|FD_STUNTING|BGD|||disability=PD age=Y2T4 sex=_T ethnic_group=_T|no disability _T served: PD, persons without disabilities
+D02|FD_STUNTING|BGD|disability|PWD|disability=PWD ethnic_group=_T|
+D03|FD_STUNTING|BGD|disability|ALL|disability=PD+PWD|
+D04|FD_STUNTING|BGD|disability|_T|disability=PD age=Y2T4 sex=_T ethnic_group=_T|an explicit _T that is not served means the default, as with no option (#276)
+O01|WS_SCH_W-I|IND|||sch_type=_T residence=_T|a dimension without its own option defaults to _T too
+O02|ED_FLS_NUM_ITEMS|NGA|||sub_domain=_T n_correct=_T|a dimension of a new dataflow defaults to _T too: one row of five sub-domains (#227)
+C01|CME_MRY0T4|BGD|||sex=_T wealth=_T cols=iso3+country+period+geo_type+indicator+value+unit+sex+wealth_quintile+lower_bound+upper_bound+obs_status+data_source|the core columns, the same names in all three
+C02|CME_MRY0T4|bgd|||sex=_T wealth=_T|country codes in any case
+C03|CME_MRY0T4|ZZZ|||rows=0 status=country_unknown warn=not_in_the_country_list|a code in no shipped list: country_unknown, with a warning
+C04|CME_MRY0T4|BGD|wealth|Q9|rows=0 status=filtered_to_empty|a selection that matches nothing says so
+C05|XXXXX_INVALID|BGD|||error=not_found|no dataflow serves the indicator: an error, not an empty result
+C06|CME_MRY0T4|BGD|raw|1|sex=F+M+_T wealth=Q1+Q2+Q3+Q4+Q5+_T cols=ref_area+sex+wealth_quintile|raw: the names served, no default
+C07|CME_MRY0T4|BGD|dataflow|NUTRITION|sex=_T wealth=_T|a dataflow that does not serve the indicator: the fallbacks find it
+C08|CME_MRY0T4|BGD|nofallback|NUTRITION|error=not_found|nofallback: only the dataflow asked for, so one that does not serve the indicator is an error
+C09|NT_ANT_HAZ_NE2|BGD|year|2009|rows=0 status=year_not_found warn=there_is_data_for_BGD_in|a year between years with data: how many years have data, and the nearest
+C10|CME_MRY0T4|BGD|year|2035|rows=0 status=year_beyond_range warn=outside_the_years_with_data_for_BGD|a year after the last with data: outside the years with data
+C11|NT_ANT_HAZ_NE2|FRA|year|2020|rows=0 status=country_not_found warn=no_data_for_FRA_in_any_year|a valid country with no data in any year, with a year asked for
+C12|NT_ANT_HAZ_NE2|FRA|||rows=0 status=country_not_found warn=no_data_for_FRA_in_any_year|the same, no year asked for
+C13|CME_MRY0T4|BGD|dataflow|NO_SUCH_DATAFLOW|error=not_found|a dataflow that does not exist: an error, not another dataflow's data
+C14|CME_MRY0T4|BGD|year|20x0|error=invalid|a malformed year: an error before any request
+C15|NT_ANT_HAZ_NE2 CME_MRY0T4|BGD|year|2009|indicator=CME_MRY0T4 warn=no_data_for_BGD_in_2009|several indicators: one with no data in the year is warned about, the other's rows kept
+C16|NT_ANT_HAZ_NE2 CME_MRY0T4|BGD|year|2035|rows=0 status=year_beyond_range warn=data_for_BGD_(1986-2022);_the_nearest_is_2022|none has data in the year: 0 rows, the last one's status, and a warning for each (the first one's here)
+C17|NT_ANT_HAZ_NE2 CME_MRY0T4|FRA|year|2020|indicator=CME_MRY0T4 warn=no_data_for_FRA_in_any_year|one with no data for the country, the other's rows kept, whatever their order
+C18|NT_ANT_HAZ_NE2 NT_ANT_WHZ_NE2|FRA|||rows=0 status=country_not_found warn=no_data_for_FRA_in_any_year|several indicators, none with data for the country, no year asked for
+C19|NT_ANT_HAZ_NE2 CME_MRY0T4|BGD|year|2018|indicator=CME_MRY0T4+NT_ANT_HAZ_NE2|two indicators of different dimensions (CME has no age): the rows of both
+C20|CME_MRY0T4|BGD|raw;year|1;2015,2020|error=invalid|raw with a list of years: refused before any request, in all three (#277)
+C21|CME_MRY0T4|BGD|raw;circa|1;2016|error=invalid|raw with circa: refused before any request (#277)
+C22|CME_MRY0T4|BGD|raw;latest|1;1|error=invalid|raw with latest: refused before any request (#277)
+C23|CME_MRY0T4|BGD|raw;mrv|1;2|error=invalid|raw with mrv: refused before any request (#277)
+C24|CME_MRY0T4|BGD|raw;year|1;2015:2020|cols=ref_area+time_period|raw with a range: kept, the API applies it (#277)
+Y01|NT_ANT_HAZ_NE2|BGD|circa|2016|years=2015 sex=_T|circa, a year with no data: the nearest year's rows (2015.917), not year_not_found
+Y02|NT_ANT_HAZ_NE2|BGD|circa;sex|2016;ALL|years=2015 sex=F+M+_T|circa keeps the nearest year of each series (F, M and _T), not one row per country
+Y03|NT_ANT_HAZ_NE2|BGD|circa|2010:2020|years=2011+2019|circa, a range: the nearest to each end
+Y04|CME_MRY0T4|BGD|circa|2018|years=2018 sex=_T|circa, a year with data: that year
+Y05|NT_ANT_HAZ_NE2|FRA|circa|2020|rows=0 status=country_not_found warn=no_data_for_FRA_in_any_year|circa, a country with no data in any year: 0 rows and country_not_found, as without circa
+Y06|NT_ANT_HAZ_NE2|BGD FRA|circa|2016|iso3=BGD years=2015|circa, one country with data and one without: the first's nearest year
+Y07|NT_ANT_HAZ_NE2 CME_MRY0T4|BGD|circa|2016|indicator=CME_MRY0T4+NT_ANT_HAZ_NE2 years=2015+2016|circa, several indicators: each its own nearest year
+Y08|CME_MRY0T4|BGD|circa||error=invalid|circa with no year: refused before any request
+K01|MG_INTNL_ORIG_DEST|BGD|||iso3=BGD sex=_T age=_T cols=iso3+ref_area_dest|indicator third in the key (MG_FLOW, #226): countries filters the country of origin, and iso3 is it
+K02|ED_FLS_NUM_GAP_SEX|BGD|dataflow|EDUCATION_FLS_SUBNATIONAL|sex=_T age=Y7T14 wealth=_T residence=_T|subnational, indicator third in the key (#226): countries matches the region's country, REF_AREA_PARENT (Stata: subnational)

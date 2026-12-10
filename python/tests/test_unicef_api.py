@@ -18,22 +18,10 @@ class TestSDMXClient:
         assert client.agency == "UNICEF"
         assert client.default_dataflow == "GLOBAL_DATAFLOW"
     
-    @pytest.mark.skip(reason="Requires API connection")
-    def test_fetch_indicator(self):
-        """Test fetching a single indicator"""
-        client = UNICEFSDMXClient()
-        df = client.fetch_indicator(
-            'CME_MRY0T4',
-            countries=['ALB'],
-            start_year=2020,
-            end_year=2020
-        )
-        
-        assert isinstance(df, pd.DataFrame)
-        assert len(df) > 0
-        assert 'country_code' in df.columns
-        assert 'year' in df.columns
-        assert 'value' in df.columns
+    # test_fetch_indicator was removed in 3.0.1 (dev #223): it carried a fixed
+    # @pytest.mark.skip, so it never ran, and its column names (country_code,
+    # year) are no longer the client's. The live selection cases
+    # (tests/test_selection_cases.py) fetch CME_MRY0T4 in all three languages.
 
 
 class TestMetadata:

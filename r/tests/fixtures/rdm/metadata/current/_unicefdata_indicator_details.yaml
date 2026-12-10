@@ -1,0 +1,19 @@
+_metadata:
+  platform: python
+  synced_at: '2026-08-16T00:00:00+00:00'
+  source: https://rdmapi.unicef.org
+  content_type: indicator_details
+  description: Long-form RDM indicator metadata (loaded on demand)
+  rdm_matched: 2
+  rdm_unmatched: 1
+  total_indicators: 1
+indicators:
+  STUB_RDM_FULL:
+    definition: Full stub definition without truncation, carrying the complete long-form text.
+    numerator: Stub numerator
+    denominator: Stub denominator
+    rationale: Stub rationale explaining why the indicator matters.
+    concepts: Stub concepts.
+    limitations: Stub limitations.
+    computation_method: "Stub computation method paragraph one.\n\nStub computation method paragraph two."
+    sdg_progress_methodology: Stub SDG progress methodology.

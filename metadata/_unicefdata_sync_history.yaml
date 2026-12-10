@@ -1,4 +1,12 @@
 vintages:
+- vintage_date: '2026-12-10'
+  synced_at: '2026-12-10T18:05:05Z'
+  dataflows: 46
+  indicators: 821
+  dataflow_metadata_synced: true
+  indicator_enrichment_synced: true
+  errors: []
+  note: 'weekly refresh (GitHub Actions); root metadata/current only (D7, #234)'
 - codelists: 5
   countries: 457
   dataflows: 71

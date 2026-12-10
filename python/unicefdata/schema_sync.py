@@ -16,6 +16,7 @@ Usage:
 """
 
 import os
+import re
 import yaml
 import requests
 import platform
@@ -26,6 +27,31 @@ import logging
 import time
 
 logger = logging.getLogger(__name__)
+
+# Dataflow ids already reported as 404 this process — warn once, then demote
+# repeats to debug. Under burst load the fallback walk re-hits the same missing
+# dataflows many times; without this the logs fill with duplicate 404 warnings
+# (issue #91). Reset via clear_cache() / process restart.
+_WARNED_404_DATAFLOWS = set()
+
+
+def _warn_dataflow_404(dataflow_id: str) -> None:
+    """Warn once per dataflow id that 404s; repeats go to debug (issue #91)."""
+    if dataflow_id in _WARNED_404_DATAFLOWS:
+        logger.debug(f"Dataflow {dataflow_id} not found (404) [repeat]")
+    else:
+        _WARNED_404_DATAFLOWS.add(dataflow_id)
+        logger.warning(f"Dataflow {dataflow_id} not found (404)")
+
+
+def clear_404_cache() -> None:
+    """Reset the per-process 404-warning dedupe set (issue #91).
+
+    Wired into ``unicefdata.clear_cache()`` so the next 404 for a previously-seen
+    dataflow warns afresh.
+    """
+    _WARNED_404_DATAFLOWS.clear()
+
 
 def _build_user_agent() -> str:
     """Build User-Agent string inline to avoid circular imports."""
@@ -49,6 +75,18 @@ SCRIPT_DIR = os.path.dirname(os.path.abspath(__file__))
 PACKAGE_DIR = os.path.dirname(SCRIPT_DIR)
 # Metadata directory within the python package structure
 METADATA_DIR = os.path.join(PACKAGE_DIR, 'metadata', 'current')
+
+
+def default_sync_dir() -> str:
+    """Where sync_dataflow_schemas() writes when no output_dir is given.
+
+    In a source checkout, root ``metadata/current/``: the one live tree (D7,
+    #234), whose ``dataflows/`` and ``dataflow_index.yaml`` the packages' trees
+    are frozen from (``scripts/freeze_metadata.py``). Otherwise METADATA_DIR,
+    as before. Readers (load_dataflow_schema) keep METADATA_DIR.
+    """
+    root_live = os.path.join(os.path.dirname(PACKAGE_DIR), 'metadata', 'current')
+    return root_live if os.path.isdir(root_live) else METADATA_DIR
 
 
 def get_dataflow_list(max_retries: int = 3) -> List[Dict[str, str]]:
@@ -97,7 +135,7 @@ def get_dataflow_schema(dataflow_id: str, version: str = '1.0', max_retries: int
             response = requests.get(url, timeout=120, headers={'User-Agent': _build_user_agent()})
             
             if response.status_code == 404:
-                logger.warning(f"Dataflow {dataflow_id} not found (404)")
+                _warn_dataflow_404(dataflow_id)
                 return None
                 
             response.raise_for_status()
@@ -144,9 +182,13 @@ def get_dataflow_schema(dataflow_id: str, version: str = '1.0', max_retries: int
                     'codelist': codelist,
                 })
             
-            # Extract primary measure (OBS_VALUE)
-            primary_measure = root.find('.//str:PrimaryMeasure', SDMX_NS)
-            obs_value_id = primary_measure.get('id') if primary_measure is not None else 'OBS_VALUE'
+            # Extract primary measure (OBS_VALUE). Look under MeasureList only:
+            # observation-level attributes also carry a <str:PrimaryMeasure>
+            # (inside AttributeRelationship, a reference with no id), and those
+            # come first in the document, so './/str:PrimaryMeasure' found one
+            # of them and wrote primary_measure: null.
+            primary_measure = root.find('.//str:MeasureList/str:PrimaryMeasure', SDMX_NS)
+            obs_value_id = (primary_measure.get('id') if primary_measure is not None else None) or 'OBS_VALUE'
             
             return {
                 'dimensions': dimensions,
@@ -176,136 +218,171 @@ def get_dataflow_schema(dataflow_id: str, version: str = '1.0', max_retries: int
     return None
 
 
-def get_sample_data(
-    dataflow_id: str, 
-    max_rows: int = 10000, 
-    max_retries: int = 3,
-    exhaustive_cols: Optional[List[str]] = None
-) -> Optional[Dict[str, Dict[str, Any]]]:
+# Sample-value rules, identical in R (r/R/schema_sync.R, .summarise_sample_csv).
+# tests/fixtures/api_responses/sample_data_parity.{csv,expected.yaml} pins
+# both languages to the same output.
+SAMPLE_EXHAUSTIVE_COLS = ['INDICATOR', 'SEX', 'AGE', 'WEALTH_QUINTILE', 'RESIDENCE',
+                          'MATERNAL_EDU_LVL', 'UNIT_MEASURE']
+SAMPLE_NUMERIC_COLS = ['OBS_VALUE', 'LOWER_BOUND', 'UPPER_BOUND', 'WGTD_SAMPL_SIZE',
+                       'STD_ERR', 'TIME_PERIOD']
+SAMPLE_TOP_N = 10
+SAMPLE_START_PERIOD = '2020'
+_SAMPLE_MISSING = {'', '..', 'nan', 'na'}
+_SAMPLE_NUMBER = re.compile(r'[+-]?([0-9]+\.?[0-9]*|\.[0-9]+)([eE][+-]?[0-9]+)?')
+
+
+def summarise_sample(
+    text: str,
+    max_rows: int = 10000,
+    exhaustive_cols: Optional[List[str]] = None,
+    categorical_cols: Optional[List[str]] = None,
+    start_period: Optional[str] = None,
+) -> Dict[str, Any]:
+    """Summarise an SDMX CSV sample and say how it was drawn. Pure; no network.
+
+    Returns ``{'sample': ..., 'columns': ...}``. ``columns`` is the
+    per-column summary of :func:`summarise_sample_csv`. ``sample`` records
+    how the values were drawn, written to each schema file as ``sample:``:
+    ``start_period`` (only when the request set one), ``max_rows``,
+    ``rows_read``, ``truncated`` (a data record after ``max_rows`` was left
+    unread) and ``top_n``.
     """
-    Fetch sample data from a dataflow to extract values.
-    
+    columns, rows_read, truncated = _summarise_sample_rows(
+        text, max_rows, exhaustive_cols, categorical_cols, start_period)
+    sample: Dict[str, Any] = {}
+    if start_period is not None:
+        sample['start_period'] = str(start_period)
+    sample.update({'max_rows': max_rows, 'rows_read': rows_read,
+                   'truncated': truncated, 'top_n': SAMPLE_TOP_N})
+    return {'sample': sample, 'columns': columns}
+
+
+def summarise_sample_csv(
+    text: str,
+    max_rows: int = 10000,
+    exhaustive_cols: Optional[List[str]] = None,
+    categorical_cols: Optional[List[str]] = None,
+    start_period: Optional[str] = None,
+) -> Dict[str, Dict[str, Any]]:
+    """Summarise each column of an SDMX CSV sample. Pure; no network.
+
+    The rules, the same in R so both write the same schema files:
+
+    1. Read at most ``max_rows`` data records, every value as text. Blank
+       lines are skipped and do not count. The sample is complete when no
+       data record is left after ``max_rows`` and ``start_period`` is None
+       (the request was not cut by period).
+    2. A value is missing when, stripped and lower-cased, it is '', '..',
+       'nan' or 'na'. ``total_count`` counts the distinct remaining strings.
+    3. Categorical when the column is in ``categorical_cols`` (the caller
+       passes the dimensions and attributes that have a codelist) or in
+       ``exhaustive_cols``. Otherwise numerical when the column is in
+       SAMPLE_NUMERIC_COLS and some value is a number, or when every value is
+       a number. A number matches ``[+-]digits[.digits][e[+-]digits]``.
+    4. Numerical: ``min`` and ``max`` of the values that are numbers.
+    5. Categorical: an exhaustive column lists every value, in codepoint
+       order. Any other lists the 10 most frequent, ties broken by value in
+       codepoint order.
+    6. ``is_exhaustive`` is true only when the sample is complete and, for a
+       column that is not exhaustive, there are 10 or fewer values (#305).
+    """
+    return _summarise_sample_rows(
+        text, max_rows, exhaustive_cols, categorical_cols, start_period)[0]
+
+
+def _summarise_sample_rows(text, max_rows, exhaustive_cols, categorical_cols,
+                           start_period):
+    """summarise_sample_csv's rules; also returns rows read and truncation."""
+    import csv
+    from io import StringIO
+    from itertools import islice
+
+    exhaustive = set(SAMPLE_EXHAUSTIVE_COLS if exhaustive_cols is None else exhaustive_cols)
+    categorical = set(categorical_cols or []) | exhaustive
+
+    reader = csv.reader(StringIO(text))
+    header = next(reader, None)
+    if not header:
+        return {}, 0, False
+    columns: Dict[str, List[str]] = {col: [] for col in header}
+    records = (r for r in reader if r)
+    rows_read = 0
+    for row in islice(records, max_rows):
+        rows_read += 1
+        for col, val in zip(header, row):
+            if val is not None and val.strip().lower() not in _SAMPLE_MISSING:
+                columns[col].append(val)
+    truncated = next(records, None) is not None
+    complete = not truncated and start_period is None
+
+    result: Dict[str, Dict[str, Any]] = {}
+    for col in header:
+        vals = columns[col]
+        counts: Dict[str, int] = {}
+        for v in vals:
+            counts[v] = counts.get(v, 0) + 1
+        total = len(counts)
+
+        numbers = [float(v) for v in counts if _SAMPLE_NUMBER.fullmatch(v.strip())]
+        is_numeric = False
+        if col not in categorical and numbers:
+            is_numeric = col in SAMPLE_NUMERIC_COLS or len(numbers) == total
+
+        if is_numeric:
+            result[col] = {'type': 'numerical', 'min': min(numbers), 'max': max(numbers),
+                           'total_count': total}
+        elif col in exhaustive:
+            result[col] = {'type': 'categorical', 'values': sorted(counts),
+                           'total_count': total, 'is_exhaustive': complete}
+        else:
+            top = sorted(counts.items(), key=lambda kv: (-kv[1], kv[0]))[:SAMPLE_TOP_N]
+            result[col] = {'type': 'categorical', 'values': [v for v, _ in top],
+                           'total_count': total,
+                           'is_exhaustive': complete and total <= SAMPLE_TOP_N}
+    return result, rows_read, truncated
+
+
+def get_sample_data(
+    dataflow_id: str,
+    max_rows: int = 10000,
+    max_retries: int = 3,
+    exhaustive_cols: Optional[List[str]] = None,
+    categorical_cols: Optional[List[str]] = None,
+) -> Optional[Dict[str, Any]]:
+    """
+    Fetch sample data from a dataflow and summarise its columns.
+
+    The request asks for data from SAMPLE_START_PERIOD onwards, so no
+    ``is_exhaustive`` it returns is true (#305).
+
     Args:
         dataflow_id: Dataflow ID (e.g., 'CME')
-        max_rows: Maximum rows to fetch for sampling
+        max_rows: Maximum data records to read
         max_retries: Number of retries
-        exhaustive_cols: List of columns to extract ALL values for (from the sample),
-                        instead of just top 10.
-    
-    Returns:
-        Dict mapping column names to value statistics:
-        {
-            'col_name': {
-                'values': ['val1', 'val2'],
-                'total_count': 100,
-                'is_exhaustive': False
-            }
-        }
-    """
-    if exhaustive_cols is None:
-        exhaustive_cols = ['INDICATOR', 'SEX', 'AGE', 'WEALTH_QUINTILE', 'RESIDENCE', 'MATERNAL_EDU_LVL', 'UNIT_MEASURE']
+        exhaustive_cols: Columns to list ALL sampled values for, instead of
+                        the top 10 (default SAMPLE_EXHAUSTIVE_COLS)
+        categorical_cols: Columns that are always categorical, normally the
+                        dimensions and attributes with a codelist
 
-    # Use CSV format for easier parsing
-    url = f"https://sdmx.data.unicef.org/ws/public/sdmxapi/rest/data/UNICEF,{dataflow_id},1.0/?format=csv&startPeriod=2020"
-    
+    Returns:
+        ``{'sample': ..., 'columns': ...}`` (see summarise_sample), or None
+        when the request fails.
+    """
+    url = (f"https://sdmx.data.unicef.org/ws/public/sdmxapi/rest/data/UNICEF,{dataflow_id},1.0/"
+           f"?format=csv&startPeriod={SAMPLE_START_PERIOD}")
+
     for attempt in range(max_retries):
         try:
-            response = requests.get(url, timeout=180, stream=True, headers={'User-Agent': _build_user_agent()})
-            
+            response = requests.get(url, timeout=180, headers={'User-Agent': _build_user_agent()})
+
             if response.status_code == 404:
                 return None
-            
-            response.raise_for_status()
-            
-            # Parse CSV - read only first max_rows lines
-            import csv
-            from io import StringIO
-            from collections import Counter
-            
-            # Get content and limit rows
-            lines = response.text.split('\n')
-            if len(lines) > max_rows + 1:  # +1 for header
-                lines = lines[:max_rows + 1]
-            
-            reader = csv.DictReader(StringIO('\n'.join(lines)))
-            
-            # Count values for each column
-            value_counts: Dict[str, Counter] = {}
-            
-            for row in reader:
-                for col, val in row.items():
-                    if col not in value_counts:
-                        value_counts[col] = Counter()
-                    if val and val.strip():  # Skip empty values
-                        value_counts[col][val] += 1
-            
-            # Get values for each column
-            result: Dict[str, Dict[str, Any]] = {}
-            known_numeric_cols = ['OBS_VALUE', 'LOWER_BOUND', 'UPPER_BOUND', 'WGTD_SAMPL_SIZE', 'STD_ERR', 'TIME_PERIOD']
-            
-            for col, counter in value_counts.items():
-                # Check if we should be exhaustive for this column
-                is_exhaustive_col = col in exhaustive_cols
-                total_unique = len(counter)
-                
-                # Determine if numerical
-                is_numeric = False
-                numeric_vals = []
-                
-                # 1. Try parsing content (unless it's a known categorical column)
-                if not is_exhaustive_col:
-                    try:
-                        # Filter out common non-numeric placeholders
-                        valid_keys = [k for k in counter.keys() if k and k.strip() and k.lower() not in ['nan', 'na', '..']]
-                        if valid_keys:
-                            # Try to convert all valid keys to float
-                            parsed_vals = [float(k) for k in valid_keys]
-                            # If successful, and we have values, treat as numeric
-                            numeric_vals = parsed_vals
-                            is_numeric = True
-                    except ValueError:
-                        is_numeric = False
-                
-                # 2. Force known numeric columns (override parsing failures for mixed content)
-                if col in known_numeric_cols:
-                    is_numeric = True
-                    numeric_vals = []
-                    for k in counter.keys():
-                        try:
-                            if k and k.strip() and k.lower() not in ['nan', 'na', '..']:
-                                numeric_vals.append(float(k))
-                        except ValueError:
-                            pass
 
-                if is_numeric and numeric_vals:
-                    # Numerical handling: Return range
-                    result[col] = {
-                        'type': 'numerical',
-                        'min': min(numeric_vals),
-                        'max': max(numeric_vals),
-                        'total_count': total_unique
-                    }
-                else:
-                    # Categorical handling: Return values list
-                    if is_exhaustive_col:
-                        # Get ALL values found in sample, sorted
-                        values = sorted(list(counter.keys()))
-                        is_exhaustive = True 
-                    else:
-                        # Get top 10 most frequent values
-                        most_common = counter.most_common(10)
-                        values = [val for val, count in most_common]
-                        is_exhaustive = total_unique <= 10
-                    
-                    result[col] = {
-                        'type': 'categorical',
-                        'values': values,
-                        'total_count': total_unique,
-                        'is_exhaustive': is_exhaustive
-                    }
-            
-            return result
-            
+            response.raise_for_status()
+            response.encoding = 'utf-8'
+            return summarise_sample(response.text, max_rows, exhaustive_cols,
+                                    categorical_cols, start_period=SAMPLE_START_PERIOD)
+
         except Exception as e:
             logger.warning(f"Attempt {attempt + 1}/{max_retries} for sample data {dataflow_id}: {e}")
             if attempt < max_retries - 1:
@@ -313,8 +390,6 @@ def get_sample_data(
             else:
                 logger.error(f"Failed to fetch sample data for {dataflow_id}: {e}")
                 return None
-    
-    return None
 
 
 def sync_dataflow_schemas(
@@ -327,7 +402,8 @@ def sync_dataflow_schemas(
     Sync dataflow schemas from SDMX API to individual YAML files.
     
     Args:
-        output_dir: Directory to save schemas (default: metadata/current)
+        output_dir: Directory to save schemas (default: default_sync_dir(),
+            root metadata/current/ in a source checkout)
         verbose: Print progress messages
         dataflows: List of specific dataflow IDs to sync (default: all)
         include_sample_values: Fetch sample data and include top 10 most frequent values per column
@@ -344,8 +420,8 @@ def sync_dataflow_schemas(
           dataflow_index.yaml
     """
     if output_dir is None:
-        output_dir = METADATA_DIR
-    
+        output_dir = default_sync_dir()
+
     # Create dataflows subdirectory
     dataflows_dir = os.path.join(output_dir, 'dataflows')
     os.makedirs(dataflows_dir, exist_ok=True)
@@ -394,7 +470,10 @@ def sync_dataflow_schemas(
             if include_sample_values:
                 if verbose:
                     print("fetching samples...", end=' ')
-                sample_data = get_sample_data(df_id)
+                coded = [c['id'] for c in schema['dimensions'] + schema['attributes']
+                         if c.get('codelist')]
+                sample = get_sample_data(df_id, categorical_cols=coded)
+                sample_data = sample['columns'] if sample else None
                 if sample_data:
                     # Add sample info to each dimension
                     for dim in schema_entry['dimensions']:
@@ -431,6 +510,9 @@ def sync_dataflow_schemas(
                     time_id = schema_entry['time_dimension']
                     if time_id in sample_data:
                         schema_entry['time_dimension_summary'] = sample_data[time_id]
+
+                    # How the values above were drawn (#305)
+                    schema_entry['sample'] = sample['sample']
             
             # Save individual dataflow schema
             df_path = os.path.join(dataflows_dir, f'{df_id}.yaml')
@@ -537,7 +619,7 @@ def get_expected_columns(dataflow_id: str, metadata_dir: Optional[str] = None) -
         columns.append(time_dim)
     
     # Add primary measure
-    primary = schema.get('primary_measure', 'OBS_VALUE')
+    primary = schema.get('primary_measure') or 'OBS_VALUE'
     columns.append(primary)
     
     # Add attributes

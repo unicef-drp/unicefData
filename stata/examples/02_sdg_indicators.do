@@ -1,126 +1,65 @@
-/*******************************************************************************
-* 02_sdg_indicators.do - SDG Indicator Examples
-* ==============================================
-*
-* Demonstrates fetching SDG-related indicators across different domains.
-* Matches: R/examples/02_sdg_indicators.R
-*          python/examples/02_sdg_indicators.py
-*
-* Examples:
-*   1. Child Mortality (SDG 3.2)
-*   2. Stunting/Wasting (SDG 2.2)
-*   3. Education Completion (SDG 4.1)
-*   4. Child Marriage (SDG 5.3)
-*   5. WASH indicators (SDG 6)
-*******************************************************************************/
+*' # 02 SDG indicators
+*'
+*' Fetch indicators for five Sustainable Development Goals.
 
-clear all
-set more off
+run _setup.do
 
-* Setup data directory - centralized for cross-language validation
-local data_dir "../../validation/data/stata"
-capture mkdir "`data_dir'"
+local countries "AFG BGD BRA ETH IND NGA PAK"
+local years "2015:2024"
 
-display _n "======================================================================"
-display "02_sdg_indicators.do - SDG Indicator Examples"
-display "======================================================================"
+*' ## Example 1: child mortality (SDG 3.2)
+*'
+*' Under-five mortality (CME_MRY0T4) and neonatal mortality (CME_MRM0).
 
-* Common parameters
-local COUNTRIES "AFG BGD BRA ETH IND NGA PAK"
+unicefdata, indicator(CME_MRY0T4 CME_MRM0) countries(`countries') year(`years') clear
+quietly levelsof iso3
+display _N " rows, " r(r) " countries"
+tabulate indicator
+list iso3 country indicator period value if _n <= 5, clean noobs
+save_csv 02_ex1_child_mortality
 
-* =============================================================================
-* Example 1: Child Mortality (SDG 3.2)
-* =============================================================================
-display _n "--- Example 1: Child Mortality (SDG 3.2) ---"
-display "Under-5 and Neonatal mortality rates" _n
-
-unicefdata, indicator(CME_MRY0T4 CME_MRM0) countries(`COUNTRIES') ///
-    year(2015:2024) clear
-
-display "Result: `=_N' rows"
-if (_N > 0) {
-    tab indicator
-    export delimited using "`data_dir'/02_ex1_child_mortality.csv", replace
-}
-else {
-    display "Note: No data available for this query"
-}
-
-* =============================================================================
-* Example 2: Nutrition (SDG 2.2)
-* =============================================================================
-display _n "--- Example 2: Nutrition (SDG 2.2) ---"
-display "Stunting, Wasting, Overweight" _n
+*' ## Example 2: nutrition (SDG 2.2)
+*'
+*' Stunting (NT_ANT_HAZ_NE2_MOD), wasting (NT_ANT_WHZ_NE2) and overweight (NT_ANT_WHZ_PO2_MOD).
 
 unicefdata, indicator(NT_ANT_HAZ_NE2_MOD NT_ANT_WHZ_NE2 NT_ANT_WHZ_PO2_MOD) ///
-    countries(`COUNTRIES') year(2015:2024) clear
+    countries(`countries') year(`years') clear
+quietly levelsof iso3
+display _N " rows, " r(r) " countries"
+tabulate indicator
+list iso3 country indicator period value if _n <= 5, clean noobs
+save_csv 02_ex2_nutrition
 
-display "Result: `=_N' rows"
-if (_N > 0) {
-    tab indicator
-    export delimited using "`data_dir'/02_ex2_nutrition.csv", replace
-}
-else {
-    display "Note: No data available for this query"
-}
+*' ## Example 3: education completion (SDG 4.1)
+*'
+*' Completion rates for primary (ED_CR_L1_UIS_MOD), lower secondary (ED_CR_L2_UIS_MOD) and upper secondary (ED_CR_L3_UIS_MOD) education, from the EDUCATION_UIS_SDG dataflow.
 
-* =============================================================================
-* Example 3: Education Completion (SDG 4.1)
-* =============================================================================
-display _n "--- Example 3: Education (SDG 4.1) ---"
-display "Completion rates - Primary, Lower Secondary, Upper Secondary" _n
-
-* Education indicators require explicit dataflow for reliability
 unicefdata, indicator(ED_CR_L1_UIS_MOD ED_CR_L2_UIS_MOD ED_CR_L3_UIS_MOD) ///
-    dataflow(EDUCATION_UIS_SDG) countries(`COUNTRIES') ///
-    year(2015:2024) clear
+    dataflow(EDUCATION_UIS_SDG) countries(`countries') year(`years') clear
+quietly levelsof iso3
+display _N " rows, " r(r) " countries"
+tabulate indicator
+list iso3 country indicator period value if _n <= 5, clean noobs
+save_csv 02_ex3_education
 
-display "Result: `=_N' rows"
-if (_N > 0) {
-    tab indicator
-    export delimited using "`data_dir'/02_ex3_education.csv", replace
-}
-else {
-    display "Note: No data available for this query"
-}
+*' ## Example 4: child marriage (SDG 5.3)
+*'
+*' Women aged 20 to 24 who were first married or in union before age 18 (PT_F_20-24_MRD_U18_TND).
 
-* =============================================================================
-* Example 4: Child Marriage (SDG 5.3)
-* =============================================================================
-display _n "--- Example 4: Child Marriage (SDG 5.3) ---"
-display "Women married before age 18" _n
+unicefdata, indicator(PT_F_20-24_MRD_U18_TND) countries(`countries') year(`years') clear
+quietly levelsof iso3
+display _N " rows, " r(r) " countries"
+tabulate indicator
+list iso3 country indicator period value if _n <= 5, clean noobs
+save_csv 02_ex4_child_marriage
 
-unicefdata, indicator(PT_F_20-24_MRD_U18_TND) countries(`COUNTRIES') ///
-    year(2015:2024) clear
+*' ## Example 5: water and sanitation (SDG 6)
+*'
+*' Safely managed drinking water (WS_PPL_W-SM) and safely managed sanitation (WS_PPL_S-SM).
 
-display "Result: `=_N' rows"
-if (_N > 0) {
-    list iso3 country period value in 1/10, clean
-    export delimited using "`data_dir'/02_ex4_child_marriage.csv", replace
-}
-else {
-    display "Note: No data available for this query"
-}
-
-* =============================================================================
-* Example 5: WASH (SDG 6)
-* =============================================================================
-display _n "--- Example 5: WASH (SDG 6) ---"
-display "Safely managed water and sanitation" _n
-
-unicefdata, indicator(WS_PPL_W-SM WS_PPL_S-SM) countries(`COUNTRIES') ///
-    year(2015:2024) clear
-
-display "Result: `=_N' rows"
-if (_N > 0) {
-    tab indicator
-    export delimited using "`data_dir'/02_ex5_wash.csv", replace
-}
-else {
-    display "Note: No data available for this query"
-}
-
-display _n "======================================================================"
-display "SDG Indicators Complete!"
-display "Files saved to: `data_dir'/"
-display "======================================================================"
+unicefdata, indicator(WS_PPL_W-SM WS_PPL_S-SM) countries(`countries') year(`years') clear
+quietly levelsof iso3
+display _N " rows, " r(r) " countries"
+tabulate indicator
+list iso3 country indicator period value if _n <= 5, clean noobs
+save_csv 02_ex5_wash

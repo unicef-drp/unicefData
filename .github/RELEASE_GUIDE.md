@@ -8,6 +8,47 @@ This guide standardizes how we bump versions, gate releases with tests, and publ
 - **feat! / BREAKING CHANGE:** Major bump (X.Y.Z → X+1.0.0)
 - **docs/chore/test/refactor:** No bump unless included in a release that warrants a new version
 
+## What Counts as Breaking
+
+A change is breaking, and needs a major bump, when an **unchanged call** in
+any of the three clients can give a different result. That includes fixes:
+a bug fix that changes what a user's existing script gets is breaking. For
+this package, that means any of:
+
+- **Rows:** a different set of rows or observations for the same arguments
+  (a new default, a filter that now keeps or drops other values, a different
+  fallback).
+- **Columns:** a column added, removed, renamed or retyped in the default
+  output.
+- **Errors and return codes:** an exception raised or no longer raised, an R
+  error or warning class changed, a Stata `_rc` changed.
+- **Arguments and options:** one removed or renamed, or its default changed.
+- **Printed output** that scripts may parse or capture (new lines on stdout
+  in Python, new `message()`s in R, new display lines in Stata), when it is
+  on by default.
+
+Not breaking: new optional arguments with a backward-compatible default, new
+functions or subcommands, faster code, documentation, and output that is
+only printed on request.
+
+A breaking change must be:
+
+1. marked in the commit: `feat!:` / `fix!:`, or a `BREAKING CHANGE:` footer;
+2. listed under a **`### Breaking changes`** heading at the top of the version's
+   section in each affected changelog (`CHANGELOG.md`, `python/CHANGELOG.md`,
+   `r/NEWS.md`, `stata/CHANGELOG.md`), with what users have to change;
+3. noted in the platform READMEs and in Stata's `unicefdata_whatsnew.sthlp`.
+
+When a breaking change touches behaviour shared by the three clients (the
+selection rule and defaults, tested on `tests/fixtures/selection_cases.txt`),
+the three move to the same major version together, as in 3.0.0.
+
+Before a release, run the shared cases in the three clients:
+`python scripts/parity.py --rscript <Rscript> --stata <stata-mp>` (live API,
+a few minutes; exit status 0 only when every case passes in every language).
+It is a local check, not a GitHub Actions job. The Stata logs it writes,
+`stata/qa/run_tests.log` and `test_history.txt`, are not tracked.
+
 ## Minimum Bump Rule
 
 **Every platform release must increment at least the minor version.**
@@ -47,7 +88,7 @@ The GitHub release tag represents the **repository release**, independent of any
 |---|---|
 | R | `r/DESCRIPTION` (`Version:` field) |
 | Python | `python/unicefdata/__init__.py` (`__version__`) and `python/pyproject.toml` |
-| Stata | `stata/src/unicefdata.pkg` (`v` line) and ADO headers (`*! v X.Y.Z  DDMMMYYYY`) |
+| Stata | `stata/src/unicefdata.pkg` (`v` line) and ADO headers (`*! v X.Y.Z  DDMMMYYYY`); `release_tag` in `stata/src/_/_unicefdata_setup.ado` |
 
 ## When to Change Version
 - **Bump version at release time** (develop → main), not on every merge to develop.
@@ -84,6 +125,25 @@ feature branch ──PR──▶ develop ──PR──▶ main ──tag──�
 3. **Release PR (`develop → main`):**
    - Bump version numbers in all platform version files (see table above).
    - Update CITATION.cff, changelogs, README.
+   - **Freeze the metadata** of each language being released (D7, #234):
+     `python scripts/freeze_metadata.py freeze <YYYY-MM-DD> --trees python,r,stata`
+     (name only the languages this release ships). It copies root
+     `metadata/current` into `metadata/vintages/<date>/` and makes each named
+     tree from it, recording the vintage in the tree's `_frozen.yaml`. A date
+     whose vintage already exists is used as it is, never rewritten, so to
+     freeze today's root choose a new date; a folder the freeze did not write
+     (one with `summary.yaml`, from `MetadataSync`) is refused. Then
+     `python scripts/freeze_metadata.py check` must pass. Between releases the
+     trees do not change; the weekly refresh writes root only. Never delete a
+     vintage a tree's `_frozen.yaml` names. If the spec's cases should read the
+     new vintage, set `vintage.id` and `vintage.path` in `spec/unicefdata_api.yaml`.
+   - **Stata's setup tag** (D1, #329): when the release ships Stata, set
+     `local release_tag` in `stata/src/_/_unicefdata_setup.ado` to the tag
+     this release creates. First use downloads the metadata from that tag
+     on the public repository `unicef-drp/unicefData`, so the tag and its
+     files must be there before users install: the release is not done
+     until the public repository carries it. `check_versions.py` fails if
+     the tag is behind `stata.toc`.
    - PR title: `release: vX.Y.Z — description`.
    - CI must pass on all platforms.
 4. **Merge to `main`:** Merge the release PR.
@@ -92,12 +152,20 @@ feature branch ──PR──▶ develop ──PR──▶ main ──tag──�
    - Python: `cd python && python -m build && twine upload dist/*`
    - R: Submit to CRAN (when R changes warrant it).
    - Stata: `stata/ssc/update_zip.ps1` + SSC submission.
-7. **Sync:** Tag push triggers `sync-to-public.yml` → public repo `stage` branch.
+7. **Sync to the public repository:** the merge to `main` in step 4, not the
+   tag, triggers `sync-to-public.yml` (on a push to `main` that touches a
+   synced path; it can also be run by hand). When `sync.enabled` is true in
+   `.github/workflow-config.yml`, it pushes the allow-listed content to the
+   `stage` branch of `unicef-drp/unicefData`. It does not touch public `main`
+   and pushes no tag. Then merge `stage` into public `main` and create the
+   tag `vX.Y.Z` there too: Stata's first use downloads its metadata from that
+   tag, so the release is not usable by Stata users until it exists.
 8. **GitHub Release:** Draft release notes on both dev and public repos.
 
 ## Branching & Artifacts
 - Feature branches from `develop`; merge to `develop`; then release to `main`.
-- Track SSC `.zip` in `stata/ssc/`; ignore `stata/ssc/temp_unzip/`.
+- Do not commit SSC zips: `.gitignore` excludes `stata/ssc/*.zip` (#325). Build
+  one with `stata/ssc/update_zip.ps1` when sending a release to SSC.
 - Keep LaTeX build artifacts out of git; keep source `.tex/.bib/.sty/.cls` + final `.pdf`.
 
 ## Notes

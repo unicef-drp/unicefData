@@ -1,13 +1,13 @@
 _metadata:
-  platform: python
-  version: 2.0.0
-  synced_at: '2026-03-25T23:23:35.494157+00:00'
-  source: https://sdmx.data.unicef.org/ws/public/sdmxapi/rest/codelist/UNICEF/CL_COUNTRY/latest
   agency: UNICEF
   content_type: countries
-  total_countries: 457
-  codelist_id: CL_COUNTRY
-  codelist_name: Statistical Reference Areas
+  platform: all
+  reconciled_at: '2026-08-19'
+  reconciled_note: Union of the four shipped trees; names resolved by majority vote. Kept byte-identical across metadata/current, python/unicefdata/metadata/current, r/inst/metadata/current and stata/src/_ so drift is a one-line check.
+  source: https://sdmx.data.unicef.org/ws/public/sdmxapi/rest/codelist/UNICEF/CL_COUNTRY/latest
+  synced_at: '2026-04-20T18:55:14.375799+00:00'
+  total_countries: 458
+  version: 2.0.0
 countries:
   ABW: Aruba
   AFG: Afghanistan
@@ -20,8 +20,25 @@ countries:
   ARM: Armenia
   ASM: American Samoa
   ATG: Antigua and Barbuda
+  AU: African Union
+  AUREC: Regional Economic Communities
+  AUREC_AMU: Arab Maghreb Union (AMU)
+  AUREC_CEN_SAD: Community of Sahel-Saharan States (CEN-SAD)
+  AUREC_COMESA: Common Market for Eastern and Southern Africa (COMESA)
+  AUREC_EAC: East African Community (EAC)
+  AUREC_ECCAS: Economic Community of Central African States (ECCAS)
+  AUREC_ECOWAS: Economic Community of West African States (ECOWAS)
+  AUREC_ECOWAS_202502: Economic Community of West African States (ECOWAS 2025)
+  AUREC_IGAD: Intergovernmental Authority on Development (IGAD)
+  AUREC_SADC: Southern African Development Community (SADC)
   AUS: Australia
   AUT: Austria
+  AU_AFRICA: African Union
+  AU_CENTRAL_AFRICA: Central Africa (African Union)
+  AU_EASTERN_AFRICA: Eastern Africa (African Union)
+  AU_NORTHERN_AFRICA: Northern Africa (African Union)
+  AU_SOUTHERN_AFRICA: Southern Africa (African Union)
+  AU_WESTERN_AFRICA: Western Africa (African Union)
   AZE: Azerbaijan
   BDI: Burundi
   BEL: Belgium
@@ -100,7 +117,7 @@ countries:
   GUF: French Guiana
   GUM: Guam
   GUY: Guyana
-  HKG: الصين، منطقة هونغ كونغ الإدارية الخاصة
+  HKG: China, Hong Kong Special Administrative Region
   HND: Honduras
   HRV: Croatia
   HTI: Haiti
@@ -136,7 +153,7 @@ countries:
   LTU: Lithuania
   LUX: Luxembourg
   LVA: Latvia
-  MAC: الصين، منطقة ماكاو الإدارية الخاصة
+  MAC: China, Macao Special Administrative Region
   MAF: Saint Martin (French part)
   MAR: Morocco
   MCO: Monaco
@@ -166,11 +183,13 @@ countries:
   NGA: Nigeria
   NIC: Nicaragua
   NIU: Niue
-  NLD: هولندا
+  NLD: Netherlands (Kingdom of the)
   NOR: Norway
   NPL: Nepal
   NRU: Nauru
   NZL: New Zealand
+  OECD: OECD
+  OECD_FRAGILEANY: OECD Fragile Contexts
   OMN: Oman
   PAK: Pakistan
   PAN: Panama
@@ -191,6 +210,78 @@ countries:
   RUS: Russian Federation
   RWA: Rwanda
   SAU: Saudi Arabia
+  SDGRC: SDGRC
+  SDGRC_ARAB: (SDGRC) ESCWA_Arab countries
+  SDGRC_AUC: (SDGRC) ECA_African Union Commission
+  SDGRC_ECA_ALL: (SDGRC) United Nations Economic Commission for Africa
+  SDGRC_ECA_AMU: (SDGRC) ECA AMU
+  SDGRC_ECA_CA: (SDGRC) Central Africa
+  SDGRC_ECA_CEN_SAD: (SDGRC) ECA_CEN-SAD
+  SDGRC_ECA_COMESA: (SDGRC) ECA_COMESA
+  SDGRC_ECA_EA: (SDGRC) Eastern Africa
+  SDGRC_ECA_EAC: (SDGRC) ECA_EAC
+  SDGRC_ECA_ECCAS: (SDGRC) ECA_ECCAS
+  SDGRC_ECA_ECOWAS: (SDGRC) ECA_ECOWAS
+  SDGRC_ECA_IE: (SDGRC) ECA_Island economies
+  SDGRC_ECA_IGAD: (SDGRC) ECA_IGAD
+  SDGRC_ECA_LDC: (SDGRC) ECA_Least developed countries
+  SDGRC_ECA_LLC: (SDGRC) ECA_Land-locked countries
+  SDGRC_ECA_LL_LDC: (SDGRC) ECA_Land-locked LDCs
+  SDGRC_ECA_MRC: (SDGRC) ECA_Mineral-rich countries
+  SDGRC_ECA_NA: (SDGRC) North Africa
+  SDGRC_ECA_NOP: (SDGRC) ECA_Non-Oil Producing
+  SDGRC_ECA_NO_LDC: (SDGRC) ECA_Non-Oil LDCs
+  SDGRC_ECA_OP: (SDGRC) ECA_Oil producing economies
+  SDGRC_ECA_O_LDC: (SDGRC) ECA_Oil LDCs
+  SDGRC_ECA_SA: (SDGRC) Southern Africa
+  SDGRC_ECA_SACU: (SDGRC) ECA_Southern Africa Customs Union (SACU)
+  SDGRC_ECA_SADC: (SDGRC) ECA_SADC
+  SDGRC_ECA_SAHEL: (SDGRC) ECA_Sahel
+  SDGRC_ECA_SIS: (SDGRC) ECA_Small Island states
+  SDGRC_ECA_SSA: (SDGRC) ECA_Sub-Saharan Africa
+  SDGRC_ECA_WA: (SDGRC) West Africa
+  SDGRC_ECE_ALL: ECE_All countries
+  SDGRC_ECE_CIS11: ECE_CIS (CWG)
+  SDGRC_ECE_EAEU: ECE_Eurasian Economic Union (EAEU)
+  SDGRC_ECE_EECCA: ECE_Eastern Europe, Caucasus and Central Asia (CIS)
+  SDGRC_ECE_EU27: ECE_European Union (E25)
+  SDGRC_ECE_EU_EUROAREA: ECE_Euro area (EMU)
+  SDGRC_ECE_WESTBALKANS: ECE_West Balkans (ST7)
+  SDGRC_ECLAC_ALL: ECLAC_All countries
+  SDGRC_ECLAC_CARIBBEAN: ECLAC_Carribean
+  SDGRC_ECLAC_LA: ECLAC_Latin America
+  SDGRC_ESCAP_AFRICA: (SDGRC) ESCAP_Africa (AFR)
+  SDGRC_ESCAP_ALL: ESCAP_All countries
+  SDGRC_ESCAP_ASEAN: ESCAP_ASEAN (ASEAN)
+  SDGRC_ESCAP_CSN: ESCAP_Countries with Special Needs
+  SDGRC_ESCAP_ECO: ESCAP_ECO (ECO)
+  SDGRC_ESCAP_ENEA: ESCAP_East and North-East Asia (ENEA)
+  SDGRC_ESCAP_EUROPE: ESCAP_Europe (Europe)
+  SDGRC_ESCAP_LATIN_AMERICA: ESCAP_Latin America (LAC)
+  SDGRC_ESCAP_LDC: ESCAP_LDC (LDC_E)
+  SDGRC_ESCAP_LLDC: ESCAP_LLDC (LLDC_E)
+  SDGRC_ESCAP_NCA: ESCAP_North and Central Asia (NCA)
+  SDGRC_ESCAP_NORTH_AMERICA: ESCAP_North America (NAM)
+  SDGRC_ESCAP_OTHER_AREA: ESCAP_Other Area (OTH_REGION)
+  SDGRC_ESCAP_PACIFIC: ESCAP_PACIFIC (PAC)
+  SDGRC_ESCAP_PIDE: ESCAP_Pacific island developing economies (PIDE)
+  SDGRC_ESCAP_SAARC: ESCAP_SAARC (SAARC)
+  SDGRC_ESCAP_SEA: ESCAP_South-East Asia (SEA)
+  SDGRC_ESCAP_SIDS: ESCAP_Small Islands Developing States
+  SDGRC_ESCAP_SSWA: ESCAP_South and South-West Asia (SSWA)
+  SDGRC_ESCAP_WB_HIGH: ESCAP_WB High Income Economies
+  SDGRC_ESCAP_WB_LOW: ESCAP_WB Low Income Economies
+  SDGRC_ESCAP_WB_LOWER_MID: ESCAP_WB Lower Middle Income Economies
+  SDGRC_ESCAP_WB_UPPER_MID: ESCAP_WB Upper Middle Income Economies
+  SDGRC_ESCWA_ARAB_HIGH: ESCWA_Arab High-Income Countries (HICs)
+  SDGRC_ESCWA_ARAB_LOW: (SDGRC) ESCWA_Arab Low-Income Countries (LICs)
+  SDGRC_ESCWA_ARAB_MID: (SDGRC) ESCWA_Arab Middle-Income Countries (MICs)
+  SDGRC_ESCWA_CONFLICT: (SDGRC) ESCWA_Countries in conflict
+  SDGRC_ESCWA_GCC: ESCWA_Gulf Cooperation Council (GCC)
+  SDGRC_ESCWA_LDC: (SDGRC) ESCWA_Arab LDCs subregion
+  SDGRC_ESCWA_MAGHREB: (SDGRC) ESCWA_Maghreb subregion
+  SDGRC_ESCWA_MASHREQ: (SDGRC) ESCWA_Mashreq subregion
+  SDGRC_ESCWA_NOCONFLICT_MID: (SDGRC) ESCWA_Non-conflict middle income countries
   SDN: Sudan
   SEN: Senegal
   SGP: Singapore
@@ -209,7 +300,7 @@ countries:
   SVN: Slovenia
   SWE: Sweden
   SWZ: Eswatini
-  SXM: سانت مارتن (الجزء الهولندي)
+  SXM: Sint Maarten
   SYC: Seychelles
   SYR: Syrian Arab Republic
   TCA: Turks and Caicos Islands
@@ -223,9 +314,9 @@ countries:
   TON: Tonga
   TTO: Trinidad and Tobago
   TUN: Tunisia
-  TUR: تركيا
+  TUR: Türkiye
   TUV: Tuvalu
-  TWN: Taïwan
+  TWN: China, Taiwan Province of China
   TZA: United Republic of Tanzania
   UGA: Uganda
   UKR: Ukraine
@@ -260,34 +351,49 @@ countries:
   UNDEV_LD: Less Developed Regions (UN Regions)
   UNFPA_AP: Asia and the Pacific (UNFPA)
   UNFPA_AS: Arab States (UNFPA)
-  UNFPA_EECA: Europe de l’Est et Asie centrale
+  UNFPA_EECA: Eastern Europe and Central Asia (UNFPA)
   UNFPA_ESA: East and Southern Africa (UNFPA)
   UNFPA_LAC: Latin America and the Caribbean (UNFPA)
   UNFPA_REGIONS: UNFPA regions (UNFPA)
   UNFPA_WCA: West and Central Africa (UNFPA)
-  UNICEF_EAP: Asia Oriental y Pacífico
+  UNICEF_EAP: East Asia and Pacific (UNICEF Rep.Regions)
   UNICEF_EAPRO: East Asia and Pacific (UNICEF Prog.regions)
-  UNICEF_ECA: Europa y Asia Central
+  UNICEF_EAPR_OPS: EAPR (operational region)
+  UNICEF_ECA: Europe and Central Asia (UNICEF Rep.Regions)
   UNICEF_ECARO: Europe and Central Asia (UNICEF Prog.regions)
-  UNICEF_EECA: Europa del Este y Asia Central
-  UNICEF_ESA: África Oriental y Meridional
+  UNICEF_ECAR_OPS: ECAR (operational region)
+  UNICEF_EECA: Eastern Europe and Central Asia (UNICEF Rep.Regions)
+  UNICEF_ESA: Eastern and Southern Africa (UNICEF Rep.Regions)
   UNICEF_ESARO: Eastern and Southern Africa (UNICEF Prog.regions)
-  UNICEF_LAC: América Latina y el Caribe
+  UNICEF_ESAR_OPS: ESAR (operational region)
+  UNICEF_LAC: Latin America and the Caribbean (UNICEF Rep.Regions)
   UNICEF_LACRO: Latin America and the Caribbean (UNICEF Prog.regions)
-  UNICEF_MENA: Oriente Medio y África del Norte
+  UNICEF_LACR_OPS: LACR (operational region)
+  UNICEF_MENA: Middle East and North Africa (UNICEF Rep.Regions)
   UNICEF_MENARO: Middle East and North Africa (UNICEF Prog.regions)
-  UNICEF_NA: América del Norte
+  UNICEF_MENA_OPS: MENA (operational region)
+  UNICEF_NA: North America (UNICEF Rep.Regions)
+  UNICEF_OPS_REG_GLOBAL: UNICEF operational regions
   UNICEF_PROG_REG_GLOBAL: UNICEF Programme Regions - Global
   UNICEF_REP_REG_GLOBAL: UNICEF reporting regions - Global
   UNICEF_ROSA: South Asia (UNICEF Prog.regions)
-  UNICEF_SA: Asia Meridional
-  UNICEF_SSA: África Subsahariana
-  UNICEF_WCA: África Occidental y Central
+  UNICEF_ROSA_OPS: ROSA (operational region)
+  UNICEF_SA: South Asia (UNICEF Rep.Regions)
+  UNICEF_SP_HIGHBURDEN: UNICEF SP High burden
+  UNICEF_SP_HUMANITARIAN: UNICEF SP Humanitarian
+  UNICEF_SP_REG_GLOBAL: UNICEF SP
+  UNICEF_SSA: Sub-Saharan Africa (UNICEF Rep.Regions)
+  UNICEF_WCA: West and Central Africa (UNICEF Rep.Regions)
   UNICEF_WCARO: West and Central Africa (UNICEF Prog.regions)
-  UNICEF_WE: Europa Occidental
+  UNICEF_WCAR_OPS: WCAR (operational region)
+  UNICEF_WE: Western Europe (UNICEF Rep.Regions)
   UNICEF_XCH: World excluding China (UNICEF Rep.Regions)
+  UNSDG_AFRICA: Africa (UNSDG)
+  UNSDG_AMERICAS: Americas (UNSDG)
+  UNSDG_ASIA: Asia (UNSDG)
   UNSDG_AUSTRALIANEWZEALAND: Australia and New Zealand (UNSDG)
   UNSDG_CARIBBEAN: Caribbean (UNSDG)
+  UNSDG_CAUCASUS_CENTRALASIA: Caucasus and Central Asia (UNSDG)
   UNSDG_CENTRALAMR: Central America (UNSDG)
   UNSDG_CENTRALASIA: Central Asia (UNSDG)
   UNSDG_CENTRALASIASOUTHERNASIA: Central and Southern Asia (UNSDG)
@@ -298,12 +404,15 @@ countries:
   UNSDG_EUROPE: Europe (UNSDG)
   UNSDG_EUROPENORTHERNAMR: Europe and Northern America (UNSDG)
   UNSDG_LAC: Latin America and the Caribbean (UNSDG)
-  UNSDG_LDC: Países menos adelantados
+  UNSDG_LDC: Least Developed Countries (LDC) (UNSDG)
   UNSDG_LLDC: Landlocked developing countries (LLDC) (UNSDG)
   UNSDG_MELANESIA: Melanesia (UNSDG)
+  UNSDG_MICRONESIA: Micronesia (UNSDG)
   UNSDG_MIDDLEAFR: Middle Africa (UNSDG)
   UNSDG_NORTHAFR: Northern Africa (UNSDG)
+  UNSDG_NORTHAMR_EUROPE_AUSNZL: North America, Europe, Australia and New Zealand (UNSDG)
   UNSDG_NORTHERNAMR: Northern America (UNSDG)
+  UNSDG_NORTHERNEUROPE: Northern Europe (UNSDG)
   UNSDG_OCEANIA: Oceania (UNSDG)
   UNSDG_OCEANIAexAUSNZL: Oceania (exc. Australia and New Zealand) (UNSDG)
   UNSDG_POLYNESIA: Polynesia (UNSDG)
@@ -313,10 +422,12 @@ countries:
   UNSDG_SOUTHASIA: Southern Asia (UNSDG)
   UNSDG_SOUTHEASTERNASIA: South-eastern Asia (UNSDG)
   UNSDG_SOUTHERNAFR: Southern Africa (UNSDG)
+  UNSDG_SOUTHERNEUROPE: Southern Europe (UNSDG)
   UNSDG_SUBSAHARANAFRICA: Sub-Saharan Africa (UNSDG)
   UNSDG_WESTERNAFR: Western Africa (UNSDG)
   UNSDG_WESTERNASIA: Western Asia (UNSDG)
   UNSDG_WESTERNASIANORTHERNAFR: Northern Africa and Western Asia (UNSDG)
+  UNSDG_WESTERNEUROPE: Western Europe (UNSDG)
   URY: Uruguay
   USA: United States
   UZB: Uzbekistan
@@ -328,12 +439,14 @@ countries:
   VNM: Viet Nam
   VUT: Vanuatu
   WB_EAP: East Asia and Pacific (World Bank regions)
+  WB_ECA: Europe and Central Asia (World Bank regions)
   WB_HI: World Bank (high income)
   WB_INCOME: World Bank income groups - Global
   WB_LAC: Latin America and the Caribbean (World Bank regions)
   WB_LI: World Bank (low income)
   WB_LMI: World Bank (lower middle income)
   WB_MNA: Middle East and North Africa (World Bank regions)
+  WB_MNA_AFG_PAK: Middle East, North Africa, Afghanistan and Pakistan (World Bank regions)
   WB_NAR: North America (World Bank regions)
   WB_REG_GLOBAL: World bank World - Global
   WB_SAR: South Asia (World Bank regions)
@@ -354,116 +467,3 @@ countries:
   ZAF: South Africa
   ZMB: Zambia
   ZWE: Zimbabwe
-  AU_AFRICA: African Union
-  AU_CENTRAL_AFRICA: Central Africa (African Union)
-  AU_EASTERN_AFRICA: Eastern Africa (African Union)
-  AU_NORTHERN_AFRICA: Northern Africa (African Union)
-  AU_SOUTHERN_AFRICA: Southern Africa (African Union)
-  AU_WESTERN_AFRICA: Western Africa (African Union)
-  OECD: OECD
-  OECD_FRAGILEANY: OECD Fragile Contexts
-  UNICEF_OPS_REG_GLOBAL: UNICEF operational regions
-  UNICEF_EAPR_OPS: EAPR (operational region)
-  UNICEF_ECAR_OPS: ECAR (operational region)
-  UNICEF_ESAR_OPS: ESAR (operational region)
-  UNICEF_LACR_OPS: LACR (operational region)
-  UNICEF_MENA_OPS: MENA (operational region)
-  UNICEF_ROSA_OPS: ROSA (operational region)
-  UNICEF_WCAR_OPS: WCAR (operational region)
-  AUREC: Regional Economic Communities
-  AUREC_AMU: Arab Maghreb Union (AMU)
-  AUREC_COMESA: Common Market for Eastern and Southern Africa (COMESA)
-  AUREC_CEN_SAD: Community of Sahel-Saharan States (CEN-SAD)
-  AUREC_EAC: East African Community (EAC)
-  AUREC_ECCAS: Economic Community of Central African States (ECCAS)
-  AUREC_ECOWAS: Economic Community of West African States (ECOWAS)
-  AUREC_IGAD: Intergovernmental Authority on Development (IGAD)
-  AUREC_SADC: Southern African Development Community (SADC)
-  AUREC_ECOWAS_202502: Economic Community of West African States (ECOWAS 2025)
-  SDGRC_ECA_ALL: (SDGRC) United Nations Economic Commission for Africa
-  SDGRC_ECA_NA: (SDGRC) North Africa
-  SDGRC_ECA_SA: (SDGRC) Southern Africa
-  SDGRC_ECA_WA: (SDGRC) West Africa
-  SDGRC_ECA_EA: (SDGRC) Eastern Africa
-  SDGRC_ECA_CA: (SDGRC) Central Africa
-  SDGRC_ECA_AMU: (SDGRC) ECA AMU
-  SDGRC_ECA_CEN_SAD: (SDGRC) ECA_CEN-SAD
-  SDGRC_ECA_COMESA: (SDGRC) ECA_COMESA
-  SDGRC_ECA_EAC: (SDGRC) ECA_EAC
-  SDGRC_ECA_ECCAS: (SDGRC) ECA_ECCAS
-  SDGRC_ECA_ECOWAS: (SDGRC) ECA_ECOWAS
-  SDGRC_ECA_IGAD: (SDGRC) ECA_IGAD
-  SDGRC_ECA_SADC: (SDGRC) ECA_SADC
-  SDGRC_ARAB: (SDGRC) ESCWA_Arab countries
-  SDGRC_AUC: (SDGRC) ECA_African Union Commission
-  SDGRC_ECA_IE: (SDGRC) ECA_Island economies
-  SDGRC_ECA_LDC: (SDGRC) ECA_Least developed countries
-  SDGRC_ECA_LLC: (SDGRC) ECA_Land-locked countries
-  SDGRC_ECA_LL_LDC: (SDGRC) ECA_Land-locked LDCs
-  SDGRC_ECA_MRC: (SDGRC) ECA_Mineral-rich countries
-  SDGRC_ECA_NOP: (SDGRC) ECA_Non-Oil Producing
-  SDGRC_ECA_NO_LDC: (SDGRC) ECA_Non-Oil LDCs
-  SDGRC_ECA_OP: (SDGRC) ECA_Oil producing economies
-  SDGRC_ECA_O_LDC: (SDGRC) ECA_Oil LDCs
-  SDGRC_ECA_SACU: (SDGRC) ECA_Southern Africa Customs Union (SACU)
-  SDGRC_ECA_SAHEL: (SDGRC) ECA_Sahel
-  SDGRC_ECA_SIS: (SDGRC) ECA_Small Island states
-  SDGRC_ECA_SSA: (SDGRC) ECA_Sub-Saharan Africa
-  SDGRC_ESCAP_AFRICA: (SDGRC) ESCAP_Africa (AFR)
-  SDGRC_ESCWA_ARAB_LOW: (SDGRC) ESCWA_Arab Low-Income Countries (LICs)
-  SDGRC_ESCWA_ARAB_MID: (SDGRC) ESCWA_Arab Middle-Income Countries (MICs)
-  SDGRC_ESCWA_CONFLICT: (SDGRC) ESCWA_Countries in conflict
-  SDGRC_ESCWA_LDC: (SDGRC) ESCWA_Arab LDCs subregion
-  SDGRC_ESCWA_MAGHREB: (SDGRC) ESCWA_Maghreb subregion
-  SDGRC_ESCWA_MASHREQ: (SDGRC) ESCWA_Mashreq subregion
-  SDGRC_ESCWA_NOCONFLICT_MID: (SDGRC) ESCWA_Non-conflict middle income countries
-  SDGRC: SDGRC
-  SDGRC_ECE_ALL: ECE_All countries
-  SDGRC_ECE_CIS11: ECE_CIS (CWG)
-  SDGRC_ECE_EAEU: ECE_Eurasian Economic Union (EAEU)
-  SDGRC_ECE_EECCA: ECE_Eastern Europe, Caucasus and Central Asia (CIS)
-  SDGRC_ECE_EU27: ECE_European Union (E25)
-  SDGRC_ECE_EU_EUROAREA: ECE_Euro area (EMU)
-  SDGRC_ECE_WESTBALKANS: ECE_West Balkans (ST7)
-  SDGRC_ECLAC_ALL: ECLAC_All countries
-  SDGRC_ECLAC_CARIBBEAN: ECLAC_Carribean
-  SDGRC_ECLAC_LA: ECLAC_Latin America
-  SDGRC_ESCAP_ALL: ESCAP_All countries
-  SDGRC_ESCAP_ASEAN: ESCAP_ASEAN (ASEAN)
-  SDGRC_ESCAP_CSN: ESCAP_Countries with Special Needs
-  SDGRC_ESCAP_ECO: ESCAP_ECO (ECO)
-  SDGRC_ESCAP_ENEA: ESCAP_East and North-East Asia (ENEA)
-  SDGRC_ESCAP_EUROPE: ESCAP_Europe (Europe)
-  SDGRC_ESCAP_LATIN_AMERICA: ESCAP_Latin America (LAC)
-  SDGRC_ESCAP_LDC: ESCAP_LDC (LDC_E)
-  SDGRC_ESCAP_LLDC: ESCAP_LLDC (LLDC_E)
-  SDGRC_ESCAP_NCA: ESCAP_North and Central Asia (NCA)
-  SDGRC_ESCAP_NORTH_AMERICA: ESCAP_North America (NAM)
-  SDGRC_ESCAP_OTHER_AREA: ESCAP_Other Area (OTH_REGION)
-  SDGRC_ESCAP_PACIFIC: ESCAP_PACIFIC (PAC)
-  SDGRC_ESCAP_PIDE: ESCAP_Pacific island developing economies (PIDE)
-  SDGRC_ESCAP_SAARC: ESCAP_SAARC (SAARC)
-  SDGRC_ESCAP_SEA: ESCAP_South-East Asia (SEA)
-  SDGRC_ESCAP_SIDS: ESCAP_Small Islands Developing States
-  SDGRC_ESCAP_SSWA: ESCAP_South and South-West Asia (SSWA)
-  SDGRC_ESCAP_WB_HIGH: ESCAP_WB High Income Economies
-  SDGRC_ESCAP_WB_LOW: ESCAP_WB Low Income Economies
-  SDGRC_ESCAP_WB_LOWER_MID: ESCAP_WB Lower Middle Income Economies
-  SDGRC_ESCAP_WB_UPPER_MID: ESCAP_WB Upper Middle Income Economies
-  SDGRC_ESCWA_ARAB_HIGH: ESCWA_Arab High-Income Countries (HICs)
-  SDGRC_ESCWA_GCC: ESCWA_Gulf Cooperation Council (GCC)
-  UNSDG_NORTHAMR_EUROPE_AUSNZL: North America, Europe, Australia and New Zealand (UNSDG)
-  UNSDG_AFRICA: Africa (UNSDG)
-  UNSDG_AMERICAS: Americas (UNSDG)
-  UNSDG_ASIA: Asia (UNSDG)
-  UNSDG_NORTHERNEUROPE: Northern Europe (UNSDG)
-  UNSDG_SOUTHERNEUROPE: Southern Europe (UNSDG)
-  UNSDG_WESTERNEUROPE: Western Europe (UNSDG)
-  UNSDG_MICRONESIA: Micronesia (UNSDG)
-  WB_ECA: Europe and Central Asia (World Bank regions)
-  UNSDG_CAUCASUS_CENTRALASIA: Caucasus and Central Asia (UNSDG)
-  UNICEF_SP_REG_GLOBAL: UNICEF SP
-  UNICEF_SP_HIGHBURDEN: UNICEF SP High burden
-  UNICEF_SP_HUMANITARIAN: UNICEF SP Humanitarian
-  WB_MNA_AFG_PAK: Middle East, North Africa, Afghanistan and Pakistan (World Bank
-    regions)

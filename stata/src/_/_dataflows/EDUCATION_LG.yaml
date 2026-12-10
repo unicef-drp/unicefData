@@ -2,7 +2,7 @@ id: EDUCATION_LG
 name: 'Education - Learning Gradient (MICS FLS)'
 version: '1.0'
 agency: UNICEF
-synced_at: '2026-02-18T18:34:02Z'
+synced_at: '2026-12-10T18:57:50.374681+00:00'
 dimensions:
 - id: REF_AREA
   position: 1
@@ -25,6 +25,7 @@ dimensions:
 time_dimension: TIME_PERIOD
 primary_measure: OBS_VALUE
 attributes:
+- id: OBS_FOOTNOTE
 - id: N_OBS
 - id: UNIT_MULTIPLIER
   codelist: CL_UNIT_MULT

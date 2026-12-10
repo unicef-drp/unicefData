@@ -1,61 +1,72 @@
 unicefData: Stata module for accessing UNICEF SDMX indicators
 
-Version: 2.2.0 (10Feb2026)
+Version: 3.0.0 (03Dec2026)
 
-This package provides access to 733+ indicators from the UNICEF Data Warehouse
-using the SDMX REST API, covering child health, nutrition, education, protection,
-HIV/AIDS, WASH, and more.
+This package downloads indicator data from the UNICEF Data Warehouse using the
+SDMX REST API. It covers 748+ indicators on child health, nutrition,
+education, protection, HIV/AIDS, WASH, and more. The same call returns the
+same data in Stata, Python and R.
 
 MAIN FEATURES:
 - Download data by indicator, geography, and time period
-- Discovery tools: search, indicators, dataflows, info
+- One default for every dimension (its total, _T, where it is served) and one
+  rule for selecting disaggregations: one code, several, or ALL
+- An empty result says why (for example, the country is not served, or a
+  selection matched nothing)
+- Indicator metadata (definition, SDG target, custodian, sources) after each
+  download
+- Discovery tools: search, indicators, flows, info
+- Country classifications (UNICEF, World Bank, WHO and UNSD regions, income
+  group, SIDS, LDC, LLDC) via addmeta()
 - Multiple output formats: long, wide, wide_indicators
 - Automatic dataflow detection from indicator codes
-- Geographic type classification (country vs aggregate)
-- YAML-based metadata with sync capabilities
-- Stata 16+ frames support for better isolation
+- Metadata and dataflow schemas installed on first use; sync with
+  unicefdata_sync
+- Stata 16+ frames support for faster discovery
 
 REQUIREMENTS:
 - Stata 14.0+ (Stata 16+ recommended for frames support)
-- yaml.ado package (included)
+- The yaml command (included)
 
 INSTALLATION:
 
-From SSC Archive:
+From SSC:
   ssc install unicefdata, replace
 
 From GitHub:
-  net install unicefdata, from(https://raw.githubusercontent.com/unicef-drp/unicefData/main/stata/ssc) replace
+  net install unicefdata, from("https://raw.githubusercontent.com/unicef-drp/unicefData/main/stata") replace
 
-Quick setup (creates metadata cache):
-  unicefdata_setup
+No setup command is needed: the first download installs the metadata files.
 
 EXAMPLE USAGE:
 
-  * Download child mortality data for all countries
+  * Under-five mortality for all countries
   unicefdata, indicator(CME_MRY0T4) clear
-  
+
   * Search for nutrition indicators
   unicefdata, search(nutrition)
-  
-  * Get latest values by sex disaggregation
+
+  * Latest values for girls and boys
   unicefdata, indicator(NT_ANT_HAZ_NE2) sex(F M) latest clear
-  
+
+  * Add region and income group columns
+  unicefdata, indicator(CME_MRY0T4) latest addmeta(region income_group) clear
+
   * See all available dataflows
   unicefdata, flows
 
 DOCUMENTATION:
   help unicefdata
-  help unicefdata_sync
-  help unicefdata_setup
   help unicefdata_examples
+  help unicefdata_whatsnew
+  help unicefdata_sync
   help unicefdata_xmltoyaml
   help unicefdata_xmltoyaml_py
   help get_sdmx
-  unicefdata, whatsnew
+  help yaml
 
 AUTHOR:
-  João Pedro Azevedo (UNICEF)
+  Joao Pedro Azevedo (UNICEF)
   Contact: https://jpazvd.github.io
 
 LICENSE:

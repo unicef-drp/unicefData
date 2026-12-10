@@ -1,0 +1,90 @@
+id: MG_FLOW
+name: Migration Flow
+version: '1.0'
+agency: UNICEF
+synced_at: '2026-12-05T22:20:34.006428+00:00'
+dimensions:
+- id: REF_AREA_ORIG
+  position: 1
+  codelist: CL_COUNTRY
+  values:
+  - UNSDG_EUROPE
+  - WPP_GLOBAL
+  - UNSDG_WESTERNEUROPE
+  - UNSDG_SOUTHASIA
+  - FRA
+  - UNSDG_EUROPENORTHERNAMR
+  - WB_UMI
+  - UNSDG_NORTHERNEUROPE
+  - USA
+  - WB_LMI
+  is_exhaustive: false
+  total_values_count: 275
+- id: REF_AREA_DEST
+  position: 2
+  codelist: CL_COUNTRY
+  values:
+  - UNSDG_EUROPENORTHERNAMR
+  - WPP_GLOBAL
+  - UNSDG_EUROPE
+  - WB_HI
+  - WB_LMI
+  - DNK
+  - UNSDG_EASTERNEUROPE
+  - UNSDG_NORTHERNEUROPE
+  - WB_UMI
+  - HUN
+  is_exhaustive: false
+  total_values_count: 273
+- id: INDICATOR
+  position: 3
+  codelist: CL_UNICEF_INDICATOR
+  values:
+  - MG_INTNL_ORIG_DEST
+  is_exhaustive: true
+  total_values_count: 1
+- id: SEX
+  position: 4
+  codelist: CL_SEX
+  values:
+  - _T
+  is_exhaustive: true
+  total_values_count: 1
+- id: AGE
+  position: 5
+  codelist: CL_AGE
+  values:
+  - _T
+  is_exhaustive: true
+  total_values_count: 1
+time_dimension: TIME_PERIOD
+primary_measure: OBS_VALUE
+attributes:
+- id: UNIT_MEASURE
+  codelist: CL_UNIT_MEASURE
+  values:
+  - PS
+  is_exhaustive: true
+  total_values_count: 1
+- id: OBS_FOOTNOTE
+  codelist: null
+  values: []
+  is_exhaustive: true
+  total_values_count: 0
+- id: DATA_SOURCE
+  codelist: null
+  values:
+  - United Nations Department of Economic and Social Affairs, Population Division
+    (2024). International Migrant Stock 2024.
+  is_exhaustive: true
+  total_values_count: 1
+primary_measure_summary:
+  type: numerical
+  min: 0.0
+  max: 155259380.0
+  total_count: 5911
+time_dimension_summary:
+  type: numerical
+  min: 2020.0
+  max: 2024.0
+  total_count: 2

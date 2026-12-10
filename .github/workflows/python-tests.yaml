@@ -4,25 +4,13 @@
 
 name: Python Tests
 
+# Manual only (workflow_dispatch) since 4 Dec 2026: the local gate,
+# `python scripts/gate.py GO`, is the pre-merge check (internal/PLAN_v3.0.1.md,
+# decision D5). Running this matrix on every push and PR used up the
+# account's Actions minutes. Start it by hand before a release, or when a
+# platform the gate does not cover (macOS, Linux, other R/Python versions)
+# needs checking.
 on:
-  push:
-    branches: [main, develop]
-    paths:
-      - 'python/**'
-      - 'tests/**'
-      - '.github/workflow-config.yml'
-      - '.github/scripts/load_workflow_config.py'
-      - '.github/workflows/_reusable-python-tests.yml'
-      - '.github/workflows/python-tests.yaml'
-  pull_request:
-    branches: [main, develop]
-    paths:
-      - 'python/**'
-      - 'tests/**'
-      - '.github/workflow-config.yml'
-      - '.github/scripts/load_workflow_config.py'
-      - '.github/workflows/_reusable-python-tests.yml'
-      - '.github/workflows/python-tests.yaml'
   workflow_dispatch:
 
 concurrency:

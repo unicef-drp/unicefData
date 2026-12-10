@@ -1,0 +1,289 @@
+id: MNCH
+name: Maternal, child and newborn health
+version: '1.0'
+agency: UNICEF
+synced_at: '2026-12-05T22:20:37.792930+00:00'
+dimensions:
+- id: REF_AREA
+  position: 1
+  codelist: CL_COUNTRY
+  values:
+  - UNFPA_WCA
+  - SDGRC_ECA_ECOWAS
+  - UNSDG_SOUTHASIA
+  - AUREC_SADC
+  - SDGRC_ECA_SADC
+  - SDGRC_ECA_WA
+  - UNFPA_ARAB
+  - UNICEF_ROSA
+  - SDGRC_ECA_OP
+  - AU_AFRICA
+  is_exhaustive: false
+  total_values_count: 338
+- id: INDICATOR
+  position: 2
+  codelist: CL_UNICEF_INDICATOR
+  values:
+  - MNCH_ABR
+  - MNCH_ADO_INSUFF_PHYS
+  - MNCH_ADO_TOBACCO
+  - MNCH_ANC1
+  - MNCH_ANC4
+  - MNCH_BIRTH18
+  - MNCH_CSEC
+  - MNCH_CSEC_TND
+  - MNCH_DEMAND_FP
+  - MNCH_DIARCARE
+  - MNCH_INFDEC
+  - MNCH_INSTDEL
+  - MNCH_INSTDEL_TND
+  - MNCH_IPTP
+  - MNCH_ITN
+  - MNCH_ITN2
+  - MNCH_ITNOWN
+  - MNCH_ITNPREG
+  - MNCH_LIFE_EXPECTANCY
+  - MNCH_LTR_MATERNAL_DEATH
+  - MNCH_MATERNAL_DEATHS
+  - MNCH_MLRACT
+  - MNCH_MLRCARE
+  - MNCH_MLRDIAG
+  - MNCH_MMR
+  - MNCH_ORS
+  - MNCH_ORSZINC
+  - MNCH_ORTCF
+  - MNCH_PNCMOM
+  - MNCH_PNCNB
+  - MNCH_PNEUCARE
+  - MNCH_SAB
+  - MNCH_UHC
+  - MNCH_UHC_RMNCH
+  - MNCH_ZINC
+  is_exhaustive: true
+  total_values_count: 35
+- id: SEX
+  position: 3
+  codelist: CL_SEX
+  values:
+  - F
+  - M
+  - _T
+  is_exhaustive: true
+  total_values_count: 3
+- id: AGE
+  position: 4
+  codelist: CL_AGE
+  values:
+  - Y0T4
+  - Y10T14
+  - Y11T17
+  - Y13T15
+  - Y15T19
+  - Y15T49
+  - Y20T24
+  - _T
+  is_exhaustive: true
+  total_values_count: 8
+- id: AGE_AT_BIRTH
+  position: 5
+  codelist: CL_AGE
+  values:
+  - _T
+  is_exhaustive: true
+  total_values_count: 1
+- id: WEALTH_QUINTILE
+  position: 6
+  codelist: CL_WEALTH_QUINTILE
+  values:
+  - Q1
+  - Q2
+  - Q3
+  - Q4
+  - Q5
+  - _T
+  is_exhaustive: true
+  total_values_count: 6
+- id: RESIDENCE
+  position: 7
+  codelist: CL_RESIDENCE
+  values:
+  - R
+  - U
+  - _T
+  is_exhaustive: true
+  total_values_count: 3
+- id: MOTHER_EDUCATION
+  position: 8
+  codelist: CL_EDU_LEVEL
+  values:
+  - _T
+  - AGG_3S_H
+  - ISCED11_1
+  - ISCED11A_01
+  is_exhaustive: true
+  total_values_count: 4
+- id: DATA_SOURCE
+  position: 9
+  codelist: CL_MATERNAL_SOURCE
+  values:
+  - MNCH_SRC_2917
+  - MNCH_SRC_4026
+  - MNCH_SRC_2919
+  - MNCH_SRC_2916
+  - MNCH_SRC_2617
+  - MNCH_SRC_2564
+  - MNCH_SRC_2940
+  - MNCH_SRC_116
+  - MNCH_SRC_3251
+  - MNCH_SRC_2770
+  is_exhaustive: false
+  total_values_count: 163
+time_dimension: TIME_PERIOD
+primary_measure: OBS_VALUE
+attributes:
+- id: SOWC_FLAG_A
+  codelist: CL_OBS_SOWC_NOTES
+  values: []
+  is_exhaustive: true
+  total_values_count: 0
+- id: DATA_SOURCE_PRIORITY
+  codelist: null
+  values_min: 1.0
+  values_max: 1.0
+  total_values_count: 1
+- id: UNIT_MULTIPLIER
+  codelist: CL_UNIT_MULT
+  values:
+  - '0'
+  is_exhaustive: true
+  total_values_count: 1
+- id: UNIT_MEASURE
+  codelist: CL_UNIT_MEASURE
+  values:
+  - 1_IN_X
+  - BIRTHSPER1000WOMEN
+  - D_PER_100000_BIRTHS
+  - IDX
+  - NUMBER
+  - PCNT
+  is_exhaustive: true
+  total_values_count: 6
+- id: OBS_STATUS
+  codelist: CL_OBS_STATUS
+  values:
+  - RA
+  - RP
+  - MD
+  - E
+  is_exhaustive: true
+  total_values_count: 4
+- id: OBS_CONF
+  codelist: CL_CONF_STATUS
+  values:
+  - F
+  is_exhaustive: true
+  total_values_count: 1
+- id: LOWER_BOUND
+  codelist: null
+  values: []
+  is_exhaustive: true
+  total_values_count: 0
+- id: UPPER_BOUND
+  codelist: null
+  values: []
+  is_exhaustive: true
+  total_values_count: 0
+- id: WGTD_SAMPL_SIZE
+  codelist: null
+  values: []
+  is_exhaustive: true
+  total_values_count: 0
+- id: UNWGTD_SAMPL_SIZE
+  codelist: null
+  values:
+  - Unclear definition of the cadres included (Skilled health personnel)
+  - 'Institutional Birth (IB): includes all deliveries that occurred at a health facility'
+  - 'Cadres included align with the standard definition of: Doctor, nurse and/or midwife'
+  - 'Institutional Birth (IB): includes all deliveries that occurred at a health facility
+    (); Women age'
+  - Unclear definition of the cadres included
+  - '1253'
+  - '1388'
+  - '1393'
+  - '1527'
+  - '2521'
+  is_exhaustive: false
+  total_values_count: 85
+- id: OBS_FOOTNOTE
+  codelist: null
+  values:
+  - Estimate based on Joint UNICEF-WHO Database on Skilled Birth Attendance 2025
+  - Country-adjusted data
+  - Figures are based on 25-49 unweighted cases.
+  - Statistical snapshots
+  - 25-49 unweighted cases
+  - 41.1 source page 167 table 10.9 Oral rehydration therapy, zinc, and other treatments
+    for diarrhoea
+  - 45.7 and 34.6
+  - 'Cadres included align with the standard definition of: Doctor, nurse and/or midwife'
+  - 'Nmero de atenciones prenatales: 4-5, 6 y ms'
+  is_exhaustive: true
+  total_values_count: 9
+- id: SERIES_FOOTNOTE
+  codelist: null
+  values: []
+  is_exhaustive: true
+  total_values_count: 0
+- id: SOURCE_LINK
+  codelist: null
+  values:
+  - Statcompiler
+  - CRAVE 2024 - Template
+  - CRAVE 2025 - Template
+  - Data downloaded from SDG Database May 2025
+  - Statcompiler Oct 2025
+  - DHS Statcompiler Data via API
+  - Joint UNICEF-WHO Database on Skilled Birth Attendance 2025 (SDG inclusion=1)
+  - Data downloaded from United Nations, Department of Economic and Social Affairs,
+    Population Division (2022). World Population Prospects 2022, Online Edition.
+  - CRAVE 2024
+  - CRAVE 2025
+  is_exhaustive: false
+  total_values_count: 26
+- id: TIME_PERIOD_METHOD
+  codelist: null
+  values:
+  - EOF
+  is_exhaustive: true
+  total_values_count: 1
+- id: COVERAGE_TIME
+  codelist: null
+  values:
+  - 2019-2025
+  is_exhaustive: true
+  total_values_count: 1
+- id: SUB_SECTOR
+  codelist: null
+  values:
+  - DIAR
+  - DELIVERY
+  - ANTENATAL
+  - POSTNATAL_CARE
+  - MALA
+  - PNEU
+  - MATERNAL_MORTALITY
+  - FERTILITY
+  - DEMOGRAPHY
+  - ADOLESCENTS
+  is_exhaustive: false
+  total_values_count: 12
+primary_measure_summary:
+  type: numerical
+  min: 0.0
+  max: 58680.0
+  total_count: 1254
+time_dimension_summary:
+  type: numerical
+  min: 2020.0
+  max: 2025.0
+  total_count: 6

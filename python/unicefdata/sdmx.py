@@ -3,8 +3,7 @@ import time
 import pandas as pd
 import logging
 import requests
-from io import StringIO
-from unicefdata.sdmx_client import UNICEFSDMXClient
+from unicefdata.sdmx_client import UNICEFSDMXClient, read_sdmx_csv
 
 _logger = logging.getLogger(__name__)
 
@@ -166,7 +165,7 @@ def get_sdmx(
                         url, params=params, timeout=_client.timeout
                     )
                     response.raise_for_status()
-                    df = pd.read_csv(StringIO(response.text))
+                    df = read_sdmx_csv(response.text)
                     break
                 except (requests.exceptions.HTTPError,
                         requests.exceptions.Timeout,

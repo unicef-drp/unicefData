@@ -1,0 +1,20 @@
+[
+ {
+  "indicatorId": 138,
+  "code": "MRY0T4",
+  "helixCode": "CME_MRY0T4",
+  "sector": "5",
+  "domain": "6",
+  "subdomain": "",
+  "isPublished": true
+ },
+ {
+  "indicatorId": 208,
+  "code": "DM_POP_U18",
+  "helixCode": "DM_POP_U18",
+  "sector": "9",
+  "domain": "10",
+  "subdomain": "",
+  "isPublished": true
+ }
+]

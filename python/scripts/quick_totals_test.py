@@ -1,6 +1,6 @@
 import os, sys
 HERE = os.path.dirname(os.path.abspath(__file__))
-# Add package root: unicefData-dev/python
+# Add package root: <repo>/python
 PKG_ROOT = os.path.abspath(os.path.join(HERE, os.pardir))
 if PKG_ROOT not in sys.path:
     sys.path.insert(0, PKG_ROOT)

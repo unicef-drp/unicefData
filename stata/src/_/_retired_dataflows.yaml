@@ -1,0 +1,235 @@
+# Dataflows the weekly refresh is allowed to lose, and why.
+#
+# WHAT THIS FILE IS FOR
+#
+# A retired dataflow is not the same as a broken one, and the difference has to
+# be written down somewhere or it gets rediscovered as a bug every week.
+#
+# One program reads this file: .github/scripts/partial_fetch_guard.sh, run by
+# .github/workflows/_reusable-metadata-refresh.yml. The guard blocks a refresh
+# when fewer dataflow queries succeed than were discovered, or when the
+# regenerated _unicefdata_dataflow_metadata.yaml removes dataflows the
+# integration branch still carries. The IDs declared here are the only losses
+# it accepts, and it reads the BLOCK an ID sits under: a two-space key under
+# any other block name, or outside every block, declares nothing.
+#
+# A declaration is never enough on its own. The generator records, in the
+# header of _unicefdata_dataflow_metadata.yaml, which failed queries answered
+# a clean HTTP 404 (nodata_dataflows). The guard accepts a declared ID only if
+# THIS run's failure is in that list. A timeout or 5xx on a declared dataflow
+# still blocks - an entry here excuses an absence, not an outage - and a
+# declared dataflow that returns data again is named as stale in the job log
+# and in the refresh PR body. That weekly check is the re-verification; no
+# entry carries an expiry date.
+#
+# No Stata, Python or R code opens this file. The runtime carrier of "this
+# indicator's dataflow is gone" is the per-indicator retired_dataflow /
+# unpublished_dataflow scalar (with its *_note) in
+# _unicefdata_indicators_metadata.yaml, in all four metadata trees. Stata's
+# indicator card renders retired_dataflow; Python and R show no Dataflow row
+# for a tier-2 indicator and do not render either scalar
+# (internal/R_PYTHON_ALIGNMENT_PLAN.md, S2). Stata ships this file as an
+# optional rdmfile for people to read, not for code to parse.
+#
+# THREE BLOCKS, THREE CRITERIA
+#
+#   retired:      dataflow/UNICEF/<ID>/1.0 returns 404 AND <ID> is absent from
+#                 the dataflow list. Terminal. Its indicators drop to tier 2
+#                 with retired_dataflow:. Accepted as a drop, and as a failed
+#                 query should the API ever list it again and 404.
+#
+#   unpublished:  <ID> IS in the dataflow list and dataflow/UNICEF/<ID>/1.0
+#                 returns 200, but the data query returns 404 - a registered
+#                 dataflow with nothing published. Reversible: UNICEF can
+#                 publish it any week, and the guard says so when it happens.
+#                 Its indicators drop to tier 2 with unpublished_dataflow:.
+#                 Accepted as a failed query (with the same-run 404) and as a
+#                 drop.
+#
+#   delisted:     <ID> is absent from the dataflow list, so the generator never
+#                 queries it and it never appears in failed_dataflows, but it
+#                 was present in the previously committed metadata. Accepted
+#                 ONLY as a drop. If a delisted ID shows up in failed_dataflows
+#                 the API lists it again and this record is wrong: the guard
+#                 blocks until the entry is moved. Only the absence was
+#                 verified for these entries; one may move to retired: once
+#                 someone has seen the 404 on /dataflow and pasted it.
+#
+# The datastructure endpoint is NOT a criterion. On 2026-09-08 it returned 404
+# for the four unpublished dataflows below; on 2026-09-09 it returned 200 for
+# all four while the data query still returned 404 - and it returns 404 for
+# CME, whose DSD is registered as DSD_CME. It says nothing stable about data.
+#
+# ADDING AN ENTRY
+#
+# Verify before recording, and paste what you saw:
+#
+#   B=https://sdmx.data.unicef.org/ws/public/sdmxapi/rest
+#   curl -s -o /dev/null -w '%{http_code}\n' $B/dataflow/UNICEF/<ID>/1.0
+#   curl -s -o /dev/null -w '%{http_code}\n' \
+#     "$B/data/UNICEF,<ID>,1.0/all?format=sdmx-compact-2.1&detail=serieskeysonly"
+#   curl -s "$B/dataflow/UNICEF?references=none&detail=full" | grep -c 'id="<ID>"'
+#
+#   retired      404 / any / 0                unpublished  200 / 404 / 1
+#   delisted     not probed / not probed / 0  control CME  200 / 200 / 1
+#
+# A transient 500 or a rate-limited run is not a loss. If in doubt, re-run the
+# workflow rather than adding an entry.
+#
+# REMOVING AN ENTRY
+#
+# When a declared dataflow returns data, the guard prints
+# "::warning::Declared in ... but returned data this run" and the refresh PR
+# body lists it under "Stale declarations". Delete the entry; if an indicator
+# was demoted for it, restore its dataflows: and tier 1 by hand in all four
+# indicators_metadata trees, fix tier_counts, and let the refresh re-enrich it.
+#
+# CORRECTIONS (2026-09-09)
+#
+# Until this date the header said "PT_CONFLICT was lost that way in August
+# 2026" and the COVID_CASES entry said "the four missing queries were all
+# COVID_CASES". The 38-of-42 shortfall first seen on 2026-08-18 was
+# HAZARD_EXPOSURE, HAZARD_INTENSITY, HAZARD_POPULATION and PT_CONFLICT.
+# COVID_CASES had already left the dataflow list, so it was never queried and
+# has never appeared in failed_dataflows; the guard's accept path first
+# executed with the change that added the unpublished: and delisted: blocks.
+
+metadata_version: '1.1'
+updated: '2026-09-09'
+
+retired:
+
+  COVID_CASES:
+    name: 'COVID-19 cases and deaths'
+    retired_observed: '2026-08-19'
+    confirmed: '2026-09-09'
+    evidence: >-
+      dataflow/UNICEF/COVID_CASES/1.0 returns HTTP 404, and COVID_CASES does not
+      appear in the UNICEF dataflow list (42 entries; checked 2026-08-30 and
+      2026-09-09). Present with 4 indicators in the metadata committed
+      2026-04-21. It has never appeared in failed_dataflows: a dataflow missing
+      from the list is never queried.
+    reason: >-
+      UNICEF discontinued COVID-19 case and death reporting. The pandemic-era
+      series were published through a dedicated dataflow that has now been
+      withdrawn.
+    disposition: >-
+      Kept as legacy historical records. The indicators remain in the package
+      metadata at tier 2 so they stay discoverable and documented; queries
+      cannot return data, and say so.
+    indicators:
+      - CME_COVID_CASES
+      - CME_COVID_CASES_SHARE
+      - CME_COVID_DEATHS
+      - CME_COVID_DEATHS_SHARE
+
+unpublished:
+
+  HAZARD_EXPOSURE:
+    name: '[DRAFT] Hazard exposure'
+    observed: '2026-08-18'
+    confirmed: '2026-09-09'
+    evidence: >-
+      In the dataflow list at position 21 of 42; dataflow/UNICEF/HAZARD_EXPOSURE/1.0
+      returns 200 (version 1.0); the data query returns 404 in under a second
+      (not a timeout). Control CME: 200 / 200. UNICEF's own [DRAFT] marker is
+      in the upstream name. Not in the metadata committed 2026-04-21; among
+      the four queries that failed on 2026-08-18.
+    disposition: >-
+      No indicator lists this dataflow. Nothing to re-tier. Absent from the
+      regenerated dataflow metadata until UNICEF publishes it.
+    indicators: []
+
+  HAZARD_INTENSITY:
+    name: '[DRAFT] Hazard Intensity'
+    observed: '2026-08-18'
+    confirmed: '2026-09-09'
+    evidence: >-
+      In the dataflow list at position 22 of 42; dataflow/UNICEF/HAZARD_INTENSITY/1.0
+      returns 200 (version 1.0); the data query returns 404 in under a second.
+      Control CME: 200 / 200. UNICEF's own [DRAFT] marker is in the upstream
+      name. Not in the metadata committed 2026-04-21.
+    disposition: >-
+      No indicator lists this dataflow. Nothing to re-tier. Absent from the
+      regenerated dataflow metadata until UNICEF publishes it.
+    indicators: []
+
+  HAZARD_POPULATION:
+    name: '[DRAFT] Hazard Population'
+    observed: '2026-08-18'
+    confirmed: '2026-09-09'
+    evidence: >-
+      In the dataflow list at position 23 of 42; dataflow/UNICEF/HAZARD_POPULATION/1.0
+      returns 200 (version 1.0); the data query returns 404 in under a second.
+      Control CME: 200 / 200. UNICEF's own [DRAFT] marker is in the upstream
+      name. Not in the metadata committed 2026-04-21.
+    disposition: >-
+      No indicator lists this dataflow. The indicator code HAZARD_POPULATION
+      (parent HAZARD, tier 2) is a name collision: it has no dataflows field
+      and does not depend on this dataflow. Nothing to re-tier.
+    indicators: []
+
+  PT_CONFLICT:
+    name: 'Children Exposed to Conflict'
+    observed: '2026-08-18'
+    confirmed: '2026-09-09'
+    evidence: >-
+      In the dataflow list at position 33 of 42; dataflow/UNICEF/PT_CONFLICT/1.0
+      returns 200 (version 1.0); the data query returns 404 in under a second.
+      Control CME: 200 / 200. The data query ANSWERED in every committed vintage
+      of _unicefdata_dataflow_metadata.yaml from 2026-02-01 to 2026-04-21
+      (serieskeysonly returned INDICATOR=PT_CHLD_CONFLICT with ADMIN_LEVEL 0/1,
+      AGE and admin-1 REF_AREA codes; series_count 19465680) and returned 404
+      in the 2026-08-18 run. Published, then withdrawn without notice; the
+      definition is still registered, so this is not a retirement and the data
+      may return.
+    disposition: >-
+      PT_CHLD_CONFLICT moved to tier 2 (metadata_no_data) with
+      unpublished_dataflow: PT_CONFLICT in all four indicators_metadata trees
+      on 2026-09-09. If the guard warns that PT_CONFLICT returned data: delete
+      this entry, restore dataflows: PT_CONFLICT and tier 1 by hand, fix
+      tier_counts, and let the refresh re-enrich it.
+    indicators:
+      - PT_CHLD_CONFLICT
+
+# Absent from the 42-entry dataflow list on 2026-09-08 and 2026-09-09; present
+# in the metadata committed 2026-04-21 (71 entries). Only the absence was
+# verified in bulk (sampled on 2026-09-09: COVID, CME_SUBNAT_AGO and
+# CME_SUBNAT_ZWE also return 404 on /dataflow). No indicator resolves to any of
+# them: the indicators every CME_SUBNAT_* carried (MRM0, MRY0T4) are published
+# through CME_SUBNATIONAL, which is still listed, and nothing in
+# _unicefdata_indicators_metadata.yaml lists COVID.
+delisted:
+
+  COVID: {name: 'COVID-19 Baseline Indicators April 2020', delisted_observed: '2026-09-08'}
+  CME_SUBNAT_AGO: {delisted_observed: '2026-09-08'}
+  CME_SUBNAT_BDI: {delisted_observed: '2026-09-08'}
+  CME_SUBNAT_BEN: {delisted_observed: '2026-09-08'}
+  CME_SUBNAT_BGD: {delisted_observed: '2026-09-08'}
+  CME_SUBNAT_CMR: {delisted_observed: '2026-09-08'}
+  CME_SUBNAT_ETH: {delisted_observed: '2026-09-08'}
+  CME_SUBNAT_GHA: {delisted_observed: '2026-09-08'}
+  CME_SUBNAT_GIN: {delisted_observed: '2026-09-08'}
+  CME_SUBNAT_HTI: {delisted_observed: '2026-09-08'}
+  CME_SUBNAT_KEN: {delisted_observed: '2026-09-08'}
+  CME_SUBNAT_LAO: {delisted_observed: '2026-09-08'}
+  CME_SUBNAT_LBR: {delisted_observed: '2026-09-08'}
+  CME_SUBNAT_LSO: {delisted_observed: '2026-09-08'}
+  CME_SUBNAT_MDG: {delisted_observed: '2026-09-08'}
+  CME_SUBNAT_MLI: {delisted_observed: '2026-09-08'}
+  CME_SUBNAT_MMR: {delisted_observed: '2026-09-08'}
+  CME_SUBNAT_MRT: {delisted_observed: '2026-09-08'}
+  CME_SUBNAT_MWI: {delisted_observed: '2026-09-08'}
+  CME_SUBNAT_NAM: {delisted_observed: '2026-09-08'}
+  CME_SUBNAT_NGA: {delisted_observed: '2026-09-08'}
+  CME_SUBNAT_NPL: {delisted_observed: '2026-09-08'}
+  CME_SUBNAT_PAK: {delisted_observed: '2026-09-08'}
+  CME_SUBNAT_RWA: {delisted_observed: '2026-09-08'}
+  CME_SUBNAT_SEN: {delisted_observed: '2026-09-08'}
+  CME_SUBNAT_SLE: {delisted_observed: '2026-09-08'}
+  CME_SUBNAT_TCD: {delisted_observed: '2026-09-08'}
+  CME_SUBNAT_TGO: {delisted_observed: '2026-09-08'}
+  CME_SUBNAT_TZA: {delisted_observed: '2026-09-08'}
+  CME_SUBNAT_UGA: {delisted_observed: '2026-09-08'}
+  CME_SUBNAT_ZMB: {delisted_observed: '2026-09-08'}
+  CME_SUBNAT_ZWE: {delisted_observed: '2026-09-08'}
