@@ -11,8 +11,9 @@
 * affected: it goes through an XML parser.
 *
 * Asserted here:
-*   helper    _unicefdata_xml_unescape decodes &lt; &gt; &apos; &#39; &quot;
-*             &#34; &amp;, decodes &amp; LAST (a literal "&amp;lt;" becomes
+*   decoder   _unicef_xml_decode() (Mata; the ado helper
+*             _unicefdata_xml_unescape until #225) decodes &lt; &gt; &apos; &#39; &quot;
+*             &#34; &amp;, in one pass from the left (a literal "&amp;lt;" becomes
 *             "&lt;"), keeps commas and empty text, and leaves r() alone
 *             (callers loop on r(eof)). &quot; was left encoded until #225:
 *             Python's parser decodes it, so the two parsers' files differed
@@ -73,30 +74,35 @@ di as result "=== unicefdata_sync: XML entities in names ==="
 adopath ++ "`srcdir'/_"
 run "`srcdir'/u/unicefdata_sync.ado"
 
-* The helper must exist before TEST 1-2 can call it. On code without it the
-* first call would stop the do-file with r(199) and no verdict; count it as
-* one failure instead and still run the writer and shipped-file tests.
-capture program list _unicefdata_xml_unescape
+* The decoder must exist before TEST 1-2 can call it. Until 3.1.0 it was the
+* ado helper _unicefdata_xml_unescape; #225 (60e0912c) moved the parsers and
+* writers to Mata, and the decoding with them: _unicef_xml_decode(). On code
+* without it the first call would stop the do-file with r(3499) and no
+* verdict; count it as one failure instead and still run the writer and
+* shipped-file tests.
+capture mata: _unicef_xml_decode("")
 local has_helper = (_rc == 0)
-if (!`has_helper') _qa_fail "_unicefdata_xml_unescape is not defined" "TEST 1-2 skipped"
+if (!`has_helper') _qa_fail "_unicef_xml_decode() is not defined" "TEST 1-2 skipped"
 if (`has_helper') {
     * ------------------------------------------------------------------------
-    * TEST 1: the helper
+    * TEST 1: the decoder
     * ------------------------------------------------------------------------
-    di as result _n "TEST 1: _unicefdata_xml_unescape"
-    _unicefdata_xml_unescape x Latin America &amp; the Caribbean
+    di as result _n "TEST 1: _unicef_xml_decode()"
+    mata: st_local("x", _unicef_xml_decode("Latin America &amp; the Caribbean"))
     _qa_eq `"`x'"' "Latin America & the Caribbean" "&amp; decoded"
-    _unicefdata_xml_unescape x a &lt;b&gt; c
+    mata: st_local("x", _unicef_xml_decode("a &lt;b&gt; c"))
     _qa_eq `"`x'"' "a <b> c" "&lt; and &gt; decoded"
-    _unicefdata_xml_unescape x O&apos;Brien and O&#39;Neil
+    mata: st_local("x", _unicef_xml_decode("O&apos;Brien and O&#39;Neil"))
     _qa_eq `"`x'"' "O'Brien and O'Neil" "&apos; and &#39; decoded"
-    _unicefdata_xml_unescape x &amp;lt;literal&amp;gt;
-    _qa_eq `"`x'"' "&lt;literal&gt;" "&amp; decoded last"
-    _unicefdata_xml_unescape x keep &quot;this&quot; and &#34;that&#34;
+    mata: st_local("x", _unicef_xml_decode("&amp;lt;literal&amp;gt;"))
+    _qa_eq `"`x'"' "&lt;literal&gt;" "one pass: &amp;lt; gives &lt;"
+    mata: st_local("x", _unicef_xml_decode("keep &quot;this&quot; and &#34;that&#34;"))
     _qa_eq `"`x'"' `"keep "this" and "that""' "&quot; and &#34; decoded (#225)"
-    _unicefdata_xml_unescape x Plain name, with comma
+    mata: st_local("x", _unicef_xml_decode("Plain name, with comma"))
     _qa_eq `"`x'"' "Plain name, with comma" "no entities, comma kept"
-    _unicefdata_xml_unescape x
+    mata: st_local("x", _unicef_xml_decode("&bogus; &#x41;"))
+    _qa_eq `"`x'"' "&bogus; A" "unknown reference kept; hex reference decoded"
+    mata: st_local("x", _unicef_xml_decode(""))
     _qa_eq `"`x'"' "" "empty text"
 
     * ------------------------------------------------------------------------
@@ -106,8 +112,8 @@ if (`has_helper') {
     sysuse auto, clear
     quietly summarize price
     local n_before = r(N)
-    _unicefdata_xml_unescape x Tom &amp; Jerry
-    _qa_eq "`=r(N)'" "`n_before'" "r(N) survives the helper"
+    mata: st_local("x", _unicef_xml_decode("Tom &amp; Jerry"))
+    _qa_eq "`=r(N)'" "`n_before'" "r(N) survives the decoder"
 }
 
 * ----------------------------------------------------------------------------
