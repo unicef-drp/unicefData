@@ -236,8 +236,13 @@ else {
     if ("`r(retrieved)'" != "`_v10'") _qa_fail "r(retrieved) '`r(retrieved)'' != vintage[1:10] '`_v10''"
 
     * citation format: "<who>. <Name> (<CODE>). UNICEF RDM + SDMX, vintage <date>."
+    * <who> is the custodian when RDM names one, else UNICEF (as in Python's
+    * _citation). From the 2026-12-10 vintage RDM names CME_MRY0T4's:
+    * Inter-Governmental Mortality Estimates; the test hard-coded UNICEF.
     local _cit `"`r(citation)'"'
-    local _want_cit `"UNICEF. Under-five mortality rate (CME_MRY0T4). UNICEF RDM + SDMX, vintage `_v10'."'
+    local _who `"`r(custodian)'"'
+    if (`"`_who'"' == "") local _who "UNICEF"
+    local _want_cit `"`_who'. Under-five mortality rate (CME_MRY0T4). UNICEF RDM + SDMX, vintage `_v10'."'
     if (`"`_cit'"' != `"`_want_cit'"') _qa_fail `"r(citation) = `_cit'"'
 
     * long-form values keep REAL paragraph breaks
