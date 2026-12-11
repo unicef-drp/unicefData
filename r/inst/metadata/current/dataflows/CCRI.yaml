@@ -2,7 +2,7 @@ id: CCRI
 name: Children’s Climate and Environment Risk Index
 version: '1.0'
 agency: UNICEF
-synced_at: '2025-12-09T02:25:56Z'
+synced_at: '2026-12-10T18:56:29.749090+00:00'
 dimensions:
 - id: REF_AREA
   position: 1
@@ -18,11 +18,11 @@ dimensions:
   - AUT
   - BEL
   - BEN
-  is_exhaustive: no
+  is_exhaustive: false
   total_values_count: 163
 - id: INDICATOR
   position: 2
-  codelist: CCRI_INDICATORS
+  codelist: CL_CCRI_INDICATORS
   values:
   - CCRI_AEDES
   - CCRI_CHLD_CLIMATE_ENV_RISK_INDEX
@@ -51,13 +51,13 @@ dimensions:
   - CCRI_WASH
   - CCRI_WATER_SCARCITY
   - CCRI_ZIKA
-  is_exhaustive: yes
+  is_exhaustive: false
   total_values_count: 27
 time_dimension: TIME_PERIOD
 primary_measure: OBS_VALUE
 attributes:
 - id: OBS_FOOTNOTE
-  codelist: ~
+  codelist: null
   values:
   - 'Value: 0.0'
   - 'Value: 10'
@@ -69,10 +69,10 @@ attributes:
   - 'Value: 9.4'
   - 'Value: 3.4'
   - 'Value: 7.7'
-  is_exhaustive: no
+  is_exhaustive: false
   total_values_count: 112
 - id: DATA_SOURCE
-  codelist: ~
+  codelist: null
   values:
   - Atmospheric Composition Analysis Group, CIESIN | Gridded Population of the World,
     UN World Population Prospects
@@ -112,24 +112,24 @@ attributes:
     Population of the World (UN-Adjusted), UN World Population Prospects - World Resources
     Institute (WRI) Aqueduct 3.0, UNEP, CIESIN | Gridded Population of the World (UN-Adjusted),
     UN World Population Prospects
-  is_exhaustive: no
+  is_exhaustive: false
   total_values_count: 16
 - id: UNIT_MULTIPLIER
   codelist: CL_UNIT_MULT
   values: []
-  is_exhaustive: yes
-  total_values_count: 0.0
+  is_exhaustive: false
+  total_values_count: 0
 - id: UNIT_MEASURE
   codelist: CL_UNIT_MEASURE
   values:
   - IDX
-  is_exhaustive: yes
+  is_exhaustive: false
   total_values_count: 1
 - id: OBS_STATUS
   codelist: CL_OBS_STATUS
   values: []
-  is_exhaustive: yes
-  total_values_count: 0.0
+  is_exhaustive: false
+  total_values_count: 0
 primary_measure_summary:
   type: categorical
   values:
@@ -139,9 +139,15 @@ primary_measure_summary:
   - Low-Medium
   - High
   total_count: 5
-  is_exhaustive: yes
+  is_exhaustive: false
 time_dimension_summary:
   type: numerical
   min: 2020.0
   max: 2020.0
   total_count: 1
+sample:
+  start_period: '2020'
+  max_rows: 10000
+  rows_read: 4334
+  truncated: false
+  top_n: 10

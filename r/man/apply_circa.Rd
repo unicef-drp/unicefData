@@ -4,12 +4,14 @@
 \alias{apply_circa}
 \title{Apply circa matching to find closest available years}
 \usage{
-apply_circa(df, target_years)
+apply_circa(df, target_years, extra = character(0))
 }
 \arguments{
 \item{df}{Data frame with iso3, period, value columns}
 
 \item{target_years}{Vector of target years to match}
+
+\item{extra}{Dimensions of the served dataflows (.dataflow_dimensions)}
 }
 \value{
 Data frame with observations closest to each target year

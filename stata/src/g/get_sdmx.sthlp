@@ -31,6 +31,7 @@
 {opt cle:ar}
 {opt nofilter}
 {opt ret:ry(int)}
+{opt vers:ion(string)}
 {opt cac:he}
 {opt coun:try_names}
 {opt ver:bose}
@@ -115,8 +116,17 @@ Use this when the dataflow is known to skip YAML lookup overhead.
 {dlgtab:Filtering}
 
 {p 4 4 2}{opt cou:ntries(string)} specifies ISO3 country code(s) to filter. Optional.
-Format: Single code ({cmd:"BRA"}) or plus-separated list ({cmd:"BRA+MEX+ARG"}).
+Format: Single code ({cmd:"BRA"}) or a list separated by {cmd:+}, spaces or commas
+({cmd:"BRA+MEX+ARG"}).
 Special: {cmd:"all"} or empty = fetch all countries. Default is empty (all countries).
+The codes go into the request, at the position of the dataflow's {cmd:REF_AREA}
+dimension, or {cmd:ISO3_PARENT} in {cmd:HAZARD_*}, whose {cmd:REF_AREA} holds
+admin units (the first position when the dataflow has neither, as
+{cmd:MG_FLOW}), so the server returns only those codes. In the other
+subnational dataflows {cmd:REF_AREA} holds region codes: a country code there
+can return no rows (case K02: BGD).
+{cmd:unicefdata} does not use this option; it fetches every country and keeps a
+row whose country or parent country is requested.
 
 {p 4 4 2}{opt fi:lter(string)} specifies a dimension filter vector (space-separated values).
 Format: {cmd:"sex_val age_val wealth_val residence_val maternal_edu_val"}
@@ -172,6 +182,9 @@ Example: {cmd:get_sdmx, indicator(CME_MRY0T4) clear}
 {dlgtab:Performance}
 
 {p 4 4 2}{opt ret:ry(int)} specifies number of retry attempts on failure. Default is {cmd:3}.
+A 404 is not retried.
+
+{p 4 4 2}{opt vers:ion(string)} specifies the dataflow version in the URL. Default is {cmd:1.0}.
 
 {p 4 4 2}{opt cac:he} enables schema caching for improved performance on subsequent calls.
 First call: ~2.2 seconds (API + schema fetch). Cached call: ~0.13 seconds.

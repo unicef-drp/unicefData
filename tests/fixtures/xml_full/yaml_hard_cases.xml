@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<mes:Structure xmlns:mes="http://www.sdmx.org/resources/sdmxml/schemas/v2_1/message" xmlns:str="http://www.sdmx.org/resources/sdmxml/schemas/v2_1/structure" xmlns:com="http://www.sdmx.org/resources/sdmxml/schemas/v2_1/common"><mes:Structures><str:Codelists>
+<str:Codelist agencyID="UNICEF" id="CL_HARD" version="1.0"><com:Name xml:lang="en">Hard cases: "quotes" &amp; it's</com:Name>
+<str:Code id="NO"><com:Name xml:lang="en">Norway</com:Name></str:Code>
+<str:Code id="ON"><com:Name xml:lang="en">on</com:Name></str:Code>
+<str:Code id="1"><com:Name xml:lang="en">1.0</com:Name></str:Code>
+<str:Code id="007"><com:Name xml:lang="en">007</com:Name></str:Code>
+<str:Code id="true"><com:Name xml:lang="en">yes</com:Name></str:Code>
+<str:Code id="null"><com:Name xml:lang="en">null</com:Name></str:Code>
+<str:Code id="Y"><com:Name xml:lang="en">~</com:Name></str:Code>
+<str:Code id="2024-01-01"><com:Name xml:lang="en">2024-01-01</com:Name></str:Code>
+<str:Code id="-5"><com:Name xml:lang="en">- starts with a dash</com:Name></str:Code>
+<str:Code id="1e3"><com:Name xml:lang="en">key: value # not a comment</com:Name></str:Code>
+<str:Code id="$X"><com:Name xml:lang="en">Say "hi" $HOME \path `tick` it's</com:Name></str:Code>
+<str:Code id="@A"><com:Name xml:lang="en">Ends with "quote"</com:Name></str:Code>
+<str:Code id="A_B"><com:Name xml:lang="en">[list] {map} *alias &amp;anchor !tag |pipe &gt;fold %pct @at</com:Name></str:Code>
+<str:Code id="C"><com:Name xml:lang="en">Line one&#10;line two</com:Name></str:Code>
+<str:Code id="D"><com:Name xml:lang="en">   padded   </com:Name></str:Code>
+<str:Code id="E"></str:Code>
+<str:Code id="F"><com:Name xml:lang="en">café 中文 Ünïcödé</com:Name></str:Code>
+<str:Code id="G"><com:Name xml:lang="en">trailing colon:</com:Name></str:Code>
+<str:Code id="H"><com:Name xml:lang="en">#hash start</com:Name></str:Code>
+<str:Code id="I"><com:Name xml:lang="en">'quoted'</com:Name></str:Code>
+<str:Code id="0x1F"><com:Name xml:lang="en">0x1F</com:Name></str:Code>
+<str:Code id="J"><com:Name xml:lang="en">tab&#9;inside</com:Name></str:Code>
+<str:Code id="K"><com:Name xml:lang="en">&lt;5 &amp; &#233;t&#xE9;</com:Name></str:Code>
+<str:Code id="L"><com:Name xml:lang="en">.inf</com:Name></str:Code>
+</str:Codelist></str:Codelists></mes:Structures></mes:Structure>

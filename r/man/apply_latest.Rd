@@ -4,9 +4,12 @@
 \alias{apply_latest}
 \title{Apply latest value filter}
 \usage{
-apply_latest(df)
+apply_latest(df, extra = character(0))
 }
 \description{
-Apply latest value filter
+Keeps the latest non-missing observation of each series, as for mrv
+(#274): one row per series; on two rows with the latest period, the
+first. It kept every row of the country and indicator's latest year, so
+with sex = "ALL" a sex whose data stopped a year earlier was lost.
 }
 \keyword{internal}

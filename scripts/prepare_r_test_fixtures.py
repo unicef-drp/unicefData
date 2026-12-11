@@ -1,8 +1,13 @@
 #!/usr/bin/env python3
 """Prepare R test fixtures for CI.
 
-Extracts deterministic CSV fixtures from `stata/qa/fixtures.zip` into the R
-package test fixture directory expected by testthat.
+Extracts deterministic CSV fixtures from `stata/qa/fixtures/fixtures.zip` into
+the R package test fixture directory expected by testthat.
+
+That path matters. A second archive used to sit one directory above it, sharing
+its basename and holding a January capture on a superseded schema; unpacking the
+wrong one by hand is how the Stata suite spent two branches comparing live data
+against stale baselines. There is now one archive, and this is it.
 
 API response fixtures are maintained separately under the repo-level
 `tests/fixtures/api_responses` tree and are not copied into the package source.
@@ -27,7 +32,7 @@ REQUIRED_DETERMINISTIC_FILES = [
 
 def main() -> int:
     repo_root = Path(__file__).resolve().parent.parent
-    zip_path = repo_root / "stata" / "qa" / "fixtures.zip"
+    zip_path = repo_root / "stata" / "qa" / "fixtures" / "fixtures.zip"
     deterministic_dir = repo_root / "r" / "tests" / "fixtures" / "deterministic"
 
     if not zip_path.exists():
@@ -51,6 +56,16 @@ def main() -> int:
 
             normalized_member = member.replace("\\", "/")
             if normalized_member.startswith("api/"):
+                continue
+
+            # Data only. The archive is shared with the Stata suite and carries
+            # its tooling too - regenerate_baselines.do, the fixtures README, a
+            # regenerate log - and none of that belongs in an R package's
+            # tests/, where R CMD check would rightly object to a stray .do
+            # file. The R tests read the CSVs; the manifest comes along as
+            # their description. Neither is tracked (#229).
+            if not (normalized_member.endswith(".csv")
+                    or normalized_member.endswith("manifest.json")):
                 continue
 
             source = archive.open(member)

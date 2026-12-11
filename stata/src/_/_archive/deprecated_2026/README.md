@@ -50,8 +50,8 @@ January 19, 2026
 
 ## Related Documentation
 
-- [YAML_SCHEMA_REFERENCE.md](../../../../internal/YAML_SCHEMA_REFERENCE.md) - Full YAML metadata documentation
-- [YAML_SCHEMA_STATA_SRC.md](../../../../internal/YAML_SCHEMA_STATA_SRC.md) - Stata-specific YAML documentation
+- `YAML_SCHEMA_REFERENCE.md` - Full YAML metadata documentation (archived in the development repository, `internal/_archive/root-docs/`)
+- `YAML_SCHEMA_STATA_SRC.md` - Stata-specific YAML documentation (same place)
 - unicefdata.sthlp - Main help file with updated architecture
 
 ---

@@ -1,0 +1,62 @@
+_metadata:
+  platform: python
+  version: 2.0.0
+  synced_at: '2026-08-16T00:00:00+00:00'
+  source: unicefdata.config + SDMX API
+  agency: UNICEF
+  content_type: indicators
+  total_indicators: 3
+  rdm_synced_at: '2026-08-16T00:00:00+00:00'
+  rdm_source: https://rdmapi.unicef.org
+  rdm_matched: 2
+  rdm_unmatched: 1
+indicators:
+  STUB_RDM_FULL:
+    code: STUB_RDM_FULL
+    name: Stub indicator with full RDM enrichment
+    dataflow: GLOBAL_DATAFLOW
+    sdg_target: 3.2.1
+    unit: Deaths per 1,000 live births
+    description: Stub indicator with full RDM enrichment
+    dimensions: null
+    source: comprehensive_metadata
+    rdm_id: 9001
+    rdm_published: true
+    definition: Short stub definition (truncated for the registry file)...
+    numerator: Stub numerator
+    denominator: Stub denominator
+    sector: Stub Sector
+    domain: Stub Domain
+    subdomain: Stub Subdomain
+    custodian: Stub Custodian Agency
+    co_custodians: Stub Co-custodian
+    data_sources: Stub Source A; Stub Source B
+    tags: stub; testing
+    is_sdg: true
+    is_sowc: false
+    is_covid: false
+    is_emergency: false
+    sp_indicator: '3.2'
+    is_countdown2030: true
+    is_unicef_custodian: true
+  STUB_RDM_MIN:
+    code: STUB_RDM_MIN
+    name: Stub indicator with minimal RDM enrichment
+    dataflow: GLOBAL_DATAFLOW
+    sdg_target: null
+    unit: null
+    description: ''
+    dimensions: null
+    source: comprehensive_metadata
+    rdm_id: 9002
+    rdm_published: true
+    sector: Stub Sector
+  STUB_NO_RDM:
+    code: STUB_NO_RDM
+    name: Stub indicator without RDM record
+    dataflow: GLOBAL_DATAFLOW
+    sdg_target: null
+    unit: null
+    description: ''
+    dimensions: null
+    source: comprehensive_metadata

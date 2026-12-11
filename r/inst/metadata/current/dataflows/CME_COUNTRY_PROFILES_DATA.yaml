@@ -2,7 +2,7 @@ id: CME_COUNTRY_PROFILES_DATA
 name: CME Country profiles data
 version: '1.0'
 agency: UNICEF
-synced_at: '2025-12-09T02:26:06Z'
+synced_at: '2026-12-10T18:56:53.502517+00:00'
 dimensions:
 - id: REF_AREA
   position: 1
@@ -18,8 +18,8 @@ dimensions:
   - CAF
   - CIV
   - CMR
-  is_exhaustive: no
-  total_values_count: 42
+  is_exhaustive: false
+  total_values_count: 46
 - id: INDICATOR
   position: 2
   codelist: CL_CME_COUNTRY_PROFILES_INDICATORS
@@ -64,7 +64,7 @@ dimensions:
   - CME_TMY10T19_HICMET_CM
   - CME_TMY10T19_IGME_CM
   - DM_WOM_REPROD_AGE
-  is_exhaustive: yes
+  is_exhaustive: false
   total_values_count: 40
 time_dimension: TIME_PERIOD
 primary_measure: OBS_VALUE
@@ -72,8 +72,8 @@ attributes:
 - id: UNIT_MULTIPLIER
   codelist: CL_UNIT_MULT
   values: []
-  is_exhaustive: yes
-  total_values_count: 0.0
+  is_exhaustive: false
+  total_values_count: 0
 - id: UNIT_MEASURE
   codelist: CL_UNIT_MEASURE
   values:
@@ -81,25 +81,31 @@ attributes:
   - D_PER_1000_10
   - D_PER_1000_B
   - PS
-  is_exhaustive: yes
+  is_exhaustive: false
   total_values_count: 4
 - id: REF_PERIOD
-  codelist: ~
+  codelist: null
   values: []
-  is_exhaustive: yes
-  total_values_count: 0.0
+  is_exhaustive: false
+  total_values_count: 0
 - id: OBS_STATUS
   codelist: CL_OBS_STATUS
   values: []
-  is_exhaustive: yes
-  total_values_count: 0.0
+  is_exhaustive: false
+  total_values_count: 0
 primary_measure_summary:
   type: numerical
   min: -7.0
-  max: 3.3376677e+08
-  total_count: 5772
+  max: 333766773.0
+  total_count: 5692
 time_dimension_summary:
   type: numerical
   min: 2020.0
   max: 2030.0
   total_count: 11
+sample:
+  start_period: '2020'
+  max_rows: 10000
+  rows_read: 10000
+  truncated: true
+  top_n: 10

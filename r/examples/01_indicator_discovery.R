@@ -1,117 +1,77 @@
-# 01_indicator_discovery.R - Discover Available Indicators
-# ==========================================================
-#
-# Demonstrates how to search and discover UNICEF indicators.
-# Matches: python/examples/01_indicator_discovery.py
-#
-# Examples:
-#   1. List all categories
-#   2. Search by keyword
-#   3. Search within category
-#   4. Get indicator info
-#   5. List dataflows
+#' # 01 Indicator discovery
+#'
+#' Find dataflows and indicators, filter them by SDG target, sector, custodian or tag, and look up what an indicator measures.
 
-# Source common setup (handles path resolution)
-.args <- commandArgs(trailingOnly = FALSE)
-.file_arg <- grep("^--file=", .args, value = TRUE)
-.script_dir <- if (length(.file_arg) > 0) {
-  dirname(normalizePath(sub("^--file=", "", .file_arg[1])))
-} else {
-  "."
-}
-source(file.path(.script_dir, "_setup.R"))
-data_dir <- get_validation_data_dir()
+source("_setup.R")
 
-# source("../indicator_registry.R") # This file might not exist or need similar handling
+#' ## Example 1: the dataflows
+#'
+#' Every dataflow (a group of related indicators) in the warehouse.
 
-cat("======================================================================\n")
-cat("01_indicator_discovery.R - Discover UNICEF Indicators\n")
-cat("======================================================================\n")
+flows <- list_dataflows()
+cat(nrow(flows), "dataflows\n")
+head(flows[, c("id", "name")], 10)
 
-# =============================================================================
-# Example 1: List All Categories
-# =============================================================================
-cat("\n--- Example 1: List All Categories ---\n\n")
+#' ## Example 2: search by keyword
+#'
+#' Indicators whose code, name or description contains "mortality"; the first five.
 
-# list_categories() is not available in the R client yet.
-# Using list_unicef_flows() instead which lists dataflows (categories)
-flows <- list_unicef_flows()
-print(head(flows))
+search_indicators("mortality", limit = 5)
 
-# =============================================================================
-# Example 2: Search by Keyword
-# =============================================================================
-cat("\n--- Example 2: Search by Keyword ---\n")
-cat("Searching for 'mortality'...\n\n")
+#' ## Example 3: search within a dataflow
+#'
+#' Indicators in the NUTRITION dataflow that mention "stunting"; the first five.
 
-# search_indicators() is not available in the R client yet.
-# We can search within the flows or implement a basic search
-mortality_flows <- flows[grep("mortality", flows$name, ignore.case = TRUE), ]
-print(mortality_flows)
+head(unicefSearch("stunting", dataflow = "NUTRITION"), 5)
 
-# =============================================================================
-# Example 3: Search Within Category
-# =============================================================================
-cat("\n--- Example 3: Search Within Category ---\n")
-cat("Skipping codelist fetch as it requires specific flow/dimension knowledge that varies.\n")
-cat("Use list_unicef_flows() to see available dataflows.\n")
+#' ## Example 4: the indicators of a dataflow
+#'
+#' Every indicator of the CME (child mortality estimates) dataflow.
 
-# GLOBAL_DATAFLOW is usually more reliable for listing indicators
-# global_indicators <- list_unicef_codelist("GLOBAL_DATAFLOW", "INDICATOR")
-# print(head(global_indicators))
-
-# search_indicators(category = "NUTRITION", limit = 5)
-
-# =============================================================================
-# Example 4: Get Indicator Info
-# =============================================================================
-cat("\n--- Example 4: Get Indicator Info ---\n")
-cat("Getting info for CME_MRY0T4...\n\n")
-
-# get_indicator_info() is not available in the R client yet.
-# We can use detect_dataflow() to find where it belongs
-flow <- detect_dataflow("CME_MRY0T4")
-cat(sprintf("Indicator CME_MRY0T4 belongs to dataflow: %s\n", flow))
-
-# info <- get_indicator_info("CME_MRY0T4")
-# if (!is.null(info)) {
-#   cat(sprintf("Code: %s\n", info$code))
-#   cat(sprintf("Name: %s\n", info$name))
-#   cat(sprintf("Category: %s\n", info$category))
-# }
-
-# =============================================================================
-# Example 5: Auto-detect Dataflow
-# =============================================================================
-cat("\n--- Example 5: Auto-detect Dataflow ---\n")
-cat("Detecting dataflows for various indicators...\n\n")
-
-indicators <- c(
-  "CME_MRY0T4",              # Child Mortality
-  "NT_ANT_HAZ_NE2_MOD",      # Nutrition
-  "ED_CR_L1_UIS_MOD",        # Education (needs override)
-  "PT_F_20-24_MRD_U18_TND"   # Child Marriage (needs override)
+cme <- list_indicators(dataflow = "CME")
+cat(length(cme), "indicators in CME\n")
+data.frame(
+  code = names(cme),
+  name = vapply(cme, function(x) if (is.null(x$name)) "" else x$name, character(1)),
+  row.names = NULL
 )
 
-for (ind in indicators) {
-  # Use detect_dataflow() instead of get_dataflow_for_indicator()
-  df <- detect_dataflow(ind)
-  cat(sprintf("  %s -> %s\n", ind, df))
-}
+#' ## Example 5: one indicator
+#'
+#' What the package knows about CME_MRY0T4.
 
-# =============================================================================
-# Example 6: List Available Dataflows
-# =============================================================================
-cat("\n--- Example 6: List Available Dataflows ---\n\n")
+info <- get_indicator_info("CME_MRY0T4")
+str(info)
 
-# Use list_unicef_flows() instead of list_dataflows()
-flows <- list_unicef_flows()
-cat(sprintf("Total dataflows: %d\n", nrow(flows)))
-cat("\nKey dataflows:\n")
-key_flows <- c("CME", "NUTRITION", "EDUCATION_UIS_SDG", "IMMUNISATION", "MNCH", "PT", "PT_CM", "PT_FGM")
-print(flows[flows$id %in% key_flows, c("id", "agency")])
-# Note: Not saving to CSV - discovery examples don't produce validation data
+#' ## Example 6: by SDG target
+#'
+#' Indicators for SDG target 4.1. The match is on whole levels of the target code: `"4.1"` finds 4.1.1 and its parts, and `"1"` would find Goal 1 but never 16.2.1.
 
-cat("\n======================================================================\n")
-cat("Indicator Discovery Complete!\n")
-cat("======================================================================\n")
+unicefSearch(sdg = "4.1")
+
+#' ## Example 7: two filters at once
+#'
+#' Filters combine: indicators in the Nutrition sector that are also under SDG target 2.2.
+
+unicefSearch(sector = "Nutrition", sdg = "2.2")
+
+#' ## Example 8: by custodian
+#'
+#' Indicators whose record names UNAIDS as custodian or co-custodian; the first five.
+
+hits <- unicefSearch(custodian = "UNAIDS")
+cat(nrow(hits), "indicators\n")
+head(hits, 5)
+
+#' ## Example 9: by tag
+#'
+#' Indicators tagged "handwashing".
+
+unicefSearch(tag = "handwashing")
+
+#' ## Example 10: the full record
+#'
+#' Example 5 is the short description; `unicefDescribe()` prints the full reference record for the indicator, offline, and returns it as a list.
+
+record <- unicefDescribe("CME_MRY0T4")
+cat(length(record), "fields\n")

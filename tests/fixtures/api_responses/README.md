@@ -114,4 +114,4 @@ When updating these fixtures:
 ## Reference
 
 - UNICEF SDMX API: https://data.unicef.org/sdmx-api-documentation/
-- Mock Design Documentation: ../mock_design/
+- Python fixtures that load these files: [python/tests/conftest.py](../../../python/tests/conftest.py)

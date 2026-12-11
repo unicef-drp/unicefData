@@ -44,8 +44,7 @@ def test_child_mortality():
     df = unicefData(
         indicator='CME_MRY0T4',
         countries=['USA', 'GBR', 'FRA', 'DEU', 'JPN'],
-        start_year=2015,
-        end_year=2023
+        year=(2015, 2023)
     )
     
     log(f"  Retrieved {len(df)} observations")
@@ -66,8 +65,7 @@ def test_stunting():
     df = unicefData(
         indicator='NT_ANT_HAZ_NE2',
         countries=['IND', 'BGD', 'PAK', 'NPL', 'ETH'],
-        start_year=2010,
-        end_year=2023
+        year=(2010, 2023)
     )
     
     log(f"  Retrieved {len(df)} observations")
@@ -85,8 +83,7 @@ def test_immunization():
     df = unicefData(
         indicator='IM_DTP3',
         countries=['NGA', 'COD', 'BRA', 'IDN', 'MEX'],
-        start_year=2015,
-        end_year=2023
+        year=(2015, 2023)
     )
     
     log(f"  Retrieved {len(df)} observations")
@@ -125,8 +122,7 @@ def test_multiple_indicators():
             df = unicefData(
                 indicator=ind,
                 countries=['BRA', 'IND', 'CHN'],
-                start_year=2020,
-                end_year=2023
+                year=(2020, 2023)
             )
             all_data.append(df)
             log(f"  {ind}: {len(df)} observations")

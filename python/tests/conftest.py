@@ -17,7 +17,6 @@ collect_ignore = [
     "test_python_integration.py",  # Debug script with broken imports
     "test_quick_python.py",        # Debug script with module-level execution
     "test_direct_metadata.py",     # Debug script, not pytest format
-    "test_hardcoded_removal_validation.py",  # Validation script, not pytest format
 ]
 
 REPO_ROOT = Path(__file__).resolve().parent.parent.parent
@@ -321,3 +320,28 @@ def mock_pipeline_endpoints(
         )
 
     return _setup_mocks
+
+# ---------------------------------------------------------------------------
+# Safety guard: never let a test sync write into the repo's metadata tree.
+#
+# MetadataSync() used to default its cache_dir to Path.cwd()/"metadata", so
+# running pytest from the repository root pointed a real sync at the shipped,
+# RDM-enriched metadata/ and reverted it to an un-enriched vintage (observed:
+# -8,652 lines, every rdm_* field gone).  The default is now the per-user cache
+# (dev #233), which a test run must not touch either.  This autouse fixture
+# redirects the default to a throwaway directory for the whole session.
+# ---------------------------------------------------------------------------
+
+@pytest.fixture(autouse=True, scope="session")
+def _isolate_metadata_home(tmp_path_factory):
+    import os
+    sandbox = tmp_path_factory.mktemp("metadata_home")
+    previous = os.environ.get("UNICEF_METADATA_HOME")
+    os.environ["UNICEF_METADATA_HOME"] = str(sandbox)
+    try:
+        yield sandbox
+    finally:
+        if previous is None:
+            os.environ.pop("UNICEF_METADATA_HOME", None)
+        else:
+            os.environ["UNICEF_METADATA_HOME"] = previous

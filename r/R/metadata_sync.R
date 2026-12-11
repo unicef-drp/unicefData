@@ -50,20 +50,15 @@ SDMX_NS <- c(
 # Helper Functions
 # =============================================================================
 
-#' Get metadata directory path
-#' @return Path to R/metadata/current/
+#' Where the sync functions write by default: the per-user cache
+#'
+#' Never the package's own tree, not even in a source checkout: that tree is
+#' frozen from a vintage of the repository's root `metadata/` at a release
+#' (D7, #234; `scripts/freeze_metadata.py`), and only Python's generator
+#' writes root. Pass `output_dir` to write elsewhere.
+#' @return Path to the user cache's `metadata/current/`, created if needed.
 #' @keywords internal
 .get_metadata_dir <- function() {
-  # Try dev-mode paths (inst/metadata/current/ in source tree)
-  candidates <- c(
-    file.path(getwd(), "inst", "metadata", "current"),
-    file.path(getwd(), "..", "inst", "metadata", "current")
-  )
-
-  for (path in candidates) {
-    if (dir.exists(path)) return(path)
-  }
-
   # CRAN-compliant user cache via tools::R_user_dir()
   base_dir <- tools::R_user_dir("unicefData", "cache")
   path <- file.path(base_dir, "metadata", "current")
@@ -166,10 +161,11 @@ SDMX_NS <- c(
 #' @param filename Filename
 #' @param data Data to save
 #' @param output_dir Output directory
+#' @param ... Passed to [yaml::as.yaml()] (e.g. `handlers`, `precision`)
 #' @keywords internal
-.save_yaml <- function(filename, data, output_dir) {
+.save_yaml <- function(filename, data, output_dir, ...) {
   filepath <- file.path(output_dir, filename)
-  yaml_content <- yaml::as.yaml(data, indent.mapping.sequence = TRUE)
+  yaml_content <- yaml::as.yaml(data, indent.mapping.sequence = TRUE, ...)
   # Standardize null representation: use 'null' instead of '~' (matching Python)
   yaml_content <- gsub(": ~$", ": null", yaml_content)
   yaml_content <- gsub(": ~\n", ": null\n", yaml_content)
@@ -445,74 +441,245 @@ sync_regions <- function(verbose = TRUE, output_dir = NULL) {
   regions
 }
 
-#' Sync indicator mappings (indicator -> dataflow)
-#' 
-#' Uses the shared common_indicators.yaml config file to ensure consistency
-#' across Python, R, and Stata platforms.
+# RDM-owned keys of _unicefdata_indicators.yaml. Only the Python RDM sync
+# creates them; rebuilding the catalog must carry them over (#287). The same
+# set as Python's _RDM_RECORD_KEYS (rdm_client.py) and Stata's
+# _unicef_rdm_preserve.ado, which also keeps any aggregation_*, is_* and
+# name_xx key, and sdg_target.
+.RDM_PRESERVE_KEYS <- c(
+  "rdm_id", "rdm_code", "rdm_published",
+  "definition", "numerator", "denominator",
+  "aggregation_method", "aggregation_population", "additional_details",
+  "sector", "domain", "subdomain",
+  "indicator_type", "custodian", "co_custodians",
+  "data_sources", "tags",
+  "is_sdg", "is_sowc", "is_covid", "is_emergency",
+  "is_countdown2030", "is_unicef_custodian", "sp_indicator",
+  "related_indicators", "name_fr", "name_es", "name_ar",
+  "sdg_target"
+)
+
+#' Is this an RDM-owned key of the indicator catalog?
+#' @param key Key name
+#' @return Logical
+#' @keywords internal
+.is_rdm_key <- function(key) {
+  key %in% .RDM_PRESERVE_KEYS ||
+    grepl("^(aggregation_|is_)", key) ||
+    grepl("^name_[a-z]{2}$", key)
+}
+
+#' Is a YAML value null or empty?
+#' @param x Value
+#' @return Logical
+#' @keywords internal
+.yaml_value_empty <- function(x) {
+  is.null(x) || length(x) == 0 ||
+    (length(x) == 1 && is.atomic(x) && (is.na(x) || identical(x, "")))
+}
+
+#' Is a text value null, missing or blank?
 #'
-#' @param dataflows List of dataflows (from sync_dataflows)
+#' The empty test of the RDM sync's fill-only-if-empty rule (Python
+#' `rdm_client._is_empty`): `NULL`, `NA`, or a string of only whitespace.
+#' @param x Value
+#' @return Logical
+#' @keywords internal
+.text_empty <- function(x) {
+  is.null(x) || length(x) == 0 ||
+    (length(x) == 1 && is.atomic(x) && (is.na(x) || (is.character(x) && !nzchar(trimws(x)))))
+}
+
+#' Carry RDM enrichment from the existing catalog into a rebuilt one
+#'
+#' Follows Stata's `_unicef_rdm_preserve`: for each indicator in both, an RDM
+#' key missing from the new entry is appended, an RDM key that is null or
+#' empty in the new entry takes the old value, and a real new value wins.
+#' Indicators that are only in the old file are not added back. Then, as the
+#' RDM sync does, an empty `description` takes the entry's RDM `definition`.
+#' The `rdm_*` keys of the old `_metadata` header are returned for the new
+#' header.
+#'
+#' @param indicators Named list of rebuilt indicator entries
+#' @param old_file Path of the existing `_unicefdata_indicators.yaml`
+#' @return List with `indicators`, `header` (old `rdm_*` header keys) and
+#'   `preserved` (number of indicators that received at least one key)
+#' @keywords internal
+.preserve_rdm_enrichment <- function(indicators, old_file) {
+  none <- list(indicators = indicators, header = list(), preserved = 0L)
+  if (!file.exists(old_file)) return(none)
+  old <- tryCatch(yaml::read_yaml(old_file), error = function(e) NULL)
+  if (!is.list(old) || !is.list(old[["indicators"]])) return(none)
+
+  preserved <- 0L
+  for (code in intersect(names(indicators), names(old[["indicators"]]))) {
+    old_entry <- old[["indicators"]][[code]]
+    if (!is.list(old_entry)) next
+    entry <- indicators[[code]]
+    carried <- FALSE
+    for (key in names(old_entry)[vapply(names(old_entry), .is_rdm_key, logical(1))]) {
+      if (key %in% names(entry) && !.yaml_value_empty(entry[[key]])) next
+      if (key %in% names(entry) && .yaml_value_empty(old_entry[[key]])) next
+      entry[key] <- list(old_entry[[key]])
+      carried <- TRUE
+    }
+    # The RDM sync's fill-only-if-empty rule (Python rdm_client): an empty
+    # description takes the RDM definition. Without it, a rebuild empties the
+    # descriptions the RDM sync had filled.
+    if (.text_empty(entry[["description"]]) && !.text_empty(entry[["definition"]])) {
+      entry["description"] <- list(entry[["definition"]])
+    }
+    if (carried) preserved <- preserved + 1L
+    indicators[[code]] <- entry
+  }
+
+  header <- old[["_metadata"]]
+  header <- if (is.list(header)) header[grepl("^rdm_", names(header))] else list()
+  list(indicators = indicators, header = header, preserved = preserved)
+}
+
+#' Primary dataflow of an indicator in the comprehensive metadata
+#'
+#' The first dataflow listed (`dataflows` puts specific dataflows first and
+#' `GLOBAL_DATAFLOW` last; a single dataflow may be a plain string), else
+#' `dataflow`. Tier-2 codes have none and get `NULL`. Same rule as Python's
+#' `primary_dataflow()`.
+#'
+#' @param info Metadata entry of one indicator
+#' @return Character scalar or NULL
+#' @keywords internal
+.primary_dataflow <- function(info) {
+  dfs <- info[["dataflows"]]
+  if (is.null(dfs)) dfs <- info[["dataflow"]]
+  dfs <- as.character(unlist(dfs, use.names = FALSE))
+  dfs <- trimws(dfs[!is.na(dfs)])
+  dfs <- dfs[nzchar(dfs)]
+  if (length(dfs) == 0) return(NULL)
+  dfs[[1]]
+}
+
+#' Group catalog codes by their dataflow
+#'
+#' @param indicators Named list of catalog entries
+#' @return Named list (dataflow -> list of codes), sorted by dataflow; codes
+#'   without a dataflow are left out
+#' @keywords internal
+.indicators_by_dataflow <- function(indicators) {
+  out <- list()
+  for (code in names(indicators)) {
+    df_id <- indicators[[code]][["dataflow"]]
+    if (is.null(df_id) || length(df_id) != 1 || is.na(df_id) || !nzchar(df_id)) next
+    out[[df_id]] <- c(out[[df_id]], code)
+  }
+  if (length(out) == 0) return(list())
+  out <- out[sort(names(out), method = "radix")]
+  lapply(out, as.list)
+}
+
+#' Sync the indicator catalog (_unicefdata_indicators.yaml)
+#'
+#' Builds one entry per indicator in the comprehensive indicator metadata
+#' (`_unicefdata_indicators_metadata.yaml`), as Python's `sync_indicators()`
+#' does, then carries over the RDM enrichment (`rdm_id`, `definition`,
+#' `is_sdg`, ...) of the existing file, which only the Python RDM sync can
+#' create. Until 3.0.1 the catalog was rebuilt from the 25 curated indicators
+#' in `config/common_indicators.yaml` and the RDM keys were dropped.
+#'
+#' Each entry's `dataflow` is the indicator's primary dataflow, the first one
+#' the metadata lists, or `null` for tier-2 indicators, which have no data.
+#' Until 3.0.1 it was `GLOBAL_DATAFLOW` for every entry. When `output_dir`
+#' has no catalog yet, the RDM fields are taken from the copy shipped with
+#' the package.
+#'
+#' The metadata is read from `output_dir` first, then from the usual
+#' locations. If none is found and a catalog already exists, it is left
+#' unchanged; if there is no catalog either, the curated list is used.
+#'
+#' @param dataflows Unused; kept for compatibility
 #' @param verbose Print progress
 #' @param output_dir Output directory
 #' @return List with indicators and indicators_by_dataflow
 #' @export
 sync_indicators <- function(dataflows = NULL, verbose = TRUE, output_dir = NULL) {
   if (is.null(output_dir)) output_dir <- .get_metadata_dir()
-  
-  if (verbose) message("  Building indicator catalog from shared config...")
-  
-  # Try to load from shared config file (same as Python)
-  COMMON_INDICATORS <- .load_shared_indicators()
-  
-  if (is.null(COMMON_INDICATORS) || length(COMMON_INDICATORS) == 0) {
-    warning("Could not load shared config. Using fallback indicators.")
-    COMMON_INDICATORS <- .get_fallback_indicators()
+  out_file <- file.path(output_dir, FILE_INDICATORS)
+
+  if (verbose) message("  Building indicator catalog from comprehensive metadata...")
+
+  meta_file <- file.path(output_dir, "_unicefdata_indicators_metadata.yaml")
+  meta <- NULL
+  if (file.exists(meta_file)) {
+    meta <- tryCatch(yaml::read_yaml(meta_file)[["indicators"]], error = function(e) NULL)
   }
-  
+  if (is.null(meta)) meta <- .load_indicators_metadata_yaml()
+
   indicators <- list()
-  indicators_by_dataflow <- list()
-  
-  for (ind_code in names(COMMON_INDICATORS)) {
-    ind_info <- COMMON_INDICATORS[[ind_code]]
-    df_id <- ind_info$dataflow
-    
+  source_label <- "comprehensive_metadata"
+  if (is.null(meta) || length(meta) == 0) {
+    if (file.exists(out_file)) {
+      warning("No comprehensive indicator metadata found; ",
+              FILE_INDICATORS, " left unchanged.")
+      existing <- yaml::read_yaml(out_file)[["indicators"]]
+      return(list(indicators = existing,
+                  indicators_by_dataflow = .indicators_by_dataflow(existing)))
+    }
+    warning("No comprehensive indicator metadata found; using the curated list.")
+    meta <- .load_shared_indicators()
+    if (is.null(meta) || length(meta) == 0) meta <- .get_fallback_indicators()
+    source_label <- "config"
+  }
+
+  # Same fields and order as Python's IndicatorMetadata entries
+  for (ind_code in names(meta)) {
+    info <- meta[[ind_code]]
     indicators[[ind_code]] <- list(
       code = ind_code,
-      name = ind_info$name,
-      dataflow = df_id,
-      sdg_target = if (!is.null(ind_info$sdg)) ind_info$sdg else NULL,
-      unit = if (!is.null(ind_info$unit)) ind_info$unit else NULL,
-      description = NULL,
+      name = info[["name"]] %||% ind_code,
+      dataflow = .primary_dataflow(info),
+      sdg_target = info[["sdg_target"]] %||% info[["sdg"]],
+      unit = info[["unit"]],
+      description = info[["description"]],
       dimensions = NULL,
-      source = "config"
+      source = source_label
     )
-    
-    if (is.null(indicators_by_dataflow[[df_id]])) {
-      indicators_by_dataflow[[df_id]] <- list()
-    }
-    indicators_by_dataflow[[df_id]] <- c(indicators_by_dataflow[[df_id]], ind_code)
   }
-  
-  # Save with watermark - note source is now shared config
-  # Use named list for indicators_per_dataflow (matching Python format)
-  ind_counts <- as.list(sapply(indicators_by_dataflow, length))
-  
+
+  # RDM fields come from the existing catalog, else from the shipped copy
+  old_file <- out_file
+  if (!file.exists(old_file)) {
+    old_file <- system.file("metadata", "current", FILE_INDICATORS, package = "unicefData")
+  }
+  kept <- .preserve_rdm_enrichment(indicators, old_file)
+  indicators <- kept$indicators
+
+  indicators_by_dataflow <- .indicators_by_dataflow(indicators)
+  n_without <- sum(vapply(indicators, function(x) is.null(x[["dataflow"]]), logical(1)))
+
+  # indicators_per_dataflow goes last: Stata looks for rdm_synced_at in the
+  # first 40 lines of the file, so the rdm_* keys must come before it.
   data <- .create_watermarked(
     content_type = "indicators",
-    source_url = "unicef_api.config + SDMX API",
-    content = list(
-      indicators = indicators
-    ),
+    source_url = "unicefdata.config + SDMX API",
+    content = list(indicators = indicators),
     counts = list(
       total_indicators = length(indicators),
       dataflows_covered = length(indicators_by_dataflow),
-      indicators_per_dataflow = ind_counts
+      indicators_without_dataflow = n_without
+    ),
+    extra_metadata = c(
+      kept$header,
+      list(indicators_per_dataflow = lapply(indicators_by_dataflow, length))
     )
   )
-  .save_yaml(FILE_INDICATORS, data, output_dir)
-  
-  if (verbose) message(sprintf("    Mapped %d indicators to %d dataflows",
-                              length(indicators), length(indicators_by_dataflow)))
-  
+  .save_yaml(FILE_INDICATORS, data, output_dir,
+             handlers = list(logical = yaml::verbatim_logical,
+                             character = .quote_yaml11_number),
+             precision = 15)
+
+  if (verbose) message(sprintf(
+    "    Cataloged %d indicators (RDM enrichment kept for %d)",
+    length(indicators), kept$preserved))
+
   list(indicators = indicators, indicators_by_dataflow = indicators_by_dataflow)
 }
 
@@ -696,3 +863,121 @@ sync_all_metadata <- function(verbose = TRUE, output_dir = NULL,
 if (!exists("%||%")) {
   `%||%` <- function(x, y) if (is.null(x) || is.na(x)) y else x
 }
+
+# =============================================================================
+# RDM reference-store refresh (alignment plan R1 - the sync(rdm) twin)
+# =============================================================================
+
+#' Re-fetch the shipped RDM reference stores
+#'
+#' [sync_indicators()] (and so [sync_all_metadata()]) carries the rdm_*
+#' enrichment of the existing catalog over, but no R function can create it -
+#' only the Python RDM sync stamps those keys. When the installed
+#' registry is stale or pre-RDM, the honest refresh is to pull the shipped
+#' stores again, exactly like Stata's `unicefdata, sync(rdm)`.
+#'
+#' Fetches the four RDM stores the R package ships (`_unicefdata_indicators`,
+#' `_unicefdata_indicator_details`, `_unicefdata_rdm_vocabulary`,
+#' `_unicefdata_rdm_reference_only`) into `output_dir`. Fetching them is this
+#' function's ENTIRE job, so zero stores fetched is an error, and a partial
+#' fetch warns with the failed names - never partial-silent.
+#'
+#' @param from Source: a local directory holding the stores (e.g. a checkout's
+#'   `stata/src/_`), or a base URL. Default: the canonical raw GitHub tree.
+#' @param output_dir Destination directory (default: the package metadata dir).
+#' @param verbose Print progress (default TRUE).
+#' @return (invisibly) list with `installed`, `failed`, `files`, `source`.
+#' @export
+#' @examples
+#' \dontrun{
+#' sync_rdm()
+#' sync_rdm(from = "path/to/unicefData/stata/src/_")
+#' }
+sync_rdm <- function(from = NULL,
+                     output_dir = NULL,
+                     verbose = TRUE) {
+  if (is.null(output_dir)) output_dir <- .get_metadata_dir()
+  if (is.null(from)) {
+    from <- "https://raw.githubusercontent.com/unicef-drp/unicefData/main/stata/src/_"
+  }
+
+  rdm_files <- c(
+    "_unicefdata_indicators.yaml",
+    "_unicefdata_indicator_details.yaml",
+    "_unicefdata_rdm_vocabulary.yaml",
+    "_unicefdata_rdm_reference_only.yaml"
+  )
+
+  # Classify the source explicitly (Copilot review on #180): remote iff it
+  # looks like a URL, local iff the directory exists - a mistyped path must
+  # fail fast with an actionable message, not crawl through four httr
+  # timeouts and an opaque zero-fetch error.
+  remote_source <- grepl("^https?://", from)
+  local_source <- !remote_source && dir.exists(from)
+  if (!remote_source && !local_source) {
+    stop(sprintf(
+      "sync_rdm: from = '%s' is neither an existing directory nor an http(s) URL",
+      from
+    ), call. = FALSE)
+  }
+  if (verbose) {
+    message(sprintf("Refreshing RDM stores from %s source: %s",
+                    if (local_source) "local" else "remote", from))
+  }
+  if (!dir.exists(output_dir)) {
+    dir.create(output_dir, recursive = TRUE, showWarnings = FALSE)
+  }
+
+  installed <- character(0)
+  failed <- character(0)
+  for (f in rdm_files) {
+    ok <- FALSE
+    if (local_source) {
+      src_path <- file.path(from, f)
+      if (file.exists(src_path)) {
+        ok <- file.copy(src_path, file.path(output_dir, f), overwrite = TRUE)
+      }
+    } else {
+      url <- paste0(sub("/+$", "", from), "/", f)
+      ok <- tryCatch({
+        resp <- httr::GET(url, httr::user_agent("unicefData-R/1.0"),
+                          httr::timeout(120))
+        if (httr::status_code(resp) == 200) {
+          body <- httr::content(resp, as = "raw")
+          if (length(body) > 0) {
+            writeBin(body, file.path(output_dir, f))
+            TRUE
+          } else FALSE
+        } else FALSE
+      }, error = function(e) FALSE)
+    }
+    if (ok) {
+      installed <- c(installed, f)
+      if (verbose) message(sprintf("  OK %s", f))
+    } else {
+      failed <- c(failed, f)
+      if (verbose) message(sprintf("  FAILED %s", f))
+    }
+  }
+
+  if (length(installed) == 0) {
+    stop(sprintf(
+      "sync_rdm: none of the %d RDM stores could be fetched from %s - check the connection, or pass from = <path-to>/stata/src/_",
+      length(rdm_files), from
+    ), call. = FALSE)
+  }
+  if (length(failed) > 0) {
+    warning(sprintf("sync_rdm: %d store(s) not fetched: %s",
+                    length(failed), paste(failed, collapse = ", ")),
+            call. = FALSE)
+  }
+  if (verbose) {
+    message(sprintf("RDM refresh complete: %d installed, %d failed -> %s",
+                    length(installed), length(failed), output_dir))
+  }
+  invisible(list(installed = length(installed),
+                 failed = length(failed),
+                 files = installed,
+                 source = from))
+}
+

@@ -1,159 +1,107 @@
-# 03_data_formats.R - Output Format Options
-# ==========================================
-#
-# Demonstrates different output formats and data transformations.
-# Matches: python/examples/03_data_formats.py
-#
-# Examples:
-#   1. Long format (default)
-#   2. Wide format (years as columns)
-#   3. Wide indicators (indicators as columns)
-#   4. Latest value per country
-#   5. Most recent N values (MRV)
+#' # 03 Data formats
+#'
+#' The same data in long and wide layouts, only the latest or most recent values, and every value as the API serves it.
 
-# Source common setup (handles path resolution)
-.args <- commandArgs(trailingOnly = FALSE)
-.file_arg <- grep("^--file=", .args, value = TRUE)
-.script_dir <- if (length(.file_arg) > 0) {
-  dirname(normalizePath(sub("^--file=", "", .file_arg[1])))
-} else {
-  "."
-}
-source(file.path(.script_dir, "_setup.R"))
-data_dir <- get_validation_data_dir()
+source("_setup.R")
 
-cat("======================================================================\n")
-cat("03_data_formats.R - Output Format Options\n")
-cat("======================================================================\n")
+countries <- c("ALB", "USA", "BRA", "IND", "NGA")
 
-COUNTRIES <- c("ALB", "USA", "BRA", "IND", "NGA")
-
-# =============================================================================
-# Example 1: Long Format (Default)
-# =============================================================================
-cat("\n--- Example 1: Long Format (Default) ---\n")
-cat("One row per observation\n\n")
+#' ## Example 1: long (the default)
+#'
+#' One row per country, indicator and year.
 
 df <- unicefData(
   indicator = "CME_MRY0T4",
-  countries = COUNTRIES,
-  year = 2020,
-  format = "long"  # default
+  countries = countries,
+  year = "2015:2024",
+  format = "long"
 )
+cat(nrow(df), "rows,", ncol(df), "columns\n")
+head(df[, c("iso3", "country", "indicator", "period", "value")])
+save_csv(df, "03_ex1_long")
 
-cat(sprintf("Shape: %d x %d\n", nrow(df), ncol(df)))
-print(head(df[, c("iso3", "country", "period", "value")], 10))
-
-# =============================================================================
-# Example 2: Wide Format (Years as Columns)
-# =============================================================================
-cat("\n--- Example 2: Wide Format (Years as Columns) ---\n")
-cat("Countries as rows, years as columns\n\n")
+#' ## Example 2: wide, years as columns
+#'
+#' One row per country, one column per year.
 
 df <- unicefData(
   indicator = "CME_MRY0T4",
-  countries = COUNTRIES,
-  year = 2020,
+  countries = countries,
+  year = "2015:2024",
   format = "wide"
 )
+cat(nrow(df), "rows,", ncol(df), "columns\n")
+names(df)
+save_csv(df, "03_ex2_wide")
 
-cat(sprintf("Shape: %d x %d\n", nrow(df), ncol(df)))
-print(df)
-
-# =============================================================================
-# Example 3: Wide Indicators (Indicators as Columns)
-# =============================================================================
-cat("\n--- Example 3: Wide Indicators ---\n")
-cat("Indicators as columns (for comparison)\n\n")
+#' ## Example 3: wide, indicators as columns
+#'
+#' Under-five (CME_MRY0T4) and neonatal (CME_MRM0) mortality side by side: one row per country and year, one column per indicator.
 
 df <- unicefData(
   indicator = c("CME_MRY0T4", "CME_MRM0"),
-  countries = COUNTRIES,
-  year = 2020,
+  countries = countries,
+  year = "2015:2024",
   format = "wide_indicators"
 )
+cat(nrow(df), "rows,", ncol(df), "columns\n")
+head(df[, c("iso3", "country", "period", "CME_MRY0T4", "CME_MRM0")])
+save_csv(df, "03_ex3_wide_indicators")
 
-cat(sprintf("Shape: %d x %d\n", nrow(df), ncol(df)))
-print(head(df, 10))
-
-# =============================================================================
-# Example 4: Latest Value Per Country
-# =============================================================================
-cat("\n--- Example 4: Latest Value Per Country ---\n")
-cat("Cross-sectional analysis (one value per country)\n\n")
+#' ## Example 4: latest value per country
+#'
+#' The most recent year with data, one row per country.
 
 df <- unicefData(
   indicator = "CME_MRY0T4",
-  countries = COUNTRIES,
+  countries = countries,
   year = "2015:2024",
   latest = TRUE
 )
+cat(nrow(df), "rows,", ncol(df), "columns\n")
+df[, c("iso3", "country", "period", "value")]
+save_csv(df, "03_ex4_latest")
 
-cat(sprintf("Shape: %d x %d (one row per country)\n", nrow(df), ncol(df)))
-print(df[, c("iso3", "country", "period", "value")])
-
-# =============================================================================
-# Example 5: Most Recent N Values (MRV)
-# =============================================================================
-cat("\n--- Example 5: Most Recent 3 Values (MRV=3) ---\n")
-cat("Keep only 3 most recent years per country\n\n")
+#' ## Example 5: the three most recent values
+#'
+#' The three most recent years with data for each country.
 
 df <- unicefData(
   indicator = "CME_MRY0T4",
-  countries = c("ALB", "USA"),
-  year = "2010:2024",
+  countries = countries,
+  year = "2015:2024",
   mrv = 3
 )
+cat(nrow(df), "rows,", ncol(df), "columns\n")
+df[, c("iso3", "country", "period", "value")]
+save_csv(df, "03_ex5_mrv3")
 
-cat(sprintf("Shape: %d x %d (expect 6 rows: 3 years x 2 countries)\n", nrow(df), ncol(df)))
-print(df[, c("iso3", "period", "value")])
+#' ## Example 6: the data as served
+#'
+#' `raw = TRUE` returns the columns under the names the API serves (`REF_AREA`, `TIME_PERIOD`, `OBS_VALUE`, ...) and applies no default: every sex and every wealth quintile is kept, not only the totals of Example 1. The countries and years still apply.
 
-# =============================================================================
-# Example 6: Default Behavior (All Countries, All Years, Totals)
-# =============================================================================
-cat("\n--- Example 6: Default Behavior ---\n")
-cat("Only indicator specified -> All countries, all years, totals only\n\n")
-
-# Note: Limiting to a short time range to avoid fetching too much data for the example
 df <- unicefData(
   indicator = "CME_MRY0T4",
-  year = 2021
-)
-
-cat(sprintf("Shape: %d x %d\n", nrow(df), ncol(df)))
-# Check that we have multiple countries and only Total sex/wealth if available
-cols_to_show <- intersect(c("iso3", "country", "period", "value", "sex", "wealth_quintile"), names(df))
-print(head(df[, cols_to_show], 10))
-
-# =============================================================================
-# Example 7: Wide Formats by Dimension
-# =============================================================================
-cat("\n--- Example 7: Wide Formats by Dimension ---\n")
-cat("Pivoting by Sex, Wealth, Age, etc.\n\n")
-
-# Wide by Wealth Quintile
-cat("1. Wide by Wealth Quintile:\n")
-# Note: Not all indicators have wealth disaggregation. 
-# Using an indicator that typically does (e.g. Stunting or similar if CME doesn't in this context)
-# But CME_MRY0T4 often has it in MICS. Let's try.
-df_wealth <- unicefData(
-  indicator = "CME_MRY0T4",
-  countries = c("COL", "PER"),
+  countries = countries,
   year = "2015:2024",
-  format = "wide_wealth"
+  raw = TRUE
 )
-print(head(df_wealth))
+cat(nrow(df), "rows,", ncol(df), "columns\n")
+names(df)
+table(df$SEX, df$WEALTH_QUINTILE)
+save_csv(df, "03_ex6_raw")
 
-# Wide by Sex
-cat("\n2. Wide by Sex:\n")
-df_sex <- unicefData(
+#' ## Example 7: every value, standard names
+#'
+#' The same rows under the standard column names: pass `"ALL"` for each dimension. (Stata has a `nofilter` option for this; Python and R do not.)
+
+df <- unicefData(
   indicator = "CME_MRY0T4",
-  countries = c("ZWE", "KEN"),
-  year = "2019:2024",
-  format = "wide_sex"
+  countries = countries,
+  year = "2015:2024",
+  sex = "ALL",
+  wealth = "ALL"
 )
-print(head(df_sex))
-
-cat("\n======================================================================\n")
-cat("Data Formats Complete!\n")
-cat("======================================================================\n")
+cat(nrow(df), "rows,", ncol(df), "columns\n")
+table(df$sex, df$wealth_quintile)
+save_csv(df, "03_ex7_every_value")

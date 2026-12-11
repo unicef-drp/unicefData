@@ -1,0 +1,165 @@
+id: DM
+name: Demography
+version: '1.0'
+agency: UNICEF
+synced_at: '2026-12-05T22:18:40.691227+00:00'
+dimensions:
+- id: REF_AREA
+  position: 1
+  codelist: CL_COUNTRY
+  values:
+  - NOR
+  - CAN
+  - NPL
+  - DMA
+  - UNSDG_AUSTRALIANEWZEALAND
+  - IRQ
+  - ITA
+  - JPN
+  - MDG
+  - PNG
+  is_exhaustive: false
+  total_values_count: 422
+- id: INDICATOR
+  position: 2
+  codelist: CL_UNICEF_INDICATOR
+  values:
+  - DM_BRTS
+  - DM_BRTS_SURVIVING_1
+  - DM_BU_PC_DOU
+  - DM_DPR_CHD
+  - DM_DPR_OLD
+  - DM_DPR_TOT
+  - DM_FRATE_TOT
+  - DM_LIFE_EXP
+  - DM_NET_MG_RATE
+  - DM_POP_15TO24
+  - DM_POP_ADLCNT
+  - DM_POP_ADLCNT_PROP
+  - DM_POP_CHILD_PROP
+  - DM_POP_DOU
+  - DM_POP_DOU_GRT
+  - DM_POP_GRT
+  - DM_POP_PS_DOU
+  - DM_POP_PS_URBN
+  - DM_POP_TOT
+  - DM_POP_U18
+  - DM_POP_U5
+  - DM_POP_URBN
+  - DM_POP_U_GRT
+  is_exhaustive: true
+  total_values_count: 23
+- id: RESIDENCE
+  position: 3
+  codelist: CL_RESIDENCE
+  values:
+  - CITY
+  - DISP
+  - DTOW
+  - R
+  - STOW
+  - SUBU
+  - TSUB
+  - U
+  - UNIN
+  - VILL
+  - _T
+  is_exhaustive: true
+  total_values_count: 11
+- id: SEX
+  position: 4
+  codelist: CL_SEX
+  values:
+  - F
+  - M
+  - _T
+  is_exhaustive: true
+  total_values_count: 3
+- id: AGE
+  position: 5
+  codelist: CL_AGE
+  values:
+  - _T
+  is_exhaustive: true
+  total_values_count: 1
+time_dimension: TIME_PERIOD
+primary_measure: OBS_VALUE
+attributes:
+- id: OBS_STATUS
+  codelist: CL_OBS_STATUS
+  values:
+  - PRED
+  is_exhaustive: true
+  total_values_count: 1
+- id: OBS_CONF
+  codelist: CL_CONF_STATUS
+  values: []
+  is_exhaustive: true
+  total_values_count: 0
+- id: DATA_SOURCE
+  codelist: null
+  values:
+  - United Nations, Department of Economic and Social Affairs, Population Division
+    (2025). World Urbanization Prospects 2025, Online Edition.
+  - United Nations, Department of Economic and Social Affairs, Population Division
+    (2024). World Population Prospects 2024.
+  is_exhaustive: true
+  total_values_count: 2
+- id: UNIT_MEASURE
+  codelist: CL_UNIT_MEASURE
+  values:
+  - NUMBER
+  - PCNT
+  - PS
+  - YR
+  is_exhaustive: true
+  total_values_count: 4
+- id: UNIT_MULTIPLIER
+  codelist: CL_UNIT_MULT
+  values:
+  - '0'
+  - '3'
+  is_exhaustive: true
+  total_values_count: 2
+- id: COVERAGE_TIME
+  codelist: null
+  values: []
+  is_exhaustive: true
+  total_values_count: 0
+- id: FREQ_COLL
+  codelist: CL_FREQ_COLL
+  values: []
+  is_exhaustive: true
+  total_values_count: 0
+- id: SOURCE_LINK
+  codelist: null
+  values:
+  - https://population.un.org/wup/
+  - https://population.un.org/wpp/
+  is_exhaustive: true
+  total_values_count: 2
+- id: TIME_PERIOD_METHOD
+  codelist: null
+  values: []
+  is_exhaustive: true
+  total_values_count: 0
+- id: SERIES_FOOTNOTE
+  codelist: null
+  values: []
+  is_exhaustive: true
+  total_values_count: 0
+- id: OBS_FOOTNOTE
+  codelist: null
+  values: []
+  is_exhaustive: true
+  total_values_count: 0
+primary_measure_summary:
+  type: numerical
+  min: -37.951
+  max: 6458925.57
+  total_count: 9510
+time_dimension_summary:
+  type: numerical
+  min: 2020.0
+  max: 2023.0
+  total_count: 4

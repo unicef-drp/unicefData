@@ -1,7 +1,9 @@
-*! version 1.3.0  16jan2026
+*! version 1.3.1  08dec2026
 *! _get_dataflow_direct: Get dataflow for indicator(s) via direct YAML metadata lookup
 *! Author: João Pedro Azevedo
 *! Returns: Dataflow(s) from comprehensive indicators metadata
+*! v1.3.1: The metadata is found along the adopath (findfile), as the resolver
+*!         does, so a source checkout ahead of PLUS is read, not PLUS's copy (#227)
 *! v1.3.0: Hybrid approach - direct parsing for few indicators, frames for many (Stata 16+)
 *! v1.2.0: Direct file parsing for fast lookup (O(n) scan but no YAML load overhead)
 *! v1.1.0: Properly reads 'dataflows' list field from enriched metadata
@@ -18,10 +20,19 @@ program define _get_dataflow_direct, rclass
     
     local yaml_file ""
     
-    * Try the most common location first (plus directory _ subfolder)
-    capture confirm file "`plus_dir'_/_unicefdata_indicators_metadata.yaml"
+    * Along the adopath, as _unicef_resolve_dataflows finds it: PLUS for an
+    * installed package, a source checkout when it is ahead of PLUS. PLUS was
+    * read first, so a checkout ran on the installed copy's metadata (on the
+    * QA laptop a June 2026 copy without ED_FLS_NUM_ITEMS, #227).
+    capture findfile _unicefdata_indicators_metadata.yaml
     if !_rc {
-        local yaml_file "`plus_dir'_/_unicefdata_indicators_metadata.yaml"
+        local yaml_file "`r(fn)'"
+    }
+    if "`yaml_file'" == "" {
+        capture confirm file "`plus_dir'_/_unicefdata_indicators_metadata.yaml"
+        if !_rc {
+            local yaml_file "`plus_dir'_/_unicefdata_indicators_metadata.yaml"
+        }
     }
     
     * If not found, try alternative paths

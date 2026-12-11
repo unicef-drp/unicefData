@@ -2,7 +2,7 @@ id: SOC_PROTECTION
 name: 'Social protection'
 version: '1.0'
 agency: UNICEF
-synced_at: '2026-02-15T15:06:47Z'
+synced_at: '2026-12-10T18:58:50.890970+00:00'
 dimensions:
 - id: REF_AREA
   position: 1
@@ -21,7 +21,7 @@ dimensions:
   codelist: CL_WEALTH_QUINTILE
 - id: POV_THRESHOLD
   position: 6
-  codelist: POV_THRESHOLD
+  codelist: CL_POV_THRESHOLD
 time_dimension: TIME_PERIOD
 primary_measure: OBS_VALUE
 attributes:

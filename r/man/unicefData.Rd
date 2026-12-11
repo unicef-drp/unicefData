@@ -16,10 +16,13 @@ unicefData(
   wealth = NULL,
   residence = NULL,
   maternal_edu = NULL,
+  education_level = NULL,
+  disability = NULL,
   tidy = TRUE,
   include_label_columns = FALSE,
   country_names = TRUE,
   max_retries = 3,
+  fallback_dataflows = TRUE,
   cache = FALSE,
   detail = c("data", "structure"),
   version = NULL,
@@ -31,13 +34,18 @@ unicefData(
   latest = FALSE,
   circa = FALSE,
   add_metadata = NULL,
+  rdm_metadata = TRUE,
+  nometadata = FALSE,
+  fullmetadata = FALSE,
   dropna = FALSE,
   simplify = FALSE,
   mrv = NULL,
   raw = FALSE,
   ignore_duplicates = FALSE,
   diagnose = FALSE,
-  page_size = NULL
+  page_size = NULL,
+  keep_duplicates = FALSE,
+  quiet = FALSE
 )
 
 unicefdata(
@@ -51,10 +59,13 @@ unicefdata(
   wealth = NULL,
   residence = NULL,
   maternal_edu = NULL,
+  education_level = NULL,
+  disability = NULL,
   tidy = TRUE,
   include_label_columns = FALSE,
   country_names = TRUE,
   max_retries = 3,
+  fallback_dataflows = TRUE,
   cache = FALSE,
   detail = c("data", "structure"),
   version = NULL,
@@ -66,13 +77,18 @@ unicefdata(
   latest = FALSE,
   circa = FALSE,
   add_metadata = NULL,
+  rdm_metadata = TRUE,
+  nometadata = FALSE,
+  fullmetadata = FALSE,
   dropna = FALSE,
   simplify = FALSE,
   mrv = NULL,
   raw = FALSE,
   ignore_duplicates = FALSE,
   diagnose = FALSE,
-  page_size = NULL
+  page_size = NULL,
+  keep_duplicates = FALSE,
+  quiet = FALSE
 )
 }
 \arguments{
@@ -92,18 +108,53 @@ If NULL (default), fetches all countries.}
 \item Integer vector: Explicit list of years (e.g., c(2015, 2018, 2020))
 }}
 
-\item{sex}{Sex disaggregation: "_T" (total, default), "F" (female), "M" (male).}
+\item{sex}{Sex disaggregation: "_T" (total, default), "F" (female), "M" (male),
+c("F", "M") or "F+M" (both), "ALL" or NULL (every value).
+Every disaggregation (sex, age, wealth, residence, maternal_edu,
+education_level, disability) takes one code, several (a vector, or one
+string separated by "+", spaces or commas; any case) or "ALL" (every
+value served, the total included). Codes that are not served are dropped
+with a warning; if none is served the result has 0 rows. The same rule
+applies in Python and Stata.
+With no selection, each dimension keeps its total "_T" wherever "_T" is
+served, whatever the indicator metadata says. Where "_T" is not served,
+age takes the first served of "Y0T4", "Y0T14", "Y0T17", "Y15T49",
+"ALLAGE"; disability takes "PD" (persons without disabilities); any other
+dimension keeps every value. Dimensions with no option of their own
+(head_of_house, ethnic_group, ...) follow the same rule. A default only
+keeps values that are served, so it never empties a result; when it leaves
+other values out, a note names them. A selection on a dimension the
+indicator does not have is ignored, with a warning. \code{raw = TRUE}
+applies no default.}
 
-\item{totals}{Logical; if FALSE (default), excludes observations with _T (total) codes in dimension values,
-matching Python/Stata behavior. Set to TRUE to include totals.}
+\item{totals}{Logical; if TRUE, the request asks the server for "_T" in every
+dimension of the dataflow (a smaller download). If FALSE (default), every
+value is downloaded and the defaults described under \code{sex} pick the
+total afterwards. As in Python.}
 
-\item{age}{Filter by age group. Default is NULL (keeps totals).}
+\item{age}{Filter by age group: one SDMX AGE code, several, or "ALL". Default is
+NULL: "_T", else the first served of "Y0T4", "Y0T14", "Y0T17",
+"Y15T49", "ALLAGE", else every age.}
 
-\item{wealth}{Filter by wealth quintile. Default is NULL (keeps totals).}
+\item{wealth}{Filter by wealth quintile (e.g. "Q1", c("Q1", "Q5"), "ALL").
+Default is NULL: "_T" where served, else every value.}
 
-\item{residence}{Filter by residence (e.g. "URBAN", "RURAL"). Default is NULL (keeps totals).}
+\item{residence}{Filter by residence (e.g. "U", "R", "U+R", "ALL"). The
+words "URBAN", "RURAL" and "TOTAL" (any case) mean U, R and _T. Default
+is NULL: "_T" where served, else every value.}
 
-\item{maternal_edu}{Filter by maternal education. Default is NULL (keeps totals).}
+\item{maternal_edu}{Filter by maternal education (MATERNAL_EDU_LVL). Default is NULL: "_T"
+where served, else every value.}
+
+\item{education_level}{Filter by the EDUCATION_LEVEL dimension - distinct
+from maternal_edu (MATERNAL_EDU_LVL): two SDMX dimensions, two parameters
+(canonical grammar, alignment plan G1). Default is NULL: "_T" where
+served, else every value (case E01).}
+
+\item{disability}{Filter by disability status (DISABILITY_STATUS: "_T",
+"PD", "PWD"). Default is NULL: "_T" where served, else "PD" (persons
+without disabilities), else every value. Canonical short name shared with
+Python/Stata (G2).}
 
 \item{tidy}{Logical; if TRUE (default), returns cleaned tibble with standardized column names.}
 
@@ -113,6 +164,13 @@ matching Python/Stata behavior. Set to TRUE to include totals.}
 
 \item{max_retries}{Number of retry attempts on failure (default: 3).
 Previously called 'retry'. Both parameter names are supported.}
+
+\item{fallback_dataflows}{Logical; if TRUE (default), a dataflow that does
+not serve the indicator is followed by the other dataflows that may. If
+FALSE, only \code{dataflow} (or the one detected) is requested, and one
+that does not serve the indicator is an error of class
+\code{unicef_not_found}. Python's \code{fallback_dataflows}, Stata's
+\code{nofallback}.}
 
 \item{cache}{Logical; if TRUE, memoises results.}
 
@@ -132,43 +190,133 @@ Previously called 'retry'. Both parameter names are supported.}
 \item{pivot}{Character vector of column(s) to pivot to wide format.
 Alternative to format parameter for custom pivoting.}
 
-\item{latest}{Logical; if TRUE, keep only the most recent non-missing value per country.
-The year may differ by country. Useful for cross-sectional analysis.}
+\item{latest}{Logical; if TRUE, keep only the most recent non-missing value
+of each series: a country, an indicator and its dimension values
+(\code{sex = "ALL"} keeps one row per sex). The year may differ by
+series. Useful for cross-sectional analysis.}
 
 \item{circa}{Logical; if TRUE, for each specified year find the closest available
 data point. When exact years aren't available, returns observations with periods
 closest to the requested year(s). Different countries may have different actual
 years. Only applies when specific years are requested.}
 
-\item{add_metadata}{Character vector of metadata to add: "region", "income_group",
-"continent", "indicator_name", "indicator_category".}
+\item{add_metadata}{Character vector of metadata to add. Country-level
+options come offline from the shipped country-aggregates store
+(Country-and-Region-Metadata ETL; \code{NA} on aggregate rows): "region"
+(UNICEF reporting region, top level; alias "reporting_region"),
+"programme_region" (UNICEF regional office), "income_group" (current World
+Bank income level), "continent" (six continents from UNSD M49),
+"wb_region", "who_region", and the logical flags "sids", "ldc", "lldc".
+Each classification key adds its label column and a \verb{<key>_code}
+companion (\code{region_code} = "UNICEF_SSA", \code{income_group_code} = "WB_LMI").
+Indicator-level options: "indicator_name", "indicator_category". Also accepts RDM
+(UNICEF Reference Data Management) enrichment keywords joined from the
+shipped indicator registry by indicator code: "definition", "sector",
+"domain", "custodian", "data_sources", "unit" (each adds a character
+column of the same name; "unit" is the indicator-registry unit of
+measure), "sdg" (adds the logical is_sdg flag), or the convenience
+group "rdm" (= definition, sector, domain, custodian, data_sources). Indicators without RDM
+enrichment get NA in these columns - missing metadata never errors.
+These enrichment COLUMNS remain opt-in; the RDM reference-metadata
+ATTRIBUTES are attached by default (see \code{rdm_metadata}).}
+
+\item{rdm_metadata}{Logical; if TRUE (default), every successful fetch
+attaches \code{attr(df, "rdm_metadata")}: a named list keyed by indicator
+code carrying the RDM (UNICEF Reference Data Management) enrichment
+fields definition, sector, domain, custodian, data_sources, sdg_target,
+is_sdg, sp_indicator, is_countdown2030, and is_unicef_custodian, plus
+the long-form texts rationale, concepts, computation_method, and
+limitations (sourced lazily from the shipped details file; paragraphs
+are separated by real \code{"\n\n"} blank lines) for each queried
+indicator that has RDM enrichment. Indicators
+without an RDM record simply do not appear in the list, and absent fields
+are omitted per code - missing metadata never errors. When a single
+indicator was queried, the compact convenience attributes
+\code{attr(df, "indicator_definition")} and
+\code{attr(df, "indicator_custodian")} are also attached (consistent with
+the \code{attr(df, "query_status")} convention). Set to FALSE to disable
+all RDM attributes. The add_metadata enrichment columns are unaffected
+and stay opt-in.}
+
+\item{nometadata}{Logical; if FALSE (default), print after the download what Stata
+prints: the indicator, dataflow, name, description and number of
+observations, then for each indicator with an RDM record its definition,
+sector, SDG target, custodian and sources, the first paragraph of why it
+matters, concepts, computation method and limitations, and where to find
+the full metadata (\code{unicefInfo()}, \code{unicefDescribe()} and the
+RDM record's URL). If TRUE, print only the indicator, dataflow and number
+of observations. Printed with \code{message()}, so
+\code{suppressMessages()} silences it. \code{rdm_metadata = FALSE} drops
+the RDM part only.}
+
+\item{fullmetadata}{Logical; if TRUE, print every paragraph of the long-form RDM
+sections after the download, not only the first.}
 
 \item{dropna}{Logical; if TRUE, remove rows with missing values.}
 
 \item{simplify}{Logical; if TRUE, keep only essential columns.}
 
-\item{mrv}{Integer; keep only the N most recent values per country (Most Recent Values).}
+\item{mrv}{Integer; keep only the N most recent values of each series, as
+for \code{latest} (Most Recent Values).}
 
-\item{raw}{Logical; if TRUE, return raw SDMX data without column standardization.
-Default is FALSE (clean, standardized output matching Python package).}
+\item{raw}{Logical; if TRUE, return the data with the columns the API
+serves (\code{REF_AREA}, \code{INDICATOR}, \code{TIME_PERIOD},
+\code{OBS_VALUE}, \code{SEX}, ...), the names Python and Stata return,
+and no \code{country} column (before 3.0.0 R renamed the first four to
+\code{iso3}, \code{indicator}, \code{period}, \code{value} and added
+\code{country}), with no default applied: every value of a dimension you
+do not select is kept. \code{countries}, the years and the selections
+you pass (\code{sex}, \code{age}, \code{wealth}, ...) still apply, as
+in Python and Stata. Before 3.0.0 a selection with \code{raw = TRUE}
+also applied every default. A year or a range applies; a list of two or
+more years, \code{circa}, \code{latest} and \code{mrv} do not take
+\code{raw = TRUE} and stop with an error of class
+\code{unicef_invalid_request}, in all three languages (#277; R
+applied them before 3.1.0). Default is FALSE (clean, standardized output
+matching Python package).}
 
-\item{ignore_duplicates}{Logical; if FALSE (default), raises an error when exact
-duplicate rows are found (all column values identical). Set to TRUE to allow
-automatic removal of duplicates.}
+\item{ignore_duplicates}{No longer needed: duplicates are dropped by
+default (see \code{keep_duplicates}). Before 3.0.0 this argument was
+documented but had no effect, and duplicates were kept. Accepted and
+ignored.}
 
 \item{diagnose}{Logical; if TRUE, fetch all data without year filter and classify
 empty results via attributes on the returned tibble. Enables \code{attr(df, "query_status")},
 \code{attr(df, "available_years")}, \code{attr(df, "nearest_year")}, and
 \code{attr(df, "message")}. Slower (downloads full dataset for year classification).
 If FALSE (default), passes year filter to API (faster, no diagnostics).
-MCP tools should set \code{diagnose = TRUE} for structured error reporting.}
+MCP tools should set \code{diagnose = TRUE} for structured error reporting.
+See \code{docs/QUERY_STATUS_CODES.md} for the full specification of the
+\code{query_status} codes, including the non-contiguous \code{year} list case.}
 
 \item{page_size}{Deprecated and ignored. The UNICEF SDMX CSV endpoint always
 returns the full dataset regardless of this value. Will emit a warning if supplied.}
+
+\item{keep_duplicates}{Logical; exact duplicate rows (all values identical)
+are dropped, with a warning saying how many, as in Python and Stata. If
+TRUE, they are kept. Not applied with \code{raw = TRUE}. Default FALSE.}
+
+\item{quiet}{Logical; if TRUE, print nothing: no dataflow lines, no
+metadata display and no defaults note (all \code{message()}s of the
+call). Warnings about the request itself (a code not served, duplicates
+dropped, a country with no data) are still given. Python:
+\code{quiet=True}; Stata: prefix the command with \code{quietly}.
+Default FALSE.}
 }
 \value{
 Tibble with indicator data, or xml_document if detail="structure".
 The 'period' column contains decimal years (see Time Period Handling section).
+An indicator that no dataflow serves is an error of class
+\code{unicef_not_found} (Python: \code{SDMXNotFoundError}; Stata:
+r(677)). An indicator that is served, but not for the requested
+countries or disaggregation values, gives 0 rows with
+\code{attr(x, "query_status")} \code{"country_not_found"} or
+\code{"filtered_to_empty"}, and a warning; \code{"country_unknown"}
+when none of the requested codes is in the shipped country list (an
+unknown code among known ones is named in a warning and still
+requested). Country codes match in any case.
+Attribute \code{retrieved_at} holds the UTC time the data came back
+(ISO 8601, e.g. \code{"2026-12-02T21:48:13Z"}).
 }
 \description{
 Download UNICEF indicator data from the SDMX data warehouse.
@@ -248,6 +396,29 @@ df <- unicefData(
   format = "wide",
   add_metadata = c("region", "income_group")
 )
+
+# RDM reference metadata is attached as attributes by default
+df <- unicefData(
+  indicator = "CME_MRY0T4",
+  countries = c("BRA", "USA")
+)
+attr(df, "rdm_metadata")           # named list keyed by indicator code:
+                                   # definition ... is_unicef_custodian,
+                                   # plus rationale, concepts,
+                                   # computation_method, limitations
+attr(df, "indicator_definition")   # compact single-indicator attrs
+attr(df, "indicator_custodian")
+
+# RDM enrichment COLUMNS stay opt-in:
+# definition, sector, domain, custodian, data_sources
+df <- unicefData(
+  indicator = "CME_MRY0T4",
+  countries = c("BRA", "USA"),
+  add_metadata = "rdm"
+)
+
+# Opt out of the RDM attributes entirely
+df <- unicefData(indicator = "CME_MRY0T4", rdm_metadata = FALSE)
 
 # Multiple indicators merged automatically
 df <- unicefData(

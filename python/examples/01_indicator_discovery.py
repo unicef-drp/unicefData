@@ -1,102 +1,108 @@
-"""
-01_indicator_discovery.py - Discover Available Indicators
-==========================================================
+# %% [markdown]
+# # 01 Indicator discovery
+#
+# Find dataflows and indicators, filter them by SDG target, sector, custodian or tag, and look up what an indicator measures.
 
-Demonstrates how to search and discover UNICEF indicators.
-Matches: R/examples/01_indicator_discovery.R
+# %%
+import pandas as pd
 
-Examples:
-  1. List all categories
-  2. Search by keyword
-  3. Search within category
-  4. Get indicator info
-  5. List dataflows
-"""
-import sys
-import os
-sys.path.insert(0, '..')
-
+import _helpers  # noqa: F401  (this repository's package; no CSVs in this example)
 from unicefdata import (
-    list_categories,
-    search_indicators, 
+    describe_indicator,
     get_indicator_info,
     list_dataflows,
-    get_dataflow_for_indicator
+    list_indicators,
+    search_indicators,
 )
 
-# Setup data directory - centralized for cross-language validation
-DATA_DIR = os.path.join(os.path.dirname(__file__), '..', '..', 'validation', 'data', 'python')
-if not os.path.exists(DATA_DIR):
-    os.makedirs(DATA_DIR)
+pd.set_option("display.width", 120)
+pd.set_option("display.max_columns", 10)
+pd.set_option("display.max_colwidth", 60)
 
-print("=" * 70)
-print("01_indicator_discovery.py - Discover UNICEF Indicators")
-print("=" * 70)
+# %% [markdown]
+# ## Example 1: the dataflows
+#
+# Every dataflow the warehouse serves.
 
-# =============================================================================
-# Example 1: List All Categories
-# =============================================================================
-print("\n--- Example 1: List All Categories ---\n")
+# %%
+flows = list_dataflows()
+print(f"{len(flows)} dataflows")
+print(flows.to_string(index=False))
 
-list_categories()
+# %% [markdown]
+# ## Example 2: search by keyword
+#
+# The first five indicators that mention "mortality".
 
-# =============================================================================
-# Example 2: Search by Keyword
-# =============================================================================
-print("\n--- Example 2: Search by Keyword ---")
-print("Searching for 'mortality'...\n")
-
+# %%
 search_indicators("mortality", limit=5)
 
-# =============================================================================
-# Example 3: Search Within Category
-# =============================================================================
-print("\n--- Example 3: Search Within Category ---")
-print("Searching in NUTRITION category...\n")
+# %% [markdown]
+# ## Example 3: search within a dataflow
+#
+# Indicators in the NUTRITION dataflow that mention "stunting"; the first five.
 
-search_indicators(category="NUTRITION", limit=5)
+# %%
+search_indicators("stunting", dataflow="NUTRITION", limit=5)
 
-# =============================================================================
-# Example 4: Get Indicator Info
-# =============================================================================
-print("\n--- Example 4: Get Indicator Info ---")
-print("Getting info for CME_MRY0T4...\n")
+# %% [markdown]
+# ## Example 4: the indicators of a dataflow
+#
+# Every indicator in the CME (child mortality estimates) dataflow.
 
+# %%
+cme = list_indicators(dataflow="CME")
+print(f"{len(cme)} indicators")
+for code, meta in cme.items():
+    print(f"{code:16} {meta.get('name', '')}")
+
+# %% [markdown]
+# ## Example 5: one indicator
+#
+# What the package knows about CME_MRY0T4.
+
+# %%
 info = get_indicator_info("CME_MRY0T4")
-if info:
-    print(f"Code: {info.get('code', 'N/A')}")
-    print(f"Name: {info.get('name', 'N/A')}")
-    print(f"Category: {info.get('category', 'N/A')}")
+for key, value in info.items():
+    print(f"{key}: {value}")
 
-# =============================================================================
-# Example 5: Auto-detect Dataflow
-# =============================================================================
-print("\n--- Example 5: Auto-detect Dataflow ---")
-print("Detecting dataflows for various indicators...\n")
+# %% [markdown]
+# ## Example 6: by SDG target
+#
+# Indicators for SDG target 4.1. The match is on whole levels of the target code: `"4.1"` finds 4.1.1 and its parts, and `"1"` would find Goal 1 but never 16.2.1.
 
-indicators = [
-    "CME_MRY0T4",          # Child Mortality
-    "NT_ANT_HAZ_NE2_MOD",  # Nutrition
-    "ED_CR_L1_UIS_MOD",    # Education (needs override)
-    "PT_F_20-24_MRD_U18_TND",  # Child Marriage (needs override)
-]
+# %%
+search_indicators(sdg="4.1")
 
-for ind in indicators:
-    df = get_dataflow_for_indicator(ind)
-    print(f"  {ind} -> {df}")
+# %% [markdown]
+# ## Example 7: two filters at once
+#
+# Filters combine: indicators in the Nutrition sector that are also under SDG target 2.2.
 
-# =============================================================================
-# Example 6: List Available Dataflows
-# =============================================================================
-print("\n--- Example 6: List Available Dataflows ---\n")
+# %%
+search_indicators(sector="Nutrition", sdg="2.2")
 
-flows = list_dataflows()
-print(f"Total dataflows: {len(flows)}")
-print("\nKey dataflows:")
-key_flows = ["CME", "NUTRITION", "EDUCATION_UIS_SDG", "IMMUNISATION", "MNCH", "PT", "PT_CM", "PT_FGM"]
-print(flows[flows['id'].isin(key_flows)][['id', 'agency']].to_string(index=False))
-# Note: Not saving to CSV - discovery examples don't produce validation data
+# %% [markdown]
+# ## Example 8: by custodian
+#
+# Indicators whose record names UNAIDS as custodian or co-custodian; the first five.
 
-print("\n" + "=" * 70)
-print("Indicator Discovery Complete!")
-print("=" * 70)
+# %%
+search_indicators(custodian="UNAIDS", limit=5)
+
+# %% [markdown]
+# ## Example 9: by tag
+#
+# Indicators tagged "handwashing".
+
+# %%
+search_indicators(tag="handwashing")
+
+# %% [markdown]
+# ## Example 10: the full record
+#
+# Example 5 is the short description; `describe_indicator()` prints the full reference record for the indicator, offline, and returns it as a dictionary.
+
+# %%
+record = describe_indicator("CME_MRY0T4")
+print(f"{len(record)} fields")

@@ -7,7 +7,7 @@
 
 This is the R implementation of the **unicefData** package. For other implementations, see the links below.
 
-> **Other languages:** [Python](../python/README.md) | [Stata](../stata/README.md) | [Main README](../README.md)
+> **Other languages:** [Python](../../python/README.md) | [Stata](../../stata/README.md) | [Main README](../../README.md)
 
 ---
 
@@ -15,7 +15,7 @@ This is the R implementation of the **unicefData** package. For other implementa
 
 ```r
 # Install from GitHub (recommended)
-devtools::install_github("unicef-drp/unicefData")
+devtools::install_github("unicef-drp/unicefData", subdir = "r")
 
 # Load the package
 library(unicefData)
@@ -380,14 +380,7 @@ refresh_indicator_cache()
 
 ## Examples
 
-See the `R/examples/` directory:
-
-- `00_quick_start.R` - Basic usage
-- `01_indicator_discovery.R` - Finding indicators
-- `02_sdg_indicators.R` - SDG-specific queries
-- `03_data_formats.R` - Wide/long formats
-- `04_metadata_options.R` - Adding metadata
-- `05_advanced_features.R` - Circa, MRV, etc.
+See [`r/examples/`](../examples/README.md): nine examples (00-08), the same as in Python and Stata, each with a rendered page of its code and output.
 
 ---
 
@@ -477,4 +470,4 @@ MIT License - See [LICENSE](../LICENSE)
 
 ## Contributing
 
-See [CONTRIBUTING.md](../CONTRIBUTING.md) for detailed guidelines.
+See [CONTRIBUTING.md](../../CONTRIBUTING.md) for detailed guidelines.

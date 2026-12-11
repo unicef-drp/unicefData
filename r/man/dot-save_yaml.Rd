@@ -4,9 +4,9 @@
 \alias{.save_yaml}
 \title{Save data to YAML file in current metadata directory}
 \usage{
-.save_yaml(filename, data, output_dir)
+.save_yaml(filename, data, output_dir, ...)
 
-.save_yaml(filename, data, output_dir)
+.save_yaml(filename, data, output_dir, ...)
 }
 \arguments{
 \item{filename}{Filename}
@@ -14,6 +14,8 @@
 \item{data}{Data to save}
 
 \item{output_dir}{Output directory}
+
+\item{...}{Passed to \code{\link[yaml:as.yaml]{yaml::as.yaml()}} (e.g. \code{handlers}, \code{precision})}
 }
 \value{
 Invisible filepath of saved file

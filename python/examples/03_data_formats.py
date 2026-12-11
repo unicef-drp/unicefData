@@ -1,107 +1,132 @@
-"""03_data_formats.py - Output Format Options
-==========================================
+# %% [markdown]
+# # 03 Data formats
+#
+# The same data in long and wide layouts, only the latest or most recent values, and every value as the API serves it.
 
-Demonstrates different output formats and data transformations.
-Matches: R/examples/03_data_formats.R
+# %%
+import pandas as pd
 
-Examples:
-  1. Long format (default)
-  2. Wide format (years as columns)
-  3. Wide indicators (indicators as columns)
-  4. Latest value per country
-  5. Most recent N values (MRV)
-"""
-import sys
-sys.path.insert(0, '..')
-
+from _helpers import save_csv
 from unicefdata import unicefData
 
-print("=" * 70)
-print("03_data_formats.py - Output Format Options")
-print("=" * 70)
+pd.set_option("display.width", 120)
+pd.set_option("display.max_columns", 12)
 
-COUNTRIES = ["ALB", "USA", "BRA", "IND", "NGA"]
+countries = ["ALB", "USA", "BRA", "IND", "NGA"]
+years = "2015:2024"
 
-# =============================================================================
-# Example 1: Long Format (Default)
-# =============================================================================
-print("\n--- Example 1: Long Format (Default) ---")
-print("One row per observation\n")
+# %% [markdown]
+# ## Example 1: long (the default)
+#
+# One row per country and year.
 
+# %%
 df = unicefData(
     indicator="CME_MRY0T4",
-    countries=COUNTRIES,
-    start_year=2020,
-    format="long"  # default
+    countries=countries,
+    year=years,
+    format="long",
 )
+print(f"{len(df)} rows, {df['iso3'].nunique()} countries")
+print(df[["iso3", "country", "indicator", "period", "value"]].head())
+save_csv(df, "03_ex1_long")
 
-print(f"Shape: {df.shape}")
-print(df[["iso3", "country", "period", "value"]].head(10))
+# %% [markdown]
+# ## Example 2: wide, years as columns
+#
+# One row per country, one column per year.
 
-# =============================================================================
-# Example 2: Wide Format (Years as Columns)
-# =============================================================================
-print("\n--- Example 2: Wide Format (Years as Columns) ---")
-print("Countries as rows, years as columns\n")
-
+# %%
 df = unicefData(
     indicator="CME_MRY0T4",
-    countries=COUNTRIES,
-    start_year=2020,
-    format="wide"
+    countries=countries,
+    year=years,
+    format="wide",
 )
-
-print(f"Shape: {df.shape}")
+print(f"{len(df)} rows, {len(df.columns)} columns")
+print(df.columns.tolist())
 print(df)
+save_csv(df, "03_ex2_wide")
 
-# =============================================================================
-# Example 3: Wide Indicators (Indicators as Columns)
-# =============================================================================
-print("\n--- Example 3: Wide Indicators ---")
-print("Indicators as columns (for comparison)\n")
+# %% [markdown]
+# ## Example 3: wide, indicators as columns
+#
+# Under-five mortality (CME_MRY0T4) and neonatal mortality (CME_MRM0): one row per country and year, one column per indicator.
 
+# %%
 df = unicefData(
     indicator=["CME_MRY0T4", "CME_MRM0"],
-    countries=COUNTRIES,
-    start_year=2020,
-    format="wide_indicators"
+    countries=countries,
+    year=years,
+    format="wide_indicators",
 )
+print(f"{len(df)} rows, {len(df.columns)} columns")
+print(df.columns.tolist())
+print(df.head())
+save_csv(df, "03_ex3_wide_indicators")
 
-print(f"Shape: {df.shape}")
-print(df.head(10))
+# %% [markdown]
+# ## Example 4: latest value per country
+#
+# The most recent value for each country; the year can differ between countries.
 
-# =============================================================================
-# Example 4: Latest Value Per Country
-# =============================================================================
-print("\n--- Example 4: Latest Value Per Country ---")
-print("Cross-sectional analysis (one value per country)\n")
-
+# %%
 df = unicefData(
     indicator="CME_MRY0T4",
-    countries=COUNTRIES,
-    start_year=2015,
-    latest=True
+    countries=countries,
+    year=years,
+    latest=True,
 )
+print(f"{len(df)} rows, {df['iso3'].nunique()} countries")
+print(df[["iso3", "country", "indicator", "period", "value"]])
+save_csv(df, "03_ex4_latest")
 
-print(f"Shape: {df.shape} (one row per country)")
-print(df[["iso3", "country", "period", "value"]])
+# %% [markdown]
+# ## Example 5: the three most recent values
+#
+# The three most recent values for each country.
 
-# =============================================================================
-# Example 5: Most Recent N Values (MRV)
-# =============================================================================
-print("\n--- Example 5: Most Recent 3 Values (MRV=3) ---")
-print("Keep only 3 most recent years per country\n")
-
+# %%
 df = unicefData(
     indicator="CME_MRY0T4",
-    countries=["ALB", "USA"],
-    start_year=2010,
-    mrv=3
+    countries=countries,
+    year=years,
+    mrv=3,
 )
+print(f"{len(df)} rows, {df['iso3'].nunique()} countries")
+print(df[["iso3", "country", "indicator", "period", "value"]])
+save_csv(df, "03_ex5_mrv3")
 
-print(f"Shape: {df.shape} (expect 6 rows: 3 years x 2 countries)")
-print(df[["iso3", "period", "value"]])
+# %% [markdown]
+# ## Example 6: the data as served
+#
+# `raw=True` returns the columns under the names the API serves (`REF_AREA`, `TIME_PERIOD`, `OBS_VALUE`, ...) and applies no default: every sex and every wealth quintile is kept, not only the totals of Example 1. The countries and years still apply.
 
-print("\n" + "=" * 70)
-print("Data Formats Complete!")
-print("=" * 70)
+# %%
+df = unicefData(
+    indicator="CME_MRY0T4",
+    countries=countries,
+    year=years,
+    raw=True,
+)
+print(f"{len(df)} rows, {len(df.columns)} columns")
+print(df.columns.tolist())
+print(df.groupby(["SEX", "WEALTH_QUINTILE"]).size().to_string())
+save_csv(df, "03_ex6_raw")
+
+# %% [markdown]
+# ## Example 7: every value, standard names
+#
+# The same rows under the standard column names: pass `"ALL"` for each dimension. (Stata has a `nofilter` option for this; Python and R do not.)
+
+# %%
+df = unicefData(
+    indicator="CME_MRY0T4",
+    countries=countries,
+    year=years,
+    sex="ALL",
+    wealth="ALL",
+)
+print(f"{len(df)} rows, {len(df.columns)} columns")
+print(df.groupby(["sex", "wealth_quintile"]).size().to_string())
+save_csv(df, "03_ex7_every_value")

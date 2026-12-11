@@ -2,14 +2,14 @@ id: CHILD_RELATED_SDG
 name: 'Child-related SDGs 2020'
 version: '1.0'
 agency: UNICEF
-synced_at: '2026-02-15T15:06:47Z'
+synced_at: '2026-12-10T18:56:31.085426+00:00'
 dimensions:
 - id: REF_AREA
   position: 1
   codelist: CL_COUNTRY
 - id: INDICATOR
   position: 2
-  codelist: CHILD_RELATED_SDG_INDICATORS
+  codelist: CL_CHILD_RELATED_SDG_INDICATORS
 - id: SEX
   position: 3
   codelist: CL_SEX
@@ -30,7 +30,7 @@ dimensions:
   codelist: CL_EDU_LEVEL
 - id: SKILL_TYPE
   position: 9
-  codelist: SDG_SKILL_TYPE
+  codelist: CL_SDG_SKILL_TYPE
 - id: DISCRIMINATION
   position: 10
   codelist: CL_DISCRIMINATION

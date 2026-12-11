@@ -20,7 +20,7 @@
 #' @param detail One of "data" or "structure"; default "data".
 #' @param version Optional SDMX version; if NULL, auto-detected via list_sdmx_flows().
 #' @param format One of "csv", "sdmx-xml", "sdmx-json"; default "csv".
-#' @param labels One of "both","id","none"; default "both".
+#' @param labels One of "id","both","none"; default "id" (codes only).
 #' @param tidy Logical; if TRUE, rename core columns and retain metadata; default TRUE.
 #' @param country_names Logical; if TRUE, join ISO3 to country names; default TRUE.
 #' @param page_size Rows per page for CSV; default 100000L.
@@ -101,13 +101,17 @@ get_sdmx <- function(
     # Build the data key - format: .INDICATOR1+INDICATOR2..
     # When nofilter=FALSE (default): .INDICATOR._T (efficient pre-fetch filtering)
     # When nofilter=TRUE: .INDICATOR... (fetch all disaggregations)
+    # The indicator goes where the schema puts INDICATOR (#226): one empty
+    # position per dimension before it ("." for REF_AREA.INDICATOR flows).
+    layout <- .indicator_key_layout(fl)
+    lead <- if (is.null(layout)) "." else strrep(".", layout[["before"]])
     key_str <- if(!is.null(key)) {
       if(nofilter) {
         # All disaggregations: use empty string (.) for all dimensions
-        paste0(".", paste(key, collapse="+"))
+        paste0(lead, paste(key, collapse="+"))
       } else {
         # Pre-fetch filtering: use ._T (totals only)
-        paste0(".", paste(key, collapse="+"), "._T")
+        paste0(lead, paste(key, collapse="+"), "._T")
       }
     } else {
       ""

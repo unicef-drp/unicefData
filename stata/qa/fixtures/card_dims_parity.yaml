@@ -1,0 +1,118 @@
+# Cross-language dims[] parity fixture - GENERATED, do not hand-edit.
+# python python/scripts/build_dims_parity_fixture.py
+#
+# Asserted by python/tests/test_indicator_card.py,
+# r/tests/testthat/test-indicator-card.R and stata/qa/test_rdm_card.do:
+# all three must reproduce these strings exactly.
+_metadata:
+  content_type: card_dims_parity
+  generated_by: unicefData python 3.1.0
+  n_indicators: 27
+CME_MRY0T4:
+  dims: "SEX (F M _T)|WEALTH_QUINTILE (Q1 Q2 Q3 Q4 Q5 _T)"
+  names: "WEALTH_QUINTILE (Lowest ~ Second ~ Middle ~ Fourth ~ Highest ~ Total)"
+  n_dims: 2
+CME_MRM0:
+  dims: "SEX (F M _T)|WEALTH_QUINTILE (Q1 Q2 Q3 Q4 Q5 _T)"
+  names: "WEALTH_QUINTILE (Lowest ~ Second ~ Middle ~ Fourth ~ Highest ~ Total)"
+  n_dims: 2
+CME_MRY0:
+  dims: "SEX (F M _T)|WEALTH_QUINTILE (Q1 Q2 Q3 Q4 Q5 _T)"
+  names: "WEALTH_QUINTILE (Lowest ~ Second ~ Middle ~ Fourth ~ Highest ~ Total)"
+  n_dims: 2
+CME_SBR:
+  dims: "SEX (F M _T)|WEALTH_QUINTILE (Q1 Q2 Q3 Q4 Q5 _T)"
+  names: "WEALTH_QUINTILE (Lowest ~ Second ~ Middle ~ Fourth ~ Highest ~ Total)"
+  n_dims: 2
+MNCH_ANC4:
+  dims: "AGE (Y0T4 Y10T14 Y11T17 Y13T15 Y15T19 Y15T49 Y20T24 _T)|AGE_AT_BIRTH (_T)|DATA_SOURCE|MOTHER_EDUCATION (AGG_3S_H ISCED11A_01 ISCED11_1 _T)|RESIDENCE (R U _T)|SEX (F M _T)|WEALTH_QUINTILE (Q1 Q2 Q3 Q4 Q5 _T)"
+  names: "AGE (Under 5 years old ~ 10 to 14 years old ~ 11 to 17 years old ~ 13 to 15 years ~ 15 to 19 years old ~ 15 to 49 years old ~ 20 to 24 years old ~ Total) ;; RESIDENCE (Rural area ~ Urban area ~ Total) ;; WEALTH_QUINTILE (Lowest ~ Second ~ Middle ~ Fourth ~ Highest ~ Total)"
+  n_dims: 7
+MNCH_SAB:
+  dims: "AGE (Y0T4 Y10T14 Y11T17 Y13T15 Y15T19 Y15T49 Y20T24 _T)|AGE_AT_BIRTH (_T)|DATA_SOURCE|MOTHER_EDUCATION (AGG_3S_H ISCED11A_01 ISCED11_1 _T)|RESIDENCE (R U _T)|SEX (F M _T)|WEALTH_QUINTILE (Q1 Q2 Q3 Q4 Q5 _T)"
+  names: "AGE (Under 5 years old ~ 10 to 14 years old ~ 11 to 17 years old ~ 13 to 15 years ~ 15 to 19 years old ~ 15 to 49 years old ~ 20 to 24 years old ~ Total) ;; RESIDENCE (Rural area ~ Urban area ~ Total) ;; WEALTH_QUINTILE (Lowest ~ Second ~ Middle ~ Fourth ~ Highest ~ Total)"
+  n_dims: 7
+MNCH_MMR:
+  dims: "AGE (Y0T4 Y10T14 Y11T17 Y13T15 Y15T19 Y15T49 Y20T24 _T)|AGE_AT_BIRTH (_T)|DATA_SOURCE|MOTHER_EDUCATION (AGG_3S_H ISCED11A_01 ISCED11_1 _T)|RESIDENCE (R U _T)|SEX (F M _T)|WEALTH_QUINTILE (Q1 Q2 Q3 Q4 Q5 _T)"
+  names: "AGE (Under 5 years old ~ 10 to 14 years old ~ 11 to 17 years old ~ 13 to 15 years ~ 15 to 19 years old ~ 15 to 49 years old ~ 20 to 24 years old ~ Total) ;; RESIDENCE (Rural area ~ Urban area ~ Total) ;; WEALTH_QUINTILE (Lowest ~ Second ~ Middle ~ Fourth ~ Highest ~ Total)"
+  n_dims: 7
+NT_ANT_HAZ_NE2:
+  dims: "AGE (M0T1 M0T11 M0T23 M0T5 M10T11 M12T13 M12T15 M12T17 M12T23 M14T15 M16T17 M16T19 M18T19 M18T23 M20T21 M20T23 M22T23 M24T29 M24T35 M24T59 M2T3 M30T35 M36T41 M36T47 M42T47 M48T53 M48T59 M4T5 M54T59 M6T11 M6T23 M6T7 M6T8 M8T9 M9T11 Y10T14 Y10T19 Y15T19 Y5T9 _T)|HEAD_OF_HOUSE (_T)|MATERNAL_EDU_LVL (AGG_0_1 AGG_2_3 AGG_3S_H AGG_5T8 ISCED11A_01 ISCED11_1 _T)|RESIDENCE (R U _T)|SEX (F M _T)|WEALTH_QUINTILE (B20 B40 B60 B80 Q1 Q2 Q3 Q4 Q5 R20 R40 R60 R80 _T)"
+  names: "AGE (Under 2 months old ~ Under 12 months old ~ Under 24 months old ~ Under 6 months old ~ 10 to 11 months old ~ 12 to 13 months old ~ 12 to 15 months old ~ 12 to 17 months old ~ 12 to 23 months old ~ 14 to 15 months old ~ 16 to 17 months old ~ 16 to 19 months old ~ 18 to 19 months old ~ 18 to 23 months old ~ 20 to 21 months old ~ 20 to 23 months old ~ 22 to 23 months old ~ 24 to 29 months old ~ 24 to 35 months old ~ 24 to 59 months old ~ 2 to 3 months old ~ 30 to 35 months old ~ 36 to 41 months old ~ 36 to 47 months old ~ 42 to 47 months old ~ 48 to 53 months old ~ 48 to 59 months old ~ 4 to 5 months old ~ 54 to 59 months old ~ 6 to 11 months old ~ 6 to 23 months old ~ 6 to 7 months old ~ 6 to 8 months old ~ 8 to 9 months old ~ 9 to 11 months old ~ 10 to 14 years old ~ 10 to 19 years old ~ 15 to 19 years old ~ 5 to 9 years old ~ Total) ;; RESIDENCE (Rural area ~ Urban area ~ Total) ;; WEALTH_QUINTILE (Bottom 20% ~ Bottom 40% ~ Bottom 60% ~ Bottom 80% ~ Lowest ~ Second ~ Middle ~ Fourth ~ Highest ~ Richest 20% ~ Richest 40% ~ Richest 60% ~ Richest 80% ~ Total)"
+  n_dims: 6
+NT_BF_EIBF:
+  dims: "AGE (M0T1 M0T11 M0T23 M0T5 M10T11 M12T13 M12T15 M12T17 M12T23 M14T15 M16T17 M16T19 M18T19 M18T23 M20T21 M20T23 M22T23 M24T29 M24T35 M24T59 M2T3 M30T35 M36T41 M36T47 M42T47 M48T53 M48T59 M4T5 M54T59 M6T11 M6T23 M6T7 M6T8 M8T9 M9T11 Y10T14 Y10T19 Y15T19 Y5T9 _T)|HEAD_OF_HOUSE (_T)|MATERNAL_EDU_LVL (AGG_0_1 AGG_2_3 AGG_3S_H AGG_5T8 ISCED11A_01 ISCED11_1 _T)|RESIDENCE (R U _T)|SEX (F M _T)|WEALTH_QUINTILE (B20 B40 B60 B80 Q1 Q2 Q3 Q4 Q5 R20 R40 R60 R80 _T)"
+  names: "AGE (Under 2 months old ~ Under 12 months old ~ Under 24 months old ~ Under 6 months old ~ 10 to 11 months old ~ 12 to 13 months old ~ 12 to 15 months old ~ 12 to 17 months old ~ 12 to 23 months old ~ 14 to 15 months old ~ 16 to 17 months old ~ 16 to 19 months old ~ 18 to 19 months old ~ 18 to 23 months old ~ 20 to 21 months old ~ 20 to 23 months old ~ 22 to 23 months old ~ 24 to 29 months old ~ 24 to 35 months old ~ 24 to 59 months old ~ 2 to 3 months old ~ 30 to 35 months old ~ 36 to 41 months old ~ 36 to 47 months old ~ 42 to 47 months old ~ 48 to 53 months old ~ 48 to 59 months old ~ 4 to 5 months old ~ 54 to 59 months old ~ 6 to 11 months old ~ 6 to 23 months old ~ 6 to 7 months old ~ 6 to 8 months old ~ 8 to 9 months old ~ 9 to 11 months old ~ 10 to 14 years old ~ 10 to 19 years old ~ 15 to 19 years old ~ 5 to 9 years old ~ Total) ;; RESIDENCE (Rural area ~ Urban area ~ Total) ;; WEALTH_QUINTILE (Bottom 20% ~ Bottom 40% ~ Bottom 60% ~ Bottom 80% ~ Lowest ~ Second ~ Middle ~ Fourth ~ Highest ~ Richest 20% ~ Richest 40% ~ Richest 60% ~ Richest 80% ~ Total)"
+  n_dims: 6
+NT_CF_MAD:
+  dims: "AGE (M0T1 M0T11 M0T23 M0T5 M10T11 M12T13 M12T15 M12T17 M12T23 M14T15 M16T17 M16T19 M18T19 M18T23 M20T21 M20T23 M22T23 M24T29 M24T35 M24T59 M2T3 M30T35 M36T41 M36T47 M42T47 M48T53 M48T59 M4T5 M54T59 M6T11 M6T23 M6T7 M6T8 M8T9 M9T11 Y10T14 Y10T19 Y15T19 Y5T9 _T)|HEAD_OF_HOUSE (_T)|MATERNAL_EDU_LVL (AGG_0_1 AGG_2_3 AGG_3S_H AGG_5T8 ISCED11A_01 ISCED11_1 _T)|RESIDENCE (R U _T)|SEX (F M _T)|WEALTH_QUINTILE (B20 B40 B60 B80 Q1 Q2 Q3 Q4 Q5 R20 R40 R60 R80 _T)"
+  names: "AGE (Under 2 months old ~ Under 12 months old ~ Under 24 months old ~ Under 6 months old ~ 10 to 11 months old ~ 12 to 13 months old ~ 12 to 15 months old ~ 12 to 17 months old ~ 12 to 23 months old ~ 14 to 15 months old ~ 16 to 17 months old ~ 16 to 19 months old ~ 18 to 19 months old ~ 18 to 23 months old ~ 20 to 21 months old ~ 20 to 23 months old ~ 22 to 23 months old ~ 24 to 29 months old ~ 24 to 35 months old ~ 24 to 59 months old ~ 2 to 3 months old ~ 30 to 35 months old ~ 36 to 41 months old ~ 36 to 47 months old ~ 42 to 47 months old ~ 48 to 53 months old ~ 48 to 59 months old ~ 4 to 5 months old ~ 54 to 59 months old ~ 6 to 11 months old ~ 6 to 23 months old ~ 6 to 7 months old ~ 6 to 8 months old ~ 8 to 9 months old ~ 9 to 11 months old ~ 10 to 14 years old ~ 10 to 19 years old ~ 15 to 19 years old ~ 5 to 9 years old ~ Total) ;; RESIDENCE (Rural area ~ Urban area ~ Total) ;; WEALTH_QUINTILE (Bottom 20% ~ Bottom 40% ~ Bottom 60% ~ Bottom 80% ~ Lowest ~ Second ~ Middle ~ Fourth ~ Highest ~ Richest 20% ~ Richest 40% ~ Richest 60% ~ Richest 80% ~ Total)"
+  n_dims: 6
+IM_DTP3:
+  dims: "AGE (M12T23 Y0 Y02 Y03 Y04 Y05 Y06 Y07 Y08 Y09 Y10 Y11 Y12 Y13 Y14 Y15)|VACCINE (BCG DTP1 DTP3 HEPB3 HEPBB HIB3 HPV IPV1 IPVC MCV1 MCV2 MENGA PAB PCVC RCV1 ROTAC YFV)"
+  names: "AGE (12 to 23 months old ~ Under 1 year old ~ 2 years old ~ 3 years old ~ 4 years old ~ 5 years old ~ 6 years old ~ 7 years old ~ 8 years old ~ 9 years old ~ 10 years old ~ 11 years old ~ 12 years old ~ 13 years old ~ 14 years old ~ 15 years old)"
+  n_dims: 2
+IM_MCV1:
+  dims: "AGE (M12T23 Y0 Y02 Y03 Y04 Y05 Y06 Y07 Y08 Y09 Y10 Y11 Y12 Y13 Y14 Y15)|VACCINE (BCG DTP1 DTP3 HEPB3 HEPBB HIB3 HPV IPV1 IPVC MCV1 MCV2 MENGA PAB PCVC RCV1 ROTAC YFV)"
+  names: "AGE (12 to 23 months old ~ Under 1 year old ~ 2 years old ~ 3 years old ~ 4 years old ~ 5 years old ~ 6 years old ~ 7 years old ~ 8 years old ~ 9 years old ~ 10 years old ~ 11 years old ~ 12 years old ~ 13 years old ~ 14 years old ~ 15 years old)"
+  n_dims: 2
+WS_PPL_W-SM:
+  dims: "RESIDENCE (R U _T)|SERVICE_TYPE (HYG SAN WAT)|WEALTH_QUINTILE (_T)"
+  names: "RESIDENCE (Rural area ~ Urban area ~ Total) ;; WEALTH_QUINTILE (Total)"
+  n_dims: 3
+WS_PPL_S-SM:
+  dims: "RESIDENCE (R U _T)|SERVICE_TYPE (HYG SAN WAT)|WEALTH_QUINTILE (_T)"
+  names: "RESIDENCE (Rural area ~ Urban area ~ Total) ;; WEALTH_QUINTILE (Total)"
+  n_dims: 3
+ED_ANAR_L1:
+  dims: "EDUCATION_LEVEL (GRAD23 ISCED11_02 ISCED11_1 ISCED11_2 ISCED11_3 _T)|RESIDENCE (R U _T)|SEX (F M _T)|UNIT_MEASURE (PCNT)|WEALTH_QUINTILE (Q1 Q2 Q3 Q4 Q5 _T)"
+  names: "RESIDENCE (Rural area ~ Urban area ~ Total) ;; UNIT_MEASURE (%) ;; WEALTH_QUINTILE (Lowest ~ Second ~ Middle ~ Fourth ~ Highest ~ Total)"
+  n_dims: 5
+ED_ANAR_L2:
+  dims: "EDUCATION_LEVEL (GRAD23 ISCED11_02 ISCED11_1 ISCED11_2 ISCED11_3 _T)|RESIDENCE (R U _T)|SEX (F M _T)|UNIT_MEASURE (PCNT)|WEALTH_QUINTILE (Q1 Q2 Q3 Q4 Q5 _T)"
+  names: "RESIDENCE (Rural area ~ Urban area ~ Total) ;; UNIT_MEASURE (%) ;; WEALTH_QUINTILE (Lowest ~ Second ~ Middle ~ Fourth ~ Highest ~ Total)"
+  n_dims: 5
+ED_ANAR_L02:
+  dims: "INDICATOR_UIS (CR_MOD_1 CR_MOD_1_F CR_MOD_1_M CR_MOD_2 CR_MOD_2_F CR_MOD_2_M CR_MOD_3 CR_MOD_3_F CR_MOD_3_M MATH_G2 MATH_G2_F MATH_G2_M MATH_LOWERSEC MATH_LOWERSEC_F MATH_LOWERSEC_M MATH_PRIMARY MATH_PRIMARY_F MATH_PRIMARY_M NARA_AGM1 NARA_AGM1_F NARA_AGM1_M NER_0_CP NER_0_F_CP NER_0_M_CP PRYA_FRM_12MO_AG15T24 PRYA_FRM_12MO_AG15T24_F PRYA_FRM_12MO_AG15T24_M PRYA_NFRM_12MO_AG15T24 PRYA_NFRM_12MO_AG15T24_F PRYA_NFRM_12MO_AG15T24_M READ_G2 READ_G2_F READ_G2_M READ_LOWERSEC READ_LOWERSEC_F READ_LOWERSEC_M READ_PRIMARY READ_PRIMARY_F READ_PRIMARY_M ROFST_AGM1_CP ROFST_AGM1_F_CP ROFST_AGM1_M_CP ROFST_MOD_1 ROFST_MOD_1_F ROFST_MOD_1_M ROFST_MOD_2 ROFST_MOD_2_F ROFST_MOD_2_M ROFST_MOD_3 ROFST_MOD_3_F ROFST_MOD_3_M)|RESIDENCE (_T)|SEX (F M _T)|WEALTH_QUINTILE (_T)"
+  names: "RESIDENCE (Total) ;; WEALTH_QUINTILE (Total)"
+  n_dims: 4
+ED_MAT_L1:
+  dims: "INDICATOR_UIS (CR_MOD_1 CR_MOD_1_F CR_MOD_1_M CR_MOD_2 CR_MOD_2_F CR_MOD_2_M CR_MOD_3 CR_MOD_3_F CR_MOD_3_M MATH_G2 MATH_G2_F MATH_G2_M MATH_LOWERSEC MATH_LOWERSEC_F MATH_LOWERSEC_M MATH_PRIMARY MATH_PRIMARY_F MATH_PRIMARY_M NARA_AGM1 NARA_AGM1_F NARA_AGM1_M NER_0_CP NER_0_F_CP NER_0_M_CP PRYA_FRM_12MO_AG15T24 PRYA_FRM_12MO_AG15T24_F PRYA_FRM_12MO_AG15T24_M PRYA_NFRM_12MO_AG15T24 PRYA_NFRM_12MO_AG15T24_F PRYA_NFRM_12MO_AG15T24_M READ_G2 READ_G2_F READ_G2_M READ_LOWERSEC READ_LOWERSEC_F READ_LOWERSEC_M READ_PRIMARY READ_PRIMARY_F READ_PRIMARY_M ROFST_AGM1_CP ROFST_AGM1_F_CP ROFST_AGM1_M_CP ROFST_MOD_1 ROFST_MOD_1_F ROFST_MOD_1_M ROFST_MOD_2 ROFST_MOD_2_F ROFST_MOD_2_M ROFST_MOD_3 ROFST_MOD_3_F ROFST_MOD_3_M)|RESIDENCE (_T)|SEX (F M _T)|WEALTH_QUINTILE (_T)"
+  names: "RESIDENCE (Total) ;; WEALTH_QUINTILE (Total)"
+  n_dims: 4
+ED_READ_L2:
+  dims: "INDICATOR_UIS (CR_MOD_1 CR_MOD_1_F CR_MOD_1_M CR_MOD_2 CR_MOD_2_F CR_MOD_2_M CR_MOD_3 CR_MOD_3_F CR_MOD_3_M MATH_G2 MATH_G2_F MATH_G2_M MATH_LOWERSEC MATH_LOWERSEC_F MATH_LOWERSEC_M MATH_PRIMARY MATH_PRIMARY_F MATH_PRIMARY_M NARA_AGM1 NARA_AGM1_F NARA_AGM1_M NER_0_CP NER_0_F_CP NER_0_M_CP PRYA_FRM_12MO_AG15T24 PRYA_FRM_12MO_AG15T24_F PRYA_FRM_12MO_AG15T24_M PRYA_NFRM_12MO_AG15T24 PRYA_NFRM_12MO_AG15T24_F PRYA_NFRM_12MO_AG15T24_M READ_G2 READ_G2_F READ_G2_M READ_LOWERSEC READ_LOWERSEC_F READ_LOWERSEC_M READ_PRIMARY READ_PRIMARY_F READ_PRIMARY_M ROFST_AGM1_CP ROFST_AGM1_F_CP ROFST_AGM1_M_CP ROFST_MOD_1 ROFST_MOD_1_F ROFST_MOD_1_M ROFST_MOD_2 ROFST_MOD_2_F ROFST_MOD_2_M ROFST_MOD_3 ROFST_MOD_3_F ROFST_MOD_3_M)|RESIDENCE (_T)|SEX (F M _T)|WEALTH_QUINTILE (_T)"
+  names: "RESIDENCE (Total) ;; WEALTH_QUINTILE (Total)"
+  n_dims: 4
+HVA_PREV_STIGMA:
+  dims: "AGE (Y0 Y0T14 Y0T19 Y0T4 Y0T9 Y10T14 Y10T19 Y15T19 Y15T24 Y15T49 Y20T24 Y5T9 _T)|DATA_SOURCE (AIDS Indicator Survey 2003-04 AIDS Indicator Survey 2004-05 AIDS Indicator Survey 2005 AIDS Indicator Survey 2007-08 AIDS Indicator Survey 2009 AIDS Indicator Survey 2011 AIDS Indicator Survey 2011-12 AIDS Indicator Survey 2015 Demographic and Health Survey 2000 Demographic and Health Survey 2000-01 Demographic and Health Survey 2001 Demographic and Health Survey 2001-02 Demographic and Health Survey 2002 Demographic and Health Survey 2002-03 Demographic and Health Survey 2003 Demographic and Health Survey 2003-04 Demographic and Health Survey 2004 Demographic and Health Survey 2004-05 Demographic and Health Survey 2004-06 Demographic and Health Survey 2005 Demographic and Health Survey 2005-06 Demographic and Health Survey 2006 Demographic and Health Survey 2006-07 Demographic and Health Survey 2007 Demographic and Health Survey 2007-08 Demographic and Health Survey 2008 Demographic and Health Survey 2008-09 Demographic and Health Survey 2009 Demographic and Health Survey 2009-10 Demographic and Health Survey 2010 Demographic and Health Survey 2010-11 Demographic and Health Survey 2011 Demographic and Health Survey 2011-12 Demographic and Health Survey 2012 Demographic and Health Survey 2012-13 Demographic and Health Survey 2013 Demographic and Health Survey 2013-14 Demographic and Health Survey 2014 Demographic and Health Survey 2014-15 Demographic and Health Survey 2015 Demographic and Health Survey 2015-16 Demographic and Health Survey 2016 Demographic and Health Survey 2016-17 Demographic and Health Survey 2016-18 Demographic and Health Survey 2017 Demographic and Health Survey 2017-18 Demographic and Health Survey 2018 Demographic and Health Survey 2019 Demographic and Health Survey 2019-20 Demographic and Health Survey 2019-21 Demographic and Health Survey 2021 Demographic and Health Survey 2021-22 Demographic and Health Survey 2022 Demographic and Health Survey 2022-23 Global AIDS Monitoring Global AIDS Monitoring and UNAIDS 2026 estimates Multiple Indicator Cluster Survey 2009-10 Multiple Indicator Cluster Survey 2010 Multiple Indicator Cluster Survey 2010-11 Multiple Indicator Cluster Survey 2011 Multiple Indicator Cluster Survey 2011-12 Multiple Indicator Cluster Survey 2012 Multiple Indicator Cluster Survey 2012-13 Multiple Indicator Cluster Survey 2013 Multiple Indicator Cluster Survey 2013-14 Multiple Indicator Cluster Survey 2014 Multiple Indicator Cluster Survey 2014-15 Multiple Indicator Cluster Survey 2015 Multiple Indicator Cluster Survey 2015-16 Multiple Indicator Cluster Survey 2016 Multiple Indicator Cluster Survey 2016-17 Multiple Indicator Cluster Survey 2017 Multiple Indicator Cluster Survey 2018 Multiple Indicator Cluster Survey 2019 Multiple Indicator Cluster Survey 2021 Multiple Indicator Cluster Survey 2022 NFHS 2016 2015-16 Population-based HIV Impact Assessment 2015-16 Population-based HIV Impact Assessment 2016 Population-based HIV Impact Assessment 2016-17 Population-based HIV Impact Assessment 2017 SABSSM 2017 2017 SHDS 2020 2020 UNAIDS 2026 estimates other 2010 2010 other 2012 2012 other 2013 2012-13 other 2015 2015 other 2016 2015-16)|RESIDENCE (R U _T)|SEX (F M _T)|WEALTH_QUINTILE (Q1 Q2 Q3 Q4 Q5 _T)"
+  names: "AGE (Under 1 year old ~ Under 15 years old ~ Under 20 years old ~ Under 5 years old ~ Under 10 years old ~ 10 to 14 years old ~ 10 to 19 years old ~ 15 to 19 years old ~ 15 to 24 years old ~ 15 to 49 years old ~ 20 to 24 years old ~ 5 to 9 years old ~ Total) ;; RESIDENCE (Rural area ~ Urban area ~ Total) ;; WEALTH_QUINTILE (Lowest ~ Second ~ Middle ~ Fourth ~ Highest ~ Total)"
+  n_dims: 5
+PT_F_15-49_FGM:
+  dims: "AGE (Y0T14 Y0T4 Y10T14 Y15T19 Y15T49 Y20T24 Y25T29 Y30T34 Y35T39 Y40T44 Y45T49 Y5T9)|AGE_FGM (_T)|EDUCATION_LEVEL (AGG_3S_H ISCED11A_01 ISCED11_1 NSC _T)|ETHNIC_GROUP (_T)|FGM_PRACTITIONER (_T)|FGM_TYPE (_T)|MARITAL_STATUS (_T)|MTH_FGM_STATUS (_T)|PROJ_SCENARIO (AARR10 AARR10_DOUBLE AARR30 AARR30_DOUBLE _T)|RELIGIOUS_GROUP (AI AN CR EV MU NR OC OR OX PR RC TR _T)|RESIDENCE (R U _T)|WEALTH_QUINTILE (Q1 Q2 Q3 Q4 Q5 _T)"
+  names: "AGE (Under 15 years old ~ Under 5 years old ~ 10 to 14 years old ~ 15 to 19 years old ~ 15 to 49 years old ~ 20 to 24 years old ~ 25 to 29 years old ~ 30 to 34 years old ~ 35 to 39 years old ~ 40 to 44 years old ~ 45 to 49 years old ~ 5 to 9 years old) ;; RESIDENCE (Rural area ~ Urban area ~ Total) ;; WEALTH_QUINTILE (Lowest ~ Second ~ Middle ~ Fourth ~ Highest ~ Total)"
+  n_dims: 12
+PT_CHLD_5-17_LBR_ECON:
+  dims: "AGE (JUVENILE_ADOLESCENT M0T11 M12T23 M24T35 M36T47 M48T59 Y0T16 Y0T17 Y0T18 Y0T20 Y0T24 Y0T4 Y10T14 Y10T17 Y12T17 Y13T15 Y13T17 Y15T17 Y15T19 Y15T24 Y15T49 Y16T19 Y18T19 Y18T24 Y18T29 Y18T74 Y1T14 Y1T2 Y1T4 Y1T5 Y20T24 Y25T29 Y25T34 Y25T39 Y2T14 Y2T4 Y30T34 Y30T39 Y35T39 Y35T44 Y35T49 Y3T4 Y40T44 Y40T49 Y40T59 Y45T49 Y5T12 Y5T14 Y5T17 Y5T9 Y6T18 Y7T17 Y_GE15 Y_GE50 Y_GE60 _T)|EDUCATION_LEVEL (AGG_0_1 AGG_3S_H ISCED11A_01 ISCED11_1 NSC _T)|NUMBER_CHLD (_T)|RESIDENCE (R U _T)|SEX (F M _T)|WEALTH_QUINTILE (B20 B40 M40 Q1 Q2 Q3 Q4 Q5 R40 R60 _T)"
+  names: "AGE (Juvenile/adolescent ~ Under 12 months old ~ 12 to 23 months old ~ 24 to 35 months old ~ 36 to 47 months old ~ 48 to 59 months old ~ Under 17 years old ~ Under 18 years old ~ Under 19 years old ~ Under 21 years old ~ Under 25 years old ~ Under 5 years old ~ 10 to 14 years old ~ 10 to 17 years old ~ 12 to 17 years old ~ 13 to 15 years ~ 13 to 17 years old ~ 15 to 17 years old ~ 15 to 19 years old ~ 15 to 24 years old ~ 15 to 49 years old ~ 16 to 19 years old ~ 18 to 19 years old ~ 18 to 24 years old ~ 18 to 29 years old ~ 18 to 74 years old ~ 1 to 14 years old ~ 1 to 2 years old ~ 1 to 4 years old ~ 1 to 5 years old ~ 20 to 24 years old ~ 25 to 29 years old ~ 25 to 34 years old ~ 25 to 39 years old ~ 2 to 14 years old ~ 2 to 4 years old ~ 30 to 34 years old ~ 30 to 39 years old ~ 35 to 39 years old ~ 35 to 44 years old ~ 35 to 49 years old ~ 3 to 4 years old ~ 40 to 44 years old ~ 40 to 49 years old ~ 40 to 59 years old ~ 45 to 49 years old ~ 5 to 12 years old ~ 5 to 14 years old ~ 5 to 17 years old ~ 5 to 9 years old ~ 6 to 18 years old ~ 7 to 17 years old ~ 15 years old and over ~ 50 years and over ~ 60 years old and over ~ Total) ;; RESIDENCE (Rural area ~ Urban area ~ Total) ;; WEALTH_QUINTILE (Bottom 20% ~ Bottom 40% ~ Middle 40% ~ Lowest ~ Second ~ Middle ~ Fourth ~ Highest ~ Richest 40% ~ Richest 60% ~ Total)"
+  n_dims: 6
+PT_M_18-29_SX-V_AGE-18:
+  dims: "AGE (JUVENILE_ADOLESCENT M0T11 M12T23 M24T35 M36T47 M48T59 Y0T16 Y0T17 Y0T18 Y0T20 Y0T24 Y0T4 Y10T14 Y10T17 Y12T17 Y13T15 Y13T17 Y15T17 Y15T19 Y15T24 Y15T49 Y16T19 Y18T19 Y18T24 Y18T29 Y18T74 Y1T14 Y1T2 Y1T4 Y1T5 Y20T24 Y25T29 Y25T34 Y25T39 Y2T14 Y2T4 Y30T34 Y30T39 Y35T39 Y35T44 Y35T49 Y3T4 Y40T44 Y40T49 Y40T59 Y45T49 Y5T12 Y5T14 Y5T17 Y5T9 Y6T18 Y7T17 Y_GE15 Y_GE50 Y_GE60 _T)|EDUCATION_LEVEL (AGG_0_1 AGG_3S_H ISCED11A_01 ISCED11_1 NSC _T)|NUMBER_CHLD (_T)|RESIDENCE (R U _T)|SEX (F M _T)|WEALTH_QUINTILE (B20 B40 M40 Q1 Q2 Q3 Q4 Q5 R40 R60 _T)"
+  names: "AGE (Juvenile/adolescent ~ Under 12 months old ~ 12 to 23 months old ~ 24 to 35 months old ~ 36 to 47 months old ~ 48 to 59 months old ~ Under 17 years old ~ Under 18 years old ~ Under 19 years old ~ Under 21 years old ~ Under 25 years old ~ Under 5 years old ~ 10 to 14 years old ~ 10 to 17 years old ~ 12 to 17 years old ~ 13 to 15 years ~ 13 to 17 years old ~ 15 to 17 years old ~ 15 to 19 years old ~ 15 to 24 years old ~ 15 to 49 years old ~ 16 to 19 years old ~ 18 to 19 years old ~ 18 to 24 years old ~ 18 to 29 years old ~ 18 to 74 years old ~ 1 to 14 years old ~ 1 to 2 years old ~ 1 to 4 years old ~ 1 to 5 years old ~ 20 to 24 years old ~ 25 to 29 years old ~ 25 to 34 years old ~ 25 to 39 years old ~ 2 to 14 years old ~ 2 to 4 years old ~ 30 to 34 years old ~ 30 to 39 years old ~ 35 to 39 years old ~ 35 to 44 years old ~ 35 to 49 years old ~ 3 to 4 years old ~ 40 to 44 years old ~ 40 to 49 years old ~ 40 to 59 years old ~ 45 to 49 years old ~ 5 to 12 years old ~ 5 to 14 years old ~ 5 to 17 years old ~ 5 to 9 years old ~ 6 to 18 years old ~ 7 to 17 years old ~ 15 years old and over ~ 50 years and over ~ 60 years old and over ~ Total) ;; RESIDENCE (Rural area ~ Urban area ~ Total) ;; WEALTH_QUINTILE (Bottom 20% ~ Bottom 40% ~ Middle 40% ~ Lowest ~ Second ~ Middle ~ Fourth ~ Highest ~ Richest 40% ~ Richest 60% ~ Total)"
+  n_dims: 6
+PV_CHLD_DPRV-S-L1-HS:
+  dims: "RESIDENCE (R U _T)|SEX (F M _T)"
+  names: "RESIDENCE (Rural area ~ Urban area ~ Total)"
+  n_dims: 2
+DM_POP_U18:
+  dims: "AGE (_T)|RESIDENCE (CITY DISP DTOW R STOW SUBU TSUB U UNIN VILL _T)|SEX (F M _T)"
+  names: "AGE (Total) ;; RESIDENCE (City ~ Dispersed rural area ~ Dense town ~ Rural area ~ Semi-dense town ~ Suburban or peri-urban area ~ Town and semi-dense area ~ Urban area ~ Mostly uninhabited area ~ Village ~ Total)"
+  n_dims: 3
+MG_INTNL_MG_CNTRY_DEST:
+  dims: "AGE (Y0T17 _T)|STAT_POP (POP_CONF_VIOLENCE POP_DISASTER SH_CONF_VIOLENCE SH_DISASTER SH_MG_POP SH_NAT_POP _T)"
+  names: "AGE (Under 18 years old ~ Total)"
+  n_dims: 2
+COD_DENGUE:
+  dims: "AGE (Y10T14 Y10T19 Y15T19)|SEX (F M _T)|UNIT_MEASURE (D_PER_100000 NUMBER)"
+  names: "AGE (10 to 14 years old ~ 10 to 19 years old ~ 15 to 19 years old) ;; UNIT_MEASURE (Deaths per 100,000 population ~ Number)"
+  n_dims: 3

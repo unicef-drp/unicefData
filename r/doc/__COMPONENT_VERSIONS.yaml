@@ -1,18 +1,17 @@
-# Auto-generated component versions for unicefData (public)
-# Generated: 2026-03-23
+# Auto-generated component versions for unicefData
+# Generated: 2026-08-17
 # Generator: scripts/update_component_versions.py
 
 # ---- Package-level versions ----
 package:
-  DESCRIPTION: 2.3.0
-  python/pyproject.toml: 2.3.2
-  python/unicefdata/__init__.py: 2.3.2
-  r/CITATION.cff: 2.3.2
-  r/DESCRIPTION: 2.3.0
-  stata/src/stata.toc: 2.3.1
-  stata/src/unicefdata.pkg: 2.3.1
-  stata/stata.toc: 2.3.1
-  stata/unicefdata.pkg: 2.3.1
+  python/pyproject.toml: 2.9.0
+  python/unicefdata/__init__.py: 2.9.0
+  r/CITATION.cff: 2.9.0
+  r/DESCRIPTION: 2.5.0
+  stata/src/stata.toc: 2.5.0
+  stata/src/unicefdata.pkg: 2.5.0
+  stata/stata.toc: 2.5.0
+  stata/unicefdata.pkg: 2.5.0
 
 # ---- STATA components ----
 stata:
@@ -21,19 +20,27 @@ stata:
   stata/src/_/__unicef_get_indicator_dataflow.ado: 0.2.0
   stata/src/_/__unicef_get_indicator_filters.ado: 0.5.0
   stata/src/_/__unicef_parse_indicator_yaml.ado: 1.0.0
+  stata/src/_/__unicef_rdm_lookup.ado: 1.2.0
   stata/src/_/_get_dataflow_direct.ado: 1.3.0
   stata/src/_/_get_sdmx_rename_year_columns.ado: 2.0.0
   stata/src/_/_linewrap.ado: 2.1
   stata/src/_/_metadata_linewrap.ado: 1.1
   stata/src/_/_set_default_dataflows.ado: 1.0.0
+  stata/src/_/_unicef_add_continent.ado: 1.0.0
+  stata/src/_/_unicef_add_income_group.ado: 1.0.0
+  stata/src/_/_unicef_add_region.ado: 1.0.0
   stata/src/_/_unicef_build_schema_key.ado: 2.0.1
+  stata/src/_/_unicef_card_export.ado: 1.0.0
+  stata/src/_/_unicef_card_search.ado: 1.0.0
   stata/src/_/_unicef_dataflow_info.ado: 1.0.2
   stata/src/_/_unicef_get_disagg_totals.ado: 1.0.0
-  stata/src/_/_unicef_indicator_info.ado: 1.10.0
+  stata/src/_/_unicef_indicator_card.ado: 1.0.0
+  stata/src/_/_unicef_indicator_info.ado: 2.0.0
   stata/src/_/_unicef_list_dataflows.ado: 1.6.0
   stata/src/_/_unicef_list_indicators.ado: 1.7.1
-  stata/src/_/_unicef_search_indicators.ado: 2.1.0
-  stata/src/_/_unicefdata_sync_dataflow_index.ado: 1.0.1
+  stata/src/_/_unicef_rdm_describe.ado: 1.2.0
+  stata/src/_/_unicef_rdm_preserve.ado: 1.0.0
+  stata/src/_/_unicef_search_indicators.ado: 2.2.0
   stata/src/_/_unicefdata_sync_df_schema.ado: 1.0.0
   stata/src/_/_unicefdata_sync_ind_meta.ado: 1.2.0
   stata/src/_/_unicefdata_update_sync_history.ado: 2.0.0
@@ -48,14 +55,14 @@ stata:
   stata/src/_/_yaml_tokenize_line.ado: 1.5.1
   stata/src/g/get_sdmx.ado: 1.3.3
   stata/src/g/get_sdmx.sthlp: 2.0.0
-  stata/src/u/unicefdata.ado: 2.3.1
-  stata/src/u/unicefdata.sthlp: 2.3.1
+  stata/src/u/unicefdata.ado: 2.5.0
+  stata/src/u/unicefdata.sthlp: 2.5.0
   stata/src/u/unicefdata_examples.ado: 1.8.0
   stata/src/u/unicefdata_examples.sthlp: 1.8.0
   stata/src/u/unicefdata_refresh_all.ado: 1.0.0
-  stata/src/u/unicefdata_sync.ado: 2.0.0
+  stata/src/u/unicefdata_sync.ado: 2.1.0
   stata/src/u/unicefdata_sync.sthlp: 1.4.0
-  stata/src/u/unicefdata_whatsnew.sthlp: 2.3.0
+  stata/src/u/unicefdata_whatsnew.sthlp: 2.5.0
   stata/src/u/unicefdata_xmltoyaml.ado: 2.0.0
   stata/src/u/unicefdata_xmltoyaml.sthlp: 1.6.0
   stata/src/u/unicefdata_xmltoyaml_py.ado: 1.2.0

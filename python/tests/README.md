@@ -2,7 +2,7 @@
 
 This directory contains tests for the Python `unicefdata` library.
 
-> **See also:** [validation/README.md](../../validation/README.md) for the complete testing infrastructure documentation.
+> **See also:** `validation/README.md` (development repository) for the complete testing infrastructure documentation.
 
 ## Quick Start
 

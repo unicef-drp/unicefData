@@ -2,7 +2,7 @@ id: FUNCTIONAL_DIFF
 name: Functional difficulties
 version: '1.0'
 agency: UNICEF
-synced_at: '2025-12-09T02:27:23Z'
+synced_at: '2026-12-10T18:57:54.768989+00:00'
 dimensions:
 - id: REF_AREA
   position: 1
@@ -18,8 +18,8 @@ dimensions:
   - SWZ
   - TUN
   - WSM
-  is_exhaustive: no
-  total_values_count: 32
+  is_exhaustive: false
+  total_values_count: 34
 - id: INDICATOR
   position: 2
   codelist: CL_UNICEF_INDICATOR
@@ -36,14 +36,14 @@ dimensions:
   - FD_SOCIAL_TRANSFERS
   - FD_STUNTING
   - FD_UNDERWEIGHT
-  is_exhaustive: yes
+  is_exhaustive: false
   total_values_count: 12
 - id: SEX
   position: 3
   codelist: CL_SEX
   values:
   - _T
-  is_exhaustive: yes
+  is_exhaustive: false
   total_values_count: 1
 - id: AGE
   position: 4
@@ -62,21 +62,21 @@ dimensions:
   - Y5T14
   - Y5T17
   - Y7T14
-  is_exhaustive: yes
+  is_exhaustive: false
   total_values_count: 13
 - id: RESIDENCE
   position: 5
   codelist: CL_RESIDENCE
   values:
   - _T
-  is_exhaustive: yes
+  is_exhaustive: false
   total_values_count: 1
 - id: WEALTH_QUINTILE
   position: 6
   codelist: CL_WEALTH_QUINTILE
   values:
   - _T
-  is_exhaustive: yes
+  is_exhaustive: false
   total_values_count: 1
 - id: ETHNIC_GROUP
   position: 7
@@ -84,7 +84,7 @@ dimensions:
   values:
   - _T
   - ROM
-  is_exhaustive: yes
+  is_exhaustive: false
   total_values_count: 2
 - id: EDUCATION_LEVEL
   position: 8
@@ -94,7 +94,7 @@ dimensions:
   - ISCED11_1
   - ISCED11_2
   - ISCED11_3
-  is_exhaustive: yes
+  is_exhaustive: false
   total_values_count: 4
 - id: DISABILITY_STATUS
   position: 9
@@ -102,11 +102,11 @@ dimensions:
   values:
   - PD
   - PWD
-  is_exhaustive: yes
+  is_exhaustive: false
   total_values_count: 2
 - id: DATA_SOURCE
   position: 10
-  codelist: ~
+  codelist: null
   values:
   - MICS 2019-20
   - MICS 2023
@@ -114,17 +114,19 @@ dimensions:
   - MICS 2021-22
   - MICS 2021
   - MICS 2022-23
+  - MICS 2024
   - MICS 2020-21
   - Türkiye Child Survey 2022
-  - ENSANUT 2021
-  - NHS 2021
-  is_exhaustive: no
-  total_values_count: 11
+  - DHS 2023-24
+  is_exhaustive: false
+  total_values_count: 13
 - id: ADMIN_LEVEL
   position: 11
   codelist: CL_ADMIN_LEVEL
-  values_min: 0.0
-  values_max: 1.0
+  values:
+  - '0'
+  - '1'
+  is_exhaustive: false
   total_values_count: 2
 - id: REF_AREA_PARENT
   position: 12
@@ -140,8 +142,8 @@ dimensions:
   - SWZ
   - TUN
   - WSM
-  is_exhaustive: no
-  total_values_count: 32
+  is_exhaustive: false
+  total_values_count: 34
 time_dimension: TIME_PERIOD
 primary_measure: OBS_VALUE
 attributes:
@@ -149,32 +151,32 @@ attributes:
   codelist: CL_OBS_SOWC_NOTES
   values:
   - p
-  is_exhaustive: yes
+  is_exhaustive: false
   total_values_count: 1
 - id: SOWC_FLAG_B
   codelist: CL_OBS_SOWC_NOTES
   values:
-  - 'y'
-  is_exhaustive: yes
+  - y
+  is_exhaustive: false
   total_values_count: 1
 - id: SOWC_FLAG_A
   codelist: CL_OBS_SOWC_NOTES
   values: []
-  is_exhaustive: yes
-  total_values_count: 0.0
+  is_exhaustive: false
+  total_values_count: 0
 - id: SOURCE_LINK
-  codelist: ~
+  codelist: null
   values: []
-  is_exhaustive: yes
-  total_values_count: 0.0
+  is_exhaustive: false
+  total_values_count: 0
 - id: TIME_PERIOD_METHOD
   codelist: CL_TIME_PERIOD_METHOD
   values:
   - EOF
-  is_exhaustive: yes
+  is_exhaustive: false
   total_values_count: 1
 - id: COVERAGE_TIME
-  codelist: ~
+  codelist: null
   values:
   - 2019-20
   - '2023'
@@ -182,16 +184,18 @@ attributes:
   - 2021-22
   - '2021'
   - 2022-23
+  - '2024'
   - 2020-21
-  is_exhaustive: yes
-  total_values_count: 7
+  - 2023-24
+  is_exhaustive: false
+  total_values_count: 9
 - id: SERIES_FOOTNOTE
-  codelist: ~
+  codelist: null
   values: []
-  is_exhaustive: yes
-  total_values_count: 0.0
+  is_exhaustive: false
+  total_values_count: 0
 - id: OBS_FOOTNOTE
-  codelist: ~
+  codelist: null
   values:
   - One out of 238 EAs was not visited due to bad weather
   - Two clusters could not be visited due to insecurity and evictions during the field
@@ -201,8 +205,8 @@ attributes:
     due to security and safety reasons during the fieldwork period.
   - Only one (1) of the selected enumeration districts was not visited because of
     safety concerns during the fieldwork period
-  - Age is 3-4 years
   - Only social transfers, no educational support collected
+  - Age is 3-4 years
   - Age is 3-17 years
   - Age is 5-17 years; the question on communication "the child has difficulty being
     understood by people outside of the household" is not collected
@@ -216,18 +220,18 @@ attributes:
     appears that the two concepts have been combined in the overall % in Table 1 and
     CFM only in Table 14. So the numerator of % is derived from Table 14 and the denominator
     is from Table 1
-  is_exhaustive: no
-  total_values_count: 12
+  is_exhaustive: false
+  total_values_count: 14
 - id: UNIT_MULTIPLIER
   codelist: CL_UNIT_MULT
   values: []
-  is_exhaustive: yes
-  total_values_count: 0.0
+  is_exhaustive: false
+  total_values_count: 0
 - id: UNIT_MEASURE
   codelist: CL_UNIT_MEASURE
   values:
   - PCNT
-  is_exhaustive: yes
+  is_exhaustive: false
   total_values_count: 1
 - id: OBS_STATUS
   codelist: CL_OBS_STATUS
@@ -235,20 +239,27 @@ attributes:
   - RA
   - RP
   - U
-  is_exhaustive: yes
+  is_exhaustive: false
   total_values_count: 3
 - id: OBS_CONF
   codelist: CL_CONF_STATUS
-  values_min: 0.0
-  values_max: 0.0
+  values:
+  - F
+  is_exhaustive: false
   total_values_count: 1
 primary_measure_summary:
   type: numerical
   min: 0.0
   max: 100.0
-  total_count: 516
+  total_count: 527
 time_dimension_summary:
   type: numerical
   min: 2020.0
-  max: 2023.0
-  total_count: 4
+  max: 2024.0
+  total_count: 5
+sample:
+  start_period: '2020'
+  max_rows: 10000
+  rows_read: 914
+  truncated: false
+  top_n: 10

@@ -1,0 +1,423 @@
+_metadata:
+  platform: python
+  version: 2.0.0
+  synced_at: '2026-12-04T16:27:02.312492+00:00'
+  source: https://sdmx.data.unicef.org/ws/public/sdmxapi/rest/dataflow/UNICEF?references=none&detail=full
+  agency: UNICEF
+  content_type: dataflows
+  total_dataflows: 46
+dataflows:
+  CAUSE_OF_DEATH:
+    id: CAUSE_OF_DEATH
+    name: Cause of death
+    agency: UNICEF
+    version: '1.0'
+    description: null
+    dimensions: null
+    indicators: null
+    last_updated: '2026-12-04T16:27:02.311488Z'
+  CCRI:
+    id: CCRI
+    name: Children’s Climate and Environment Risk Index
+    agency: UNICEF
+    version: '1.0'
+    description: Children’s Climate and Environment Risk Index (CCRI)
+    dimensions: null
+    indicators: null
+    last_updated: '2026-12-04T16:27:02.311488Z'
+  CHILD_RELATED_SDG:
+    id: CHILD_RELATED_SDG
+    name: Child-related SDGs 2020
+    agency: UNICEF
+    version: '1.0'
+    description: null
+    dimensions: null
+    indicators: null
+    last_updated: '2026-12-04T16:27:02.311488Z'
+  CHLD_PVTY:
+    id: CHLD_PVTY
+    name: Child Poverty
+    agency: UNICEF
+    version: '1.0'
+    description: null
+    dimensions: null
+    indicators: null
+    last_updated: '2026-12-04T16:27:02.311488Z'
+  CME:
+    id: CME
+    name: Child Mortality
+    agency: UNICEF
+    version: '1.0'
+    description: null
+    dimensions: null
+    indicators: null
+    last_updated: '2026-12-04T16:27:02.311488Z'
+  CME_CAUSE_OF_DEATH:
+    id: CME_CAUSE_OF_DEATH
+    name: CME Cause of death
+    agency: UNICEF
+    version: '1.0'
+    description: CME Causes of death. Data source is JHU.
+    dimensions: null
+    indicators: null
+    last_updated: '2026-12-04T16:27:02.311488Z'
+  CME_COUNTRY_PROFILES_DATA:
+    id: CME_COUNTRY_PROFILES_DATA
+    name: CME Country profiles data
+    agency: UNICEF
+    version: '1.0'
+    description: null
+    dimensions: null
+    indicators: null
+    last_updated: '2026-12-04T16:27:02.311488Z'
+  CME_DF_2021_WQ:
+    id: CME_DF_2021_WQ
+    name: IGME Child Mortality Estimates wq
+    agency: UNICEF
+    version: '1.0'
+    description: null
+    dimensions: null
+    indicators: null
+    last_updated: '2026-12-04T16:27:02.311488Z'
+  CME_RISK_FACTORS:
+    id: CME_RISK_FACTORS
+    name: CME Risk factors
+    agency: UNICEF
+    version: '1.0'
+    description: null
+    dimensions: null
+    indicators: null
+    last_updated: '2026-12-04T16:27:02.311488Z'
+  CME_SUBNATIONAL:
+    id: CME_SUBNATIONAL
+    name: CME Subnational Data
+    agency: UNICEF
+    version: '1.0'
+    description: null
+    dimensions: null
+    indicators: null
+    last_updated: '2026-12-04T16:27:02.311488Z'
+  DM:
+    id: DM
+    name: Demography
+    agency: UNICEF
+    version: '1.0'
+    description: null
+    dimensions: null
+    indicators: null
+    last_updated: '2026-12-04T16:27:02.311488Z'
+  DM_PROJECTIONS:
+    id: DM_PROJECTIONS
+    name: Projection Demography
+    agency: UNICEF
+    version: '1.0'
+    description: null
+    dimensions: null
+    indicators: null
+    last_updated: '2026-12-04T16:27:02.311488Z'
+  ECD:
+    id: ECD
+    name: Early Childhood Development
+    agency: UNICEF
+    version: '1.0'
+    description: null
+    dimensions: null
+    indicators: null
+    last_updated: '2026-12-04T16:27:02.311488Z'
+  ECONOMIC:
+    id: ECONOMIC
+    name: Economic
+    agency: UNICEF
+    version: '1.0'
+    description: null
+    dimensions: null
+    indicators: null
+    last_updated: '2026-12-04T16:27:02.311488Z'
+  EDUCATION:
+    id: EDUCATION
+    name: EDU - Access and Completion (HH Survey Data)
+    agency: UNICEF
+    version: '1.0'
+    description: null
+    dimensions: null
+    indicators: null
+    last_updated: '2026-12-04T16:27:02.311488Z'
+  EDUCATION_FLS:
+    id: EDUCATION_FLS
+    name: EDU - Learning and Skills
+    agency: UNICEF
+    version: '1.0'
+    description: null
+    dimensions: null
+    indicators: null
+    last_updated: '2026-12-04T16:27:02.311488Z'
+  EDUCATION_FLS_NUMERACY:
+    id: EDUCATION_FLS_NUMERACY
+    name: 'Foundational learning skills: unpacking numeracy'
+    agency: UNICEF
+    version: '1.0'
+    description: null
+    dimensions: null
+    indicators: null
+    last_updated: '2026-12-04T16:27:02.311488Z'
+  EDUCATION_FLS_SUBNATIONAL:
+    id: EDUCATION_FLS_SUBNATIONAL
+    name: 'Foundational learning skills: subnational'
+    agency: UNICEF
+    version: '1.0'
+    description: null
+    dimensions: null
+    indicators: null
+    last_updated: '2026-12-04T16:27:02.311488Z'
+  EDUCATION_LG:
+    id: EDUCATION_LG
+    name: Education - Learning Gradient (MICS FLS)
+    agency: UNICEF
+    version: '1.0'
+    description: null
+    dimensions: null
+    indicators: null
+    last_updated: '2026-12-04T16:27:02.311488Z'
+  EDUCATION_UIS_SDG:
+    id: EDUCATION_UIS_SDG
+    name: EDU - SDG Indicators (UIS Database)
+    agency: UNICEF
+    version: '1.0'
+    description: null
+    dimensions: null
+    indicators: null
+    last_updated: '2026-12-04T16:27:02.311488Z'
+  FUNCTIONAL_DIFF:
+    id: FUNCTIONAL_DIFF
+    name: Functional difficulties
+    agency: UNICEF
+    version: '1.0'
+    description: null
+    dimensions: null
+    indicators: null
+    last_updated: '2026-12-04T16:27:02.311488Z'
+  GENDER:
+    id: GENDER
+    name: Gender
+    agency: UNICEF
+    version: '1.0'
+    description: null
+    dimensions: null
+    indicators: null
+    last_updated: '2026-12-04T16:27:02.311488Z'
+  GLOBAL_DATAFLOW:
+    id: GLOBAL_DATAFLOW
+    name: Cross-sector indicators
+    agency: UNICEF
+    version: '1.0'
+    description: null
+    dimensions: null
+    indicators: null
+    last_updated: '2026-12-04T16:27:02.311488Z'
+  HAZARD_EXPOSURE:
+    id: HAZARD_EXPOSURE
+    name: '[DRAFT] Hazard exposure'
+    agency: UNICEF
+    version: '1.0'
+    description: null
+    dimensions: null
+    indicators: null
+    last_updated: '2026-12-04T16:27:02.311488Z'
+  HAZARD_INTENSITY:
+    id: HAZARD_INTENSITY
+    name: '[DRAFT] Hazard Intensity'
+    agency: UNICEF
+    version: '1.0'
+    description: null
+    dimensions: null
+    indicators: null
+    last_updated: '2026-12-04T16:27:02.312492Z'
+  HAZARD_POPULATION:
+    id: HAZARD_POPULATION
+    name: '[DRAFT] Hazard Population'
+    agency: UNICEF
+    version: '1.0'
+    description: null
+    dimensions: null
+    indicators: null
+    last_updated: '2026-12-04T16:27:02.312492Z'
+  HIV_AIDS:
+    id: HIV_AIDS
+    name: HIV AIDS
+    agency: UNICEF
+    version: '1.0'
+    description: null
+    dimensions: null
+    indicators: null
+    last_updated: '2026-12-04T16:27:02.312492Z'
+  IMMUNISATION:
+    id: IMMUNISATION
+    name: Immunisation
+    agency: UNICEF
+    version: '1.0'
+    description: null
+    dimensions: null
+    indicators: null
+    last_updated: '2026-12-04T16:27:02.312492Z'
+  MG:
+    id: MG
+    name: Migration
+    agency: UNICEF
+    version: '1.0'
+    description: null
+    dimensions: null
+    indicators: null
+    last_updated: '2026-12-04T16:27:02.312492Z'
+  MG_FLOW:
+    id: MG_FLOW
+    name: Migration Flow
+    agency: UNICEF
+    version: '1.0'
+    description: null
+    dimensions: null
+    indicators: null
+    last_updated: '2026-12-04T16:27:02.312492Z'
+  MNCH:
+    id: MNCH
+    name: Maternal, child and newborn health
+    agency: UNICEF
+    version: '1.0'
+    description: null
+    dimensions: null
+    indicators: null
+    last_updated: '2026-12-04T16:27:02.312492Z'
+  NUTRITION:
+    id: NUTRITION
+    name: Nutrition
+    agency: UNICEF
+    version: '1.0'
+    description: null
+    dimensions: null
+    indicators: null
+    last_updated: '2026-12-04T16:27:02.312492Z'
+  PT:
+    id: PT
+    name: Child Protection
+    agency: UNICEF
+    version: '1.0'
+    description: null
+    dimensions: null
+    indicators: null
+    last_updated: '2026-12-04T16:27:02.312492Z'
+  PT_CM:
+    id: PT_CM
+    name: Child Marriage
+    agency: UNICEF
+    version: '1.0'
+    description: null
+    dimensions: null
+    indicators: null
+    last_updated: '2026-12-04T16:27:02.312492Z'
+  PT_CM_SUBNATIONAL:
+    id: PT_CM_SUBNATIONAL
+    name: Child Marriage - Subnational
+    agency: UNICEF
+    version: '1.0'
+    description: null
+    dimensions: null
+    indicators: null
+    last_updated: '2026-12-04T16:27:02.312492Z'
+  PT_CONFLICT:
+    id: PT_CONFLICT
+    name: Children Exposed to Conflict
+    agency: UNICEF
+    version: '1.0'
+    description: null
+    dimensions: null
+    indicators: null
+    last_updated: '2026-12-04T16:27:02.312492Z'
+  PT_FGM:
+    id: PT_FGM
+    name: Child Protection FGM
+    agency: UNICEF
+    version: '1.0'
+    description: null
+    dimensions: null
+    indicators: null
+    last_updated: '2026-12-04T16:27:02.312492Z'
+  SDG_PROG_ASSESSMENT:
+    id: SDG_PROG_ASSESSMENT
+    name: SDG Progress assessment
+    agency: UNICEF
+    version: '1.1'
+    description: null
+    dimensions: null
+    indicators: null
+    last_updated: '2026-12-04T16:27:02.312492Z'
+  SOC_PROTECTION:
+    id: SOC_PROTECTION
+    name: Social protection
+    agency: UNICEF
+    version: '1.0'
+    description: null
+    dimensions: null
+    indicators: null
+    last_updated: '2026-12-04T16:27:02.312492Z'
+  UNICEF_REGIONS_CLASSIFICATION:
+    id: UNICEF_REGIONS_CLASSIFICATION
+    name: UNICEF Regions classification
+    agency: UNICEF
+    version: '1.0'
+    description: null
+    dimensions: null
+    indicators: null
+    last_updated: '2026-12-04T16:27:02.312492Z'
+  WASH_HEALTHCARE_FACILITY:
+    id: WASH_HEALTHCARE_FACILITY
+    name: WASH Healthcare Facility
+    agency: UNICEF
+    version: '1.0'
+    description: null
+    dimensions: null
+    indicators: null
+    last_updated: '2026-12-04T16:27:02.312492Z'
+  WASH_HOUSEHOLDS:
+    id: WASH_HOUSEHOLDS
+    name: WASH Households
+    agency: UNICEF
+    version: '1.0'
+    description: null
+    dimensions: null
+    indicators: null
+    last_updated: '2026-12-04T16:27:02.312492Z'
+  WASH_HOUSEHOLD_MH:
+    id: WASH_HOUSEHOLD_MH
+    name: WASH Household Menstrual Health
+    agency: UNICEF
+    version: '1.0'
+    description: null
+    dimensions: null
+    indicators: null
+    last_updated: '2026-12-04T16:27:02.312492Z'
+  WASH_HOUSEHOLD_SUBNAT:
+    id: WASH_HOUSEHOLD_SUBNAT
+    name: WASH Household subnational
+    agency: UNICEF
+    version: '1.0'
+    description: null
+    dimensions: null
+    indicators: null
+    last_updated: '2026-12-04T16:27:02.312492Z'
+  WASH_SCHOOLS:
+    id: WASH_SCHOOLS
+    name: WASH Schools
+    agency: UNICEF
+    version: '1.0'
+    description: null
+    dimensions: null
+    indicators: null
+    last_updated: '2026-12-04T16:27:02.312492Z'
+  WT:
+    id: WT
+    name: Transition to Work
+    agency: UNICEF
+    version: '1.0'
+    description: null
+    dimensions: null
+    indicators: null
+    last_updated: '2026-12-04T16:27:02.312492Z'

@@ -41,7 +41,12 @@ def validate_country_codes(
 ) -> List[str]:
     """
     Validate ISO 3166-1 alpha-3 country codes
-    
+
+    Checks country codes only. ``unicefData(countries=...)`` also accepts the
+    aggregate codes UNICEF publishes (``UNICEF_SSA``, ``WB_LMI``, ``WORLD``,
+    ``UNSDG_OCEANIAexAUSNZL``, ...; see ``list_aggregates()``), which this
+    function rejects; it is not used on the fetch path.
+
     Args:
         country_codes: List of country codes to validate
         valid_codes: Set of valid country codes (optional)

@@ -137,7 +137,12 @@ test_that("DET-05: wealth quintiles present", {
 # ===========================================================================
 
 test_that("DET-06: missing fixture raises error", {
-  expect_error(load_fixture("NONEXISTENT_FILE_12345.csv"))
+  # Outside CRAN a missing fixture is an error, not a skip. Before 3.0.1 the
+  # loader skipped, so this test was itself reported as skipped (dev #223).
+  old <- Sys.getenv("NOT_CRAN", unset = NA)
+  on.exit(if (is.na(old)) Sys.unsetenv("NOT_CRAN") else Sys.setenv(NOT_CRAN = old), add = TRUE)
+  Sys.setenv(NOT_CRAN = "true")
+  expect_error(load_fixture("NONEXISTENT_FILE_12345.csv"), "Fixture not found")
 })
 
 # ===========================================================================
@@ -234,34 +239,53 @@ test_that("DET-11: has VACCINE or AGE column (non-CME schema)", {
 # REGR-01a: Regression baseline — mortality
 # ===========================================================================
 
-test_that("REGR-01a: USA mortality baseline ≈ 6.4688", {
+# These assert STRUCTURE and RANGE, deliberately not values.
+#
+# The baselines are shared with the Stata suite, which re-pins them whenever
+# UNICEF publishes a revision. Pinning the numbers here too meant three copies
+# of USA 6.4688 / BRA 14.8719 / IND 85 / ETH 62 across three languages, and a
+# re-pin broke R CMD check while Stata stayed green.
+#
+# Stata REGR-01 is where value drift belongs: it carries the per-series
+# tolerance, measures drift and raises a staleness advisory. What R needs from
+# the shared fixture is that it is readable and sane from this side, and neither
+# property moves when an estimate is revised.
+
+test_that("REGR-01a: mortality baseline is structurally sound", {
   df <- load_fixture("snap_mortality_baseline.csv")
-  usa <- df[df$iso3 == "USA", ]
-  expect_equal(nrow(usa), 1)
-  expect_equal(usa$value, 6.4688, tolerance = 0.01)
+
+  expect_true(all(c("iso3", "period", "indicator", "value", "unit") %in% names(df)))
+  expect_gt(nrow(df), 0)
+  expect_true(all(df$indicator == "CME_MRY0T4"))
+  expect_true(all(df$unit == "D_PER_1000_B"))
 })
 
-test_that("REGR-01a: BRA mortality baseline ≈ 14.8719", {
+test_that("REGR-01a: mortality values are plausible rates", {
   df <- load_fixture("snap_mortality_baseline.csv")
-  bra <- df[df$iso3 == "BRA", ]
-  expect_equal(nrow(bra), 1)
-  expect_equal(bra$value, 14.8719, tolerance = 0.01)
+
+  # Under-five deaths per 1,000 live births. A decimal shift or a unit swap to
+  # a percentage lands far outside this band; a revision never does.
+  expect_true(all(df$value > 0))
+  expect_true(all(df$value < 300))
 })
 
 # ===========================================================================
 # REGR-01b: Regression baseline — vaccination
 # ===========================================================================
 
-test_that("REGR-01b: IND vaccination baseline ≈ 85", {
+test_that("REGR-01b: vaccination baseline is structurally sound", {
   df <- load_fixture("snap_vaccination_baseline.csv")
-  ind <- df[df$iso3 == "IND", ]
-  expect_equal(nrow(ind), 1)
-  expect_equal(ind$value, 85, tolerance = 1)
+
+  expect_true(all(c("iso3", "period", "indicator", "value", "unit") %in% names(df)))
+  expect_gt(nrow(df), 0)
+  expect_true(all(df$indicator == "IM_DTP3"))
+  expect_true(all(df$unit == "PCNT"))
 })
 
-test_that("REGR-01b: ETH vaccination baseline ≈ 62", {
+test_that("REGR-01b: vaccination values are plausible percentages", {
   df <- load_fixture("snap_vaccination_baseline.csv")
-  eth <- df[df$iso3 == "ETH", ]
-  expect_equal(nrow(eth), 1)
-  expect_equal(eth$value, 62, tolerance = 1)
+
+  # A percentage outside 0-100 is a parse or unit error, never a revision.
+  expect_true(all(df$value >= 0))
+  expect_true(all(df$value <= 100))
 })

@@ -2,40 +2,41 @@ id: GENDER
 name: Gender
 version: '1.0'
 agency: UNICEF
-synced_at: '2025-12-09T02:27:24Z'
+synced_at: '2026-12-10T18:57:55.935034+00:00'
 dimensions:
 - id: REF_AREA
   position: 1
   codelist: CL_COUNTRY
   values:
-  - WORLD
-  - COL
-  - UNICEF_EAP
-  - UNICEF_ECA
+  - UNICEF_ECARO
+  - UNSDG_LLDC
+  - SDGRC_AUC
   - UNICEF_ESA
-  - UNICEF_LAC
-  - UNICEF_MENA
-  - UNICEF_SSA
-  - UNICEF_WCA
-  - GEO
-  is_exhaustive: no
-  total_values_count: 256
+  - UNSDG_EASTERNASIASOUTHEASTERNASIA
+  - UNSDG_LDC
+  - UNSDG_SOUTHAMR
+  - WORLD
+  - AU_AFRICA
+  - SDGRC_ECA_OP
+  is_exhaustive: false
+  total_values_count: 289
 - id: INDICATOR
   position: 2
   codelist: CL_UNICEF_INDICATOR
   values:
+  - GN_ANEMIA_ADOL_GRL
   - GN_ED_ATTN
   - GN_FB_BNK_ACCSS
-  - GN_IDX
-  - GN_IT_MOB_OWN
   - GN_LF_PTCPN
-  - GN_MTNTY_LV_BNFTS
-  - GN_PTNTY_LV_BNFTS
+  - GN_PTNTY_LV_AVL
   - GN_SG_LGL_GENEQEMP
+  - GN_SG_LGL_GENEQLFP
+  - GN_SG_LGL_GENEQMAR
+  - GN_SG_LGL_GENEQVAW
   - GN_TIMEUSE
   - GN_UNMPLY
-  is_exhaustive: yes
-  total_values_count: 10
+  is_exhaustive: false
+  total_values_count: 11
 - id: SEX
   position: 3
   codelist: CL_SEX
@@ -43,31 +44,30 @@ dimensions:
   - F
   - M
   - _T
-  is_exhaustive: yes
+  is_exhaustive: false
   total_values_count: 3
 - id: AGE
   position: 4
   codelist: CL_AGE
   values:
+  - Y15T19
   - Y_GE15
   - _T
-  is_exhaustive: yes
-  total_values_count: 2
+  is_exhaustive: false
+  total_values_count: 3
 - id: RESIDENCE
   position: 5
   codelist: CL_RESIDENCE
   values:
-  - R
-  - U
   - _T
-  is_exhaustive: yes
-  total_values_count: 3
+  is_exhaustive: false
+  total_values_count: 1
 - id: EDUCATION_LEVEL
   position: 6
   codelist: CL_EDU_LEVEL
   values:
   - _T
-  is_exhaustive: yes
+  is_exhaustive: false
   total_values_count: 1
 time_dimension: TIME_PERIOD
 primary_measure: OBS_VALUE
@@ -75,69 +75,72 @@ attributes:
 - id: SOWC_FLAG_A
   codelist: CL_OBS_SOWC_NOTES
   values: []
-  is_exhaustive: yes
-  total_values_count: 0.0
+  is_exhaustive: false
+  total_values_count: 0
 - id: SERIES_FOOTNOTE
-  codelist: ~
+  codelist: null
   values: []
-  is_exhaustive: yes
-  total_values_count: 0.0
+  is_exhaustive: false
+  total_values_count: 0
 - id: OBS_FOOTNOTE
-  codelist: ~
+  codelist: null
   values: []
-  is_exhaustive: yes
-  total_values_count: 0.0
+  is_exhaustive: false
+  total_values_count: 0
 - id: UNIT_MULTIPLIER
   codelist: CL_UNIT_MULT
   values: []
-  is_exhaustive: yes
-  total_values_count: 0.0
+  is_exhaustive: false
+  total_values_count: 0
 - id: UNIT_MEASURE
   codelist: CL_UNIT_MEASURE
   values:
-  - BINARY
   - PCNT
-  is_exhaustive: yes
-  total_values_count: 2
+  is_exhaustive: false
+  total_values_count: 1
 - id: OBS_STATUS
   codelist: CL_OBS_STATUS
   values: []
-  is_exhaustive: yes
-  total_values_count: 0.0
+  is_exhaustive: false
+  total_values_count: 0
 - id: DATA_SOURCE
-  codelist: ~
+  codelist: null
   values:
-  - International Labour Organization (ILO)
-  - UNICEF Aggregates
-  - SDG Portal
-  - World Bank Women Business and the Law
-  - UNESCO UIS
-  - SDG Global Database
-  - Organisation for Economic Co-operation and Development (OECD)
-  is_exhaustive: yes
-  total_values_count: 7
+  - UNICEF estimates
+  - ILO API
+  - WB API
+  - UNSD API
+  - DHS API
+  is_exhaustive: false
+  total_values_count: 5
 - id: OBS_CONF
   codelist: CL_CONF_STATUS
   values: []
-  is_exhaustive: yes
-  total_values_count: 0.0
+  is_exhaustive: false
+  total_values_count: 0
 - id: TIME_PERIOD_METHOD
-  codelist: ~
+  codelist: null
   values: []
-  is_exhaustive: yes
-  total_values_count: 0.0
+  is_exhaustive: false
+  total_values_count: 0
 - id: FREQ_COLL
   codelist: CL_FREQ_COLL
   values: []
-  is_exhaustive: yes
-  total_values_count: 0.0
+  is_exhaustive: false
+  total_values_count: 0
 primary_measure_summary:
   type: numerical
   min: 0.0
   max: 100.0
-  total_count: 581
+  total_count: 7916
 time_dimension_summary:
   type: numerical
   min: 2020.0
-  max: 2024.0
-  total_count: 5
+  max: 2025.0
+  total_count: 6
+sample:
+  start_period: '2020'
+  max_rows: 10000
+  rows_read: 10000
+  truncated: true
+  top_n: 10

@@ -21,8 +21,8 @@ keywords:
   - Stata
   - "data warehouse"
 license: MIT
-version: 2.4.2
-date-released: "2026-04-20"
+version: 3.1.0
+date-released: 2026-12-10
 date-created: "2024"
 contact:
   - family-names: Azevedo

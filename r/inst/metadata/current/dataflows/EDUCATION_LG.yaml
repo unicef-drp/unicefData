@@ -1,0 +1,129 @@
+id: EDUCATION_LG
+name: Education - Learning Gradient (MICS FLS)
+version: '1.0'
+agency: UNICEF
+synced_at: '2026-12-10T18:57:50.374681+00:00'
+dimensions:
+- id: REF_AREA
+  position: 1
+  codelist: CL_COUNTRY
+  values:
+  - NGA
+  - AFG
+  - TTO
+  - FJI
+  - THA
+  - SWZ
+  - VNM
+  - AZE
+  - KGZ
+  - VUT
+  is_exhaustive: false
+  total_values_count: 15
+- id: INDICATOR
+  position: 2
+  codelist: CL_UNICEF_INDICATOR
+  values:
+  - ED_LG_NUM_GRD_BND_UWTD
+  - ED_LG_NUM_GRD_BND_WTD
+  - ED_LG_NUM_GRD_UWTD
+  - ED_LG_NUM_GRD_WTD
+  - ED_LG_READ_GRD_BND_UWTD
+  - ED_LG_READ_GRD_BND_WTD
+  - ED_LG_READ_GRD_UWTD
+  - ED_LG_READ_GRD_WTD
+  is_exhaustive: false
+  total_values_count: 8
+- id: SEX
+  position: 3
+  codelist: CL_SEX
+  values:
+  - F
+  - M
+  - _T
+  is_exhaustive: false
+  total_values_count: 3
+- id: RESIDENCE
+  position: 4
+  codelist: CL_RESIDENCE
+  values:
+  - R
+  - U
+  - _T
+  is_exhaustive: false
+  total_values_count: 3
+- id: WEALTH_QUINTILE
+  position: 5
+  codelist: CL_WEALTH_QUINTILE
+  values:
+  - Q1
+  - Q2
+  - Q3
+  - Q4
+  - Q5
+  - _T
+  is_exhaustive: false
+  total_values_count: 6
+- id: EDUCATION_LEVEL
+  position: 6
+  codelist: CL_EDU_LEVEL
+  values:
+  - _T
+  - G2
+  - G3
+  - G4
+  - G6
+  - G7
+  - GB1
+  - GB2
+  - G5
+  - G1
+  is_exhaustive: false
+  total_values_count: 19
+time_dimension: TIME_PERIOD
+primary_measure: OBS_VALUE
+attributes:
+- id: OBS_FOOTNOTE
+  codelist: null
+  values: []
+  is_exhaustive: false
+  total_values_count: 0
+- id: N_OBS
+  codelist: null
+  values_min: 1.0
+  values_max: 13173.0
+  total_values_count: 754
+- id: UNIT_MULTIPLIER
+  codelist: CL_UNIT_MULT
+  values:
+  - '0'
+  is_exhaustive: false
+  total_values_count: 1
+- id: UNIT_MEASURE
+  codelist: CL_UNIT_MEASURE
+  values:
+  - PCNT
+  is_exhaustive: false
+  total_values_count: 1
+- id: DATA_SOURCE
+  codelist: null
+  values:
+  - Multiple Indicator Cluster Surveys Round 6 (2017-2025)
+  is_exhaustive: false
+  total_values_count: 1
+primary_measure_summary:
+  type: numerical
+  min: 0.0
+  max: 100.0
+  total_count: 6045
+time_dimension_summary:
+  type: numerical
+  min: 2020.0
+  max: 2023.0
+  total_count: 4
+sample:
+  start_period: '2020'
+  max_rows: 10000
+  rows_read: 8748
+  truncated: false
+  top_n: 10

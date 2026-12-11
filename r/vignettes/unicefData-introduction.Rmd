@@ -115,10 +115,12 @@ Install from GitHub:
 
 ```{r install}
 # install.packages("devtools")
-devtools::install_github("unicef-drp/unicefData")
+devtools::install_github("unicef-drp/unicefData", subdir = "r")
 ```
 
 ## Quick start
+
+The package repository has nine more worked examples, the same in R, Python and Stata, each rendered with its code and output: <https://github.com/unicef-drp/unicefData#examples>.
 
 ```{r library}
 library(unicefData)
@@ -142,11 +144,10 @@ list_indicators("CME")
 get_indicator_info("CME_MRY0T4")
 ```
 
-These discovery commands mirror the paper's Examples 1--4 and the Stata
-equivalents:
+The Stata equivalents of these discovery commands:
 
 ```
-. unicefdata, categories
+. unicefdata, flows
 . unicefdata, search(mortality)
 . unicefdata, indicators(CME)
 . unicefdata, info(CME_MRY0T4)

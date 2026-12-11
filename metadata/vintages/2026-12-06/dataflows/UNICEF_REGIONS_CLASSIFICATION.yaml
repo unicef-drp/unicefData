@@ -1,0 +1,61 @@
+id: UNICEF_REGIONS_CLASSIFICATION
+name: UNICEF Regions classification
+version: '1.0'
+agency: UNICEF
+synced_at: '2026-12-05T22:21:02.651679+00:00'
+dimensions:
+- id: CLASSIFICATION_TYPE
+  position: 1
+  codelist: CL_COUNTRY
+  values:
+  - UNICEF_REP_REG_GLOBAL
+  - UNICEF_PROG_REG_GLOBAL
+  - UNICEF_SP_HUMANITARIAN
+  - UNICEF_SP_HIGHBURDEN
+  is_exhaustive: true
+  total_values_count: 4
+- id: CODE_PARENT
+  position: 2
+  codelist: CL_COUNTRY
+  values:
+  - UNICEF_ECA
+  - UNICEF_SSA
+  - UNICEF_LAC
+  - UNICEF_LACRO
+  - UNICEF_SP_HUMANITARIAN
+  - UNICEF_EAP
+  - UNICEF_WE
+  - UNICEF_EAPRO
+  - UNICEF_ESA
+  - UNICEF_WCA
+  is_exhaustive: false
+  total_values_count: 20
+- id: CODE_CHILD
+  position: 3
+  codelist: CL_COUNTRY
+  values:
+  - BFA
+  - CMR
+  - MLI
+  - NER
+  - NGA
+  - SDN
+  - SOM
+  - SSD
+  - TCD
+  - UKR
+  is_exhaustive: false
+  total_values_count: 203
+time_dimension: TIME_PERIOD
+primary_measure: OBS_VALUE
+attributes: []
+primary_measure_summary:
+  type: numerical
+  min: 1.0
+  max: 1.0
+  total_count: 1
+time_dimension_summary:
+  type: numerical
+  min: 2020.0
+  max: 2020.0
+  total_count: 1

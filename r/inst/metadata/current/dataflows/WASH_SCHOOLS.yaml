@@ -2,41 +2,51 @@ id: WASH_SCHOOLS
 name: WASH Schools
 version: '1.0'
 agency: UNICEF
-synced_at: '2025-12-09T02:28:22Z'
+synced_at: '2026-12-10T18:59:00.902561+00:00'
 dimensions:
 - id: REF_AREA
   position: 1
   codelist: CL_COUNTRY
   values:
-  - KHM
-  - CIV
-  - GHA
-  - FJI
-  - GAB
+  - AU_WESTERN_AFRICA
+  - WB_LMI
+  - NGA
+  - AUREC_CEN_SAD
+  - BGD
+  - SDGRC_ECA_ALL
+  - UNSDG_CENTRALASIASOUTHERNASIA
   - UNICEF_WCARO
-  - TCD
-  - ARM
-  - NPL
-  - PER
-  is_exhaustive: no
-  total_values_count: 243
+  - WHO_SEARO
+  - OECD_FRAGILEANY
+  is_exhaustive: false
+  total_values_count: 264
 - id: INDICATOR
   position: 2
   codelist: CL_UNICEF_INDICATOR
   values:
+  - WS_SCH_H-B
+  - WS_SCH_H-F
+  - WS_SCH_H-L
+  - WS_SCH_H-N
+  - WS_SCH_S-B
+  - WS_SCH_S-I
+  - WS_SCH_S-L
+  - WS_SCH_S-N
   - WS_SCH_W-B
   - WS_SCH_W-I
   - WS_SCH_W-L
   - WS_SCH_W-N
-  is_exhaustive: yes
-  total_values_count: 4
+  is_exhaustive: false
+  total_values_count: 12
 - id: SERVICE_TYPE
   position: 3
   codelist: CL_WASH_SERVICE_TYPE
   values:
   - WAT
-  is_exhaustive: yes
-  total_values_count: 1
+  - SAN
+  - HYG
+  is_exhaustive: false
+  total_values_count: 3
 - id: SCH_TYPE
   position: 4
   codelist: CL_SCHOOL_TYPE
@@ -45,7 +55,7 @@ dimensions:
   - PRI_SCH
   - SEC_SCH
   - PRE_SCH
-  is_exhaustive: yes
+  is_exhaustive: false
   total_values_count: 4
 - id: RESIDENCE
   position: 5
@@ -54,7 +64,7 @@ dimensions:
   - R
   - U
   - _T
-  is_exhaustive: yes
+  is_exhaustive: false
   total_values_count: 3
 time_dimension: TIME_PERIOD
 primary_measure: OBS_VALUE
@@ -62,67 +72,73 @@ attributes:
 - id: UNIT_MULTIPLIER
   codelist: CL_UNIT_MULT
   values: []
-  is_exhaustive: yes
-  total_values_count: 0.0
+  is_exhaustive: false
+  total_values_count: 0
 - id: UNIT_MEASURE
   codelist: CL_UNIT_MEASURE
   values:
   - PCNT
-  is_exhaustive: yes
+  is_exhaustive: false
   total_values_count: 1
 - id: SERIES_FOOTNOTE
-  codelist: ~
+  codelist: null
   values: []
-  is_exhaustive: yes
-  total_values_count: 0.0
+  is_exhaustive: false
+  total_values_count: 0
 - id: SOURCE_LINK
-  codelist: ~
+  codelist: null
   values: []
-  is_exhaustive: yes
-  total_values_count: 0.0
+  is_exhaustive: false
+  total_values_count: 0
 - id: OBS_STATUS
   codelist: CL_OBS_STATUS
   values: []
-  is_exhaustive: yes
-  total_values_count: 0.0
+  is_exhaustive: false
+  total_values_count: 0
 - id: OBS_CONF
   codelist: CL_CONF_STATUS
   values: []
-  is_exhaustive: yes
-  total_values_count: 0.0
+  is_exhaustive: false
+  total_values_count: 0
 - id: DATA_SOURCE
-  codelist: ~
+  codelist: null
   values:
-  - WHO/UNICEF Joint Monitoring Programme ()
-  is_exhaustive: yes
+  - WHO/UNICEF Joint Monitoring Programme (2026)
+  is_exhaustive: false
   total_values_count: 1
 - id: TIME_PERIOD_METHOD
-  codelist: ~
+  codelist: null
   values: []
-  is_exhaustive: yes
-  total_values_count: 0.0
+  is_exhaustive: false
+  total_values_count: 0
 - id: COVERAGE_TIME
-  codelist: ~
+  codelist: null
   values: []
-  is_exhaustive: yes
-  total_values_count: 0.0
+  is_exhaustive: false
+  total_values_count: 0
 - id: FREQ_COLL
   codelist: CL_FREQ_COLL
   values: []
-  is_exhaustive: yes
-  total_values_count: 0.0
+  is_exhaustive: false
+  total_values_count: 0
 - id: OBS_FOOTNOTE
-  codelist: ~
+  codelist: null
   values: []
-  is_exhaustive: yes
-  total_values_count: 0.0
+  is_exhaustive: false
+  total_values_count: 0
 primary_measure_summary:
   type: numerical
   min: 0.0
   max: 100.0
-  total_count: 5106
+  total_count: 5678
 time_dimension_summary:
   type: numerical
   min: 2020.0
-  max: 2023.0
-  total_count: 4
+  max: 2025.0
+  total_count: 6
+sample:
+  start_period: '2020'
+  max_rows: 10000
+  rows_read: 10000
+  truncated: true
+  top_n: 10

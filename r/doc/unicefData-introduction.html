@@ -517,7 +517,7 @@ fast.</li>
 <h2>Installation</h2>
 <p>Install from GitHub:</p>
 <div class="sourceCode" id="cb2"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb2-1"><a href="#cb2-1" tabindex="-1"></a><span class="co"># install.packages(&quot;devtools&quot;)</span></span>
-<span id="cb2-2"><a href="#cb2-2" tabindex="-1"></a>devtools<span class="sc">::</span><span class="fu">install_github</span>(<span class="st">&quot;unicef-drp/unicefData&quot;</span>)</span></code></pre></div>
+<span id="cb2-2"><a href="#cb2-2" tabindex="-1"></a>devtools<span class="sc">::</span><span class="fu">install_github</span>(<span class="st">&quot;unicef-drp/unicefData&quot;</span>, <span class="at">subdir =</span> <span class="st">&quot;r&quot;</span>)</span></code></pre></div>
 </div>
 <div id="quick-start" class="section level2">
 <h2>Quick start</h2>
@@ -536,9 +536,8 @@ fast.</li>
 <span id="cb4-9"><a href="#cb4-9" tabindex="-1"></a></span>
 <span id="cb4-10"><a href="#cb4-10" tabindex="-1"></a><span class="co"># Get detailed information about a specific indicator</span></span>
 <span id="cb4-11"><a href="#cb4-11" tabindex="-1"></a><span class="fu">get_indicator_info</span>(<span class="st">&quot;CME_MRY0T4&quot;</span>)</span></code></pre></div>
-<p>These discovery commands mirror the paper’s Examples 1–4 and the
-Stata equivalents:</p>
-<pre><code>. unicefdata, categories
+<p>The Stata equivalents of these discovery commands:</p>
+<pre><code>. unicefdata, flows
 . unicefdata, search(mortality)
 . unicefdata, indicators(CME)
 . unicefdata, info(CME_MRY0T4)</code></pre>

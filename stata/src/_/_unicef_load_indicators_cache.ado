@@ -1,5 +1,7 @@
 *******************************************************************************
-*! _unicef_load_indicators_cache v1.0.2  21Feb2026
+*! _unicef_load_indicators_cache v1.0.3  09Dec2026
+*! v1.0.3: expects _parser_version 1.0.3 (yaml 3.0.1), so a frame built
+*!   with the values yaml 3.0.0 cut is parsed again
 *! Load indicators metadata into current dataset from frame cache.
 *! Creates/refreshes the _unicef_indicators frame if needed.
 *! Requires Stata 16+ (frames). Caller must preserve/restore.
@@ -10,7 +12,7 @@ program define _unicef_load_indicators_cache
     syntax [, METApath(string) NOCACHE VERBOSE]
 
     quietly {
-        local parser_ver "1.0.2"
+        local parser_ver "1.0.3"
         local frame_name "_unicef_indicators"
 
         * -------------------------------------------------------------------

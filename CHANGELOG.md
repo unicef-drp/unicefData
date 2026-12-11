@@ -9,6 +9,782 @@ See language-specific detailed changelogs:
 
 ---
 
+## [3.1.0] - 2026-12-10 (Python / R / Stata)
+
+3.1.0, not 3.0.1 (JP, 8 Dec 2026): several fixes change what an unchanged
+call returns, and the release guide makes any change in results at least a
+minor version. Python, R and Stata all move from 3.0.0. The shipped metadata
+is frozen from vintage 2026-12-10.
+
+- **`raw` refuses a list of years, `circa`, `latest` and `mrv`, in all three**
+  (dev #277, decision 5). `raw` returns the rows as served. R applied these
+  four after the selections, while Python and Stata skipped them without a
+  word, so the same call returned different rows by language: with
+  `year = c(2015, 2020)` R returned 2015 and 2020, Python and Stata every
+  year from 2015 to 2020. The combination is now refused before any request
+  (Python `InvalidRequestError`, R `unicef_invalid_request`, Stata r(198)),
+  and the message names each option refused. A year or a range still
+  applies with `raw`. **R scripts that use `raw = TRUE` with one of these
+  stop with an error.** Shared live cases C20 to C24 of
+  `tests/fixtures/selection_cases.txt` (spec `GET-C20` to `GET-C24`);
+  offline tests `python/tests/test_raw_refusals.py`,
+  `r/tests/testthat/test-raw-refusals.R` and Stata QA DET-32.
+
+- **Several indicators keep each indicator's own defaults, in R and Stata**
+  (dev #336, conformance GET-N02). The defaults were chosen over the rows of
+  all indicators together, so a default one indicator serves dropped the
+  rows of another, with no warning. Live, `NT_ANT_HAZ_NE2` (age `_T`) with
+  `PT_CHLD_Y0T4_REG` (age `Y0T4` only) for ETH and NGA: Python 20 rows, R 18
+  (`NT_ANT_HAZ_NE2` only), Stata 2 (`PT_CHLD_Y0T4_REG` only). R and Stata
+  now make every selection per indicator, as Python does; all three return
+  the same 20 rows. Stata also chose the last default served, not the first:
+  age `Y0T4` where `_T` and `Y0T4` are both served, disability `PD` where
+  `_T` and `PD` are, with one indicator too. See
+  [stata/CHANGELOG.md](stata/CHANGELOG.md) and [r/NEWS.md](r/NEWS.md).
+- **Breaking: `latest` and `mrv` keep each series, in all three** (dev #274,
+  item 1). A series is a country, an indicator and its values of every
+  dimension present, as for `circa`. Python and R grouped by country and
+  indicator (`latest` with `sex = "ALL"` returned one sex, or lost one), and
+  Stata by five dimensions (`disability(ALL) latest` kept one row per
+  country). Such calls now return more rows. New shared conformance cases
+  GET-Q13 to GET-Q15. See the language changelogs.
+- **Retries: a 404 is asked for once, and Stata's `max_retries()` reaches
+  every request** (dev #240, #254, #274). R retried a 404 (`httr::RETRY`) and
+  Stata's several-indicator request did too, with pauses; both now stop at a
+  404, as Python does. Stata's `max_retries()` and `version()` were not passed
+  to `get_sdmx`, so most calls ran with 3 tries and version 1.0. Stata's
+  `page_size()` has no effect (the API ignores `count`), as in R. See
+  [stata/CHANGELOG.md](stata/CHANGELOG.md) and [r/NEWS.md](r/NEWS.md).
+- **Breaking, Stata: three results now match Python and R** (dev #334,
+  #276, #278). Several indicators keep every digit of their values (they
+  were floats); an explicit `_T` that is not served means the default
+  (`disability(_T)` gives `PD`, `age(_T)` the first served of the age list),
+  where every value was kept; `simplify` leaves a wide result whole, where it
+  dropped the value columns. New shared selection cases D04 and A05. See
+  [stata/CHANGELOG.md](stata/CHANGELOG.md).
+- **Stata's sync stamps are UTC, or local time without a `Z`** (dev #228).
+  They were local time with a `Z`, off by the UTC offset. See
+  [stata/CHANGELOG.md](stata/CHANGELOG.md).
+- **Stata defaults every dimension to `_T` as Python and R do** (dev #227):
+  `ED_FLS_NUM_ITEMS` for NGA returns one row, not five. Stata now reads the
+  dimensions from the dataflow that served the data, and in a source
+  checkout reads the checkout's metadata instead of the installed copy. New
+  shared selection case O02. See [stata/CHANGELOG.md](stata/CHANGELOG.md).
+- **Stata ships yaml v3.0.0** (was 1.9.2). unicefData's own reads give the
+  same data; see [stata/CHANGELOG.md](stata/CHANGELOG.md) for what changes
+  for direct `yaml` users.
+- **Dataflow schemas no longer call a sample exhaustive** (dev #305), in
+  Python and R. The sync reads data from 2020 onwards, at most 10,000 rows,
+  yet marked every sampled list of `INDICATOR`, `SEX` and the like
+  `is_exhaustive: true`. It is now true only for a complete sample, so the
+  2020 cut makes it false everywhere. Each schema gains a `sample:` block
+  with the start period, the rows read and whether rows were left unread.
+  The shipped schemas change at the next regeneration. Nothing reads
+  `is_exhaustive`; the data call reads the codes actually served.
+- **Metadata refreshed from the UNICEF API (2026-12-04)** in all three
+  languages, to one sync date: 46 dataflows (6 new with data, 3 draft; 33
+  delisted removed), 821 indicators, `PT_FGM` gains `PROJ_SCENARIO`. See the
+  language changelogs.
+- **The indicator map is rebuilt with the same 821 codes** (dev #261), so
+  search and the indicator card reach every code in all three languages; the
+  552 RDM links are kept. Its `dataflow` field is now the primary dataflow.
+- **RDM reference metadata re-synced (2026-12-06)** (dev #261): 556 of the
+  821 codes linked, was 552, and the 86 descriptions the rebuild left empty
+  are filled again. See the language changelogs.
+- **Each package's metadata is frozen from one vintage; only root
+  `metadata/` updates** (D7, #234; JP, 5-6 Dec 2026). The trees the packages
+  ship (`python/unicefdata/metadata/current/`, `r/inst/metadata/current/`,
+  `stata/src/_/`) now change only when a release freezes them, with the new
+  `scripts/freeze_metadata.py`. A freeze copies root `metadata/current` into
+  `metadata/vintages/<date>/` and makes each tree from it. Python's and R's
+  trees are byte copies; Stata's is built in the form Stata reads. Each tree
+  records its vintage and every file's SHA-256 in `_frozen.yaml`, and the
+  local gate's new `frozen` step checks it. The first vintage is
+  `2026-12-06`; the spec's conformance cases read it. 3.1.0 ships vintage
+  `2026-12-10`. The weekly refresh now
+  writes root only, which supersedes the four-tree copy described below. The
+  RDM and CRM refreshes stop mirroring into the packages, and R's sync writes
+  to the user cache even in a source checkout. `stata/metadata/` is deleted:
+  nothing read or wrote it, and the #229 failure was in it.
+  - In a source checkout, Python's `run_sync` now writes its dataflow schemas
+    and indicator registry cache into root `metadata/current` too, not into
+    the frozen Python tree (review of #374).
+  - `freeze_metadata.py freeze <date>` with a date whose vintage exists uses
+    that vintage as it is, even after root has moved on (it was refused), so a
+    second language can be frozen from a release's vintage later. A vintage
+    folder the freeze did not write (`MetadataSync`'s, with `summary.yaml`) is
+    refused.
+
+- **The weekly metadata refresh updates all four metadata trees and rebuilds
+  the indicator map** (dev #261). It wrote the SDMX files into Stata's tree and
+  committed the RDM stores from `metadata/current/` only, so a merged refresh
+  left Python's, R's and the repository's copies behind, and it never rebuilt
+  the map, which is how 83 codes went missing from search and the card. It now
+  copies both into every tree, rebuilds the map from the refreshed metadata,
+  and stops before committing if the trees differ or the map does not hold
+  the metadata's codes (`.github/scripts/refresh_trees.py`). The sync history
+  records the indicator count (it said 0), and the pull request says whether
+  the RDM and country-aggregates refreshes ran.
+- **The repository's root dataflow list matches the packages' 46 dataflows**
+  (dev #272). `metadata/current/_unicefdata_dataflows.yaml` was still the
+  March list of 71 (with the 31 `CME_SUBNAT_*` and the two COVID dataflows,
+  without the 8 added on 2026-12-04); it is now Python's 2026-12-04 copy. The
+  root tree is not shipped. A new test checks that the dataflow list, regions,
+  countries and codelists, which each language writes in its own format,
+  hold the same records in all four trees.
+- **The fallback sequences name only real dataflows** (dev #349).
+  `_dataflow_fallback_sequences.yaml` (1.1.0, four identical copies) named 37
+  dataflows with no schema, such as `HEALTH`, `MORTALITY` and `UIS`, which each
+  language requested and skipped; 756 of the 821 codes walked at least one.
+  They are removed, the order is otherwise kept, and nothing is added. A new
+  test checks every name against the shipped schemas.
+- **The fallback sequences are generated, by stated rules, from the map of
+  which dataflows hold each code** (1.2.0, dev #349;
+  `spec/tools/make_fallback_sequences.py`). Codes outside the metadata that
+  the API serves now reach a dataflow that holds them (198 of 231, was 0);
+  no code that had a sequence gets a different first dataflow.
+- **Two dataflows can be queried: the key puts the indicator where the
+  dataflow's schema puts it** (#226). Python, R and Stata built every data
+  key as `.{INDICATOR}...`, with the indicator second. In
+  `EDUCATION_FLS_SUBNATIONAL` (`ED_FLS_*_GAP_*`) and `MG_FLOW`
+  (`MG_INTNL_ORIG_DEST`) it is third, so every request got a 404; the
+  `HAZARD_*` dataflows have the same layout. The key now has one empty
+  position per dimension before `INDICATOR`. Dataflows that start
+  `REF_AREA.INDICATOR` (39 of the 46) keep the key they had. `MG_FLOW` has no
+  `REF_AREA`: `countries=` filters `REF_AREA_ORIG`, the country of origin,
+  and in the tidy result `iso3` is that column (`ref_area_dest` is kept).
+  Checked live on 6 Dec 2026: `MG_INTNL_ORIG_DEST` for BGD gives the same
+  808 rows (101 destinations) and the same columns in all three.
+- **`countries=` finds a country's regions in the subnational dataflows**
+  (#226; JP, 6 Dec 2026). A row is kept when its `REF_AREA` or its
+  `REF_AREA_PARENT` is a requested code, in Python, R and Stata. In
+  `EDUCATION_FLS_SUBNATIONAL`, `CME_SUBNATIONAL`, `PT_CM_SUBNATIONAL` and
+  `WASH_HOUSEHOLD_SUBNAT`, `REF_AREA` is the region and `REF_AREA_PARENT` its
+  country, so a country code found nothing: `ED_FLS_NUM_GAP_SEX` for BGD gave
+  0 rows (`country_not_found`), and now gives Bangladesh's 73 regions. In the
+  national `FUNCTIONAL_DIFF` the parent repeats `REF_AREA`, except
+  Pakistan's rows: four provincial MICS surveys (`PKMICS2020901428`, ...)
+  with parent PAK, so `countries="PAK"` now returns those 132 rows instead of
+  none (live, 6 Dec 2026; JP: the rule holds in all six). `PT_CONFLICT` serves
+  no data. `iso3` stays the region's code, and R and Stata no longer drop
+  `ref_area_parent` from the result. New selection case K02.
+
+- **R: a row with no country code is no longer repeated 43 times** (#226).
+  The country names come from a join on `iso3` with `countrycode::codelist`,
+  which matched a missing `iso3` to the 43 entities that have no ISO3 code.
+  Found live: `MG_FLOW` rows had no `iso3`, and BGD's 808 rows came back as
+  34,744.
+- **Stata: a result of 100,000 rows or more no longer downloads for ever**
+  (#226). The API ignores `startIndex` and `count` (6 Dec 2026: `count=10`
+  returned all 808 rows), so every page `__unicef_fetch_paged` asked for was
+  the whole result, and it kept asking. Found live with `MG_FLOW` (184,336
+  rows), which every country-filtered request downloads in full (#209).
+- **Stata: first use installs this release's metadata, not the public
+  repo's `main`, and setup never deletes an installed file** (D1, #329).
+  Setup downloads from the release's tag; after an upgrade, the metadata
+  of the previous release is replaced; a failed download leaves the
+  installed file as it was; a misspelt `dataflow()` no longer reinstalls
+  everything mid-call. Until the tag exists on the public repository,
+  setup falls back to `main` and says so; pinning needs the public sync
+  (#248, #258). See
+  [stata/CHANGELOG.md](stata/CHANGELOG.md).
+- **`dataflows` is always a list in root metadata** (#286). 109 codes, the
+  `COD_*` among them, stored one dataflow as a plain string. Stata's
+  line-by-line search parser (before Stata 16, or when the cache fails)
+  cannot read it and hides those codes as orphans. Root
+  `metadata/current/_unicefdata_indicators_metadata.yaml` now holds a list for
+  each; `enrich_stata_metadata_complete.py` writes a list even for one
+  dataflow; and a Python test fails on a plain string in root. The package
+  trees change at the next freeze. The R enricher,
+  `r/scripts/enrich_indicators_metadata.R`, which nothing calls, writes a
+  list for one dataflow too (#386).
+- **The weekly refresh waits out a 429 instead of aborting** (#199). The
+  dataflow query in `stata/src/py/build_dataflow_metadata.py` now retries
+  HTTP 429 (too many requests), waiting as long as `Retry-After` says (at
+  most 60 s) or backing off as for a dropped connection, up to 3 attempts.
+  A dataflow still refused with 429 no longer counts toward the abort after
+  5 consecutive failures: on `main` on 4 Dec, ten 429s stopped the run with 6
+  dataflows never queried. It is still reported as failed, so the
+  partial-fetch guard still blocks the sync. A run waits on 429s for at
+  most 120 s in all; once that is spent it stops and writes the dataflows it
+  has, with the failed ones listed, so a server that keeps refusing cannot
+  run the step into its 15-minute limit before the file is written. Other
+  HTTP errors are not retried, as before.
+- **Stata: `countries()` filters after the fetch, as in Python and R**
+  (#209). The country is no longer sent to `get_sdmx`, whose requests
+  disagreed (its fallback put the country where the subnational dataflows
+  hold regions; its paged request left it out). A direct `get_sdmx,
+  countries()` call now sends the country, at `REF_AREA`'s position
+  (`ISO3_PARENT`'s in `HAZARD_*`), in
+  every request. See [stata/CHANGELOG.md](stata/CHANGELOG.md).
+- **Stata: an empty result has the core columns, and `r(success)` is 1, as
+  in Python and R** (#335, #259; breaking). It had no variables. See
+  [stata/CHANGELOG.md](stata/CHANGELOG.md).
+- **The dataflows a data call tries, and their order, are now the same in
+  Python, R and Stata** (the spec's resolver): an explicit `dataflow` first,
+  then the indicator's dataflows in the shipped metadata, its prefix's
+  fallback sequence, and `GLOBAL_DATAFLOW`. Each language checks the same
+  fixture, `tests/fixtures/resolver_sequences.csv` (2,012 requests). Before
+  this, with no dataflow given, the three agreed on 54 of 823 codes, and on
+  none with an explicit one. Where more than one dataflow has an indicator,
+  a call can now be served by a different one than before. #338.
+
+---
+
+## [3.0.0] - 2026-12-03 (Python / R / Stata)
+
+All three platforms move to 3.0.0 together: Python from 2.10.0, R and Stata
+from 2.6.0, the last released versions (2.11.0 / 2.7.0 / 2.7.0 below were
+never released on their own).
+
+### Breaking changes
+
+3.0.0 is a major version because an unchanged call can return different
+results in all three clients:
+
+- a selected code that is not served gives an empty result (Python and R
+  returned every row);
+- `_T` is the default for every dimension where it is served, whatever the
+  indicator metadata says, and the age and disability fallbacks are the same
+  in all three (Stata's NT_ANT_HAZ_NE2 for ETH: 7 rows, not 109);
+- Python returns an empty frame marked `filtered_to_empty` where it raised
+  `SDMXNotFoundError`; R adds the `education_level`, `disability_status` and
+  `ethnic_group` columns; Stata's return codes for an unknown country (rc 0,
+  0 observations) and indicator (r(677)) change, `attributes()` that
+  matches nothing leaves 0 observations, and Stata's `nofallback` takes
+  effect (it was ignored: the fallbacks always ran), as R's new
+  `fallback_dataflows = FALSE` and Python's `fallback_dataflows=False` do;
+- every download prints the indicator and its metadata, and a note when a
+  default left values out (a `DefaultsAppliedWarning` in Python; `quiet`
+  silences it in Python and R);
+- the error and edge paths give the same answer in all three:
+  - an indicator no dataflow serves is an error (R: a `unicef_not_found`
+    error, not a warning and an empty tibble);
+  - an indicator served but not for the requested countries gives an empty
+    result marked `country_not_found` (Python raised "Indicator ... not
+    found");
+  - `raw` applies the countries and the selections you make, and no default
+    (Python and Stata returned every country; Stata's `raw` then failed with
+    r(110)), and returns the column names the API serves in all three (R
+    renamed `REF_AREA`, `INDICATOR`, `TIME_PERIOD`, `OBS_VALUE` to `iso3`,
+    `indicator`, `period`, `value` and added `country`);
+  - exact duplicate rows are dropped with a warning, or kept with
+    `keep_duplicates` / `keepduplicates` (Python raised `ValueError`; R and
+    Stata kept them);
+  - an empty result says why without `diagnose` too: `country_not_found` or
+    `filtered_to_empty`, in Python's `attrs`, R's attributes and Stata's
+    `r(query_status)`;
+  - country codes are checked against the shipped country and region lists
+    (CL_COUNTRY and CL_WORLD_REGIONS): an unknown code is still requested
+    and named in a warning, and when none is known the status is
+    `country_unknown`; codes match in any case (R compared them as typed);
+  - years with no data give an empty result marked `year_not_found` or
+    `year_beyond_range`, with the available years, in all three. The API
+    answers 404 for them; R returned an empty tibble with a warning, and
+    Stata exited with r(677), "not found". The available years are the
+    requested countries'; Python and R go on to the fallback dataflows
+    before returning the empty result. With several indicators each is
+    classified on its own, in all three: an indicator with no rows gets its
+    own warning (Stata: note), the others' rows are kept, and when none has
+    rows the result is empty with the last one's status. Stata skipped such
+    an indicator without a word (r(677) when every one was); Python and R
+    gave the reason only when none had rows, and for one indicator only.
+    Shared cases C15-C19. Three cases, three warnings, the
+    same words in all three (an empty result, not an error):
+    - a gap: "NT_ANT_HAZ_NE2: no data for BGD in 2009. There is data for BGD
+      in 27 other years (1986-2022); the nearest is 2007." (`year_not_found`);
+    - every year asked for is before the first or after the last year with
+      data: "...no data for BGD in 2035, which is outside the years with data
+      for BGD (1950-2024); the nearest is 2024." (`year_beyond_range`);
+    - a valid country with no data in any year: "...no data for FRA in any
+      year; other countries have data for this indicator."
+      (`country_not_found`).
+    With years, the API also answers with other countries' rows for those
+    years; the country filter then left nothing, and a country that has
+    data in other years was marked `country_not_found`. All three now fetch
+    again without the years and classify. Python marked a year beyond the
+    data `year_not_found`; `nearest_year` is the earlier year on a tie in
+    all three;
+  - a `dataflow()` that does not exist is an error: Python
+    `SDMXNotFoundError`, R `unicef_not_found` (`e$dataflow`), Stata r(677),
+    "Dataflow 'X' does not exist". It was ignored: the fallback dataflows
+    ran and returned another dataflow's data. A dataflow with a shipped
+    schema exists; for any other, one request to the dataflow endpoint, and
+    only a 404 is the error;
+  - a malformed `year` (`"20x0"`) or no indicator is refused before any
+    request: Python `InvalidRequestError` (a `ValueError`), R an error of
+    class `unicef_invalid_request`, Stata r(198);
+  - Python's note on codes not served (`wealth="Q9"`: "not in the data;
+    values served: ...") is a `UserWarning`, as R warns and Stata prints it
+    in red; it was a log line. Python logs a handled 404 at DEBUG level (it
+    logged "does not exist" as an ERROR before trying the next dataflow),
+    and Stata does not retry a 404 three times and then report "host not
+    found".
+
+For every value of a dimension, pass `ALL` to its option, or `raw` for a
+dimension without one. Each platform's changelog says what to change.
+
+### Changes
+
+Fixes found by putting the MCP benchmark's 100 region and grouping questions
+through the three clients (2 Dec 2026), and the selection rule, defaults note
+and metadata display that followed (3 Dec 2026):
+
+- **Every dimension with a total defaults to it**, in all three. A dimension
+  outside the named list (`SCH_TYPE`, `HCF_TYPE` in the WASH dataflows) was
+  neither collapsed to `_T` nor, in Python and R, kept as a column, so
+  `WASH_SCHOOLS` gave primary, secondary and all schools as unlabelled rows:
+  an "exact duplicate rows" error in Python, silent duplicates in R and Stata.
+- **The time the data came back**: Python `attrs['retrieved_at']` and R
+  `attr(x, "retrieved_at")`, in UTC; Stata already stamps
+  `char _dta[unicefdata_timestamp]`.
+- **Python no longer rewrites its own install folder** when the bundled
+  indicator registry is stale; the refresh goes to the per-user cache.
+- **Stata**: an indicator missing from the shipped metadata downloads
+  through its prefix's fallback dataflows; a query with no rows returns 0
+  observations instead of r(111); datasets carry the package version
+  (they said 2.6.0).
+- **One selection rule for every disaggregation**, the same in all three
+  (3 Dec 2026): one code, several (a list or vector, or one string split on
+  `+`, spaces or commas; any case) or `ALL`; codes not served dropped with a
+  warning; none served -> 0 rows; an unserved default or `_T` keeps
+  everything; a dimension the data lacks is ignored with a warning. Before,
+  Python and R took several codes only for sex: `wealth_quintile="Q1+Q5"`
+  returned every quintile, an R vector errored, and an unserved code kept
+  every row. Python no longer reports such an empty result as "indicator not
+  found" after walking the dataflow cascade. Tests: Python
+  `test_selection_parity.py`, R `test-selection-parity.R`, Stata DL-14.
+- **One default, `_T` wherever it is served**, whatever the indicator
+  metadata says, for every dimension, named or not (head_of_house,
+  ethnic_group, school type, ...). Where `_T` is not served: age takes the
+  first of `Y0T4 Y0T14 Y0T17 Y15T49 ALLAGE`, disability `PD`, and any other
+  dimension keeps every value. Stata kept every age band of NT_ANT_HAZ_NE2
+  for ETH (109 rows; Python and R 7); R dropped the education_level and
+  disability columns; Python's wide_attributes returned 0 rows for
+  CME_MRY0T4; Stata's attributes() matched `_Q1` against `Q1` and kept every
+  row when nothing matched.
+- **Shared live test cases**: `tests/fixtures/selection_cases.txt`, 31
+  cases: every option, every spelling, the defaults and their fallbacks,
+  and the error and edge paths (the core columns, codes in any case,
+  `country_unknown` and its warning, `filtered_to_empty`, an indicator no
+  dataflow serves, `raw`, a dataflow that does not serve the indicator with
+  and without the fallbacks). Run by Python `test_selection_cases.py`, R
+  `test-selection-cases.R` and Stata QA DL-15.
+- **One local parity command**: `python scripts/parity.py` runs the shared
+  cases in the three clients and prints one table, a case per row and a
+  language per column, then what failed; exit status 1 on any failure. It
+  calls the live API and runs locally, not in GitHub Actions. Its first run
+  found the R `raw` names above.
+- **The user is told when a default drops values**, the same note in all
+  three: one line per dimension a default narrowed, with the default kept
+  and the other values served, then how to select them (or `raw` for a
+  dimension without an option). Python logged a partial list at INFO level,
+  R printed every value served unsorted, Stata printed five dimensions
+  before the selection - and never had the other values, because it put the
+  default `_T` into the request; it now requests every value, as Python and
+  R do, and applies the default after. Tests: Python and R parity tests,
+  Stata QA DL-17.
+- **Python and R display the indicator's metadata after a download, as
+  Stata does**: a header (indicator, the dataflow that served the data,
+  name, description, observations, where to find the full metadata), then
+  the RDM reference metadata (definition, sector, SDG target, custodian,
+  sources, and the first paragraph of why it matters, concepts,
+  computation method and limitations) and links to the full record
+  (`info()` / `unicefInfo()`, `describe_indicator()` / `unicefDescribe()`,
+  and the RDM record's URL, which Stata now prints too). `nometadata`
+  shortens it to the indicator, dataflow and observations in all three
+  (in Stata it now drops the RDM block too); `fullmetadata` prints every
+  paragraph. Before, Python and R attached the RDM record to the data
+  without showing it. Tests: Python `test_download_summary.py`, R
+  `test-download-summary.R`, Stata QA DL-18.
+- **Stata installs the dataflow schemas on first use** and stops with a
+  message rather than guessing a key without one, which returned totals for
+  requested breakdowns on any new install.
+
+- **`circa` follows one rule in all three.** For each series (a country and
+  its dimension values) the observation nearest the year; every year is
+  requested; a tie goes to the earlier year; rows with no value are skipped;
+  no year is an error. Python and R asked for the year alone and returned 0
+  rows (`year_not_found`) when it had no data, and kept one row per country
+  and indicator; Stata ended with r(2000) for a country with no data (#208).
+  Shared cases Y01-Y08; the README has a circa section.
+
+- **A failed request is an error in all three, and says so.** Python
+  returned an empty frame (no status) after a 429, a 5xx or a lost
+  connection; it now raises `SDMXServerError`. Stata, with one indicator,
+  said "not found in any dataflow" (r(677)); it now ends with the failure's
+  code and "Request failed". R already raised an error. #207.
+- **Python's `describe_indicator()` prints the record**, as R and Stata do;
+  the tip after a download points to it. #210.
+- **What is printed, and how errors and warnings appear, the same way in all
+  three.** Python no longer configures logging at import (progress lines
+  went to stderr, and `quiet=True` could not stop them); its "has no X
+  dimension" message is a `UserWarning`, as in R and Stata. Stata names the
+  dataflows of several indicators (the summary, `r(dataflow)` and the char
+  were blank) and sends and checks `labels()` for them. The README has
+  three-language tables: what is printed, where the metadata is kept, and
+  how errors and warnings are raised and shown.
+
+## [2.11.0 / 2.7.0 / 2.7.0] - not released on its own (ships in 3.0.0)
+
+Where a country sits - its UNICEF reporting and programme region, World Bank
+income level and region, WHO region, UNSD M49 region, SIDS / LDC / LLDC status -
+now comes from one shipped store in all three languages instead of three
+hand-maintained tables that disagreed with each other. The store,
+`_unicefdata_country_aggregates.yaml`, is a vintage-stamped extract of UNICEF
+DAPM's Country-and-Region-Metadata ETL (155 aggregates from 11 agencies, 249
+countries, 3,852 memberships in the 2026-10-17 run), pulled at sync time by the
+new Python `crm_client` and mirrored byte-identically into the Python, R and
+Stata trees. Nothing at runtime touches the network.
+
+What changes for a user of `add_metadata` / `addmeta`:
+
+- **The Caribbean is back.** The embedded region table silently dropped Anguilla,
+  Antigua and Barbuda, the Bahamas, Barbados, Dominica, Grenada, Saint Kitts and
+  Nevis, Saint Lucia, Montserrat, the Turks and Caicos Islands, Saint Vincent
+  and the Grenadines and the British Virgin Islands to "Unknown"/`NA`; all 12
+  are Latin America and Caribbean. Thirteen countries gain a region, 53
+  territories gain a continent, 23 gain an income group.
+- **`region` is the UNICEF reporting region at its top level** (EAP, ECA, LAC,
+  MENA, NA, SA, SSA), as before - but now from the SDMX hierarchy. Two
+  countries move: Djibouti and Sudan are Sub-Saharan Africa (under ESA), not
+  Middle East and North Africa. Stata no longer splits Western Europe out of
+  Europe and Central Asia, matching R and Python.
+- **`income_group` is the current World Bank classification**, not the frozen
+  FY2023 table: 22 reclassifications (Bulgaria, Costa Rica, Guyana, Romania and
+  Russia to High income; Indonesia, the Philippines and Viet Nam to Upper middle
+  income; and so on). Taiwan has no World Bank row and keeps the embedded value.
+- **New keys**: `reporting_region`, `programme_region` (EAPRO, ECARO, ESARO,
+  LACRO, MENARO, ROSA, WCARO), `wb_region`, `who_region`, and the boolean
+  `sids`, `ldc`, `lldc`. **Every classification key also adds its `_code`
+  companion** (`region_code` = `UNICEF_SSA`, `income_group_code` = `WB_LMI`,
+  ...), so labels and codes travel together. Aggregate rows are left missing in every country-level
+  column. `region`, `income_group` and `continent` still fall back to the
+  embedded tables when the store is unavailable.
+
+New query surface, offline, the same answers in all three languages:
+
+| Purpose | Python | R | Stata |
+|---|---|---|---|
+| Aggregates in the store | `list_aggregates(agency=, agg_type=)` | `unicefListAggregates()` | `unicefdata aggregates, list [clear]` |
+| Members of one aggregate | `aggregate_members("UNICEF_LAC")` | `unicefAggregateMembers()` | `unicefdata aggregates, members(UNICEF_LAC) [clear]` |
+| A country's memberships | `country_aggregates("BRA")` | `unicefCountryAggregates()` | `unicefdata aggregates, country(BRA) [clear]` |
+
+R also exports the Python names as aliases. Hierarchy roots
+(`UNICEF_REPORTING_REGIONS`, `UNICEF_PROGRAMME_REGIONS`) are dropped at sync
+time; nesting is inferred and exposed as `parent` (ESA and WCA inside SSA,
+EECA and WE inside ECA), which is what keeps `region` single-valued.
+
+Two fetch-time fixes ride on the same store:
+
+- **`geo_type` now tags every aggregate the warehouse serves.** CL_WORLD_REGIONS
+  misses whole families (African Union regions and economic communities, SDGRC,
+  `UNICEF_ROSA`, `WORLD`); on a 2023 under-five mortality pull 22 of 69
+  aggregate rows were tagged as countries. The store's codes are unioned in and
+  any REF_AREA that is not a 3-letter ISO code is an aggregate.
+- **Python accepts aggregate codes in `countries=`** (`UNICEF_SSA`, `WB_LMI`,
+  `AUREC_AMU`, ...), as R and Stata always did; the warehouse publishes
+  regional values under those REF_AREAs. Codes with lower-case letters
+  (`UNSDG_OCEANIAexAUSNZL`) work in all three: Python upper-cased them, and
+  Stata's `countries()` filter compared them upper-cased with the served code.
+
+Sync: `python -m unicefdata.crm_client [--source auto|db|solr|csv]`
+(exported as `sync_country_aggregates()`); the weekly metadata refresh runs it
+and refuses a refresh that shrinks the store. The ETL records change going
+forward only, so the store cannot answer "as of year X" - vintage snapshots
+remain the reproducibility mechanism (`internal/RDM_INTEGRATION_ROADMAP.md`,
+program branch CRM).
+
+Tests: Python `test_country_aggregates.py` (18, incl. a cross-tree byte-parity
+gate and a synthetic-export builder test); R `test-country-aggregates.R` (AGG-01
+to AGG-10); Stata META-04 (offline query surface) and META-05 (data-driven
+`addmeta`, aggregates left empty), DL-10 (an aggregate code with lower-case
+letters). The package-completeness gates in Python and R now require the store.
+
+---
+
+## [2.10.0 / 2.6.0 / 2.6.0] - 2026-09-02 (Python / R / Stata)
+
+The trust release: what you install is now provably what the repo built, in all
+three languages. It began with a packaging defect - the Stata `.pkg` marked its
+metadata as ancillary (lowercase `f`), so `net install` delivered code without
+the YAML stores and an installed copy answered "No RDM metadata" while the repo
+copy printed a full card. The fix is one letter; the release is the machinery
+that keeps the whole class of defect from coming back: QA gates that install
+the package into a sandbox and diff every distributed file against source
+(Stata ENV-03/ENV-04/META-03), a wheel gate and a tarball gate that fail CI
+when a built Python or R artifact ships incomplete, cross-tree registry parity
+(vintage and rdm-link counts must be exactly equal in the Stata, Python and R
+trees), and a self-heal: a Stata install that predates the fix detects its own
+stale registry once per session and repairs it.
+
+On top of that foundation: the full RDM card now returns as `r()` macros from
+`unicefdata, info(CODE)` (26+ fields, LLM-ready), `describe(CODE)` sugar,
+a complete tri-language sync surface (`sync(rdm)` / `sync_rdm_metadata()` /
+`sync_rdm()`, all honest about zero-fetch), and one canonical disaggregation
+grammar - `sex age residence wealth maternal_edu education_level disability` -
+accepted in all three languages with old spellings kept as aliases and
+conflicting spellings rejected. `maternal_edu` and `education_level` are
+distinct SDMX dimensions and are never conflated.
+
+Versions: Python 2.10.0 · R 2.6.0 · Stata 2.6.0. Full Stata suite: 70 run,
+70 passed. See the language changelogs for detail.
+
+---
+
+## [2.9.0 / 2.5.0 / 2.6.0] - 2026-08-28 (Python / R / Stata)
+
+Stata-only release. `circa` now answers the question it was asked: it can reach
+a neighbouring year at all (the year filter was narrowing the request to the one
+year `circa` was meant to look away from), and it keeps disaggregations instead
+of collapsing a `sex(M F _T)` query down to a single sex. The Technical help no
+longer describes a `curl` network stack the package does not use. On the QA
+side, `fixtures.zip` is authoritative again — it was only ever unpacked when no
+loose copy existed, so a stale baseline made the regression check fail against
+superseded numbers. Full Stata suite: 70 run, 70 passed, 0 failed, 0 skipped.
+
+See [stata/CHANGELOG.md](stata/CHANGELOG.md) for the detail.
+
+---
+
+## [2.9.0 / 2.5.0 / 2.5.0] - 2026-08-17 (Python / R / Stata)
+
+Every indicator now comes with the reference metadata that explains it. The
+package ships UNICEF's Reference Data Management (RDM) record — definition,
+numerator and denominator, method of computation, unit, sector and domain, SDG
+target, custodian, data sources, tags and related indicators — next to the SDMX
+codelist it already carried, so `unicefdata, info(CODE)` (Stata), `unicefInfo()`
+(R) and `info()` (Python) print one *indicator card* that answers "what is this
+number, who computes it, how, and what can I break it down by" without a network
+call. `full` adds the long-form narrative (definition, limitations,
+interpretation); `verbose` lists the real dimension codes read from the dataflow
+schema instead of a guess. Search gained reference-metadata filters —
+`text`, `sdg`, `sector`, `custodian`, `tag`, `flags`, `type`, composable — and
+any card can be written to a file (Stata `describe, saving()`, R
+`unicefDescribe(file =)`, Python `card_export()`) as YAML or JSON, chosen by the
+file extension and byte-reproducible so exports can be diffed. The three languages
+read the same stores and apply the same rules, so the same query returns the
+same card, the same disaggregation lists and the same search result set in each,
+enforced by a cross-language parity harness.
+
+### Added
+
+- **RDM metadata enrichment (Python sync pipeline)** — the metadata sync now
+  enriches `metadata/current/_unicefdata_indicators.yaml` with indicator
+  reference metadata from the UNICEF RDM API (definitions, numerator/
+  denominator, aggregation method, sector/domain, SDG/SOWC/Covid/Emergency
+  flags, custodians, data sources, tags, related indicators), and writes
+  long-form texts to a new sibling
+  `metadata/current/_unicefdata_indicator_details.yaml`. One fetcher, one
+  schema: fetched once at sync time by `python/unicefdata/rdm_client.py`
+  (step 3 of `run_sync.py`, fail-soft) and consumed offline by all three
+  language packages in later phases. 552 of 738 registry indicators matched
+  as of 2026-08-16. See `docs/RDM_INTEGRATION_PLAN.md` (Phase 1).
+
+### Fixed
+
+- **Duplicate related indicators in the shipped metadata (RDM roadmap pass 3b)**
+  — the RDM API repeats entries in `relatedIndicators` for **14 of the 85**
+  indicators that have a related list (worst case `CME_MRM0`: 33 entries, 17
+  distinct codes; `MNCH_ANC4` listed `CME_MRM0` twice and so reported
+  `Related (6)` for five codes). Fixed at the source, in
+  `rdm_client.normalize_rdm()`, which now de-duplicates order-preservingly;
+  `_unicefdata_indicators.yaml` was regenerated offline from
+  `metadata/.rdm_cache` and re-mirrored to the Python, Stata and R trees, so
+  every language's card counts and lists the same distinct codes. The three
+  card renderers keep a defensive de-dupe of their own, so an older installed
+  metadata vintage still displays honestly
+
+- **Stata `info()` card layout v2 (RDM roadmap pass 3b)** — the card and
+  `describe` were drawing `{hline 70}` rules around text that wrapped at
+  `c(linesize)`, mixing two competing alignments (a col-15 facts gutter and a
+  5-space narrative indent), splitting the quick facts around the narrative,
+  mentioning `fullmetadata` as unclickable prose, and **truncating** long
+  header names (`MNCH_ANC4` lost "at least four times during pregnancy by any
+  provider" — the SDMX codelist store folds long names over two physical lines
+  and the line-oriented reader kept only the first). The card now uses bare
+  `{hline}` rules, one gutter for every label/value/body, a complete facts
+  block followed by a separate `Indicator details` section with a clickable
+  `fullmetadata` link, and a header name that wraps instead of truncating.
+  `describe` shares the same geometry. Rendered output is now regression
+  tested at `linesize` 79, 110 and 160. See `stata/CHANGELOG.md` for detail
+
+- **Cross-language card interchange (Stata side, RDM roadmap pass 3b)** — three
+  defects that made the Stata indicator card diverge from Python and R:
+  the `dims` entries were built from a hardcoded human-label map instead of the
+  real codelist values, so `{dimension, codes, names}` did not match
+  (`SEX [M, F]` vs `SEX [F, M, _T]`); the card export auto-stamped
+  `generated_at` from the wall clock, so Stata exports were never
+  byte-reproducible and could not be diffed against Python's or R's (neither of
+  which auto-fills it — the stamp is now opt-in via `stamp` /
+  `generated_at()`); and the Stata YAML reader could not read the Python/R
+  exports at all, silently corrupting YAML literal block scalars (`|-`) by
+  gluing the block indicator to the value, collapsing paragraphs and swallowing
+  every key that followed. All three are fixed in `stata/`; the reader now
+  parses literal and folded block scalars with full chomping support and is
+  verified byte-for-byte against PyYAML on a Python-written export. See
+  `stata/CHANGELOG.md` for detail.
+
+- **Cross-language search semantics (all three languages, RDM roadmap pass 3b)**
+  — three defects that made the same query answer differently per language:
+  1. **Search queried three different universes.** Python searched the SDMX
+     codelist cache (792 codes), R the card store unioned with the canonical
+     indicator metadata, Stata the card store (738). `search("climate")`
+     returned 43 rows in Python — rows whose own indicator card reported
+     `found=False` — and 0 in R and Stata. All three now search the **card
+     store** (`_unicefdata_indicators.yaml`, byte-identical in the three
+     trees), as the pass-③ Search spec requires, so every hit has a card that
+     resolves and the result sets are identical: `climate` 0/0/0,
+     `heatwave` 0/0/0, `exposure` 5/5/5, unfiltered 738/738/738. The 54
+     codelist-only codes (the `HAZARD` / `CLIMATE_*` hazard-layer family,
+     `ED_LG_*`, `PT_F_45-49_*` — all outside `GLOBAL_DATAFLOW`) stay reachable
+     through the SDMX codelist; promoting them to registry indicators is a
+     sync-pipeline change.
+  2. **`sdg()` had no target boundary**, so `sdg(1)` also matched `16.2.1` and
+     `16.9.1`. The character after the prefix must now be a `.` or the end of
+     the target, in all three languages (`docs/RDM_API_REFERENCE.md` §5.3).
+  3. **Stata dropped the whole `flags()` filter on an unrecognised name**
+     (`flags(sowk)` returned all 738 records and poisoned AND-composition,
+     while Python and R returned none). A non-empty `flags()` naming no known
+     flag now matches nothing in all three, and the unrecognised names are
+     reported: `r(flags_unknown)` (Stata), `result.attrs['flags_unknown']`
+     (Python), `attr(x, "flags_unknown")` + a warning (R).
+
+  Also: Stata `search, limit(0)` now means "no cap" instead of clamping to 1
+  (Python's `limit=0`/`None` semantics), and `describe, saving()` propagates an
+  export failure and returns `r(saving)` on the no-RDM branch exactly as on the
+  RDM branch. The README/help parity claims were tightened to say what is
+  identical (universe, filter semantics, matching code set) and what is not
+  (return type, printing, result order).
+
+- **Cross-language card and search correctness (RDM roadmap pass 3d)** — five
+  defects that survived the pass-3b sweep, each of them a silent wrong answer:
+  1. **A codelist code containing spaces was shredded by the Stata export.**
+     `r(dim<i>_codes)` was space-joined and both card writers split it on
+     whitespace, so `HIV_AIDS.DATA_SOURCE` — which really carries
+     `AIDS Indicator Survey 2003-04` — exported five codes where the store has
+     one. Codes now travel `|`-joined end to end (assembler, YAML writer, JSON
+     writer), the separator the sibling `names` list already used; only the
+     human `DIM (c1 c2 …)` display string stays space-joined, identically in
+     the three languages.
+  2. **Stata upper-cased the canonical code**, so search result *sets* diverged
+     from Python's and R's for every registry key that is not all upper-case
+     (`TRGT_2030_PV_CHLD_AllPOP_NATPOVL`), and the upper-cased form then missed
+     the case-sensitive SDMX codelist store. All three now fold case when
+     matching and return the code **exactly as the store spells it** — Python
+     and R gained a real case-folded index (their "try it upper-cased" fallback
+     never resolved a mixed-case key either). Asserted over the whole store,
+     not a sample, in the three suites.
+  3. **`unicefSearch(flags = c("", "sowc"))` returned all 738 rows** instead of
+     101: R's `has()` helper tested element 1 only, so an empty first element
+     dropped the filter — the silent no-op class this program exists to remove.
+     Fixed for every filter argument; Python and Stata were audited for the
+     same shape.
+  4. **A whitespace-only filter value self-dropped and disagreed per language**
+     (`sector` of three spaces: 738 rows in Python and R, 552 in Stata). The
+     locked rule now holds uniformly, for `sector`, `custodian`, `tag`, `type`,
+     `dataflow`, `sdg` and `flags`, in all three languages: a **supplied**
+     filter that normalises to nothing matches **zero** rows; only an absent
+     option is "no filter".
+  5. **Exporting an unknown code diverged**: Python wrote a `found: false`
+     document while Stata exited 111 and R quietly did nothing. It is now an
+     **error in all three** — Python raises `KeyError`, R stops, Stata exits
+     111 — and nothing is written, because a `found: false` file is not a card.
+     A code that *is* known but has no RDM record still exports.
+
+  Also: the Stata `info()` card's verbose `URN` row no longer breaks the card.
+  A URN is one ~84-character unbreakable token, which no SMCL paragraph
+  construct can lay out, so at `linesize 79` it ran past the rule and the
+  terminal re-broke it off the gutter; the row is now split by the renderer at
+  the gutter width and every continuation lands on column 15. Regression tested
+  on the captured render at `linesize` 79.
+
+## [2.8.1] - 2026-06-04 (Python)
+
+### Changed
+
+- **`SDMXForbiddenError`** — promoted from `pass`-only to a structured
+  exception that propagates the 403 response envelope. Mirrors the existing
+  `SDMXNotFoundError` enrichment pattern. New keyword-only attributes:
+  - `response_text`: first 500 chars of the 403 body
+  - `response_headers`: dict copy of response headers (CF-Ray, Server,
+    Retry-After, X-Request-Id — the fields that disambiguate gateway 403s
+    from upstream 403s)
+  - `status_code`: `403` when raised by `_handle_http_error`; defaults to `None` on direct construction (back-compat). Kept for symmetry with downstream envelope dicts.
+  - `last_url`: the URL of the request that was rejected
+
+  The positional `message` argument is preserved, so `str(err)` and
+  `err.args[0]` are byte-for-byte identical to v2.8.0. Existing
+  `except SDMXForbiddenError:` clauses (`test_fallback_fix.py`,
+  `test_download.py`) keep working without modification.
+
+  **Why**: forensic-propagation patch motivated by the 2026-06-02/03 UNICEF
+  SDMX 60-70% 403 burst (transient WAF/rate-limit episode that recovered
+  within 24-72h). When that recurs, the wrapper currently has no way to
+  distinguish a Cloudflare edge 403 from a genuine SDMX entitlement 403 —
+  the previous one-line exception discarded the very headers that
+  disambiguate the two cases. This patch is defensive instrumentation only;
+  it does not change retry semantics or call paths.
+
+- **`SDMXForbiddenError`** is now re-exported from `unicefdata` top-level
+  and listed in `__all__` (it was previously only reachable via
+  `unicefdata.sdmx_client`). Brings parity with `SDMXNotFoundError`.
+
+### Tests
+
+- `python/tests/test_sdmx_forbidden_error_envelope.py` — mock-tier tests
+  covering default-construction back-compat, kwarg propagation, headers
+  defensive copy, end-to-end raise from `_handle_http_error`, and the
+  back-compat assertion that `except SDMXForbiddenError:` clauses keep
+  catching the new instance.
+
+## [2.8.0] - 2026-06-02 (Python)
+
+### Added
+
+- **`unicefData(..., cascade_on_empty: bool = False)`** — opt-in to walk the
+  dataflow fallback cascade even when the current attempt returned an empty
+  result (200 OK, no rows) with a `year` or `countries` filter set. Default
+  `False` preserves the v2.4.x latency-protection design from #91. Set `True`
+  for the ~48% of the registry (356/738 indicators) where the same code lives
+  in multiple dataflows with different (country, year) coverage profiles.
+  Closes the deferred gap acknowledged in #91's resolution.
+
+  **Why**: the v9 paper's Arm B (RQ10) re-run on v1.2.4 of the
+  unicefstats-mcp wrapper (a 1,484-cell paired subset against the published
+  canonical) surfaced 180 queries (12.1%) where v1.2.4's deterministic topic-
+  specific routing missed data that v0.8.0's silent `GLOBAL_DATAFLOW` fallback
+  had found. 84% of those 180 queries were on multi-dataflow indicators where
+  the topic-specific dataflow had the indicator but no (country, year) slice,
+  while `GLOBAL_DATAFLOW` did.
+
+  Example: `CME_TMY15T19 ALB 2003` — `[CME, GLOBAL_DATAFLOW]` in metadata.
+  CME alone returns empty (no Albania 2003 in the topic-specific dataflow).
+  `cascade_on_empty=True` walks to `GLOBAL_DATAFLOW` and finds the data.
+
+### Documentation
+
+- `unicefData(start_year=, end_year=)` docstring now warns that year filters
+  disable the fallback cascade by default for empty results and points to the
+  `cascade_on_empty` escape hatch. The previous omission was the
+  documentation bug that led to the v1.2.4 wrapper regression.
+
+### Tests
+
+- `python/tests/test_cascade_on_empty.py` — 17 mock-tier tests covering
+  default short-circuit, cascade walking, back-compat default, no-year-filter
+  unconditional cascade, all-empty exhaustion, and `fallback_dataflows=False`
+  precedence + 11 fixture-metadata checks.
+- `python/tests/test_cascade_on_empty_integration.py` — 10 live-SDMX tests
+  (5 fixture × 2 directions), network-gated via `RUN_LIVE_TESTS=1`.
+
+### Notes
+
+- Skipped intermediate code-version slots `2.5.0`, `2.6.0`, `2.7.0` are
+  preserved in git history but not tagged / not on PyPI; v2.8.0 is the next
+  PyPI release after v2.4.2 per the maintainer's GitHub-multi-tag /
+  PyPI-latest-only release pattern.
+
 ## [2.4.2 / 2.4.1 / 2.4.1] - 2026-04-20 (Python / R / Stata)
 
 ### Fixed

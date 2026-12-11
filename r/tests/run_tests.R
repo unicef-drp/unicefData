@@ -5,13 +5,14 @@
 # - OFFLINE tests: Use bundled YAML metadata files (always run, fast)
 # - NETWORK tests: Call UNICEF API (skipped in CI, run locally)
 #
-# Bundled metadata location: metadata/current/
+# Bundled metadata location: r/inst/metadata/current/ (what the R package
+# ships). Until 3.0.1 it read the repo-root metadata/current/, which has no
+# dataflows/ folder, and counted the missing files as passed (dev #223).
 #
 # Dependencies:
-# - Only 'yaml' package needed - CI runs OFFLINE tests that parse bundled
-#   metadata files using yaml::read_yaml() without requiring full package
-#   dependencies (httr, jsonlite, etc.). Network tests source the full
-#   package code only when actually running.
+# - OFFLINE tests need only 'yaml' (they parse the shipped metadata files).
+# - NETWORK tests load the package with pkgload::load_all, so they need
+#   pkgload and every package in r/DESCRIPTION Imports.
 # ============================================================================
 
 # Check environment FIRST
@@ -45,24 +46,18 @@ if (IN_CI) {
   SKIP_REASON <- if (!NETWORK_AVAILABLE) "no network connectivity" else NULL
 }
 
-# Determine paths
-if (file.exists("metadata/current")) {
-  # Running from repo root (CI/standard case)
-  METADATA_DIR <- "metadata/current"
+# Determine paths: the R package's shipped metadata, from the repo root or
+# from r/tests/
+if (file.exists("r/inst/metadata/current")) {
+  METADATA_DIR <- "r/inst/metadata/current"
   OUTPUT_DIR <- "r/tests/output"
-  R_DIR <- "r/R"  # R package source code is in r/R/
-} else if (file.exists("r/metadata/current")) {
-  # Running with r/metadata symlink
-  METADATA_DIR <- "r/metadata/current"
-  OUTPUT_DIR <- "r/tests/output"
-  R_DIR <- "r/R"
-} else if (file.exists("../metadata/current")) {
-  # Running from r/tests subdirectory
-  METADATA_DIR <- "../../metadata/current"
+  PKG_DIR <- "r"
+} else if (file.exists("../inst/metadata/current")) {
+  METADATA_DIR <- "../inst/metadata/current"
   OUTPUT_DIR <- "output"
-  R_DIR <- "../R"  # From r/tests/, go up to r/, then into R/
+  PKG_DIR <- ".."
 } else {
-  stop("Could not find metadata directory - run from unicefData root")
+  stop("Could not find r/inst/metadata/current - run from the repo root or r/tests/")
 }
 
 if (!dir.exists(OUTPUT_DIR)) {
@@ -84,8 +79,8 @@ test_yaml_dataflows <- function() {
   
   yaml_path <- file.path(METADATA_DIR, "_unicefdata_dataflows.yaml")
   if (!file.exists(yaml_path)) {
-    log_msg(sprintf("  SKIP: %s not found", yaml_path))
-    return(TRUE)  # Skip gracefully
+    log_msg(sprintf("  FAIL: %s not found", yaml_path))
+    return(FALSE)
   }
   
   data <- yaml::read_yaml(yaml_path)
@@ -103,7 +98,9 @@ test_yaml_dataflows <- function() {
   found <- sum(expected %in% names(data$dataflows))
   log_msg(sprintf("  Key dataflows present: %d/%d", found, length(expected)))
   
-  return(n_dataflows >= 50 && has_required && found == length(expected))
+  # 46 dataflows since the 2026-12-04 refresh (#222); 40 leaves room for
+  # retirements without hiding an empty file
+  return(n_dataflows >= 40 && has_required && found == length(expected))
 }
 
 test_yaml_indicators <- function() {
@@ -111,8 +108,8 @@ test_yaml_indicators <- function() {
   
   yaml_path <- file.path(METADATA_DIR, "_unicefdata_indicators.yaml")
   if (!file.exists(yaml_path)) {
-    log_msg(sprintf("  SKIP: %s not found", yaml_path))
-    return(TRUE)
+    log_msg(sprintf("  FAIL: %s not found", yaml_path))
+    return(FALSE)
   }
   
   data <- yaml::read_yaml(yaml_path)
@@ -134,8 +131,8 @@ test_yaml_countries <- function() {
   
   yaml_path <- file.path(METADATA_DIR, "_unicefdata_countries.yaml")
   if (!file.exists(yaml_path)) {
-    log_msg(sprintf("  SKIP: %s not found", yaml_path))
-    return(TRUE)
+    log_msg(sprintf("  FAIL: %s not found", yaml_path))
+    return(FALSE)
   }
   
   data <- yaml::read_yaml(yaml_path)
@@ -156,8 +153,8 @@ test_dataflow_schema_cme <- function() {
   
   schema_path <- file.path(METADATA_DIR, "dataflows", "CME.yaml")
   if (!file.exists(schema_path)) {
-    log_msg(sprintf("  SKIP: %s not found", schema_path))
-    return(TRUE)
+    log_msg(sprintf("  FAIL: %s not found", schema_path))
+    return(FALSE)
   }
   
   # Read YAML directly (no function call needed)
@@ -194,8 +191,8 @@ test_dataflow_schema_education <- function() {
   
   schema_path <- file.path(METADATA_DIR, "dataflows", "EDUCATION.yaml")
   if (!file.exists(schema_path)) {
-    log_msg(sprintf("  SKIP: %s not found", schema_path))
-    return(TRUE)
+    log_msg(sprintf("  FAIL: %s not found", schema_path))
+    return(FALSE)
   }
   
   # Read YAML directly
@@ -219,8 +216,8 @@ test_schema_files_exist <- function() {
   
   schema_dir <- file.path(METADATA_DIR, "dataflows")
   if (!dir.exists(schema_dir)) {
-    log_msg(sprintf("  SKIP: %s not found", schema_dir))
-    return(TRUE)
+    log_msg(sprintf("  FAIL: %s not found", schema_dir))
+    return(FALSE)
   }
   
   files <- list.files(schema_dir, pattern = "\\.yaml$")
@@ -240,26 +237,22 @@ test_schema_files_exist <- function() {
 # ============================================================================
 
 source_package_code <- function() {
-  # Source package code only when needed (for network tests)
-  if (file.exists(file.path(R_DIR, "get_unicef.R"))) {
-    # Utilities first so helpers (e.g., .fetch_sdmx) are available to downstream sources
-    source(file.path(R_DIR, "utils.R"))
-    source(file.path(R_DIR, "unicef_core.R"))  # Core functions (unicefData_raw, etc.)
-    source(file.path(R_DIR, "get_unicef.R"))
-    source(file.path(R_DIR, "metadata.R"))
-    source(file.path(R_DIR, "flows.R"))
-    source(file.path(R_DIR, "unicefData.R"))   # Main wrapper function
-    return(TRUE)
+  # Load the whole package. Until 3.0.1 this sourced a hand-written list of
+  # six files that left out aggregates.R, so both network tests failed with
+  # 'could not find function ".aggregate_codes"' (dev #223).
+  if (!requireNamespace("pkgload", quietly = TRUE)) {
+    log_msg("  FAIL: the pkgload package is needed to load unicefData from source")
+    return(FALSE)
   }
-  return(FALSE)
+  pkgload::load_all(PKG_DIR, quiet = TRUE, export_all = TRUE)
+  TRUE
 }
 
 test_list_flows_api <- function() {
   log_msg("Testing list_dataflows() from API...")
   
   if (!source_package_code()) {
-    log_msg("  SKIP: Could not source package code")
-    return(TRUE)
+    return(FALSE)
   }
   
   flows <- list_dataflows()
@@ -270,7 +263,7 @@ test_list_flows_api <- function() {
             row.names = FALSE, fileEncoding = "UTF-8")
   log_msg("  Saved to test_dataflows.csv")
   
-  return(nrow(flows) > 50)
+  return(nrow(flows) >= 40)   # 46 listed since 2026-12-04 (#222)
 }
 
 test_child_mortality_api <- function() {
@@ -278,8 +271,7 @@ test_child_mortality_api <- function() {
   
   if (!exists("get_unicef", mode = "function")) {
     if (!source_package_code()) {
-      log_msg("  SKIP: Could not source package code")
-      return(TRUE)
+      return(FALSE)
     }
   }
   
@@ -368,8 +360,10 @@ run_all_tests <- function() {
   cat(sprintf("\nTotal: %d/%d tests passed\n", passed_count, length(results)))
   cat("============================================================\n")
   
-  # Exit with error if tests failed (for CI)
-  if (passed_count < length(results) && IN_CI) {
+  # Exit with an error whenever a test failed in a script run (it used to do
+  # so only in CI, so a local Rscript run always exited 0); in an
+  # interactive session, report and return instead of closing R
+  if (passed_count < length(results) && !interactive()) {
     quit(status = 1)
   }
   

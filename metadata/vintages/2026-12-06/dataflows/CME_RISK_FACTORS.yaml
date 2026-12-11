@@ -1,0 +1,219 @@
+id: CME_RISK_FACTORS
+name: CME Risk factors
+version: '1.0'
+agency: UNICEF
+synced_at: '2026-12-05T22:18:35.419964+00:00'
+dimensions:
+- id: REF_AREA
+  position: 1
+  codelist: CL_REF_AREA_SDG
+  values:
+  - WORLD
+  - SEN
+  - AGO
+  - JOR
+  - LAO
+  - MLI
+  - ZMB
+  - LSO
+  - TJK
+  - TUN
+  is_exhaustive: false
+  total_values_count: 30
+- id: INDICATOR
+  position: 2
+  codelist: CL_UNICEF_INDICATOR
+  values:
+  - CME_MRM0
+  - CME_MRY0T4
+  is_exhaustive: true
+  total_values_count: 2
+- id: SEX
+  position: 3
+  codelist: CL_SEX
+  values:
+  - _T
+  is_exhaustive: true
+  total_values_count: 1
+- id: RESIDENCE
+  position: 4
+  codelist: CL_RESIDENCE
+  values:
+  - R
+  - U
+  - _T
+  is_exhaustive: true
+  total_values_count: 3
+- id: WEALTH_QUINTILE
+  position: 5
+  codelist: CL_WEALTH_QUINTILE
+  values:
+  - Q1
+  - Q2
+  - Q3
+  - Q4
+  - Q5
+  - _T
+  is_exhaustive: true
+  total_values_count: 6
+- id: EDUCATION_LEVEL
+  position: 6
+  codelist: CL_EDU_LEVEL
+  values:
+  - _T
+  - AGG_3S_H
+  - AGG_0_1
+  - AGG_2_3
+  - AGG_5T8
+  - ISCED11_1
+  - ISCED11A_01
+  is_exhaustive: true
+  total_values_count: 7
+- id: MATERNAL_AGE_AT_BIRTH
+  position: 7
+  codelist: CL_AGE
+  values:
+  - _T
+  - Y20T29
+  - Y30T39
+  - Y40T49
+  - Y0T19
+  is_exhaustive: true
+  total_values_count: 5
+- id: BIRTH_INTERVAL
+  position: 8
+  codelist: null
+  values:
+  - _T
+  - INTERVAL_GT_M48
+  - INTERVAL_LT_M24
+  - INTERVAL_M24_35
+  - INTERVAL_M36_47
+  is_exhaustive: true
+  total_values_count: 5
+- id: BIRTH_ORDER
+  position: 9
+  codelist: null
+  values:
+  - _T
+  - ORD1
+  - ORD2_3
+  - ORD4PLUS
+  is_exhaustive: true
+  total_values_count: 4
+- id: SERIES_YEAR
+  position: 10
+  codelist: CL_SERIES_YEAR_CME
+  values:
+  - '2023'
+  - '2024'
+  - '2023_2024'
+  - '2013'
+  - '2021'
+  - '2025'
+  is_exhaustive: true
+  total_values_count: 6
+time_dimension: TIME_PERIOD
+primary_measure: OBS_VALUE
+attributes:
+- id: STD_ERR
+  codelist: null
+  values_min: 0.0
+  values_max: 215.5893718
+  total_values_count: 763
+- id: OBS_FOOTNOTE
+  codelist: null
+  values:
+  - WORLD refers to 106 countries with data.
+  - WORLD refers to 69 countries with data.
+  - WORLD refers to 64 countries with data.
+  - WORLD refers to 68 countries with data.
+  - WORLD refers to 49 countries with data.
+  - WORLD refers to 55 countries with data.
+  - WORLD refers to 66 countries with data.
+  - WORLD refers to 67 countries with data.
+  is_exhaustive: true
+  total_values_count: 8
+- id: SHORT_SURVEY_NAME
+  codelist: null
+  values:
+  - DHS
+  - MICS
+  - NDHS
+  - ENADID
+  - SVR
+  - PCFPS
+  - Survey
+  - Census
+  is_exhaustive: true
+  total_values_count: 8
+- id: IN_AGGREGATE
+  codelist: null
+  values:
+  - 'TRUE'
+  - 'FALSE'
+  is_exhaustive: true
+  total_values_count: 2
+- id: SERIES_METHOD
+  codelist: null
+  values:
+  - Full Birth Histories
+  - SVR
+  is_exhaustive: true
+  total_values_count: 2
+- id: SERIES_TYPE
+  codelist: null
+  values:
+  - Direct
+  - VR
+  - Direct (Single year)
+  - Direct (5 year)
+  is_exhaustive: true
+  total_values_count: 4
+- id: SERIES_CATEGORY
+  codelist: null
+  values:
+  - DHS
+  - MICS
+  - NDHS
+  - Others
+  - SVR
+  - Survey
+  - Census
+  is_exhaustive: true
+  total_values_count: 7
+- id: SERIES_NAME
+  codelist: null
+  values:
+  - Demographic and Health Survey
+  - Multiple Indicator Cluster Survey
+  - Lao Social Indicator Survey III
+  - Encuesta Nacional de la Dinamica Demografica (ENADID)
+  - Demographic and Health Survey (EDSA)
+  - Encuesta Demografica y de Salud Familiar
+  - Population Change and Family Planning Survey
+  - NHFPC, Death Registration Data
+  - National Health Survey
+  - Report on Sample Vital Registration System
+  is_exhaustive: false
+  total_values_count: 12
+primary_measure_summary:
+  type: numerical
+  min: 1.070122070776
+  max: 208.2788296
+  total_count: 876
+time_dimension_summary:
+  type: categorical
+  values:
+  - 2020-07
+  - 2021-07
+  - 2024-07
+  - 2022-07
+  - 2023-07
+  - 2020-12
+  - 2020-10
+  - 2023-10
+  - 2024-10
+  - 2022-01
+  total_count: 10
+  is_exhaustive: true

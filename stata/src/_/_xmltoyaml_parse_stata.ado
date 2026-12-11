@@ -1,7 +1,9 @@
 *******************************************************************************
 * _xmltoyaml_parse_stata
-*! v 1.1.0   06Dec2025               by Joao Pedro Azevedo (UNICEF)
+*! v 1.2.0   10Dec2026               by Joao Pedro Azevedo (UNICEF)
 * Standard Stata-based XML parser for smaller files
+* v1.2.0: _xmltoyaml_parse_lines writes the whole file, header included,
+*         every value quoted by one helper (#225); no filefilter pass
 * Now receives open_tag and close_tag from schema
 *******************************************************************************
 
@@ -16,60 +18,29 @@ program define _xmltoyaml_parse_stata, rclass
          VERSION(string) CONTENTTYPE(string) CODELISTID(string) ///
          CODELISTNAME(string) SYNCEDAT(string) SOURCE(string) APPEND]
     
-    * Standard processing for smaller files
-    * Preprocess XML - split on root elements for easier parsing
-    tempfile processed_xml
-    capture noisily filefilter "`xmlfile'" "`processed_xml'", ///
-        from("<`xmlroot'") to("\n<`xmlroot'") replace
-    
-    if (_rc != 0) {
-        * If filefilter fails, use the original file directly
-        local processed_xml "`xmlfile'"
-    }
-    
-    * Open output file
-    tempname outfh
-    if ("`append'" == "") {
-        file open `outfh' using "`outfile'", write text replace
-        
-        * Write YAML header/watermark inline
-        file write `outfh' "_metadata:" _n
-        file write `outfh' "  platform: stata" _n
-        file write `outfh' "  version: '`version''" _n
-        file write `outfh' "  synced_at: '`syncedat''" _n
-        if ("`source'" != "") {
-            file write `outfh' "  source: '`source''" _n
-        }
-        file write `outfh' "  agency: `agency'" _n
-        file write `outfh' "  content_type: `contenttype'" _n
-        if ("`codelistid'" != "") {
-            file write `outfh' "  codelist_id: `codelistid'" _n
-        }
-        if ("`codelistname'" != "") {
-            file write `outfh' "  codelist_name: '`codelistname''" _n
-        }
-        file write `outfh' "`listname':" _n
-    }
-    else {
-        file open `outfh' using "`outfile'", write text append
-    }
-    
-    * Parse XML elements using standard line-by-line approach
-    local count = 0
+    * _xmltoyaml_parse_lines reads the XML and writes the file (header and
+    * items) in Mata. It used to get a file handle with the header already
+    * written here, through Stata macros, unquoted (#225).
     _xmltoyaml_parse_lines, ///
-        filehandle(`outfh') ///
-        inputfile("`processed_xml'") ///
+        outfile("`outfile'") ///
+        inputfile("`xmlfile'") ///
         type("`type'") ///
         idattr("`idattr'") ///
         opentag("`opentag'") ///
         closetag("`closetag'") ///
         nameelement("`nameelement'") ///
         descelement("`descelement'") ///
-        extraattrs("`extraattrs'")
-    
+        extraattrs("`extraattrs'") ///
+        listname("`listname'") ///
+        agency("`agency'") ///
+        version("`version'") ///
+        contenttype("`contenttype'") ///
+        codelistid("`codelistid'") ///
+        codelistname("`codelistname'") ///
+        syncedat("`syncedat'") ///
+        source("`source'") ///
+        `append'
     local count = r(count)
-    
-    file close `outfh'
-    
+
     return scalar count = `count'
 end

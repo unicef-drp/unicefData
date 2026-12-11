@@ -1,119 +1,78 @@
-/*******************************************************************************
-* 03_data_formats.do - Output Format Options
-* ==========================================
-*
-* Demonstrates different output formats and data transformations.
-* Matches: R/examples/03_data_formats.R
-*          python/examples/03_data_formats.py
-*
-* Examples:
-*   1. Long format (default)
-*   2. Wide format (indicators as columns)
-*   3. Simplified output
-*   4. Latest value per country
-*   5. Most recent N values (MRV)
-*******************************************************************************/
+*' # 03 Data formats
+*'
+*' The same data in long and wide layouts, only the latest or most recent values, and every value as the API serves it.
 
-clear all
-set more off
+run _setup.do
 
-* Setup data directory - centralized for cross-language validation
-local data_dir "../../validation/data/stata"
-capture mkdir "`data_dir'"
+local countries "ALB USA BRA IND NGA"
+local years "2015:2024"
 
-display _n "======================================================================"
-display "03_data_formats.do - Output Format Options"
-display "======================================================================"
+*' ## Example 1: long (the default)
+*'
+*' One row per country and year.
 
-local COUNTRIES "ALB USA BRA IND NGA"
+unicefdata, indicator(CME_MRY0T4) countries(`countries') year(`years') long clear
+quietly levelsof iso3
+display _N " rows, " r(r) " countries"
+list iso3 country indicator period value if _n <= 5, clean noobs
+save_csv 03_ex1_long
 
-* =============================================================================
-* Example 1: Long Format (Default)
-* =============================================================================
-display _n "--- Example 1: Long Format (Default) ---"
-display "One row per observation" _n
+*' ## Example 2: wide, years as columns
+*'
+*' One row per country, one column per year.
 
-unicefdata, indicator(CME_MRY0T4) countries(`COUNTRIES') ///
-    year(2020:2024) clear
+unicefdata, indicator(CME_MRY0T4) countries(`countries') year(`years') wide clear
+display _N " rows, " c(k) " columns"
+describe, simple
+format yr* %6.2f
+list iso3 yr*, clean noobs
+save_csv 03_ex2_wide
 
-display "Shape: `=_N' rows x `=c(k)' columns"
-list iso3 country period value in 1/10, clean
+*' ## Example 3: wide, indicators as columns
+*'
+*' Under-five mortality (CME_MRY0T4) and neonatal mortality (CME_MRM0): one row per country and year, one column per indicator.
 
-export delimited using "`data_dir'/03_ex1_long.csv", replace
+unicefdata, indicator(CME_MRY0T4 CME_MRM0) countries(`countries') year(`years') wide_indicators clear
+display _N " rows, " c(k) " columns"
+describe, simple
+list if _n <= 5, clean noobs
+save_csv 03_ex3_wide_indicators
 
-* =============================================================================
-* Example 2: Wide Format (Indicators as Columns)
-* =============================================================================
-display _n "--- Example 2: Wide Format (Indicators as Columns) ---"
-display "Multiple indicators reshaped to columns" _n
+*' ## Example 4: latest value per country
+*'
+*' The most recent value for each country; the year can differ between countries.
 
-unicefdata, indicator(CME_MRY0T4 CME_MRM0) countries(`COUNTRIES') ///
-    year(2020:2024) wide clear
+unicefdata, indicator(CME_MRY0T4) countries(`countries') year(`years') latest clear
+quietly levelsof iso3
+display _N " rows, " r(r) " countries"
+list iso3 country indicator period value, clean noobs
+save_csv 03_ex4_latest
 
-display "Shape: `=_N' rows x `=c(k)' columns"
-describe, short
-list in 1/10, clean
+*' ## Example 5: the three most recent values
+*'
+*' The three most recent values for each country.
 
-export delimited using "`data_dir'/03_ex2_wide.csv", replace
+unicefdata, indicator(CME_MRY0T4) countries(`countries') year(`years') mrv(3) clear
+quietly levelsof iso3
+display _N " rows, " r(r) " countries"
+list iso3 country indicator period value, clean noobs
+save_csv 03_ex5_mrv3
 
-* =============================================================================
-* Example 3: Simplified Output
-* =============================================================================
-display _n "--- Example 3: Simplified Output ---"
-display "Essential columns only (iso3, country, indicator, period, value, lb, ub)" _n
+*' ## Example 6: the data as served
+*'
+*' `raw` keeps the variables as the API serves them (`ref_area`, `time_period`, `obs_value`, ..., in lower case) and applies no default: every sex and every wealth quintile is kept, not only the totals of Example 1. The countries and years still apply.
 
-unicefdata, indicator(CME_MRY0T4) countries(`COUNTRIES') ///
-    year(2020:2024) simplify clear
+unicefdata, indicator(CME_MRY0T4) countries(`countries') year(`years') raw clear
+display _N " rows, " c(k) " columns"
+describe, simple
+tabulate sex wealth_quintile
+save_csv 03_ex6_raw
 
-display "Shape: `=_N' rows x `=c(k)' columns"
-describe, short
-list in 1/10, clean
+*' ## Example 7: every value, standard names
+*'
+*' `nofilter` returns the same rows under the standard variable names. (Python and R have no such option; there you pass `"ALL"` for each dimension.)
 
-export delimited using "`data_dir'/03_ex3_simplified.csv", replace
-
-* =============================================================================
-* Example 4: Latest Value Per Country
-* =============================================================================
-display _n "--- Example 4: Latest Value Per Country ---"
-display "Cross-sectional analysis (one value per country)" _n
-
-unicefdata, indicator(CME_MRY0T4) countries(`COUNTRIES') ///
-    year(2015:2024) latest clear
-
-display "Shape: `=_N' rows (one row per country)"
-list iso3 country period value, clean
-
-export delimited using "`data_dir'/03_ex4_latest.csv", replace
-
-* =============================================================================
-* Example 5: Most Recent N Values (MRV)
-* =============================================================================
-display _n "--- Example 5: Most Recent 3 Values (MRV=3) ---"
-display "Keep only 3 most recent years per country" _n
-
-unicefdata, indicator(CME_MRY0T4) countries(ALB USA) ///
-    year(2010:2024) mrv(3) clear
-
-display "Result: `=_N' rows"
-bysort iso3 (period): list iso3 country period value, sepby(iso3)
-
-export delimited using "`data_dir'/03_ex5_mrv3.csv", replace
-
-* =============================================================================
-* Example 6: Drop Missing Values
-* =============================================================================
-display _n "--- Example 6: Drop Missing Values ---"
-display "Remove observations with missing values" _n
-
-unicefdata, indicator(CME_MRY0T4) countries(`COUNTRIES') ///
-    year(2020:2024) dropna clear
-
-display "Result: `=_N' rows (no missing values)"
-summarize value
-
-export delimited using "`data_dir'/03_ex6_dropna.csv", replace
-
-display _n "======================================================================"
-display "Data Formats Complete!"
-display "Files saved to: `data_dir'/"
-display "======================================================================"
+unicefdata, indicator(CME_MRY0T4) countries(`countries') year(`years') nofilter clear
+display _N " rows, " c(k) " columns"
+tabulate sex wealth_quintile
+save_csv 03_ex7_every_value

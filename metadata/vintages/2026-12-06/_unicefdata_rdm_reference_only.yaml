@@ -1,0 +1,2444 @@
+_metadata:
+  platform: python
+  synced_at: '2026-12-06T15:22:15.863423+00:00'
+  source: https://rdmapi.unicef.org
+  content_type: rdm_reference_only
+  description: RDM reference metadata for indicators that have NO SDMX data (unpublished RDM records reachable only by the code route). Fetched because some published indicator lists them as a related indicator; without them those links do not resolve.
+  has_sdmx: false
+  total_indicators: 142
+  unresolved: 0
+indicators:
+  CME_CNFLCT:
+    rdm_id: 707
+    rdm_published: false
+    definition: This indicator is defined as the total count of conflict related deaths divided by the total population, expressed per 100,000 population.
+    sector: Child mortality
+    domain: Child mortality
+    is_emergency: false
+    is_sdg: true
+    is_sowc: false
+    is_unicef_custodian: false
+    is_countdown2030: false
+    is_covid: false
+    related_indicators: PT_F_GE15_SX_V_PTNR_12MNTH; CME_HMCD
+    rationale: "The 2030 Agenda for Sustainable Development seeks to strengthen universal peace and commits to redouble efforts to resolve or prevent conflict. It recognizes that there can be no sustainable development without peace and no peace without sustainable development. Counting deaths occurring in situations of armed conflict is therefore essential to the measurement of the Agenda, including and beyond its Goal 16.\n\nThis indicator measures the prevalence of armed conflicts and their impact in terms of loss of life. Together with the indicator 16.1.1 on intentional homicide, they measure violent deaths that occur in all countries of the world (intentional homicides) and in situations of armed conflict (conflict-related deaths)."
+    concepts: "Conflict is defined as armed conflict in reference to a terminology enshrined in international humanitarian law and applied to situations based on the assessment of the UN and other internationally mandated entities. Conflict-related deaths refer to direct and indirect deaths associated with armed conflict. These deaths may have been caused by (i) the use of weapons or (ii) other means and methods. Deaths caused by weapons include but are not limited to those inflicted by firearms, missiles, mines and bladed weapons. It may also include deaths resulting from aerial attacks and bombardments (e.g., of military bases, cities and villages), crossfire, explosive remnants of war, targeted killings or assassinations, and force protection incidents. Deaths caused by other means and methods may include deaths from torture or sexual and gender-based violence, intentional killing using starvation, depriving prisoners of access to health care or denying access to essential goods and services (e.g., an ambulance stopped at a checkpoint).\n\nIndirect deaths are deaths resulting from a loss of access to essential goods and services (e.g., economic slowdown, shortages of medicines or reduced farming capacity that result in lack of access to adequate food, water, sanitation, health care and safe conditions of work) that are caused or aggravated by the situation of armed conflict.\n\nBy definition, these deaths should be separated from other violent deaths, which are, in principle, not connected to the situation of armed conflict (e.g., intentional and non-intentional homicides, self-defense, self-inflicted), but are still relevant to the implementation and measurement of SDG target 16.1.\n\nPopulation refers to total resident population in a given situation of armed conflict included in the indicator, in a given year. Population data are derived from annual estimates produced by the UN Population Division."
+    limitations: "Discrepancies might exist between national definitions, international statistical and legal standards, coverage and quality of data, according to the mandate, methods and capacity of data providers.\n\nIn situations of armed conflict, a large share of deaths may not be reported. Often, normal registration systems are heavily affected by the presence of armed conflict. Additionally, actors on both sides of an armed conflict may have incentives for misreporting, deflating or inflating casualties. In most instances, the number of cases reported will depend on access to conflict zones, access to information, motivation and perseverance of both international and national actors, such as UN peace missions and other internationally mandated entities, national institutions (e.g., national statistical offices, national human rights institutions) and relevant civil society organizations.\n\nDisaggregating data by characteristics of victims and by causes of death is particularly complex and may result in limited data availability for children."
+    computation_method: 'Numerator: The total count of conflict- related deaths. Denominator: The total population, expressed per 100,000 population.'
+    sdg_progress_methodology: "Producing reliable estimates of the number and causes of death, particularly among children and adolescents in both conflict and non- conflict settings, is difficult as age disaggregated death registration data in many countries are not systematically collected, accessible, adequately compiled, complete or accurate. Determining cause of death, particularly when victims are very young, can be especially challenging even in countries with advanced and well-functioning health and registration systems. For these reasons, the assessment of trends in child deaths due to violence from official records is limited by the lack of reliable data for most countries.\n\nFor indicator 16.1.1, data disaggregated by age are not currently available in the global SDG database and therefore estimates of the number of child victims cannot be produced. This is the rationale for classifying this indicator as no data in the country profiles.\n\nUp until March 2019, indicator 16.1.2 was classified as tier III meaning there was no established methodology for collecting these data. Following the reclassification to tier II, a global SDG database with country values will be developed, but in the meantime, the indicator has been classified in the country profiles as no data."
+    name: Conflict-related deaths per 100,000 population, by sex, age and cause
+    sdg_target: 16.1.2
+    has_sdmx: false
+  CME_HMCD:
+    rdm_id: 706
+    rdm_published: false
+    definition: The indicator is defined as the total count of victims of intentional homicide divided by the total population, expressed per 100,000 population.
+    sector: Child mortality
+    domain: Child mortality
+    is_emergency: false
+    is_sdg: true
+    is_sowc: false
+    is_unicef_custodian: false
+    is_countdown2030: false
+    is_covid: false
+    related_indicators: GN_UNMPLY; CME_CNFLCT
+    rationale: "Violent death is widely seen at the international and national levels as the most extreme form of violent crime and gives insight into the levels of security in a given country. Monitoring intentional homicides is necessary to better assess their causes, drivers and consequences and, in the longer term, to develop effective preventive measures.\n\nIn several countries, two separate sets of data on intentional homicide are produced, respectively, from criminal justice and public health/civil registration systems. When they exist, figures from both data sources are reported. When data are not available from either criminal justice or from public health/civil registration, modelled estimates are used."
+    concepts: As per the International Classification of Crime for Statistical Purposes (ICCS), intentional homicide is defined as the unlawful death inflicted upon a person with the intent to cause death or serious injury.
+    limitations: Producing accurate counts on the number and causes of death among children and adolescents is particularly difficult. Such deaths may not be systematically recorded by criminal justice or vital registration systems, or age disaggregated data may not be available. Data on victims are often compiled in broad age categories that do not allow for the calculation of specific statistics on children. Additionally, determining cause of death, particularly when victims are very young, can be challenging even in countries with advanced and well-functioning health and registration systems. Registration systems that are operating effectively compile vital statistics on the occurrence of births and deaths during a given period. These data are then combined with figures obtained through medical and police records resulting from the certification of causes of individual deaths and the investigation of criminal cases. However, in many countries, administrative data pertaining to intentional injuries and deaths are not systematically collected, may not be accessible or may not be adequately compiled across sources. Calculating reliable figures from these basic counts is often not possible due to weaknesses in data collection systems, such as incomplete coverage or misrepresentation of the events.
+    computation_method: 'Numerator: Number of victims of intentional homicide in a given year. Denominator: Resident population in the same year.'
+    sdg_progress_methodology: "Producing reliable estimates of the number and causes of death, particularly among children and adolescents in both conflict and non- conflict settings, is difficult as age disaggregated death registration data in many countries are not systematically collected, accessible, adequately compiled, complete or accurate. Determining cause of death, particularly when victims are very young, can be especially challenging even in countries with advanced and well-functioning health and registration systems. For these reasons, the assessment of trends in child deaths due to violence from official records is limited by the lack of reliable data for most countries.\n\nFor indicator 16.1.1, data disaggregated by age are not currently available in the global SDG database and therefore estimates of the number of child victims cannot be produced. This is the rationale for classifying this indicator as no data in the country profiles.\n\nUp until March 2019, indicator 16.1.2 was classified as tier III meaning there was no established methodology for collecting these data. Following the reclassification to tier II, a global SDG database with country values will be developed, but in the meantime, the indicator has been classified in the country profiles as no data."
+    name: Number of victims of intentional homicide per 100,000 population, by sex and age
+    sdg_target: 16.1.1
+    has_sdmx: false
+  DM_POP_CLN:
+    rdm_id: 704
+    rdm_published: false
+    definition: 'Proportion of population with primary reliance on clean fuels and technology is calculated as the number of people using clean fuels and technologies for cooking, heating and lighting divided by total population reporting that any cooking, heating or lighting, expressed as percentage. “Clean” is defined by the emission rate targets and specific fuel recommendations (i.e. against unprocessed coal and kerosene) included in the normative guidance WHO guidelines for indoor air quality: household fuel combustion.'
+    sector: Demography
+    domain: Demography
+    tags: clean fuel; clean technology; reliance
+    is_emergency: false
+    is_sdg: true
+    is_sowc: false
+    is_unicef_custodian: false
+    is_countdown2030: false
+    is_covid: false
+    related_indicators: MNCH_AIRPOL_MR; SP_MR_U5_WASH
+    concepts: "Current global data collection focuses on the primary fuel used for cooking, categorized as solid or non- solid fuels, where solid fuels are considered polluting and non-modern, while non-solid fuels are considered clean. This single measure captures a good part of the lack of access to clean cooking fuels, but fails to collect data on type of device or technology is used for cooking, and also fails to capture other polluting forms of energy use in the home such as those used for lighting and heating.\n\nNew evidence-based normative guidance from the WHO (i.e. WHO Guidelines for indoor air quality guidelines: household fuel combustion), highlights the importance of addressing both fuel and the technology for adequately protecting public health. These guidelines provide technical recommendations in the form of emissions targets for as to what fuels and technology (stove, lamp, and so on) combinations in the home are clean. These guidelines also recommend against the use of unprocessed coal and discourage the use kerosene (a non-solid but highly polluting fuel) in the home. They also recommend that all major household energy end uses (e.g. cooking, space heating, lighting) use efficient fuels and technology combinations to ensure health benefits.\n\nFor this reason, the technical recommendations in the WHO guidelines, access to modern cooking solution in the home will be defined as “access to clean fuels and technologies” rather than “access to non-solid fuels.” This shift will help ensure that health and other “nexus” benefits are better counted, and thus realized."
+    limitations: "The indicator uses the type of primary fuels and technologies used for cooking, heating, and lighting as a practical surrogate for estimating human exposure to household (indoor) air pollution and its related disease burden, as it is not currently possible to obtain nationally representative samples of indoor concentrations of criteria pollutants, such as fine particulate matter and carbon monoxide. However epidemiological studies provide a science-based evidence for establishing those estimates using these surrogates.\n\nThe indicator is based on the main type of fuel and technology used for cooking as cooking occupies the largest share of overall household energy needs. However, many households use more than one type of fuel and stove for cooking and, depending on climatic and geographical conditions, heating with polluting fuels can also be a contributor to household (indoor) air pollution levels. In addition, lighting with kerosene, a very polluting and hazardous fuel is also often used, and in some countries is the main fuel used for cooking.\n\nWhile the existing global household survey evidence base provides a good starting point for tracking household energy access for cooking fuel, it also presents a number of limitations that will need to be addressed over time. Currently there is a limited amount of available data capturing the type of fuel and devices used in the home for heating and lighting. Accordingly WHO in cooperation with World Bank, and the Global Alliance for Clean Cook stoves, is leading a survey enhancement process with representatives from country statistical offices and national household surveying agencies (e.g. Demographic and Health Survey, Multiple Indicator Cluster Survey, Living Standards Measurement Survey) to better gather efficiently and harmoniously information on the fuels and technologies for cooking, heating and lighting. This process is currently in the piloting phase with expected rollout of the final household surveys questions (~6 questions in total) expected in the coming year. These few questions will replace and slightly expand the current set of questions commonly used on national multipurpose surveys to assess household energy.\n\nSubstantial progress has already been made toward developing and piloting a new methodology known as the Multi-Tier Framework for Measuring Energy Access (World Bank) which is able to capture the affordability and reliability of energy access explicitly referenced in the language of SDG7 and harnesses the normative guidance in the WHO guidelines to benchmark tiers of energy access. The methodology for the Multi-Tier Framework for Measuring Energy Access has already been published based on a broad consultative exercise and represents a consensus view across numerous international agencies working in the field. A first Global Energy Access Survey using this methodology has already been launched and is underway expecting to yield results by early 2017."
+    computation_method: "The indicator is modelled with household survey data compiled by WHO. The information on cooking fuel use and cooking practices comes from about 1300 nationally representative survey and censuses. Survey sources include Demographic and Health Surveys (DHS) and Living Standards Measurement Surveys (LSMS), Multi-Indicator Cluster Surveys (MICS), the World Health Survey (WHS), and other nationally developed and implemented surveys. Estimates of primary cooking energy for the total, urban and rural population for a given country and year are obtained together using a single multivariate hierarchical model. Using household survey data as inputs, the model jointly estimates primary reliance on 6 specific fuel types: 1. unprocessed biomass (e.g. wood), 2. charcoal, 3. coal, 4. kerosene, 5. gaseous fuels (e.g. LPG), and 6. electricity; and a final category including other clean fuels (e.g. alcohol). Estimates of the proportion of the population with primary reliance on clean fuels and technology (SDG indicator 7.1.2) are then derived by aggregating the estimates for primary reliance on clean fuel types from the model. Details on the model are published in Stoner et al. (2019).\n\nOnly survey data providing individual fuel breakdowns and with less than 15% of the population reporting “missing” and “no cooking” and “other fuels” were included in the analysis.\n\nCountries with no household fuel data but classified as high-income according to the World Bank country classification (37 countries) were assumed to have fully transitioned to clean household energy and therefore are reported as >95% access to clean technologies. No estimates were reported for low- and middle-income countries without data (Bulgaria, Cuba, Lebanon, Libya). Modelled specific fuel estimates were derived for 135 low- and middle-income countries and estimates of overall clean fuel use were reported for 190 countries."
+    sdg_progress_methodology: The global target used for this analysis is 95 per cent or more.
+    name: Proportion of population with primary reliance on clean fuels and technology
+    sdg_target: 7.1.2
+    has_sdmx: false
+  ECD_CHLD_36-59M_ADLT_SRC:
+    rdm_id: 211
+    rdm_published: false
+    definition: Percentage of children (aged 24-59 months) with whom any adult household member has engaged in 4 or more activities to provide early stimulation and responsive care in the last 3 days
+    numerator: Number of children aged 24-59 months with whom any adult household member has engaged in four or more activities to provide early stimulation and responsive care in the last 3 days
+    denominator: Number of children aged 24-59 months
+    additional_details: Most of the available data refer to children aged 36 to 59 months; however, the indicator covers children aged 24 to 59 months.
+    sector: Child protection and development
+    domain: Early Child Development
+    indicator_type: Outcome
+    is_emergency: false
+    is_sowc: true
+    is_covid: true
+    is_sdg: false
+    is_unicef_custodian: false
+    is_countdown2030: false
+    sp_indicator: '1.12'
+    related_indicators: ECD_CHLD_LMPSL
+    name: Percentage of children (aged 24-59 months) with whom any adult household member has engaged in 4 or more activities to provide early stimulation and responsive care in the last 3 days
+    has_sdmx: false
+  ED_36-59M_NAR:
+    rdm_id: 220
+    rdm_published: false
+    definition: 'Attendance in early childhood education: Percentage of children 36‒59 months old who are attending an early childhood education programme'
+    numerator: Number of students attending early childhood education programmes
+    denominator: Total population of children age 36-59 months
+    sector: Education
+    domain: Education
+    tags: attendance; education
+    related_indicators: ECD_CHLD_36-59M_EDU-PGM
+    name: Percentage of children aged 36-59 months who are attending an early childhood education programme
+    has_sdmx: false
+  ED_ANAR:
+    rdm_id: 225
+    rdm_published: false
+    definition: Percentage of children of primary school age (as of the beginning of school year) who are attending primary school
+    numerator: Total number of students in the official primary school age range at the beginning of the school year who attended primary at any time during the reference academic year
+    denominator: Population of students in the official primary school age range
+    aggregation_population: Primary school-age population
+    sector: Education
+    domain: Education
+    indicator_type: Outcome
+    custodian: UIS
+    data_sources: DHS; MICS
+    tags: attendance; education
+    is_emergency: false
+    is_sowc: false
+    is_countdown2030: false
+    is_unicef_custodian: false
+    is_covid: false
+    is_sdg: false
+    related_indicators: ED_GER_L3; ED_GIR_L1; ED_GIR_L2; ED_NERA; ED_NERA_L02
+    name: Adjusted net attendance rate, primary
+    has_sdmx: false
+  ED_ANAR_L0:
+    rdm_id: 226
+    rdm_published: false
+    definition: Adjusted net attendance rate
+    sector: Education
+    domain: Education
+    indicator_type: Outcome
+    is_emergency: false
+    is_sdg: false
+    is_sowc: false
+    is_unicef_custodian: false
+    is_countdown2030: false
+    is_covid: false
+    sp_indicator: '2.2'
+    related_indicators: ED_GER_L3; ED_GIR_L1; ED_GIR_L2; ED_ANAR_L02; ED_NERA; ED_NERA_L02
+    name: Adjusted net attendance rate of children from the poorest quintile in early childhood education
+    has_sdmx: false
+  ED_ANAR_POOREST_L0:
+    rdm_id: 556
+    rdm_published: false
+    sector: Education
+    domain: Education
+    indicator_type: Outcome
+    tags: attendance; education
+    is_emergency: false
+    is_sowc: false
+    is_countdown2030: false
+    sp_indicator: '2.2'
+    related_indicators: ED_GER_L3; ED_GIR_L1; ED_GIR_L2; ED_ANAR_L02; ED_NERA; ED_NERA_L02
+    name: Adjusted net attendance rate of children from the poorest quintile in early childhood education
+    has_sdmx: false
+  ED_ANAR_POOREST_L1:
+    rdm_id: 555
+    rdm_published: false
+    sector: Education
+    domain: Education
+    indicator_type: Outcome
+    is_emergency: false
+    is_sowc: false
+    is_countdown2030: false
+    sp_indicator: '2.2'
+    related_indicators: ED_GER_L3; ED_GIR_L1; ED_GIR_L2; ED_ANAR_L02; ED_NERA; ED_NERA_L02
+    name: Adjusted net attendance rate of children from the poorest quintile in primary education
+    has_sdmx: false
+  ED_ANAR_POOREST_L2:
+    rdm_id: 231
+    rdm_published: false
+    definition: Adjusted net attendance rate
+    sector: Education
+    domain: Education
+    indicator_type: Outcome
+    is_emergency: false
+    is_sdg: false
+    is_sowc: false
+    is_unicef_custodian: false
+    is_countdown2030: false
+    is_covid: false
+    sp_indicator: '2.2'
+    related_indicators: ED_GER_L3; ED_GIR_L1; ED_GIR_L2; ED_ANAR_L02; ED_NERA; ED_NERA_L02
+    name: Adjusted net attendance rate of children from the poorest quintile in lower secondary
+    has_sdmx: false
+  ED_CNTRY_DIS:
+    rdm_id: 234
+    rdm_published: false
+    definition: Percentage (and number) of countries with equitable education systems for access, including children with disabilities (including the emrgency preparedness/resilience dimension) (humanitarian)
+    sector: Education
+    domain: Education
+    indicator_type: Output
+    tags: learning outcomes
+    is_emergency: false
+    is_sdg: false
+    is_sowc: false
+    is_unicef_custodian: false
+    is_countdown2030: false
+    is_covid: false
+    sp_indicator: 2.a.2
+    related_indicators: ED_GER_L3; ED_GIR_L1; ED_GIR_L2
+    name: Percentage of countries with equitable education systems for access
+    has_sdmx: false
+  ED_CNTRY_GEN_TL:
+    rdm_id: 236
+    rdm_published: false
+    definition: Percentage (and number) of countries with gender-responsive teaching and learning systems
+    sector: Education
+    domain: Education
+    indicator_type: Output
+    tags: learning outcomes
+    is_emergency: false
+    is_sdg: false
+    is_sowc: false
+    is_unicef_custodian: false
+    is_countdown2030: false
+    is_covid: false
+    sp_indicator: 2.b.4
+    related_indicators: ED_GER_L3; ED_GIR_L1; ED_GIR_L2
+    name: Percentage of countries with gender-responsive teaching and learning system
+    has_sdmx: false
+  ED_CNTRY_MNG:
+    rdm_id: 237
+    rdm_published: false
+    definition: Number of school management committees whose capacity was developed through UNICEF-supported programmes
+    sector: Education
+    domain: Education
+    indicator_type: Output
+    tags: learning outcomes
+    is_emergency: false
+    is_sdg: false
+    is_sowc: false
+    is_unicef_custodian: false
+    is_countdown2030: false
+    is_covid: false
+    sp_indicator: 2.b.2
+    related_indicators: ED_GER_L3; ED_GIR_L1; ED_GIR_L2
+    name: Number of school management committees capacities built by UNICEF
+    has_sdmx: false
+  ED_CNTRY_SYS:
+    rdm_id: 238
+    rdm_published: false
+    definition: Percentage (and number) of countries with effective education systems for learning outcomes, including early learning
+    sector: Education
+    domain: Education
+    indicator_type: Output
+    tags: learning outcomes
+    is_emergency: false
+    is_sdg: false
+    is_sowc: false
+    is_unicef_custodian: false
+    is_countdown2030: false
+    is_covid: false
+    sp_indicator: 2.b.3
+    related_indicators: ED_GER_L3; ED_GIR_L1; ED_GIR_L2
+    name: Percentage of countries with effective education system for learning outcomes
+    has_sdmx: false
+  ED_CNTRY_SYS_EMPWR:
+    rdm_id: 239
+    rdm_published: false
+    definition: Percentage (and number) of countries with systems that institutionalize gender-equitable skills for learning, personal empowerment, active citizenship and/or employability35
+    sector: Education
+    domain: Education
+    indicator_type: Output
+    tags: learning outcomes
+    is_emergency: false
+    is_sdg: false
+    is_sowc: false
+    is_unicef_custodian: false
+    is_countdown2030: false
+    is_covid: false
+    sp_indicator: 2.a.2
+    related_indicators: ED_GER_L3; ED_GIR_L1; ED_GIR_L2
+    name: Number of countries with systems that are gender-equitable
+    has_sdmx: false
+  ED_EEI:
+    rdm_id: 248
+    rdm_published: false
+    definition: Education equity index (reflecting inequalities on gender; urban/rural and wealth quintile)
+    sector: Education
+    domain: Education
+    indicator_type: Outcome
+    tags: learning outcomes
+    is_emergency: false
+    is_sdg: false
+    is_sowc: false
+    is_unicef_custodian: false
+    is_countdown2030: false
+    is_covid: false
+    sp_indicator: '2.6'
+    related_indicators: ED_GER_L3; ED_GIR_L1; ED_GIR_L2
+    name: Education equity index
+    has_sdmx: false
+  ED_GER_L02:
+    rdm_id: 259
+    rdm_published: false
+    definition: Gross enrolment rate
+    sector: Education
+    domain: Education
+    indicator_type: Outcome
+    is_emergency: false
+    is_sdg: false
+    is_sowc: false
+    is_unicef_custodian: false
+    is_countdown2030: false
+    is_covid: false
+    sp_indicator: '2.3'
+    related_indicators: ED_GER_L3; ED_GIR_L1; ED_GIR_L2
+    name: Gross enrolment ratio, pre-primary education
+    has_sdmx: false
+  ED_GER_L3:
+    rdm_id: 260
+    rdm_published: false
+    definition: Gross enrolment rate
+    sector: Education
+    domain: Education
+    indicator_type: Impact
+    related_indicators: ED_PAR_GEN_L1; ED_PAR_GEN_L2; ED_PAR_GEN_L3; ED_ANAR; ED_ANAR_L0; ED_ANAR_L2; ED_ANAR_L3; ED_ANAR_POOREST_L2; ED_ANAR_POOREST_L1; ED_ANAR_POOREST_L0; ED_GER_L02; ED_ROFST_L1; ED_ROFST_L2; ED_NOFST; ED_CNTRY_DIS; ED_CNTRY_SYS_EMPWR; SP_CNTRY_GEN_NUM; SP_EARLES_USP; ED_LN; ED_EEI; ED_HUM_MTRIAL; ED_CNTRY_MNG; ED_CNTRY_SYS; SP_CNTRY_SYS_NUM; ED_CNTRY_GEN_TL; SP_CNTRY_GEN_TL; WT_ADLS_15-19_ED_NEET; ED_NUM_EMPWR; SP_CNTRY_GESKL_PCT; SP_CNTRY_GESKL_NUM
+    name: Gross enrolment ratio, upper secondary
+    has_sdmx: false
+  ED_GIR_L1:
+    rdm_id: 262
+    rdm_published: false
+    definition: Gross intake ratio
+    sector: Education
+    domain: Education
+    indicator_type: Impact
+    related_indicators: ED_PAR_GEN_L1; ED_PAR_GEN_L2; ED_PAR_GEN_L3; ED_ANAR; ED_ANAR_L0; ED_ANAR_L1; ED_ANAR_L2; ED_ANAR_L3; ED_ANAR_POOREST_L2; ED_ANAR_POOREST_L1; ED_ANAR_POOREST_L0; ED_GER_L02; ED_ROFST_L1; ED_ROFST_L2; ED_NOFST; ED_CNTRY_DIS; ED_CNTRY_SYS_EMPWR; SP_CNTRY_GEN_NUM; SP_EARLES_USP; SP_EARLES_USP_PCT; ED_LN; ED_EEI; ED_HUM_MTRIAL; ED_CNTRY_MNG; ED_CNTRY_SYS; SP_CNTRY_SYS_NUM; ED_CNTRY_GEN_TL; SP_CNTRY_GEN_TL; WT_ADLS_15-19_ED_NEET; ED_NUM_EMPWR; SP_CNTRY_GESKL_PCT; SP_CNTRY_GESKL_NUM; SP_DSBLT_ASS_USP; SP_CNTRY_UNWGDATA; SP_CNTRY_DSBLT_HUM
+    name: Completion rate (gross intake ratio to the last grade) in primary education
+    has_sdmx: false
+  ED_GIR_L2:
+    rdm_id: 263
+    rdm_published: false
+    definition: Gross intake ratio
+    sector: Education
+    domain: Education
+    indicator_type: Impact
+    related_indicators: ED_PAR_GEN_L1; ED_PAR_GEN_L2; ED_PAR_GEN_L3; ED_ANAR; ED_ANAR_L0; ED_ANAR_L1; ED_ANAR_L2; ED_ANAR_L3; ED_ANAR_POOREST_L2; ED_ANAR_POOREST_L1; ED_ANAR_POOREST_L0; ED_GER_L02; ED_ROFST_L1; ED_ROFST_L2; ED_NOFST; ED_CNTRY_DIS; ED_CNTRY_SYS_EMPWR; SP_CNTRY_GEN_NUM; SP_EARLES_USP; SP_EARLES_USP_PCT; ED_LN; ED_EEI; ED_HUM_MTRIAL; ED_CNTRY_MNG; ED_CNTRY_SYS; SP_CNTRY_SYS_NUM; ED_CNTRY_GEN_TL; SP_CNTRY_GEN_TL; WT_ADLS_15-19_ED_NEET; ED_NUM_EMPWR; SP_CNTRY_GESKL_PCT; SP_CNTRY_GESKL_NUM; SP_DSBLT_ASS_USP; SP_CNTRY_UNWGDATA; SP_CNTRY_DSBLT_HUM
+    name: Completion rate (gross intake ratio to the last grade) in lower secondary education
+    has_sdmx: false
+  ED_HUM_MTRIAL:
+    rdm_id: 267
+    rdm_published: false
+    definition: Number of girls and boys provided with individual education/early learning materials through UNICEF-supported programmes (humanitarian)
+    sector: Education
+    domain: Education
+    indicator_type: Output
+    tags: learning outcomes
+    is_emergency: false
+    is_sdg: false
+    is_sowc: false
+    is_unicef_custodian: false
+    is_countdown2030: false
+    is_covid: false
+    sp_indicator: 2.b.1
+    related_indicators: ED_GER_L3; ED_GIR_L1; ED_GIR_L2
+    name: Number of children receive learning materials from UNICEF-supported programmes
+    has_sdmx: false
+  ED_LN:
+    rdm_id: 270
+    rdm_published: false
+    definition: Learning outcome
+    sector: Education
+    domain: Education
+    indicator_type: Outcome
+    tags: learning outcomes
+    is_emergency: false
+    is_sdg: false
+    is_sowc: false
+    is_unicef_custodian: false
+    is_countdown2030: false
+    is_covid: false
+    sp_indicator: '2.5'
+    related_indicators: ED_GER_L3; ED_GIR_L1; ED_GIR_L2
+    name: Percentage of countries showing improvement in learning outcomes
+    has_sdmx: false
+  ED_NERA:
+    rdm_id: 718
+    rdm_published: false
+    sector: Education
+    domain: Education
+    custodian: UIS
+    tags: education
+    is_emergency: false
+    is_sdg: false
+    is_sowc: false
+    is_unicef_custodian: false
+    is_countdown2030: false
+    is_covid: false
+    related_indicators: ED_ANAR; ED_ANAR_L0; ED_ANAR_L1; ED_ANAR_L2; ED_ANAR_L3; ED_ANAR_POOREST_L2; ED_NERA_L02; ED_NERA_L1; ED_NERA_L2; ED_ANAR_POOREST_L1; ED_ANAR_POOREST_L0
+    computation_method: "The number of children in the relevant age group who participate in an organized learning programme is expressed as a percentage of the total population in the same age range. From household surveys, both enrolments and population are collected at the same time. PROL0t1,AG(a-1) = E0t1,AG(a-1)/SAPAG(a-1) where:\n\nPROL0t1,AG(a-1) = participation rate in organized learning one year before the official entry age a to primary education\n\nE0t1,AG(a-1) = enrolment in early childhood or primary education (ISCED levels 0 and 1) aged one year below the official entry age a to primary education\n\nSAPAG(a-1) = school-age population aged one year below the official entry age a to primary education"
+    name: Adjusted net enrolment rate
+    has_sdmx: false
+  ED_NERA_L1:
+    rdm_id: 290
+    rdm_published: false
+    definition: Adjusted net enrolment rate
+    sector: Education
+    domain: Education
+    related_indicators: ED_NERA; ED_NERA_L02
+    name: Adjusted net enrolment rate, primary
+    has_sdmx: false
+  ED_NERA_L2:
+    rdm_id: 291
+    rdm_published: false
+    definition: Adjusted net enrolment rate
+    sector: Education
+    domain: Education
+    related_indicators: ED_NERA; ED_NERA_L02
+    name: Adjusted net enrolment rate, lower secondary
+    has_sdmx: false
+  ED_NOFST:
+    rdm_id: 292
+    rdm_published: false
+    definition: Number of out-of-school girls and boys who participated in early learning, primary or secondary education through UNICEF-supported programmes (humanitarian)
+    sector: Education
+    domain: Education
+    indicator_type: Output
+    tags: learning outcomes
+    is_emergency: false
+    is_sdg: false
+    is_sowc: false
+    is_unicef_custodian: false
+    is_countdown2030: false
+    is_covid: false
+    sp_indicator: 2.a.1
+    related_indicators: ED_GER_L3; ED_GIR_L1; ED_GIR_L2
+    name: Number of out-of-school chldren who participated through UNICEF-supported programme
+    has_sdmx: false
+  ED_NUM_EMPWR:
+    rdm_id: 298
+    rdm_published: false
+    definition: Number of girl and boys who have participated in skills development programmes for learning, personal empowerment, active citizenship and/or employability through UNICEF-supported programmes (humanitarian)
+    sector: Education
+    domain: Education
+    indicator_type: Output
+    tags: skills development
+    is_emergency: false
+    is_sdg: false
+    is_sowc: false
+    is_unicef_custodian: false
+    is_countdown2030: false
+    is_covid: false
+    sp_indicator: 2.c.2
+    related_indicators: ED_GER_L3; ED_GIR_L1; ED_GIR_L2
+    name: Number of girls and boys who participated in skills development programmes
+    has_sdmx: false
+  ED_PAR_GEN_L1:
+    rdm_id: 561
+    rdm_published: false
+    sector: Education
+    domain: Education
+    indicator_type: Outcome
+    tags: education
+    is_emergency: false
+    is_sowc: false
+    is_countdown2030: false
+    sp_indicator: '2.1'
+    related_indicators: ED_GER_L3; ED_GIR_L1; ED_GIR_L2
+    name: Percentage of countries with gender disparity, primary
+    sdg_target: 4.5.1
+    has_sdmx: false
+  ED_PAR_GEN_L2:
+    rdm_id: 562
+    rdm_published: false
+    sector: Education
+    domain: Education
+    indicator_type: Outcome
+    tags: education
+    is_emergency: false
+    is_sowc: false
+    is_countdown2030: false
+    sp_indicator: '2.1'
+    related_indicators: ED_GER_L3; ED_GIR_L1; ED_GIR_L2
+    name: Percentage of countries with gender disparity, lower secondary
+    sdg_target: 4.5.1
+    has_sdmx: false
+  ED_PAR_GEN_L3:
+    rdm_id: 563
+    rdm_published: false
+    sector: Education
+    domain: Education
+    indicator_type: Outcome
+    tags: education
+    is_emergency: false
+    is_sowc: false
+    is_countdown2030: false
+    sp_indicator: '2.1'
+    related_indicators: ED_GER_L3; ED_GIR_L1; ED_GIR_L2
+    name: Percentage of countries with gender disparity, upper secondary
+    sdg_target: 4.5.1
+    has_sdmx: false
+  MNCH_AIRPOL_MR:
+    rdm_id: 699
+    rdm_published: false
+    definition: "The mortality attributable to the joint effects of household and ambient air pollution can be expressed as: Number of deaths, Death rate. Death rates are calculated by dividing the number of deaths by the total population (or indicated if a different population group is used, e.g. children under 5 years).\n\nEvidence from epidemiological studies have shown that exposure to air pollution is linked, among others, to the important diseases taken into account in this estimate: - Acute respiratory infections in young children (estimated under 5 years of age) - Cerebrovascular diseases (stroke) in adults (estimated above 25 years) - Ischaemic heart diseases (IHD) in adults (estimated above 25 years) - Chronic obstructive pulmonary disease (COPD) in adults (estimated above 25 years); and - Lung cancer in adults (estimated above 25 years)"
+    sector: Maternal, child and newborn health
+    domain: Maternal, child and newborn health
+    subdomain: Demographics
+    indicator_type: Outcome
+    is_emergency: false
+    is_sdg: true
+    is_sowc: false
+    is_unicef_custodian: false
+    is_countdown2030: false
+    is_covid: false
+    related_indicators: DM_POP_CLN
+    concepts: The mortality resulting from exposure to ambient (outdoor) air pollution and household (indoor) air pollution from polluting fuels use for cooking was assessed. Ambient air pollution results from emissions from industrial activity, households, cars and trucks which are complex mixtures of air pollutants, many of which are harmful to health. Of all of these pollutants, fine particulate matter has the greatest effect on human health. By polluting fuels is understood kerosene, wood, coal, animal dung, charcoal, and crop wastes.
+    limitations: 'An approximation of the combined effects of risk factors is possible if independence and little correlation between risk factors with impacts on the same diseases can be assumed (Ezzati et al, 2003). In the case of air pollution, however, there are some limitations to estimate the joint effects: limited knowledge on the distribution of the population exposed to both household and ambient air pollution, correlation of exposures at individual level as household air pollution is a contributor to ambient air pollution, and non- linear interactions (Lim et al, 2012; Smith et al, 2014). In several regions, however, household air pollution remains mainly a rural issue, while ambient air pollution is predominantly an urban problem. Also, in some continents, many countries are relatively unaffected by household air pollution, while ambient air pollution is a major concern. If assuming independence and little correlation, a rough estimate of the total impact can be calculated, which is less than the sum of the impact of the two risk factors.'
+    computation_method: "Attributable mortality is calculated by first combining information on the increased (or relative) risk of a disease resulting from exposure, with information on how widespread the exposure is in the population (e.g. the annual mean concentration of particulate matter to which the population is exposed, proportion of population relying primarily on polluting fuels for cooking).\n\nThis allows calculation of the 'population attributable fraction' (PAF), which is the fraction of disease seen in a given population that can be attributed to the exposure (e.g in that case of both the annual mean concentration of particulate matter and exposure to polluting fuels for cooking).\n\nApplying this fraction to the total burden of disease (e.g. cardiopulmonary disease expressed as deaths), gives the total number of deaths that results from exposure to that particular risk factor (in the example given above, to ambient and household air pollution).\n\nTo estimate the combined effects of risk factors, a joint population attributable fraction is calculated, as described in Ezzati et al (2003).\n\nThe mortality associated with household and ambient air pollution was estimated based on the calculation of the joint population attributable fractions assuming independently distributed exposures and independent hazards as described in (Ezzati et al, 2003).\n\nThe joint population attributable fraction (PAF) were calculated using the following formula: PAF=1-PRODUCT (1-PAFi) where PAFi is PAF of individual risk factors.\n\nThe PAF for ambient air pollution and the PAF for household air pollution were assessed separately, based on the Comparative Risk Assessment (Ezzati et al, 2002) and expert groups for the Global Burden of Disease (GBD) 2010 study (Lim et al, 2012; Smith et al, 2014).\n\nFor exposure to ambient air pollution, annual mean estimates of particulate matter of a diameter of less than 2.5 um (PM25) were modelled as described in (WHO 2016, forthcoming), or for Indicator 11.6.2.\n\nFor exposure to household air pollution, the proportion of population with primary reliance on polluting fuels use for cooking was modelled (see Indicator 7.1.2 [polluting fuels use=1-clean fuels use]). Details on the model are published in (Bonjour et al, 2013).\n\nThe integrated exposure-response functions (IER) developed for the GBD 2010 (Burnett et al, 2014) and further updated for the GBD 2013 study (Forouzanfar et al, 2015) were used. The percentage of the population exposed to a specific risk factor (here ambient air pollution, i.e. PM2.5) was provided by country and by increment of 1 ug/m3; relative risks were calculated for each PM2.5 increment, based on the IER. The counterfactual concentration was selected to be between 5.6 and 8.8 ug/m3, as described elsewhere (Ezzati et al, 2002; Lim et al, 2012). The country population attributable fraction for ALRI, COPD, IHD, stroke and lung cancer were calculated using the following formula :\n\nPAF=SUM(Pi(RR-1)/(SUM(RR-1)+1)\n\nwhere i is the level of PM2.5 in ug/m3, and Pi is the percentage of the population exposed to that level of air pollution, and RR is the relative risk.\n\nThe calculations for household air pollution are similar, and are explained in detailed elsewhere (WHO 2014a)."
+    sdg_progress_methodology: The global target used for this analysis is 5 or fewer deaths.
+    name: Mortality rate attributed to household and ambient air pollution
+    sdg_target: 3.9.1
+    has_sdmx: false
+  MNCH_DEM_POP_HLTHCOV:
+    rdm_id: 698
+    rdm_published: false
+    definition: "Coverage of essential health services (defined as the average coverage of essential services based on tracer interventions that include reproductive, maternal, newborn and child health, infectious diseases, non-communicable diseases and service capacity and access, among the general and the most disadvantaged population).\n\nThe indicator is an index reported on a unitless scale of 0 to 100, which is computed as the geometric mean of 14 tracer indicators of health service coverage."
+    sector: Maternal, child and newborn health
+    domain: Maternal, child and newborn health
+    subdomain: Demographics
+    is_emergency: false
+    is_sdg: true
+    is_sowc: false
+    is_unicef_custodian: false
+    is_countdown2030: false
+    is_covid: false
+    related_indicators: MNCH_ADO_TOBACCO
+    rationale: "Coverage of essential health services (defined as the average coverage of essential services based on tracer interventions that include reproductive, maternal, newborn and child health, infectious diseases, non-communicable diseases and service capacity and access, among the general and the most disadvantaged population).\n\nTarget 3.8 is defined as “Achieve universal health coverage, including financial risk protection, access to quality essential health-care services and access to safe, effective, quality and affordable essential medicines and vaccines for all”. The concern is with all people and communities receiving the quality health services they need (including medicines and other health products), without financial hardship.\n\nIndicator 3.8.1 is for health service coverage and indicator 3.8.2 focuses on health expenditures in relation to a household’s budget to identify financial hardship caused by direct health care payments. Taken together, indicators 3.8.1 and 3.8.2 are meant to capture the service coverage and financial protection dimensions, respectively, of target 3.8. These two indicators should be always monitored jointly."
+    concepts: "The index of health service coverage is computed as the geometric means of 14 tracer indicators. The 14 indicators are listed below and detailed metadata for each of the components are given online (http://www.who.int/healthinfo/universal_health_coverage/UHC_Tracer_Indicators_Metadata.pdf) and Annex 1. The tracer indicators are as follows, organized by four broad categories of service coverage:\n\nI. Reproductive, maternal, newborn and child health 1. Family planning: Percentage of women of reproductive age (15−49 years) who are married or in- union who have their need for family planning satisfied with modern methods 2. Pregnancy and delivery care: Percentage of women aged 15-49 years with a live birth in a given time period who received antenatal care four or more times 3. Child immunization: Percentage of infants receiving three doses of diphtheria-tetanus-pertussis containing vaccine 4. Child treatment: Percentage of children under 5 years of age with suspected pneumonia (cough and difficult breathing NOT due to a problem in the chest and a blocked nose) in the two weeks preceding the survey taken to an appropriate health facility or provider\n\nII. Infectious diseases 5. Tuberculosis: Percentage of incident TB cases that are detected and successfully treated 6. HIV/AIDS: Percentage of people living with HIV currently receiving antiretroviral therapy 7. Malaria: Percentage of population in malaria-endemic areas who slept under an insecticide-treated net the previous night [only for countries with high malaria burden] 8. Water and sanitation: Percentage of households using at least basic sanitation facilities\n\nIII. Noncommunicable diseases 9. Hypertension: Age-standardized prevalence of non-raised blood pressure (systolic blood pressure <140 mm Hg or diastolic blood pressure <90 mm Hg) among adults aged 18 years and older 10. Diabetes: Age-standardized mean fasting plasma glucose (mmol/L) for adults aged 18 years and older 11. Tobacco: Age-standardized prevalence of adults >=15 years not smoking tobacco in last 30 days (SDG indicator 3.a.1, metadata available here)\n\nIV. Service capacity and access 12. Hospital access: Hospital beds per capita, relative to a maximum threshold of 18 per 10,000 population 13. Health workforce: Health professionals (physicians, psychiatrists, and surgeons) per capita, relative to maximum thresholds for each cadre (partial overlap with SDG indicator 3.c.1, see metadata here) 14. Health security: International Health Regulations (IHR) core capacity index, which is the average percentage of attributes of 13 core capacities that have been attained (SDG indicator 3.d.1, see metadata here)"
+    limitations: These tracer indicators are meant to be indicative of service coverage, not a complete or exhaustive list of health services and interventions that are required for universal health coverage. The 14 tracer indicators were selected because they are well-established, with available data widely reported by countries (or expected to become widely available soon). Therefore, the index can be computed with existing data sources and does not require initiating new data collection efforts solely to inform the index.
+    computation_method: "The index is computed with geometric means, based on the methods used for the Human Development Index. The calculation of the 3.8.1 indicator requires first preparing the 14 tracer indicators so that they can be combined into the index, and then computing the index from those values. The 14 tracer indicators are first all placed on the same scale, with 0 being the lowest value and 100 being the optimal value. For most indicators, this scale is the natural scale of measurement, e.g., the percentage of infants who have been immunized ranges from 0 to 100 percent. However, for a few indicators additional rescaling is required to obtain appropriate values from 0 to 100, as follows: - Rescaling based on a non-zero minimum to obtain finer resolution (this “stretches” the distribution across countries): prevalence of non-raised blood pressure and prevalence of non- use of tobacco are both rescaled using a minimum value of 50%. rescaled value = (X-50)/(100-50)*100 - Rescaling for a continuous measure: mean fasting plasma glucose, which is a continuous measure (units of mmol/L), is converted to a scale of 0 to 100 using the minimum theoretical biological risk (5.1 mmol/L) and observed maximum across countries (7.1 mmol/L). rescaled value = (7.1 - original value)/(7.1-5.1)*100 - Maximum thresholds for rate indicators: hospital bed density and health workforce density are both capped at maximum thresholds, and values above this threshold are held constant at 100. These thresholds are based on minimum values observed across OECD countries. rescaled hospital beds per 10,000 = minimum(100, original value / 18*100) rescaled physicians per 1,000 = minimum(100, original value / 0.9*100) rescaled psychiatrists per 100,000 = minimum(100, original value / 1*100) rescaled surgeons per 100,000 = minimum(100, original value / 14*100) Once all tracer indicator values are on a scale of 0 to 100, geometric means are computed within each of the four health service areas, and then a geometric mean is taken of those four values. If the value of a tracer indicator happens to be zero, it is set to 1 (out of 100) before computing the geometric mean. The following diagram illustrates the calculations.\n\nNote that in countries with low malaria burden, the tracer indicator for use of insecticide-treated nets is dropped from the calculation."
+    sdg_progress_methodology: "The index of health service coverage is computed as the geometric means of 14 tracer indicators, organized by four broad categories of service coverage: 1) Reproductive, maternal, newborn and child health: including family planning coverage, pregnancy and delivery care, child vaccination with DTP3, child care-seeking for pneumonia symptoms; 2) Infectious disease: indicators related to TB, HIV/AIDS, malaria, also households using improved sanitation facilities; 3) Non-communicable diseases: indicators related to hypertension, diabetes and tobacco, 4) Service capacity and access: indicators related to hospital access, health workforce and health security.\n\nProjections are based on data from 2000–2017. The country is categorized as having no data if there is none since 2000. For this analysis, the threshold for meeting the ‘universal coverage’ target is 95 per cent."
+    name: Proportion of the target population covered by essential health services
+    sdg_target: 3.8.1
+    has_sdmx: false
+  NT_ANE_IFA_PW:
+    rdm_id: 96
+    rdm_code: ANE_IFA_PW
+    rdm_published: false
+    aggregation_method: Not Classified
+    aggregation_population: Not Classified
+    sector: Nutrition
+    domain: Micronutrients
+    subdomain: Anemia
+    indicator_type: Output
+    tags: nutrition
+    is_sowc: false
+    is_emergency: false
+    is_sdg: false
+    is_unicef_custodian: false
+    is_countdown2030: false
+    is_covid: false
+    sp_indicator: 1.d.1
+    related_indicators: NT_ANT_HAZ_NE2; NT_ANT_WHZ_NE2; NT_ANT_WHZ_PO2
+    name: Percentage of pregnant women receiving iron and folic acid supplementation
+    has_sdmx: false
+  NT_ANE_WOM_15_49:
+    rdm_id: 88
+    rdm_code: ANE_WOM_15_49
+    rdm_published: false
+    definition: Percentage of women aged 15-49 years with a haemoglobin level less than 120 g/L for non-pregnant women and lactating women, and less than 110 g/L for pregnant women, adjusted for altitude and smoking
+    numerator: Number of women aged 15-49 years with haemoglobin levels below the indicated cut-off adjusted for altitude and smoking​
+    denominator: Total number of women aged 15-49 years with haemoglobin assessed​
+    aggregation_method: Crude Country Weighted Aggregation
+    aggregation_population: Women 15-49 years
+    sector: Nutrition
+    domain: Micronutrients
+    subdomain: Anemia
+    indicator_type: Outcome
+    custodian: World Health Organization (WHO)
+    tags: nutrition
+    is_sowc: false
+    is_emergency: false
+    is_countdown2030: false
+    is_sdg: false
+    is_unicef_custodian: false
+    is_covid: false
+    sp_indicator: '1.12'
+    related_indicators: NT_ANT_HAZ_NE2; NT_ANT_WHZ_NE2; NT_ANT_WHZ_PO2
+    rationale: Anaemia is a condition of low blood heamoglobin concentration which affects over half a billion women of reproductive age worldwide. Anaemia impairs health and well-being of women and negatively affects their cognitive and motor development and work capacity. Iron deficiency, one of the most common cause of anaemia is associated with adverse reproductive outcomes, including preterm delivery, low-birth-weight infants, and decreased iron stores for the baby, which may lead to impaired development. Anaemia among women of reproductive age is also one of the World Health Assembly 2025 global nutrition target indicators.
+    concepts: 'Anaemia: condition in which the concentration of blood haemoglobin falls below established cut-off values. Iron deficiency state in which there is insufficient iron to maintain the normal physiological function of blood, brain and muscles (ICD-11, 5B5K.0 iron deficiency) Iron deficiency anaemia: (ICD-11, 3A00, iron deficiency anaemia) Blood haemoglobin concentration: concentration of haemoglobin in whole blood'
+    limitations: Despite the extensive data search, data for blood haemoglobin concentrations are still limited, compared to other nutritional indicators such as child anthropometry (1, 24); this was especially true in the high- income countries of the WHO European Region. As a result, the estimates may not capture the full variation across countries and regions, tending to “shrink” towards global means when data are sparse. Additionally, it was not possible to incorporate into the analyses some potentially important predictors of blood haemoglobin concentration, especially dietary iron and iron supplementation, because of limited data.
+    computation_method: "The anaemia status of women is assessed using blood haemoglobin concentrations. In surveys, blood haemoglobin concentrations are typically measured using the direct cyanmethemoglobin method in a laboratory or with a portable, battery-operated, haemoglobin photometer in the field that uses the azide-methaemoglobin method.\n\nPrevalence of anaemia and/or mean haemoglobin in women of reproductive age were obtained from 303 population-representative data sources from 116 countries worldwide. Data collected from 1990 to 2016 were used. Adjustment of data on blood haemoglobin concentrations for altitude and smoking was carried out whenever possible. Biologically implausible haemoglobin values (200 g/L) were excluded. A Bayesian hierarchical mixture model was used to estimate haemoglobin distributions and systematically addressed missing data, non-linear time trends, and representativeness of data sources. Full details on statistical methods may be found here: Global, regional, and national trends in haemoglobin concentration and prevalence of total and severe anaemia in children and pregnant and non-pregnant women for 1995–2011: a systematic analysis of population-representative data (Stevens et al, 2013). Briefly, the model calculates estimates for each country and year, informed by data from that country and year themselves, if available, and by data from other years in the same country and in other countries with data for similar time periods, especially countries in the same region. The model borrows data, to a greater extent, when data are non-existent or weakly informative, and to a lesser degree for data-rich countries and regions. The resulting estimates are also informed by covariates that help predict blood haemoglobin concentrations (e.g. maternal education, prevalence of sickle-cell disorders, mean weight-for-age z-score for children). The uncertainty ranges (credibility intervals) reflect the major sources of uncertainty, including sampling error, non-sampling error due to issues in sample design/measurement, and uncertainty from making estimates for countries and years without data."
+    name: Anaemia prevalence in women of reproductive age
+    sdg_target: 2.2.3
+    has_sdmx: false
+  NT_ANT_SAM_TD:
+    rdm_id: 93
+    rdm_code: ANT_SAM_TD
+    rdm_published: false
+    aggregation_method: Not Classified
+    aggregation_population: Not Classified
+    sector: Nutrition
+    domain: Anthropometry
+    subdomain: Severe Acute Malnutrition
+    indicator_type: Outcome
+    custodian: Programme Division, UNICEF
+    tags: nutrition
+    is_sowc: false
+    is_emergency: false
+    is_sdg: false
+    is_unicef_custodian: false
+    is_countdown2030: false
+    is_covid: false
+    sp_indicator: '1.17'
+    related_indicators: NT_ANT_HAZ_NE2; NT_ANT_WHZ_NE2; NT_ANT_WHZ_PO2
+    name: Percentage of children with SAM who are admitted for treatment and default
+    has_sdmx: false
+  NT_ANT_SAM_TR:
+    rdm_id: 94
+    rdm_code: ANT_SAM_TR
+    rdm_published: false
+    aggregation_method: Not Classified
+    aggregation_population: Not Classified
+    sector: Nutrition
+    domain: Anthropometry
+    subdomain: Severe Acute Malnutrition
+    indicator_type: Outcome
+    custodian: Programme Division, UNICEF
+    tags: nutrition
+    is_sowc: false
+    is_emergency: false
+    is_sdg: false
+    is_unicef_custodian: false
+    is_countdown2030: false
+    is_covid: false
+    sp_indicator: '1.17'
+    related_indicators: NT_ANT_HAZ_NE2; NT_ANT_WHZ_NE2; NT_ANT_WHZ_PO2
+    name: Percentage of children with SAM who are admitted for treatment and recover
+    has_sdmx: false
+  NT_ANT_WHZ_NE2PO2:
+    rdm_id: 696
+    rdm_published: false
+    definition: Prevalence of overweight (weight for height >+2 standard deviation from the median of the World Health Organization (WHO) Child Growth Standards) among children under 5 years of age.
+    sector: Nutrition
+    domain: Anthropometry
+    subdomain: Child Anthropometry
+    co_custodians: Division of Analysis, Planning & Monitoring, UNICEF; World Bank; World Health Organization (WHO)
+    is_emergency: false
+    is_sdg: false
+    is_sowc: false
+    is_unicef_custodian: false
+    is_countdown2030: false
+    is_covid: false
+    related_indicators: SP_VITA_PRIO
+    concepts: The official MDG indicator is overweight as assessed using weight for height. Overweight can however also be assessed with other indicators such body mass index for age. In general BMI for age is not used in the joint dataset but has been considered in absence of any other available estimates.
+    limitations: Survey estimates come with levels of uncertainty due to both sampling error and non-sampling error (e.g. mesasurement technical error, recording error etc.,). None of the two sources of errros have been fully taken into account for deriving estimates neither at country nor at regional and global levels. Of particular concern for overweight is the fact that data for high income countries are scarce yet the rates are generally higher among the high income countries with data and so the lack of representation from high income countries may affect the global and even regional rates.
+    computation_method: 'Survey estimates are based on standardized methodology using the WHO Child Growth Standards as described elsewhere (Ref: Anthro software manual). Global and regional estimates are based on methodology outlined in UNICEF-WHO-The World Bank: Joint child malnutrition estimates - Levels and trends (UNICEF/WHO/WB 2012).'
+    name: Prevalence of malnutrition (weight for height >+2 or <-2 standard deviation from the median of the WHO Child Growth Standards) among children under 5 years of age, by type (wasting and overweight)
+    sdg_target: 2.2.2
+    has_sdmx: false
+  PT_F_15-49_PS-SX-EM_V_PTNR_12MNTH:
+    rdm_id: 174
+    rdm_published: false
+    numerator: Number of ever-married women aged 15-49 years who have experienced physical, sexual, or emotional violence by a current or former husband or intimate partner in the previous 12 months
+    denominator: Number of ever-married girls and women aged 15-49 years
+    sector: Child protection and development
+    domain: Child Protection
+    related_indicators: PT_F_PS-SX_V_PTNR_12MNTH
+    name: Percentage of ever-married women aged 15-49 years who have experienced physical, sexual, or emotional violence by a current or former husband or intimate partner in the previous 12 months
+    has_sdmx: false
+  PT_F_15-49_PS-SX_V_HLP:
+    rdm_id: 172
+    rdm_published: false
+    numerator: Number of girls and women aged 15-49 years who have ever experienced physical or sexual violence and sought help from anyone to end the violence
+    denominator: Number of girls and women aged 15-49 years
+    sector: Child protection and development
+    domain: Child Protection
+    related_indicators: PT_F_PS-SX_V_PTNR_12MNTH
+    name: Percentage of girls and women aged 15-49 years who have ever experienced physical or sexual violence and sought help from anyone to end the violence
+    has_sdmx: false
+  PT_F_20-24_MRD:
+    rdm_id: 713
+    rdm_published: false
+    definition: This indicator is defined as the proportion of women aged 20 to 24 years who were first married or living in a cohabiting union as if married before age 15 and before age 18. The prevalence of child marriage is measured retrospectively among women whose risk of marrying in childhood is complete, i.e., those who are at least 18 years old, and the age group of 20 to 24 years is used by convention to represent the current prevalence of the practice.
+    sector: Child protection and development
+    domain: Child Protection
+    subdomain: Child marriage
+    tags: child brides; child marriage; early marriage
+    is_emergency: false
+    is_sdg: false
+    is_sowc: false
+    is_unicef_custodian: false
+    is_countdown2030: false
+    is_covid: false
+    related_indicators: PT_F_15-49_FGM_ELIM; SP_ADLCNT_MAR_NUM; SP_PAR_ELIM_FGM_NUM; SP_CNTRY_END_MAR
+    rationale: "Child marriage is a harmful practice that violates the rights and impairs the well-being of children. The SDG framework includes child marriage under the goal for gender equality, acknowledging that child marriage can be seen as a manifestation of gender inequality, reflecting societal values that hold girls in low esteem and deprive them of agency. Although indicator 5.3.1 measures child marriage among girls, the practice occurs among boys as well, and is a breach of children’s rights regardless of sex.\n\nChild marriage is addressed in a number of international conventions and agreements and is prohibited by national legislation in many countries.\n\nThis indicator intends to measure the prevalence of child marriage, that is, how widespread the practice is in the population."
+    concepts: "Both formal (i.e., marriages) and informal unions are covered under this indicator. Informal unions are generally defined as those in which a couple lives together as if married but for which there has been no formal civil or religious ceremony (i.e., cohabitation).\n\nThe term child marriage is used to refer to unions in which a girl or boy lives with a partner as if married before the age of 18, though the SDG indicator captures only child marriage among girls."
+    limitations: The measure of child marriage is retrospective in nature by design, capturing age at first marriage among a population that has completed the risk period (i.e., adult women). While it is also possible to measure the current marital status of girls under age 18, such measures would provide an underestimate of the level of child marriage, as girls who are not currently married may still do so before they turn 18.
+    computation_method: "Numerator: Number of women aged 20 to 24 years who were first married or in union before age 15 (or before age 18).\n\nDenominator: Total number of women aged 20 to 24 years in the population."
+    name: Proportion of women aged 20-24 years who were married or in a union before age 15 and before age 18
+    sdg_target: 5.3.1
+    has_sdmx: false
+  PT_HUMN_TRFC:
+    rdm_id: 710
+    rdm_published: false
+    definition: "The indicator is defined as the ratio between the total number of victims of trafficking in persons detected or living in a country and the population resident in the country, expressed per 100,000 populations.\n\nAccording to Article 3, paragraph (a) of the UN Trafficking in Persons Protocol, trafficking in persons is defined as “the recruitment, transportation, transfer, harbouring or receipt of persons, by means of the threat or use of force or other forms of coercion, of abduction, of fraud, of deception, of the abuse of power or of a position of vulnerability or of the giving or receiving of payments or benefits to achieve the consent of a person having control over another person, for the purpose of exploitation. Exploitation shall include, at a minimum, the exploitation of the prostitution of others or other forms of sexual exploitation, forced labour or services, slavery or practices similar to slavery, servitude or the removal of organs”.\n\nArticle 3, (b) states “the consent of a victim of trafficking in persons to the intended exploitation set forth in subparagraph (a) of this article shall be irrelevant where any of the means set forth in subparagraph (a) have been used”;\n\nArticle 3, (c) states “the recruitment, transportation, transfer, harbouring or receipt of a child for the purpose of exploitation shall be considered trafficking in persons even if this does not involve any of the means set forth in subparagraph (a);\""
+    sector: Child protection and development
+    domain: Child Protection
+    subdomain: Justice for children
+    is_emergency: false
+    is_sdg: false
+    is_sowc: false
+    is_unicef_custodian: false
+    is_countdown2030: false
+    is_covid: false
+    related_indicators: GN_UNMPLY
+    rationale: 'Trafficking in persons is defined in Article 3 of the UN Trafficking in Persons Protocol. According to this definition, trafficking in persons has three elements: The Act, the Means and the Purpose. This indicator is meant to capture both detected and undetected victims of trafficking in persons. Accurately measuring trafficking among children is particularly challenging and there are considerable gaps in the availability of age disaggregated data.'
+    concepts: "According to the definition given in the Trafficking in Persons Protocol, trafficking in persons has three constituent elements; The Act (Recruitment, transportation, transfer, harbouring or receipt of persons), the Means (Threat or use of force, coercion, abduction, fraud, deception, abuse of power or of a position of vulnerability, or giving payments or benefits to a person in control over another person) and the Purpose (at minimum exploiting the prostitution of others, sexual exploitation, forced labour, slavery or similar practices and the removal of organs).\n\nThe definition implies that the exploitation does not need to be in place, as the intention by traffickers to exploit the victim is sufficient to define a trafficking offence. Furthermore, the list of exploitative forms is not limited, which means that other forms of exploitation may emerge and they could be considered to represent additional forms of trafficking offences."
+    limitations: The count of detected victims of trafficking has the benefit of referring to victims as defined by the UN Protocol where the act, the mean and the purpose of trafficking have been identified by the national authorities. However it does not cover the dark number of crime, i.e. the number of victims non detected by the authorities. While information on detected victims can provide valuable information to monitor sex and age profile of detected victims, as well as on forms of exploitation ,trafficking flows, the number of detected victims per se doesn’t monitor the level of trafficking of persons so interpretation of trends should be done with caution, as changes in detected victims of trafficking can be due to multiple factors such as intensity of trafficking flows but also to changes of law enforcement practices, changes in legislation, or changes in victims attitudes.
+    computation_method: "This numerator of this indicator is composed of two parts: detected and undetected victims of trafficking in persons. The detected part of trafficking victims, as resulting from investigation and prosecution activities of criminal justice system, is counted and reported by national law enforcement authorities.\n\nMethodology to estimate the number of undetected victims of trafficking in persons is under development: some methods have been identified , but further testing is needed to produce a consolidated and agreed upon approach. The method to estimate undetected victims will have to allow the estimation of victims characteristics (sex and age) and the forms of exploitation suffered. The indicator will be calculated as the ratio between the sum of detected and undetected victims of trafficking and the population resident in the country, multiplied by 100,000"
+    name: Number of victims of human trafficking per 100,000 population, by sex, age and form of exploitation
+    sdg_target: 16.2.2
+    has_sdmx: false
+  PT_M_15-49_PS-SX_V_HLP:
+    rdm_id: 191
+    rdm_published: false
+    numerator: Number of boys and men aged 15-49 years who have ever experienced physical or sexual violence and sought help from anyone to end the violence
+    denominator: Number of boys and men aged 15-49 years
+    sector: Child protection and development
+    domain: Child Protection
+    indicator_type: Outcome
+    tags: violence
+    is_emergency: false
+    is_sdg: false
+    is_sowc: false
+    is_unicef_custodian: false
+    is_countdown2030: false
+    is_covid: false
+    sp_indicator: '3.1'
+    related_indicators: PT_CHLD_1-14_PS-PSY-V_CGVR; PT_F_15-17_SX-V; PT_M_15-17_SX-V
+    name: Percentage of boys and men aged 15-49 years who have ever experienced physical or sexual violence and sought help from anyone to end the violence
+    has_sdmx: false
+  PT_POP_VCTM_VLNC:
+    rdm_id: 708
+    rdm_published: false
+    definition: The total number of persons who have been victim of physical, psychological or sexual violence in the previous 12 months, as a share of the total population.
+    sector: Child protection and development
+    domain: Child Protection
+    subdomain: Sexual violence
+    is_emergency: false
+    is_sdg: false
+    is_sowc: false
+    is_unicef_custodian: false
+    is_countdown2030: false
+    is_covid: false
+    related_indicators: PT_F_GE15_SX_V_PTNR_12MNTH
+    concepts: "This indicator measures the prevalence of victimization from physical, psychological or sexual violence Physical violence: This concept is equivalent to the concept of physical assault, as defined in the International Classification of Crime for Statistical Purposes (ICCS): the intentional or reckless application of physical force inflicted upon the body of a person. This includes serious and minor bodily injuries and serious and minor physical force. According to the ICCS, these are defined as: Serious bodily injury, at minimum, includes gunshot or bullet wounds; knife or stab wounds; severed limbs; broken bones or teeth knocked out; internal injuries; being knocked unconscious; and other severe or critical injuries.\n\nSerious physical force, at minimum, includes being shot; stabbed or cut; hit by an object; hit by a thrown object; poisoning and other applications of force with the potential to cause serious bodily injury.\n\nMinor bodily injury, at minimum, includes bruises, cuts, scratches, chipped teeth, swelling, black eye and other minor injuries.\n\nMinor physical force, at minimum, includes hitting, slapping, pushing, tripping, knocking down and other applications of force with the potential to cause minor bodily injury.\n\nSexual violence (ICCS): Unwanted sexual act, attempt to obtain a sexual act, or contact or communication with unwanted sexual attention without valid consent or with consent as a result of intimidation, force, fraud, coercion, threat, deception, use of drugs or alcohol, or abuse of power or of a position of vulnerability. This includes rape and other forms of sexual assault.\n\nPsychological violence: There is as yet no consensus at the international level of the precise definition of psychological violence and there is as yet no generally well-established methodology to measure psychological violence."
+    limitations: "Crime victimization surveys are able to capture experience of violence suffered by adult population of both sexes; however, due to the complexity of collecting information on experiences of violence, it is likely that not all experiences of violence are duly covered by these surveys, which aim to cover several types of crime experience. Other dedicated surveys on violence usually focus on selected population groups (typically women, children or the elderly) or in specific contexts (domestic violence, schools, prisons, etc.), but they are not able to portray levels and trends of violence in the entire population. While there are already international standards on measuring physical and sexual violence through survey instruments, there is currently no international standard on the measurement of psychological violence. One practical option could be to limit psychological violence to threatening behaviour, which does have an established methodology of measurement in victimization surveys. Threatening behaviour, at minimum, is an intentional behaviour that causes fear of injury or harm.\n\nFinally, indicators on prevalence of physical and sexual violence are usually produced and reported separately; the production of data on the prevalence of physical or sexual violence requires ad-hoc data collection.\n\nVictimization surveys (as dedicated surveys or as modules of household surveys) are usually restricted to the general population living in households above a certain age (typically 15 or 18 years of age), while sometimes an upper age limit is also applied (typically 65, 70 or 75 years of age)."
+    computation_method: Number of survey respondents who have been victim of physical, psychological or sexual violence in the previous 12 months, divided by the total number of survey respondents.
+    name: Proportion of population subjected to (a) physical violence, (b) psychological violence and (c) sexual violence in the previous 12 months
+    sdg_target: 16.1.3
+    has_sdmx: false
+  PV_CHLD_ALL-PVT:
+    rdm_id: 393
+    rdm_published: false
+    sector: Child poverty
+    domain: Child poverty
+    indicator_type: Impact
+    is_emergency: false
+    is_sdg: true
+    is_sowc: false
+    is_unicef_custodian: false
+    is_countdown2030: false
+    is_covid: false
+    related_indicators: PV_CHLD_E-PVT; PV_CTRY_PSEND_LOW-Q; SP_CNTRY_MEAS_POV; SP_CNTRY_MEAS_PUBSPD; SP_CNTRY_RED_POV; PV_CHLD_HLD-SCL-TRNS; SP_NUM_CASH_USP; SP_STRNG_SP; SP_NUM_CASH_CRIS; SP_ADLSCT_CIVENG; SP_CNTRY_DEV_ADLSCT
+    sdg_progress_methodology: "As this SDG explicitly mentions national definitions, the data are from official country reports. Obviously, different countries use different methodologies. Moreover, even if they use the same methodology indicators and thresholds may be different. Thus, country level estimates are not comparable.\n\nNevertheless, the important point is to measure progress for each country according to their own definition. Consequently, as long as countries routinely measure child poverty trends for each individual country will be gradually available. These estimates can then be aggregated to establish how many countries are on track."
+    name: Percentage of children living in poverty in all its dimensions
+    has_sdmx: false
+  PV_CHLD_E-PVT:
+    rdm_id: 411
+    rdm_published: false
+    sector: Child poverty
+    domain: Child poverty
+    indicator_type: Outcome
+    tags: child poverty
+    is_emergency: false
+    is_sdg: true
+    is_sowc: false
+    is_unicef_custodian: false
+    is_countdown2030: false
+    is_covid: false
+    sp_indicator: '5.2'
+    related_indicators: PV_CHLD_ALL-PVT
+    sdg_progress_methodology: "This global target is measured at the global level using household survey data in a sample of countries that have data in World Bank databases (PovcalNet, Global Micro Database and World Development Indicators). A baseline estimate for 2013 is the only global data available, and this imputes data for missing countries and extrapolates data from the sample of 89 countries that report data from 2009 onward to produce an estimate for a common year of 2013.\n\nThe methodology used to assign a status for trend data at the country level reflects the methodology used to produce the original global estimate. The 89 countries in the sample used to produce the global baseline estimate are recorded as ‘having insufficient trend data’, while other countries are given the status of ‘no data’ because they were not in that sample.\n\nMany of these countries will have national-level data that are not available or was for a survey year prior to 2009. All high income countries are assumed to have ‘zero’ extreme poverty by the World Bank methodology and are assigned the ‘no data’ status."
+    name: Percentage of children living in extreme poverty
+    has_sdmx: false
+  PV_CTRY_PSEND_LOW-Q:
+    rdm_id: 418
+    rdm_published: false
+    sector: Child poverty
+    domain: Child poverty
+    indicator_type: Outcome
+    tags: child poverty
+    is_emergency: false
+    is_sdg: false
+    is_sowc: false
+    is_unicef_custodian: false
+    is_countdown2030: false
+    is_covid: false
+    sp_indicator: '5.2'
+    related_indicators: PV_CHLD_ALL-PVT
+    name: Percentage of countries with an increasing share of public spending on health, education and/or social protection benefiting children living in the poorest regions and/or the poorest quintile
+    has_sdmx: false
+  PV_POP_ALL-PVT:
+    rdm_id: 690
+    rdm_published: false
+    definition: "Percentage of the population struggling to survive on less than PPP U$1.90 a day at 2011 international prices.\n\nThe proportion of the employed population below PPP US$1.90 per day, also referred to as the working poverty rate, is defined as the share of employed persons living in households with per-capita consumption or income that is below the line of PPP US$1.90."
+    sector: Child poverty
+    domain: Child poverty
+    tags: child poverty
+    is_emergency: false
+    is_sdg: false
+    is_sowc: false
+    is_unicef_custodian: false
+    is_countdown2030: false
+    is_covid: false
+    related_indicators: PV_POP_B_NPL
+    concepts: "Employment: All persons of working age who, during a short reference period (one week), were engaged in any activity to produce goods or provide services for pay or profit.\n\nPoverty Line: Threshold below which individuals in the reference population are considered poor and above which they are considered non-poor. The threshold is generally defined as the per-capita monetary requirements an individual needs to afford the purchase of a basic bundle of goods and services.\n\nHousehold in poverty: Households are defined as poor if their income or consumption expenditure is below the poverty line considering the number of household members and composition (e.g., number of adults and children).\n\nWorking poor: Employed persons living in households that are classified as poor, that is, that have income or consumption levels below the poverty line used for measurement.\n\nPurchasing power parities (PPP): Conversion factor, private consumption, is the number of units of a country’s currency required to buy the same amount of goods and services in the domestic market as a U.S. dollar would buy in the United States. This conversion factor is applicable to private consumption. Statistically, PPPs are expenditure-weighted averages of relative prices of a vast number of goods and services on which people spend their incomes and like all statistics there is a margin of error around the estimates."
+    limitations: "At the country level, comparisons over time may be affected by such factors as changes in survey types or data collection methods. The use of PPPs rather than market exchange rates attempts to taken into account differences in price levels across countries. However, it cannot be categorically asserted that two people in two different countries, living below US$1.90 a day at PPP, face the same degree of deprivation or have the same degree of need.\n\nPoverty in the context of this indicator is a concept that is applied to households, and not to individuals, based on the assumption that households pool their income. This assumption may not always be true. This assumption is particularly important for children. This indicator cannot measure “monetary child poverty” but it can measure children in monetary poor households.\n\nMoreover, the poverty status of a household is a function of the wage and other employment-related income secured by those household members in employment, income derived from asset ownership, plus any other available income such as transfer payments as well as the number of household members. Whether a worker is counted as working poor therefore depends on his or her own income, the income of other household members and the number of household members who need to be supported. It is thus often valuable to study household structure in relation to working poverty.\n\nDespite progress in the last decade, the challenges of measuring poverty remain. The timeliness, frequency, quality and comparability of household surveys needs to increase substantially, particularly in the poorest countries. The availability and quality of poverty monitoring data remains low in small states, countries with fragile situations, and low-income countries and even some middle-income countries. The low frequency and lack of comparability of the data available in some countries create uncertainty over the magnitude of poverty reduction.\n\nBesides the frequency and timeliness of survey data, other data quality issues arise in measuring household living standards. The surveys ask detailed questions on sources of income and how it was spent, which must be carefully recorded by trained personnel. Income is generally more difficult to measure accurately, and consumption comes closer to the notion of living standards. And income can vary over time even if living standards do not. But consumption data are not always available: the latest estimates reported here use consumption data for about two-thirds of countries.\n\nHowever, even similar surveys may not be strictly comparable because of differences in timing or in the quality and training of enumerators. Comparisons of countries at different levels of development also pose a potential problem because of differences in the relative importance of the consumption of nonmarket goods. The local market value of all consumption in kind (including own production, particularly important in underdeveloped rural economies) should be included in total consumption expenditure but may not be. Most survey data now include valuations for consumption or income from own production, but valuation methods vary.\n\nThe construction of PPP also faces challenges. It is harder to measure than market-based rates. As calculating PPPs is a huge undertaking, new price comparisons are available only at infrequent intervals. Moreover, the PPP calculation excludes many countries.\n\nThe extreme poverty rate, a “headcount” measure, is one of the most commonly calculated measures of poverty. Yet it has the drawback that it does not capture income inequality among the poor or the depth of poverty. For instance, it fails to account for the fact that some people may be living just below the poverty line, while others experience far greater shortfalls. Policymakers seeking to make the largest possible impact on the headcount measure might be tempted to direct their poverty alleviation resources to those closest to the poverty line (and therefore least poor).\n\nLastly, these income/consumption-based poverty indicators do not fully reflect the other dimensions of poverty such as inequality, vulnerability and lack of voice and power of the poor."
+    computation_method: "The original “$1-a-day” line was based on a compilation of national lines for only 22 developing countries, mostly from academic studies in the 1980s. In 2009, based on a new compilation of national poverty it was updated to PPP U$1.25 a day (as an average of poverty lines for the poorest 15 countries of the 75 available at the time). The current extreme poverty line is set at $1.90 a day in 2011 PPP terms, which represents the mean of the national poverty lines found in the same poorest 15 countries ranked by per capita consumption.\n\nWhen measuring international poverty of a country, the international poverty line at PPP is converted to local currencies in 2011 price and is then converted to the prices prevailing at the time of the relevant household survey using the best available Consumer Price Index (CPI). (Equivalently, the survey data on household consumption or income for the survey year are expressed in the prices of the ICP base year, and then converted to PPP dollars.) Then the poverty rate is calculated from that survey. All inter-temporal comparisons are real, as assessed using the country-specific CPI. Interpolation/extrapolation methods are used to line up the survey-based estimates with these reference years.\n\nWorking poverty rate = (Employed persons living on less than PPPUS$ 1.90 a day/Total employment) x 100"
+    name: Proportion of the population living below the international poverty line by sex, age, employment status and geographic location (urban/rural)
+    sdg_target: 1.1.1
+    has_sdmx: false
+  PV_POP_BS:
+    rdm_id: 694
+    rdm_published: false
+    definition: This indicator measure levels of accessibility to basic services and guide the efforts of governments for provision of equitable basic services for all to eradicate poverty.
+    sector: Child poverty
+    domain: Child poverty
+    is_emergency: false
+    is_sdg: true
+    is_sowc: false
+    is_unicef_custodian: false
+    is_countdown2030: false
+    is_covid: false
+    related_indicators: WS_PPL_H-B; WS_PPL_S-ALB; WS_PPL_W-SM
+    concepts: "The following key concepts were defined to support the indicator in the context of poverty eradication. Basic Services refer to public service provision systems that meet human basic needs including:\n\n-Drinking water -Sanitation and hygiene -Energy -Mobility -Waste collection -Health care -Education -Information technologies\n\nAccess to each of these basic services implies that sufficient and affordable service is reliably available with adequate quality."
+    limitations: "Concerned stakeholders and authorities around the world have different local interpretations of what constitutes as a basic service. Thus, definitions available for many other SDG indicators are used to construct this one. For example, elements of basic services are measured under SDG indicators 3.7.1 (health), 4.1.1 (education), 6.1.1 (water), 6.2.1 (sanitation), 7.1.1 (energy), 11.2.1 (public transport), etc.\n\nFinally, many countries still have limited capacities for data management, data collection and monitoring, and continue to struggle with limited data on large or densely populated geographical areas. This means that complementarity in data reporting in a few exceptions is needed to ensure that both national and global figures achieve consistencies in the final reported data for access to basic services."
+    computation_method: "There are two computation stages that can be applied depending on the level at which data are collected.\n\nStep 1: Finding the proportion of the population that have access to ALL the basic services mentioned above from primary data sources such as household surveys and census. This step is essential when countries have primary data at the household levels for all the types of basic services.\n\nStep 2: Computations of metrics for other components that are not measured at the household level such as access to health, education, transport, etc. For example, access to mobility for households is measured through GIS data rather than household survey. Individual components of access to basic services are computed first, followed by an aggregation of the components (using equal weighting).\n\nHaving an aggregated value showing access to ALL the basic services works as the best measure to inform policies of regions where the most deprivations are prevalent but such a summary measure hides what is happening with each component and it makes policy conclusions difficult. Instead, it is the individual component measures that point rightly to areas of improvements or investments."
+    sdg_progress_methodology: Countries and regions are classified as having met the global target if use of safely managed services exceeded 99 per cent in 2017. “on track” if the annual rate of change between 2000 and 2017 would be sufficient to reach 99% in 2030, or “acceleration needed”. Data are insufficient to establish trends if not estimates were available in 2000 and 2017
+    name: Proportion of population living in households with access to basic services
+    sdg_target: 1.4.1
+    has_sdmx: false
+  PV_POP_B_NPL:
+    rdm_id: 691
+    rdm_published: false
+    definition: The national poverty rate is the percentage of the total population living below the national poverty line.
+    sector: Child poverty
+    domain: Child poverty
+    tags: child poverty
+    is_emergency: false
+    is_sdg: false
+    is_sowc: false
+    is_unicef_custodian: false
+    is_countdown2030: false
+    is_covid: false
+    related_indicators: PV_POP_ALL-PVT; PV_PRO_PSS; PV_PRO_PSS_EDU; PV_PRO_PSS_HEALTH; PV_PRO_PSS_DIRECT_TRANSFER
+    concepts: "In assessing poverty in a given country, and how best to reduce poverty according to national definitions, one naturally focuses on a poverty line that is considered appropriate for that country. Within a country, the cost of living is typically higher in urban areas than in rural areas. Some countries may have separate urban and rural poverty lines to represent different cost of living (to attain the same minimum standard or to accommodate different needs such as not needing mosquito nets in high altitudes but requiring heating which may not be needed in tropical areas).\n\nPoverty Line: Threshold below which individuals in the reference population are considered poor and above which they are considered non-poor. The threshold is generally defined as the per-capita monetary requirements an individual needs to afford the purchase of a basic bundle of goods and services.\n\nHousehold in poverty: Households are defined as poor if their income or consumption expenditure is below the poverty line taking into account the number of household members and composition (e.g., number of adults and children)."
+    limitations: "Consumption is the preferred welfare indicator for several reasons. Income is generally more difficult to measure accurately. For example, the poor who work in the informal sector may not receive or report monetary wages; self-employed workers often experience irregular income flows; and many people in rural areas depend on idiosyncratic, agricultural incomes.\n\nConsumption is measured by using household survey questions on food and nonfood expenditures as well as food consumed from the household’s own production, which is particularly important in the poorest developing countries. This information is collected either through recall questions using lists of consumption items or through diaries in which respondents record all expenditures daily. But these methods do not always provide equivalent information, and depending on the approach used, consumption can be underestimated or overestimated. Different surveys use different recall or reference periods. Depending on the true flow of expenditures, the rate of spending reported is sensitive to the length of the reporting period. The longer the reference period, the more likely respondents will fail to recall certain expenses—especially food items—thus resulting in underestimation of true expenditure.\n\nBest-practice surveys administer detailed lists of specific consumption items. These individual items collected through the questionnaires are aggregated afterward. But many surveys use questionnaires in which respondents are asked to report expenditures for broad categories of goods. In other words, specific consumption items are implicitly aggregated by virtue of the questionnaire design. This shortens the interview, reducing the cost of the survey. A shorter questionnaire is also thought to reduce the likelihood of fatigue for both respondents and interviewers, which can lead to reporting errors. However, there is also evidence that less detailed coverage of specific items in the questionnaire can lead to underestimation of actual household consumption. The reuse of questionnaires may cause new consumption goods to be omitted, leading to further underreporting.\n\nInvariably some sampled households do not participate in surveys because they refuse to do so or because nobody is at home. This is often referred to as “unit nonresponse” and is distinct from “item nonresponse,” which occurs when some of the sampled respondents participate but refuse to answer certain questions, such as those pertaining to consumption or income. To the extent that survey nonresponse is random, there is no concern regarding biases in survey-based inferences; the sample will still be representative of the population. However, households with different incomes are not equally likely to respond. Relatively rich households may be less likely to participate because of the high opportunity cost of their time or because of concerns about intrusion in their affairs. It is conceivable that the poorest can likewise be underrepresented; some are homeless and hard to reach in standard household survey designs, and some may be physically or socially isolated and thus less easily interviewed. If nonresponse systematically increases with income, surveys will tend to overestimate poverty. But if compliance tends to be lower for both the very poor and the very rich, there will be potentially offsetting effects on the measured incidence of poverty.\n\nEven if survey data were entirely accurate and comprehensive, the measure of poverty obtained could still fail to capture important aspects of individual welfare. For example, using household consumption measures ignores potential inequalities within households. Thus, consumption- or income-based poverty measures are informative but should not be interpreted as a sufficient statistic for assessing the quality of people’s lives. The difficulties in measuring intra-household inequality and poverty differentials means there are limitations in using this metric to assess individual child poverty. The best information that the disaggregation of the indicator provides is the proportion of children living in poor households, only an indirect measure to assess children’s poverty and well-being."
+    computation_method: "The formula for calculating the proportion of the total population living below the national poverty line, or headcount index, counts and adds up all the persons with income or consumption below the poverty line. This group is presented as a percentage of the total population.\n\nConsumption or income data are gathered from nationally representative household surveys, which contain detailed responses to questions regarding spending habits and sources of income.\n\nConsumption, including consumption from own production, or income is calculated for the entire household. In some cases, an “effective” household size is calculated from the actual household size to reflect assumed efficiencies in consumption; adjustments may also be made to reflect the number of children in a household. The number of people in those households is aggregated to estimate the number of poor persons.\n\nNational poverty rates use a country specific poverty line, reflecting the country’s economic and social circumstances. In some case, the national poverty line is adjusted for different areas (such as urban and rural) within a country, to account for differences in prices or the availability of goods and services. Typically the urban poverty line is set higher than the rural poverty line; reflecting the relatively higher costs of living in urban areas and different needs to live in different geographic areas."
+    name: Proportion of population living below the national poverty line, by sex and age
+    sdg_target: 1.2.1
+    has_sdmx: false
+  SP_ADDPPL_S_USP:
+    rdm_id: 656
+    rdm_published: false
+    sector: Strategic Plan
+    domain: Strategic Plan
+    indicator_type: Outcome
+    tags: sanitation
+    is_emergency: false
+    is_sdg: false
+    is_sowc: false
+    is_unicef_custodian: false
+    is_countdown2030: false
+    is_covid: false
+    sp_indicator: '4.4'
+    related_indicators: WS_PPL_S-SM; SP_MR_U5_WASH
+    name: Number of additional people with access to basic sanitation services through UNICEF-supported programmes
+    has_sdmx: false
+  SP_ADDPPL_W_USP:
+    rdm_id: 652
+    rdm_published: false
+    sector: Strategic Plan
+    domain: Strategic Plan
+    indicator_type: Outcome
+    tags: water
+    is_emergency: false
+    is_sdg: false
+    is_sowc: false
+    is_unicef_custodian: false
+    is_countdown2030: false
+    is_covid: false
+    sp_indicator: '4.2'
+    related_indicators: WS_PPL_W-SM; SP_MR_U5_WASH
+    name: Number of additional people with access to a safe drinking water services through UNICEF-supported programmes
+    has_sdmx: false
+  SP_ADLCNTH_PLN_CNTRY:
+    rdm_id: 620
+    rdm_published: false
+    sector: Strategic Plan
+    domain: Strategic Plan
+    indicator_type: Output
+    tags: adolescent health
+    is_emergency: false
+    is_sdg: false
+    is_sowc: false
+    is_unicef_custodian: false
+    is_countdown2030: false
+    is_covid: false
+    sp_indicator: 1.i.3
+    related_indicators: CME_MRY5T14
+    name: Number of countries having an inclusive, multisectoral and gender-responsive national plan to achieve targets for adolescent health and well-being
+    has_sdmx: false
+  SP_ADLCNT_MAR_NUM:
+    rdm_id: 634
+    rdm_published: false
+    sector: Strategic Plan
+    domain: Strategic Plan
+    indicator_type: Outcome
+    tags: harmful practices
+    is_emergency: false
+    is_sdg: false
+    is_sowc: false
+    is_unicef_custodian: false
+    is_countdown2030: false
+    is_covid: false
+    sp_indicator: '3.5'
+    related_indicators: PT_F_0-14_FGM; PT_F_20-24_MRD_U18; PT_M_20-24_MRD_U18; PT_F_20-24_MRD
+    name: Number of adolescent girls receiving prevention and care interventions to address child marriage through UNICEF-supported programmes
+    has_sdmx: false
+  SP_ADLSCT_CIVENG:
+    rdm_id: 680
+    rdm_published: false
+    sector: Strategic Plan
+    domain: Strategic Plan
+    indicator_type: Outcome
+    tags: adolescents
+    is_emergency: false
+    is_sdg: false
+    is_sowc: false
+    is_unicef_custodian: false
+    is_countdown2030: false
+    is_covid: false
+    sp_indicator: '5.5'
+    related_indicators: PV_CHLD_ALL-PVT
+    name: Number of adolescent girls and boys who participate in or lead civic engagement initiatives through UNICEF-supported programmes
+    has_sdmx: false
+  SP_AEFI_COM:
+    rdm_id: 589
+    rdm_published: false
+    sector: Strategic Plan
+    domain: Strategic Plan
+    indicator_type: Output
+    tags: Immunization
+    is_emergency: false
+    is_sdg: false
+    is_sowc: false
+    is_unicef_custodian: false
+    is_countdown2030: false
+    is_covid: false
+    sp_indicator: 1.b.2
+    related_indicators: CME_MRY0T4
+    name: Number of countries implementing activities to prepare for, prevent, manage or communicate adverse events following immunization (AEFI) or other vaccine-related events
+    has_sdmx: false
+  SP_ANE_ADLCNT_USP:
+    rdm_id: 618
+    rdm_published: false
+    sector: Strategic Plan
+    domain: Strategic Plan
+    indicator_type: Output
+    tags: adolescent health; adolescent nutrition
+    is_emergency: false
+    is_sdg: false
+    is_sowc: false
+    is_unicef_custodian: false
+    is_countdown2030: false
+    is_covid: false
+    sp_indicator: 1.i.1
+    related_indicators: CME_MRY5T14
+    name: Number of adolescent girls and boys provided with services to prevent anaemia and other forms of malnutrition through UNICEF-supported programmes
+    has_sdmx: false
+  SP_CMNTY_HLTH:
+    rdm_id: 600
+    rdm_published: false
+    sector: Strategic Plan
+    domain: Strategic Plan
+    indicator_type: Output
+    tags: Child health
+    is_emergency: false
+    is_sdg: false
+    is_sowc: false
+    is_unicef_custodian: false
+    is_countdown2030: false
+    is_covid: false
+    sp_indicator: 1.c.3
+    related_indicators: CME_MRM0; CME_MRY0T4
+    name: Number of countries that have institutionalized community health workers into the formal health system
+    has_sdmx: false
+  SP_CNTCT_JSTC_AID:
+    rdm_id: 645
+    rdm_published: false
+    sector: Strategic Plan
+    domain: Strategic Plan
+    indicator_type: Outcome
+    tags: justice
+    is_emergency: false
+    is_sdg: false
+    is_sowc: false
+    is_unicef_custodian: false
+    is_countdown2030: false
+    is_covid: false
+    sp_indicator: '3.6'
+    related_indicators: PT_CHLD_DN; PT_CHLD_RES-CARE
+    name: Percentage of girls and boys that are in contact with the justice and administrative bodies who benefit from interventions to improve children’s access to justice, such as specialized legal aid for children
+    has_sdmx: false
+  SP_CNTCT_JSTC_DIVORD:
+    rdm_id: 646
+    rdm_published: false
+    sector: Strategic Plan
+    domain: Strategic Plan
+    indicator_type: Outcome
+    tags: justice
+    is_emergency: false
+    is_sdg: false
+    is_sowc: false
+    is_unicef_custodian: false
+    is_countdown2030: false
+    is_covid: false
+    sp_indicator: '3.6'
+    related_indicators: PT_CHLD_DN; PT_CHLD_RES-CARE
+    name: Percentage of girls and boys that are in contact with the justice and administrative bodies who are subject to a diversion order or alternative measure as opposed to a custodial sentence through UNICEF-supported programmes
+    has_sdmx: false
+  SP_CNTRY_BRTHREG:
+    rdm_id: 651
+    rdm_published: false
+    sector: Strategic Plan
+    domain: Strategic Plan
+    indicator_type: Output
+    tags: birth certificate; institutional birth
+    is_emergency: false
+    is_sdg: false
+    is_sowc: false
+    is_unicef_custodian: false
+    is_countdown2030: false
+    is_covid: false
+    sp_indicator: 3.c.4
+    related_indicators: PT_CHLD_DN; PT_CHLD_RES-CARE
+    name: Number of countries that have in place free and universal birth registration service within the civil registration system, in accordance with national legal requirements
+    has_sdmx: false
+  SP_CNTRY_CFLT_STRAT:
+    rdm_id: 626
+    rdm_published: false
+    sector: Strategic Plan
+    domain: Strategic Plan
+    indicator_type: Output
+    tags: violence
+    is_emergency: false
+    is_sdg: false
+    is_sowc: false
+    is_unicef_custodian: false
+    is_countdown2030: false
+    is_covid: false
+    sp_indicator: 3.a.4
+    related_indicators: PT_CHLD_1-14_PS-PSY-V_CGVR; PT_F_15-17_SX-V; PT_M_15-17_SX-V
+    name: Percentage of countries affected by armed conflict with a strategy to strengthen the protection of children from grave violations of international humanitarian law (humanitarian)
+    has_sdmx: false
+  SP_CNTRY_CRPL:
+    rdm_id: 650
+    rdm_published: false
+    sector: Strategic Plan
+    domain: Strategic Plan
+    indicator_type: Output
+    tags: alternative care
+    is_emergency: false
+    is_sdg: false
+    is_sowc: false
+    is_unicef_custodian: false
+    is_countdown2030: false
+    is_covid: false
+    sp_indicator: 3.c.3
+    related_indicators: PT_CHLD_DN; PT_CHLD_RES-CARE
+    name: Number of countries with alternative care policies in line with the 2009 Guidelines for the Alternative Care of Children
+    has_sdmx: false
+  SP_CNTRY_DEV_ADLSCT:
+    rdm_id: 681
+    rdm_published: false
+    sector: Strategic Plan
+    domain: Strategic Plan
+    indicator_type: Output
+    tags: adolescents
+    is_emergency: false
+    is_sdg: false
+    is_sowc: false
+    is_unicef_custodian: false
+    is_countdown2030: false
+    is_covid: false
+    sp_indicator: 5.c.1
+    related_indicators: PV_CHLD_ALL-PVT
+    name: Number of countries with appropriate national policies and legislation supporting development of adolescent girls and boys
+    has_sdmx: false
+  SP_CNTRY_DSBLT_HUM:
+    rdm_id: 687
+    rdm_published: false
+    sector: Strategic Plan
+    domain: Strategic Plan
+    indicator_type: Output
+    tags: disability
+    is_emergency: false
+    is_sdg: false
+    is_sowc: false
+    is_unicef_custodian: false
+    is_countdown2030: false
+    is_covid: false
+    sp_indicator: 5.e.3
+    related_indicators: PT_CHLD_RES-CARE; ED_GIR_L1; ED_GIR_L2
+    name: Percentage of countries providing disability-inclusive humanitarian programmes and services (humanitarian)
+    has_sdmx: false
+  SP_CNTRY_END_MAR:
+    rdm_id: 644
+    rdm_published: false
+    sector: Strategic Plan
+    domain: Strategic Plan
+    indicator_type: Output
+    tags: harmful practices
+    is_emergency: false
+    is_sdg: false
+    is_sowc: false
+    is_unicef_custodian: false
+    is_countdown2030: false
+    is_covid: false
+    sp_indicator: 3.b.3
+    related_indicators: PT_F_0-14_FGM; PT_F_20-24_MRD_U18; PT_M_20-24_MRD_U18; PT_F_20-24_MRD
+    name: Number of countries implementing a costed national action plan or strategy to end child marriage being implemented
+    has_sdmx: false
+  SP_CNTRY_GEN_NUM:
+    rdm_id: 637
+    rdm_published: false
+    sector: Strategic Plan
+    domain: Strategic Plan
+    indicator_type: Output
+    tags: learning outcomes
+    is_emergency: false
+    is_sdg: false
+    is_sowc: false
+    is_unicef_custodian: false
+    is_countdown2030: false
+    is_covid: false
+    sp_indicator: 2.a.3
+    related_indicators: ED_GER_L3; ED_GIR_L1; ED_GIR_L2
+    name: Number of countries with gender-responsive education systems for access
+    has_sdmx: false
+  SP_CNTRY_GEN_TL:
+    rdm_id: 641
+    rdm_published: false
+    sector: Strategic Plan
+    domain: Strategic Plan
+    indicator_type: Output
+    tags: learning outcomes
+    is_emergency: false
+    is_sdg: false
+    is_sowc: false
+    is_unicef_custodian: false
+    is_countdown2030: false
+    is_covid: false
+    sp_indicator: 2.b.4
+    related_indicators: ED_GER_L3; ED_GIR_L1; ED_GIR_L2
+    name: Number of countries with gender-responsive teaching and learning systems
+    has_sdmx: false
+  SP_CNTRY_GESKL_NUM:
+    rdm_id: 643
+    rdm_published: false
+    sector: Strategic Plan
+    domain: Strategic Plan
+    indicator_type: Output
+    tags: skills development
+    is_emergency: false
+    is_sdg: false
+    is_sowc: false
+    is_unicef_custodian: false
+    is_countdown2030: false
+    is_covid: false
+    sp_indicator: 2.c.2
+    related_indicators: ED_GER_L3; ED_GIR_L1; ED_GIR_L2
+    name: Number of countries with systems that institutionalize gender-equitable skills for learning, personal empowerment, active citizenship and/or employability
+    has_sdmx: false
+  SP_CNTRY_GESKL_PCT:
+    rdm_id: 642
+    rdm_published: false
+    sector: Strategic Plan
+    domain: Strategic Plan
+    indicator_type: Output
+    tags: skills development
+    is_emergency: false
+    is_sdg: false
+    is_sowc: false
+    is_unicef_custodian: false
+    is_countdown2030: false
+    is_covid: false
+    sp_indicator: 2.c.2
+    related_indicators: ED_GER_L3; ED_GIR_L1; ED_GIR_L2
+    name: Percentage of countries with systems that institutionalize gender-equitable skills for learning, personal empowerment, active citizenship and/or employability
+    has_sdmx: false
+  SP_CNTRY_HYG_BEH:
+    rdm_id: 661
+    rdm_published: false
+    sector: Strategic Plan
+    domain: Strategic Plan
+    indicator_type: Output
+    tags: sanitation
+    is_emergency: false
+    is_sdg: false
+    is_sowc: false
+    is_unicef_custodian: false
+    is_countdown2030: false
+    is_covid: false
+    sp_indicator: 4.b.3
+    related_indicators: WS_PPL_S-SM; SP_MR_U5_WASH
+    name: Number of countries implementing community-based hand-washing behaviour-change programmes on a national scale
+    has_sdmx: false
+  SP_CNTRY_JSTC_NUM:
+    rdm_id: 647
+    rdm_published: false
+    sector: Strategic Plan
+    domain: Strategic Plan
+    indicator_type: Output
+    tags: justice
+    is_emergency: false
+    is_sdg: false
+    is_sowc: false
+    is_unicef_custodian: false
+    is_countdown2030: false
+    is_covid: false
+    sp_indicator: 3.c.1
+    related_indicators: PT_CHLD_DN; PT_CHLD_RES-CARE
+    name: Number of countries with specialized justice for children systems, such as capacity-building and standards-setting within criminal and civil justice systems
+    has_sdmx: false
+  SP_CNTRY_MEAS_POV:
+    rdm_id: 674
+    rdm_published: false
+    sector: Strategic Plan
+    domain: Strategic Plan
+    indicator_type: Output
+    tags: child poverty
+    is_emergency: false
+    is_sdg: false
+    is_sowc: false
+    is_unicef_custodian: false
+    is_countdown2030: false
+    is_covid: false
+    sp_indicator: 5.a.1
+    related_indicators: PV_CHLD_ALL-PVT
+    name: Number of countries with nationally owned measurement and reporting on child poverty
+    has_sdmx: false
+  SP_CNTRY_MEAS_PUBSPD:
+    rdm_id: 675
+    rdm_published: false
+    sector: Strategic Plan
+    domain: Strategic Plan
+    indicator_type: Output
+    tags: child poverty
+    is_emergency: false
+    is_sdg: false
+    is_sowc: false
+    is_unicef_custodian: false
+    is_countdown2030: false
+    is_covid: false
+    sp_indicator: 5.a.2
+    related_indicators: PV_CHLD_ALL-PVT
+    name: Number of countries with nationally owned measurement of the share of public spending in health, education and/or social protection benefiting children in households living in the poorest region and/or the poorest quintile
+    has_sdmx: false
+  SP_CNTRY_PLCY_CL:
+    rdm_id: 624
+    rdm_published: false
+    sector: Strategic Plan
+    domain: Strategic Plan
+    indicator_type: Output
+    tags: violence
+    is_emergency: false
+    is_sdg: false
+    is_sowc: false
+    is_unicef_custodian: false
+    is_countdown2030: false
+    is_covid: false
+    sp_indicator: 3.a.2
+    related_indicators: PT_CHLD_1-14_PS-PSY-V_CGVR; PT_F_15-17_SX-V; PT_M_15-17_SX-V
+    name: Number of countries with legislative and policy framework to eliminate the worst forms of child labour
+    has_sdmx: false
+  SP_CNTRY_QA_SSW:
+    rdm_id: 623
+    rdm_published: false
+    sector: Strategic Plan
+    domain: Strategic Plan
+    indicator_type: Output
+    tags: violence
+    is_emergency: false
+    is_sdg: false
+    is_sowc: false
+    is_unicef_custodian: false
+    is_countdown2030: false
+    is_covid: false
+    sp_indicator: 3.a.1
+    related_indicators: PT_CHLD_1-14_PS-PSY-V_CGVR; PT_F_15-17_SX-V; PT_M_15-17_SX-V
+    name: Number of countries with a quality assurance system in place for social service work
+    has_sdmx: false
+  SP_CNTRY_RAT_UNP:
+    rdm_id: 633
+    rdm_published: false
+    sector: Strategic Plan
+    domain: Strategic Plan
+    tags: violence
+    is_emergency: false
+    is_sdg: false
+    is_sowc: false
+    is_unicef_custodian: false
+    is_countdown2030: false
+    is_covid: false
+    sp_indicator: 3.a.8
+    related_indicators: PT_CHLD_1-14_PS-PSY-V_CGVR; PT_F_15-17_SX-V; PT_M_15-17_SX-V
+    name: Number of countries that have ratified the United Nations Protocol to Prevent, Suppress and Punish Trafficking in Persons, especially Women and Children
+    has_sdmx: false
+  SP_CNTRY_RED_POV:
+    rdm_id: 676
+    rdm_published: false
+    sector: Strategic Plan
+    domain: Strategic Plan
+    indicator_type: Output
+    tags: child poverty
+    is_emergency: false
+    is_sdg: false
+    is_sowc: false
+    is_unicef_custodian: false
+    is_countdown2030: false
+    is_covid: false
+    sp_indicator: 5.a.3
+    related_indicators: PV_CHLD_ALL-PVT
+    name: Number of countries where measurement, analysis or advocacy has led to policies and programmes to reduce child poverty
+    has_sdmx: false
+  SP_CNTRY_SUS:
+    rdm_id: 654
+    rdm_published: false
+    sector: Strategic Plan
+    domain: Strategic Plan
+    indicator_type: Output
+    tags: water
+    is_emergency: false
+    is_sdg: false
+    is_sowc: false
+    is_unicef_custodian: false
+    is_countdown2030: false
+    is_covid: false
+    sp_indicator: 4.a.2
+    related_indicators: WS_PPL_W-SM; SP_MR_U5_WASH
+    name: Number of countries implementing independent sustainability checks with a clear feedback mechanism
+    has_sdmx: false
+  SP_CNTRY_SYS_NUM:
+    rdm_id: 640
+    rdm_published: false
+    sector: Strategic Plan
+    domain: Strategic Plan
+    indicator_type: Output
+    tags: learning outcomes
+    is_emergency: false
+    is_sdg: false
+    is_sowc: false
+    is_unicef_custodian: false
+    is_countdown2030: false
+    is_covid: false
+    sp_indicator: 2.b.3
+    related_indicators: ED_GER_L3; ED_GIR_L1; ED_GIR_L2
+    name: Number of countries with effective education systems for learning outcomes, including early learning
+    has_sdmx: false
+  SP_CNTRY_UNWGDATA:
+    rdm_id: 686
+    rdm_published: false
+    sector: Strategic Plan
+    domain: Strategic Plan
+    indicator_type: Output
+    tags: disability
+    is_emergency: false
+    is_sdg: false
+    is_sowc: false
+    is_unicef_custodian: false
+    is_countdown2030: false
+    is_covid: false
+    sp_indicator: 5.e.2
+    related_indicators: PT_CHLD_RES-CARE; ED_GIR_L1; ED_GIR_L2
+    name: Number of countries implementing UNICEF/Washington Group data module on child functioning
+    has_sdmx: false
+  SP_CNTRY_W_CMM:
+    rdm_id: 653
+    rdm_published: false
+    sector: Strategic Plan
+    domain: Strategic Plan
+    indicator_type: Output
+    tags: water
+    is_emergency: false
+    is_sdg: false
+    is_sowc: false
+    is_unicef_custodian: false
+    is_countdown2030: false
+    is_covid: false
+    sp_indicator: 4.a.1
+    related_indicators: WS_PPL_W-SM; SP_MR_U5_WASH
+    name: Number of countries implementing water-safety plans at the community level
+    has_sdmx: false
+  SP_CNTR_YFM:
+    rdm_id: 588
+    rdm_published: false
+    sector: Strategic Plan
+    domain: Strategic Plan
+    indicator_type: Output
+    tags: Immunization
+    is_emergency: false
+    is_sdg: false
+    is_sowc: false
+    is_unicef_custodian: false
+    is_countdown2030: false
+    is_covid: false
+    sp_indicator: 1.b.1
+    related_indicators: CME_MRY0T4
+    name: Number of countries that have introduced (a) yellow fever and (b) meningitis vaccines in their national immunization schedule
+    has_sdmx: false
+  SP_DSBLT_ASS_USP:
+    rdm_id: 685
+    rdm_published: false
+    sector: Strategic Plan
+    domain: Strategic Plan
+    indicator_type: Output
+    tags: disability
+    is_emergency: false
+    is_sdg: false
+    is_sowc: false
+    is_unicef_custodian: false
+    is_countdown2030: false
+    is_covid: false
+    sp_indicator: 5.e.1
+    related_indicators: PT_CHLD_RES-CARE; ED_GIR_L1; ED_GIR_L2
+    name: Number of children with disabilities who are provided with assistive devices through UNICEF-supported programmes
+    has_sdmx: false
+  SP_DTDIV_PG:
+    rdm_id: 606
+    rdm_published: false
+    sector: Strategic Plan
+    domain: Strategic Plan
+    indicator_type: Output
+    tags: nutrition
+    is_emergency: false
+    is_sdg: false
+    is_sowc: false
+    is_unicef_custodian: false
+    is_countdown2030: false
+    is_covid: false
+    sp_indicator: 1.d.3
+    related_indicators: NT_ANT_HAZ_NE2; NT_ANT_WHZ_NE2; NT_ANT_WHZ_PO2
+    name: Number of countries with programmes to improve the diversity of diets in children
+    has_sdmx: false
+  SP_EARLES_USP:
+    rdm_id: 638
+    rdm_published: false
+    sector: Strategic Plan
+    domain: Strategic Plan
+    indicator_type: Output
+    tags: learning outcomes
+    is_emergency: false
+    is_sdg: false
+    is_sowc: false
+    is_unicef_custodian: false
+    is_countdown2030: false
+    is_covid: false
+    sp_indicator: 2.a.5
+    related_indicators: ED_GER_L3; ED_GIR_L1; ED_GIR_L2
+    name: Girls and boys targeted by UNICEF as a share of girls and boys targeted by all partners for early learning or education support in humanitarian situations (humanitarian)
+    has_sdmx: false
+  SP_EARLES_USP_PCT:
+    rdm_id: 639
+    rdm_published: false
+    sector: Strategic Plan
+    domain: Strategic Plan
+    indicator_type: Output
+    tags: learning outcomes
+    is_emergency: false
+    is_sdg: false
+    is_sowc: false
+    is_unicef_custodian: false
+    is_countdown2030: false
+    is_covid: false
+    sp_indicator: 2.a.5
+    related_indicators: ED_GIR_L1; ED_GIR_L2
+    name: Percentage of UNICEF-targeted girls and boys in humanitarian situations who have participated in early learning, primary or secondary education through UNICEF-supported programmes (humanitarian)
+    has_sdmx: false
+  SP_ECDKITS_USP:
+    rdm_id: 615
+    rdm_published: false
+    sector: Strategic Plan
+    domain: Strategic Plan
+    indicator_type: Output
+    tags: HIV and AIDS
+    is_emergency: false
+    is_sdg: false
+    is_sowc: false
+    is_unicef_custodian: false
+    is_countdown2030: false
+    is_covid: false
+    sp_indicator: 1.h.3
+    related_indicators: ECD_CHLD_LMPSL
+    name: Percentage of UNICEF-targeted girls and boys in humanitarian situations who participate in organized programmes with ECD kits through UNICEF-supported programmes (humanitarian)
+    has_sdmx: false
+  SP_ECDPACK:
+    rdm_id: 613
+    rdm_published: false
+    sector: Strategic Plan
+    domain: Strategic Plan
+    indicator_type: Output
+    tags: early childhood development
+    is_emergency: false
+    is_sdg: false
+    is_sowc: false
+    is_unicef_custodian: false
+    is_countdown2030: false
+    is_covid: false
+    sp_indicator: 1.h.1
+    related_indicators: ECD_CHLD_LMPSL
+    name: Number of countries that have adopted ECD packages for children at scale
+    has_sdmx: false
+  SP_ELM_TET:
+    rdm_id: 583
+    rdm_published: false
+    sector: Strategic Plan
+    domain: Strategic Plan
+    indicator_type: Output
+    is_emergency: false
+    is_sdg: false
+    is_sowc: false
+    is_unicef_custodian: false
+    is_countdown2030: false
+    is_covid: false
+    sp_indicator: 1.a.2
+    related_indicators: CME_MRM0; CME_MRY0T4; MNCH_MMR
+    name: Number of countries that are verified/validated as having eliminated maternal and neonatal tetanus
+    has_sdmx: false
+  SP_EVM_SCORE:
+    rdm_id: 590
+    rdm_published: false
+    sector: Strategic Plan
+    domain: Strategic Plan
+    indicator_type: Output
+    tags: Immunization
+    is_emergency: false
+    is_sdg: false
+    is_sowc: false
+    is_unicef_custodian: false
+    is_countdown2030: false
+    is_covid: false
+    sp_indicator: 1.b.3
+    related_indicators: CME_MRY0T4
+    name: Number of countries with effective vaccine management (EVM) composite country score>80%
+    has_sdmx: false
+  SP_FAMTRCNG:
+    rdm_id: 628
+    rdm_published: false
+    sector: Strategic Plan
+    domain: Strategic Plan
+    indicator_type: Output
+    tags: violence
+    is_emergency: false
+    is_sdg: false
+    is_sowc: false
+    is_unicef_custodian: false
+    is_countdown2030: false
+    is_covid: false
+    sp_indicator: 3.a.5
+    related_indicators: PT_CHLD_1-14_PS-PSY-V_CGVR; PT_F_15-17_SX-V; PT_M_15-17_SX-V
+    name: 'Prevention, risk mitigation and response services through UNICEF-supported programmes in humanitarian situations: percentage of UNICEF-targeted unaccompanied and separated girls and boys registered with family tracing and reunification services and family-based care or appropriate alternative services'
+    has_sdmx: false
+  SP_GDVIOL_PRVT:
+    rdm_id: 631
+    rdm_published: false
+    sector: Strategic Plan
+    domain: Strategic Plan
+    indicator_type: Output
+    tags: violence
+    is_emergency: false
+    is_sdg: false
+    is_sowc: false
+    is_unicef_custodian: false
+    is_countdown2030: false
+    is_covid: false
+    sp_indicator: 3.a.6
+    related_indicators: PT_CHLD_1-14_PS-PSY-V_CGVR; PT_F_15-17_SX-V; PT_M_15-17_SX-V
+    name: Percentage of UNICEF-targeted women, girls and boys in humanitarian situations provided with risk mitigation, prevention or response interventions to address gender-based violence through UNICEF-supported programmes (humanitarian)
+    has_sdmx: false
+  SP_GNDRSP_EV:
+    rdm_id: 611
+    rdm_published: false
+    sector: Strategic Plan
+    domain: Strategic Plan
+    indicator_type: Output
+    tags: HIV and AIDS
+    is_emergency: false
+    is_sdg: false
+    is_sowc: false
+    is_unicef_custodian: false
+    is_countdown2030: false
+    is_covid: false
+    sp_indicator: 1.g.1
+    related_indicators: HVA_EPI_DTH_RT; HVA_EPI_INF_RT
+    name: Number of countries having initiatives to strengthen availability of gender-responsive evidence for the All In framework for prevention of HIV
+    has_sdmx: false
+  SP_HC_WASH_USP:
+    rdm_id: 659
+    rdm_published: false
+    sector: Strategic Plan
+    domain: Strategic Plan
+    indicator_type: Output
+    tags: sanitation
+    is_emergency: false
+    is_sdg: false
+    is_sowc: false
+    is_unicef_custodian: false
+    is_countdown2030: false
+    is_covid: false
+    sp_indicator: 4.b.1
+    related_indicators: WS_PPL_S-SM; SP_MR_U5_WASH
+    name: Number of health centres that have basic WASH facilities, through UNICEF-supported programmes
+    has_sdmx: false
+  SP_HLTHWK_SKLENH:
+    rdm_id: 601
+    rdm_published: false
+    sector: Strategic Plan
+    domain: Strategic Plan
+    indicator_type: Output
+    tags: Child health
+    is_emergency: false
+    is_sdg: false
+    is_sowc: false
+    is_unicef_custodian: false
+    is_countdown2030: false
+    is_covid: false
+    sp_indicator: 1.c.4
+    related_indicators: CME_MRM0; CME_MRY0T4
+    name: Number of community health workers that underwent skillset enhancement programmes to operationalize integrated community case management (iCCM) through UNICEF-supported programmes
+    has_sdmx: false
+  SP_HMIS_NB:
+    rdm_id: 582
+    rdm_published: false
+    sector: Strategic Plan
+    domain: Strategic Plan
+    indicator_type: Output
+    is_emergency: false
+    is_sdg: false
+    is_sowc: false
+    is_unicef_custodian: false
+    is_countdown2030: false
+    is_covid: false
+    sp_indicator: 1.a.1
+    related_indicators: CME_MRM0; CME_MRY0T4; MNCH_MMR
+    name: Number of countries reporting that the national Health Management Information System (HMIS) includes an indicator for newborns benefiting from Kangaroo Mother Care
+    has_sdmx: false
+  SP_HPV_CNTRY:
+    rdm_id: 619
+    rdm_published: false
+    sector: Strategic Plan
+    domain: Strategic Plan
+    indicator_type: Output
+    tags: adolescent health
+    is_emergency: false
+    is_sdg: false
+    is_sowc: false
+    is_unicef_custodian: false
+    is_countdown2030: false
+    is_covid: false
+    sp_indicator: 1.i.2
+    related_indicators: CME_MRY5T14
+    name: Number of countries that have nationally introduced HPV in their immunization schedule
+    has_sdmx: false
+  SP_HVA_INTRVTNS:
+    rdm_id: 610
+    rdm_published: false
+    sector: Strategic Plan
+    domain: Strategic Plan
+    indicator_type: Output
+    tags: HIV and AIDS
+    is_emergency: false
+    is_sdg: false
+    is_sowc: false
+    is_unicef_custodian: false
+    is_countdown2030: false
+    is_covid: false
+    sp_indicator: 1.f.3
+    related_indicators: HVA_EPI_DTH_RT; HVA_EPI_INF_RT
+    name: Number of countries implementing policies and/or strategies for the integration of key HIV/AIDS interventions (HIV testing and counselling, anti retroviral therapy) into child-centred service points and the degree of scale within countries
+    has_sdmx: false
+  SP_IM_HPV:
+    rdm_id: 617
+    rdm_published: false
+    sector: Strategic Plan
+    domain: Strategic Plan
+    indicator_type: Outcome
+    tags: adolescent health
+    is_emergency: false
+    is_sdg: false
+    is_sowc: false
+    is_unicef_custodian: false
+    is_countdown2030: false
+    is_covid: false
+    sp_indicator: '1.23'
+    related_indicators: CME_MRY5T14
+    name: Percentage of adolescent girls vaccinated against HPV in selected districts in target counties
+    has_sdmx: false
+  SP_IOD_PG:
+    rdm_id: 608
+    rdm_published: false
+    sector: Strategic Plan
+    domain: Strategic Plan
+    indicator_type: Output
+    tags: nutrition
+    is_emergency: false
+    is_sdg: false
+    is_sowc: false
+    is_unicef_custodian: false
+    is_countdown2030: false
+    is_covid: false
+    sp_indicator: 1.d.4
+    related_indicators: NT_ANT_HAZ_NE2; NT_ANT_WHZ_NE2; NT_ANT_WHZ_PO2
+    name: Number of countries that are implementing salt iodization programmes with an effective coordination body for reducing iodine deficiency
+    has_sdmx: false
+  SP_IOIMSS:
+    rdm_id: 625
+    rdm_published: false
+    sector: Strategic Plan
+    domain: Strategic Plan
+    indicator_type: Output
+    tags: violence
+    is_emergency: false
+    is_sdg: false
+    is_sowc: false
+    is_unicef_custodian: false
+    is_countdown2030: false
+    is_covid: false
+    sp_indicator: 3.a.3
+    related_indicators: PT_CHLD_1-14_PS-PSY-V_CGVR; PT_F_15-17_SX-V; PT_M_15-17_SX-V
+    name: Number of countries in which an inter-operable information management system supports and tracks case management, incident monitoring, and programme monitoring (humanitarian)
+    has_sdmx: false
+  SP_ITN_USP:
+    rdm_id: 602
+    rdm_published: false
+    sector: Strategic Plan
+    domain: Strategic Plan
+    indicator_type: Output
+    tags: Child health
+    is_emergency: false
+    is_sdg: false
+    is_sowc: false
+    is_unicef_custodian: false
+    is_countdown2030: false
+    is_covid: false
+    sp_indicator: 1.c.5
+    related_indicators: CME_MRM0; CME_MRY0T4
+    name: Number of people receiving ITNs as per international recommended standards through UNICEF-supported programmes (humanitarian)
+    has_sdmx: false
+  SP_JSTC_CERT_VIC:
+    rdm_id: 649
+    rdm_published: false
+    sector: Strategic Plan
+    domain: Strategic Plan
+    indicator_type: Output
+    tags: justice
+    is_emergency: false
+    is_sdg: false
+    is_sowc: false
+    is_unicef_custodian: false
+    is_countdown2030: false
+    is_covid: false
+    sp_indicator: 3.c.2
+    related_indicators: PT_CHLD_DN; PT_CHLD_RES-CARE
+    name: Percentage of justice professionals that have been certified in and dealing with child victims
+    has_sdmx: false
+  SP_JSTC_CRT_OFF:
+    rdm_id: 648
+    rdm_published: false
+    sector: Strategic Plan
+    domain: Strategic Plan
+    indicator_type: Output
+    tags: justice
+    is_emergency: false
+    is_sdg: false
+    is_sowc: false
+    is_unicef_custodian: false
+    is_countdown2030: false
+    is_covid: false
+    sp_indicator: 3.c.2
+    related_indicators: PT_CHLD_DN; PT_CHLD_RES-CARE
+    name: Percentage of justice professionals that have been certified in and dealing with child offenders
+    has_sdmx: false
+  SP_MEAS_VAC:
+    rdm_id: 593
+    rdm_published: false
+    sector: Strategic Plan
+    domain: Strategic Plan
+    indicator_type: Output
+    tags: Immunization
+    is_emergency: false
+    is_sdg: false
+    is_sowc: false
+    is_unicef_custodian: false
+    is_countdown2030: false
+    is_covid: false
+    sp_indicator: 1.b.6
+    related_indicators: CME_MRY0T4
+    name: Percentage of UNICEF-targeted children in humanitarian situations vaccinated against measles (humanitarian)
+    has_sdmx: false
+  SP_MICNUT_USP:
+    rdm_id: 603
+    rdm_published: false
+    sector: Strategic Plan
+    domain: Strategic Plan
+    indicator_type: Outcome
+    tags: nutrition
+    is_emergency: false
+    is_sdg: false
+    is_sowc: false
+    is_unicef_custodian: false
+    is_countdown2030: false
+    is_covid: false
+    sp_indicator: '1.16'
+    related_indicators: NT_ANT_HAZ_NE2; NT_ANT_WHZ_NE2; NT_ANT_WHZ_PO2
+    name: Number of girls and boys who received micronutrient powders through UNICEF-supported programmes
+    has_sdmx: false
+  SP_MIN3_ADPR:
+    rdm_id: 612
+    rdm_published: false
+    sector: Strategic Plan
+    domain: Strategic Plan
+    indicator_type: Output
+    tags: HIV and AIDS
+    is_emergency: false
+    is_sdg: false
+    is_sowc: false
+    is_unicef_custodian: false
+    is_countdown2030: false
+    is_covid: false
+    sp_indicator: 1.g.2
+    related_indicators: HVA_EPI_DTH_RT; HVA_EPI_INF_RT
+    name: Number of countries supporting implementation of at least three high-impact gender-responsive adolescent prevention interventions
+    has_sdmx: false
+  SP_MR_U5_WASH:
+    rdm_id: 596
+    rdm_published: false
+    definition: The mortality rate attributed to unsafe water, unsafe sanitation and lack of hygiene (exposure to unsafe Water, Sanitation and Hygiene for All (WASH) services) as defined as the number of deaths from unsafe water, unsafe sanitation and lack of hygiene (exposure to unsafe WASH services) in a year, divided by the population, and multiplied by 100,000.
+    sector: Strategic Plan
+    domain: Strategic Plan
+    indicator_type: Impact
+    is_emergency: false
+    is_sdg: false
+    is_sowc: false
+    is_unicef_custodian: false
+    is_countdown2030: false
+    is_covid: false
+    related_indicators: WS_PPL_H-B; WS_PPL_S-B; WS_PPL_W-B; WS_PPL_S-OD; SP_ADDPPL_W_USP; SP_CNTRY_W_CMM; SP_CNTRY_SUS; SP_PPL_SUFF_W; SP_ADDPPL_S_USP; SP_SCH_SEP_S; SP_SCH_MHMS; SP_HC_WASH_USP; SP_ODF_COMM; SP_CNTRY_HYG_BEH; SP_UTPPL_S; SP_UTPPL_MHSS; SP_UTPPL_WASH; DM_POP_CLN
+    concepts: Deaths attributable to unsafe water, sanitation and hygiene focusing on inadequate WASH services, expressed per 100,000 population; The included diseases are the WASH attributable fractions of diarrhoea (ICD-10 code A00, A01, A03, A04, A06-A09), intestinal nematode infections (ICD-10 code B76- B77, B79) and protein-energy malnutrition (ICD-10 code E40-E46).
+    limitations: Data rely on (a) statistics on WASH services (6.1, 6.2 and 6.3), which are well assessed in almost all countries, and (b) data on deaths. Data on deaths are also widely available from countries from death registration data or sample registration systems, which are certainly feasible systems. Such data are crucial for improving health and reducing preventable deaths in countries. The main limitation is that not all countries do have such registration systems to date, and data need to be completed with other type of information.
+    computation_method: "The methods with agreed international standard have been developed, reviewed and published in various documents:\n\nhttp://www.who.int/water_sanitation_health/gbd_poor_water/en/\n\nhttp://www.ncbi.nlm.nih.gov/pmc/articles/PMC4255749/"
+    name: Under-five mortality rate attributed to unsafe water, sanitation and hygiene (WASH)
+    sdg_target: 3.9.2
+    has_sdmx: false
+  SP_NATHLT_SRAT:
+    rdm_id: 591
+    rdm_published: false
+    sector: Strategic Plan
+    domain: Strategic Plan
+    indicator_type: Output
+    tags: Immunization
+    is_emergency: false
+    is_sdg: false
+    is_sowc: false
+    is_unicef_custodian: false
+    is_countdown2030: false
+    is_covid: false
+    sp_indicator: 1.b.4
+    related_indicators: CME_MRY0T4
+    name: Number of countries implementing a national health sector supply chain strategy/plan
+    has_sdmx: false
+  SP_NTCNSL_PP:
+    rdm_id: 604
+    rdm_published: false
+    sector: Strategic Plan
+    domain: Strategic Plan
+    indicator_type: Output
+    tags: nutrition
+    is_emergency: false
+    is_sdg: false
+    is_sowc: false
+    is_unicef_custodian: false
+    is_countdown2030: false
+    is_covid: false
+    sp_indicator: 1.d.2
+    related_indicators: NT_ANT_HAZ_NE2; NT_ANT_WHZ_NE2; NT_ANT_WHZ_PO2
+    name: Number of countries that have integrated nutrition counselling in their pregnancy care programmes
+    has_sdmx: false
+  SP_NTLECD_PLN:
+    rdm_id: 614
+    rdm_published: false
+    sector: Strategic Plan
+    domain: Strategic Plan
+    indicator_type: Output
+    tags: early childhood development
+    is_emergency: false
+    is_sdg: false
+    is_sowc: false
+    is_unicef_custodian: false
+    is_countdown2030: false
+    is_covid: false
+    sp_indicator: 1.h.2
+    related_indicators: ECD_CHLD_LMPSL
+    name: Number of countries with national ECD policy or implementation plans for scale-up
+    has_sdmx: false
+  SP_NUM_CASH_CRIS:
+    rdm_id: 679
+    rdm_published: false
+    sector: Strategic Plan
+    domain: Strategic Plan
+    indicator_type: Output
+    tags: social protection
+    is_emergency: false
+    is_sdg: false
+    is_sowc: false
+    is_unicef_custodian: false
+    is_countdown2030: false
+    is_covid: false
+    sp_indicator: 5.b.2
+    related_indicators: PV_CHLD_ALL-PVT
+    name: Number of countries with national cash transfer programmes that are ready to respond to a crisis (humanitarian)
+    has_sdmx: false
+  SP_NUM_CASH_USP:
+    rdm_id: 677
+    rdm_published: false
+    sector: Strategic Plan
+    domain: Strategic Plan
+    indicator_type: Outcome
+    tags: social protection
+    is_emergency: false
+    is_sdg: false
+    is_sowc: false
+    is_unicef_custodian: false
+    is_countdown2030: false
+    is_covid: false
+    related_indicators: PV_CHLD_ALL-PVT
+    name: Number of girls and boys reached by cash transfer programmes through UNICEF-supported programmes
+    has_sdmx: false
+  SP_NUM_CEF:
+    rdm_id: 581
+    rdm_published: false
+    sector: Strategic Plan
+    domain: Strategic Plan
+    indicator_type: Outcome
+    is_emergency: false
+    is_sdg: false
+    is_sowc: false
+    is_unicef_custodian: false
+    is_countdown2030: false
+    is_covid: false
+    sp_indicator: '1.3'
+    related_indicators: CME_MRM0; CME_MRY0T4; MNCH_MMR
+    name: Number of live births delivered in health facilities through UNICEF-supported programmes
+    has_sdmx: false
+  SP_ODF_COMM:
+    rdm_id: 660
+    rdm_published: false
+    sector: Strategic Plan
+    domain: Strategic Plan
+    indicator_type: Output
+    tags: sanitation
+    is_emergency: false
+    is_sdg: false
+    is_sowc: false
+    is_unicef_custodian: false
+    is_countdown2030: false
+    is_covid: false
+    sp_indicator: 4.b.2
+    related_indicators: WS_PPL_S-SM; SP_MR_U5_WASH
+    name: Percentage of open-defecation-free (ODF) communities compared to triggered communities
+    has_sdmx: false
+  SP_ORS_NOSTCK:
+    rdm_id: 598
+    rdm_published: false
+    sector: Strategic Plan
+    domain: Strategic Plan
+    indicator_type: Output
+    tags: Child health
+    is_emergency: false
+    is_sdg: false
+    is_sowc: false
+    is_unicef_custodian: false
+    is_countdown2030: false
+    is_covid: false
+    sp_indicator: 1.c.1
+    related_indicators: CME_MRM0; CME_MRY0T4
+    name: Percentage of countries that maintain no stockouts lasting more than one month at national level for ORS
+    has_sdmx: false
+  SP_PAR_ELIM_FGM_NUM:
+    rdm_id: 636
+    rdm_published: false
+    sector: Strategic Plan
+    domain: Strategic Plan
+    indicator_type: Output
+    tags: harmful practices
+    is_emergency: false
+    is_sdg: false
+    is_sowc: false
+    is_unicef_custodian: false
+    is_countdown2030: false
+    is_covid: false
+    sp_indicator: 3.b.2
+    related_indicators: PT_F_0-14_FGM; PT_F_20-24_MRD_U18; PT_M_20-24_MRD_U18; PT_F_20-24_MRD
+    name: Number of people who participate in education, communication and social mobilization platforms promoting the elimination of FGM/C through UNICEF-supported programmes
+    has_sdmx: false
+  SP_PCV_NAT:
+    rdm_id: 599
+    rdm_published: false
+    sector: Strategic Plan
+    domain: Strategic Plan
+    indicator_type: Output
+    tags: Child health
+    is_emergency: false
+    is_sdg: false
+    is_sowc: false
+    is_unicef_custodian: false
+    is_countdown2030: false
+    is_covid: false
+    sp_indicator: 1.c.2
+    related_indicators: CME_MRM0; CME_MRY0T4
+    name: Number of countries that have introduced pneumococcal conjugate vaccine (PCV) in their national immunization schedule
+    has_sdmx: false
+  SP_PLCY_OVRWGHT:
+    rdm_id: 607
+    rdm_published: false
+    sector: Strategic Plan
+    domain: Strategic Plan
+    indicator_type: Output
+    tags: nutrition
+    is_emergency: false
+    is_sdg: false
+    is_sowc: false
+    is_unicef_custodian: false
+    is_countdown2030: false
+    is_covid: false
+    sp_indicator: 1.d.4
+    related_indicators: NT_ANT_HAZ_NE2; NT_ANT_WHZ_NE2; NT_ANT_WHZ_PO2
+    name: Number of countries that are implementing policy actions or programmes for the prevention of overweight and obesity in children
+    has_sdmx: false
+  SP_PNEU_ANTIBIO:
+    rdm_id: 597
+    rdm_published: false
+    sector: Strategic Plan
+    domain: Strategic Plan
+    indicator_type: Outcome
+    tags: Child health
+    is_emergency: false
+    is_sdg: false
+    is_sowc: false
+    is_unicef_custodian: false
+    is_countdown2030: false
+    is_covid: false
+    sp_indicator: '1.10'
+    related_indicators: CME_MRM0; CME_MRY0T4
+    name: Number of children with suspected pneumonia receiving appropriate antibiotics through UNICEF-supported programmes
+    has_sdmx: false
+  SP_POLIO_TRANS:
+    rdm_id: 587
+    rdm_published: false
+    sector: Strategic Plan
+    domain: Strategic Plan
+    indicator_type: Outcome
+    tags: Immunization
+    is_emergency: false
+    is_sdg: false
+    is_sowc: false
+    is_unicef_custodian: false
+    is_countdown2030: false
+    is_covid: false
+    sp_indicator: '1.7'
+    related_indicators: CME_MRY0T4
+    name: Interruption of wild polio transmission
+    has_sdmx: false
+  SP_POL_DIS:
+    rdm_id: 592
+    rdm_published: false
+    sector: Strategic Plan
+    domain: Strategic Plan
+    indicator_type: Output
+    tags: Immunization
+    is_emergency: false
+    is_sdg: false
+    is_sowc: false
+    is_unicef_custodian: false
+    is_countdown2030: false
+    is_covid: false
+    sp_indicator: 1.b.5
+    related_indicators: CME_MRY0T4
+    name: Percentage of polio priority countries that had less than 5 percent missed children at district level during the last polio vaccination campaign in at least half of all districts in the country(humanitarian)
+    has_sdmx: false
+  SP_PPL_SUFF_W:
+    rdm_id: 655
+    rdm_published: false
+    sector: Strategic Plan
+    domain: Strategic Plan
+    indicator_type: Output
+    tags: water
+    is_emergency: false
+    is_sdg: false
+    is_sowc: false
+    is_unicef_custodian: false
+    is_countdown2030: false
+    is_covid: false
+    sp_indicator: 4.a.3
+    related_indicators: WS_PPL_W-SM; SP_MR_U5_WASH
+    name: Percentage of UNICEF-targeted population in humanitarian situations provided with sufficient quantity of water of appropriate quality for drinking, cooking and personal hygiene (humanitarian)
+    has_sdmx: false
+  SP_PR_NUM_PG:
+    rdm_id: 621
+    rdm_published: false
+    sector: Strategic Plan
+    domain: Strategic Plan
+    indicator_type: Outcome
+    tags: violence
+    is_emergency: false
+    is_sdg: false
+    is_sowc: false
+    is_unicef_custodian: false
+    is_countdown2030: false
+    is_covid: false
+    sp_indicator: '3.3'
+    related_indicators: PT_CHLD_1-14_PS-PSY-V_CGVR; PT_F_15-17_SX-V; PT_M_15-17_SX-V
+    name: 'Core prevention and response interventions addressing violence against children through UNICEF-supported programmes: number of mothers, fathers and caregivers reached through parenting programmes'
+    has_sdmx: false
+  SP_PR_NUM_PG_CH:
+    rdm_id: 622
+    rdm_published: false
+    sector: Strategic Plan
+    domain: Strategic Plan
+    indicator_type: Outcome
+    tags: violence
+    is_emergency: false
+    is_sdg: false
+    is_sowc: false
+    is_unicef_custodian: false
+    is_countdown2030: false
+    is_covid: false
+    related_indicators: PT_CHLD_1-14_PS-PSY-V_CGVR; PT_F_15-17_SX-V; PT_M_15-17_SX-V
+    name: 'Core prevention and response interventions addressing violence against children through UNICEF-supported programmes: number of girls and boys who have experienced violence reached by health, social work or justice/law enforcement services'
+    has_sdmx: false
+  SP_PSYSUPP:
+    rdm_id: 627
+    rdm_published: false
+    sector: Strategic Plan
+    domain: Strategic Plan
+    indicator_type: Output
+    tags: violence
+    is_emergency: false
+    is_sdg: false
+    is_sowc: false
+    is_unicef_custodian: false
+    is_countdown2030: false
+    is_covid: false
+    sp_indicator: 3.a.5
+    related_indicators: PT_CHLD_1-14_PS-PSY-V_CGVR; PT_F_15-17_SX-V; PT_M_15-17_SX-V
+    name: 'Prevention, risk mitigation and response services through UNICEF-supported programmes in humanitarian situations: percentage of UNICEF-targeted girls and boys in humanitarian situations provided with psychosocial support, including access to child friendly spaces with intersectoral programming interventions'
+    has_sdmx: false
+  SP_PT_USP:
+    rdm_id: 632
+    rdm_published: false
+    sector: Strategic Plan
+    domain: Strategic Plan
+    indicator_type: Output
+    tags: violence
+    is_emergency: false
+    is_sdg: false
+    is_sowc: false
+    is_unicef_custodian: false
+    is_countdown2030: false
+    is_covid: false
+    sp_indicator: 3.a.7
+    related_indicators: PT_CHLD_1-14_PS-PSY-V_CGVR; PT_F_15-17_SX-V; PT_M_15-17_SX-V
+    name: Number of children on the move who receive protective services through UNICEF-supported programmes (humanitarian)
+    has_sdmx: false
+  SP_QLTY_MNHC:
+    rdm_id: 584
+    rdm_published: false
+    sector: Strategic Plan
+    domain: Strategic Plan
+    indicator_type: Output
+    is_emergency: false
+    is_sdg: false
+    is_sowc: false
+    is_unicef_custodian: false
+    is_countdown2030: false
+    is_covid: false
+    sp_indicator: 1.a.3
+    related_indicators: CME_MRM0; CME_MRY0T4; MNCH_MMR
+    name: Number of countries implementing plans to strengthen quality of maternal and newborn primary health care
+    has_sdmx: false
+  SP_REUNTD:
+    rdm_id: 629
+    rdm_published: false
+    sector: Strategic Plan
+    domain: Strategic Plan
+    indicator_type: Output
+    tags: violence
+    is_emergency: false
+    is_sdg: false
+    is_sowc: false
+    is_unicef_custodian: false
+    is_countdown2030: false
+    is_covid: false
+    sp_indicator: 3.a.5
+    related_indicators: PT_CHLD_1-14_PS-PSY-V_CGVR; PT_F_15-17_SX-V; PT_M_15-17_SX-V
+    name: 'Prevention, risk mitigation and response services through UNICEF-supported programmes in humanitarian situations: percentage of UNICEF-targeted girls and boys recruited and used by armed forces and groups that have been released and reintegrated with their families and provided with adequate care and services'
+    has_sdmx: false
+  SP_SAB_15_19:
+    rdm_id: 616
+    rdm_published: false
+    sector: Strategic Plan
+    domain: Strategic Plan
+    indicator_type: Outcome
+    tags: adolescent health
+    is_emergency: false
+    is_sdg: false
+    is_sowc: false
+    is_unicef_custodian: false
+    is_countdown2030: false
+    is_covid: false
+    sp_indicator: '1.22'
+    related_indicators: CME_MRY5T14
+    name: Percentage of live births attended by skilled health personnel (mothers age 15-19)
+    has_sdmx: false
+  SP_SAM_CNTR:
+    rdm_id: 609
+    rdm_published: false
+    sector: Strategic Plan
+    domain: Strategic Plan
+    indicator_type: Output
+    tags: nutrition
+    is_emergency: false
+    is_sdg: false
+    is_sowc: false
+    is_unicef_custodian: false
+    is_countdown2030: false
+    is_covid: false
+    sp_indicator: 1.e.2
+    related_indicators: NT_ANT_HAZ_NE2; NT_ANT_WHZ_NE2; NT_ANT_WHZ_PO2
+    name: Number of countries that provide care for children with SAM as part of an essential package of regular health and nutrition services for children
+    has_sdmx: false
+  SP_SCH_MHMS:
+    rdm_id: 658
+    rdm_published: false
+    sector: Strategic Plan
+    domain: Strategic Plan
+    indicator_type: Output
+    tags: sanitation
+    is_emergency: false
+    is_sdg: false
+    is_sowc: false
+    is_unicef_custodian: false
+    is_countdown2030: false
+    is_covid: false
+    sp_indicator: 4.b.1
+    related_indicators: WS_PPL_S-SM; SP_MR_U5_WASH
+    name: Number of schools with menstrual hygiene management services
+    has_sdmx: false
+  SP_SCH_SEP_S:
+    rdm_id: 657
+    rdm_published: false
+    sector: Strategic Plan
+    domain: Strategic Plan
+    indicator_type: Output
+    tags: sanitation
+    is_emergency: false
+    is_sdg: false
+    is_sowc: false
+    is_unicef_custodian: false
+    is_countdown2030: false
+    is_covid: false
+    sp_indicator: 4.b.1
+    related_indicators: WS_PPL_S-SM; SP_MR_U5_WASH
+    name: Number of schools with separate sanitation facilities for girls and boys
+    has_sdmx: false
+  SP_STRNG_SP:
+    rdm_id: 678
+    rdm_published: false
+    sector: Strategic Plan
+    domain: Strategic Plan
+    indicator_type: Output
+    tags: social protection
+    is_emergency: false
+    is_sdg: false
+    is_sowc: false
+    is_unicef_custodian: false
+    is_countdown2030: false
+    is_covid: false
+    sp_indicator: 5.b.1
+    related_indicators: PV_CHLD_ALL-PVT
+    name: Number of countries with moderately strong or strong social protection systems
+    has_sdmx: false
+  SP_STR_STNG:
+    rdm_id: 605
+    rdm_published: false
+    sector: Strategic Plan
+    domain: Strategic Plan
+    indicator_type: Output
+    tags: nutrition
+    is_emergency: false
+    is_sdg: false
+    is_sowc: false
+    is_unicef_custodian: false
+    is_countdown2030: false
+    is_covid: false
+    sp_indicator: 1.d.3
+    related_indicators: NT_ANT_HAZ_NE2; NT_ANT_WHZ_NE2; NT_ANT_WHZ_PO2
+    name: Number of countries with a national strategy to prevent stunting in children
+    has_sdmx: false
+  SP_UTPPL_MHSS:
+    rdm_id: 663
+    rdm_published: false
+    sector: Strategic Plan
+    domain: Strategic Plan
+    indicator_type: Output
+    tags: sanitation
+    is_emergency: false
+    is_sdg: false
+    is_sowc: false
+    is_unicef_custodian: false
+    is_countdown2030: false
+    is_covid: false
+    sp_indicator: 4.b.4
+    related_indicators: WS_PPL_S-SM; SP_MR_U5_WASH
+    name: Percentage of UNICEF-targeted population in humanitarian situations provided with menstrual hygiene management services
+    has_sdmx: false
+  SP_UTPPL_S:
+    rdm_id: 662
+    rdm_published: false
+    sector: Strategic Plan
+    domain: Strategic Plan
+    indicator_type: Output
+    tags: sanitation
+    is_emergency: false
+    is_sdg: false
+    is_sowc: false
+    is_unicef_custodian: false
+    is_countdown2030: false
+    is_covid: false
+    sp_indicator: 4.b.4
+    related_indicators: WS_PPL_S-SM; SP_MR_U5_WASH
+    name: Percentage of UNICEF-targeted population in humanitarian situations provided with access to appropriate sanitation facilities and living in environments free of open defecation
+    has_sdmx: false
+  SP_UTPPL_WASH:
+    rdm_id: 664
+    rdm_published: false
+    sector: Strategic Plan
+    domain: Strategic Plan
+    indicator_type: Output
+    tags: sanitation
+    is_emergency: false
+    is_sdg: false
+    is_sowc: false
+    is_unicef_custodian: false
+    is_countdown2030: false
+    is_covid: false
+    sp_indicator: 4.b.4
+    related_indicators: WS_PPL_S-SM; SP_MR_U5_WASH
+    name: Percentage of UNICEF-targeted population in humanitarian situations provided with access to appropriate WASH facilities for male and female and hygiene education in schools, temporary learning spaces and other child-friendly spaces (humanitarian)
+    has_sdmx: false
+  SP_VAC_VAR:
+    rdm_id: 586
+    rdm_published: false
+    sector: Strategic Plan
+    domain: Strategic Plan
+    indicator_type: Outcome
+    tags: Immunization
+    is_emergency: false
+    is_sdg: false
+    is_sowc: false
+    is_unicef_custodian: false
+    is_countdown2030: false
+    is_covid: false
+    sp_indicator: '1.6'
+    related_indicators: CME_MRY0T4
+    name: 'Percentage of children who are vaccinated for: (a) first dose of measles-containing vaccine; (b-i) three doses of diphtheria, tetanus and pertussis (DTP)-containing/Penta vaccine; (b-ii) number of countries in which percentage of children vaccinated with DTP/Pent 3 containing vaccine is at least 80% in every district'
+    has_sdmx: false
+  SP_VAC_YFM:
+    rdm_id: 585
+    rdm_published: false
+    sector: Strategic Plan
+    domain: Strategic Plan
+    indicator_type: Outcome
+    tags: Immunization
+    is_emergency: false
+    is_sdg: false
+    is_sowc: false
+    is_unicef_custodian: false
+    is_countdown2030: false
+    is_covid: false
+    sp_indicator: '1.6'
+    related_indicators: CME_MRY0T4
+    name: Percentage of children vaccinated against (a) yellow fever and (b) meningitis in high burden countries
+    has_sdmx: false
+  SP_VITA_PRIO:
+    rdm_id: 716
+    rdm_published: false
+    sector: Strategic Plan
+    domain: Strategic Plan
+    indicator_type: Outcome
+    is_emergency: false
+    is_sdg: false
+    is_sowc: false
+    is_unicef_custodian: false
+    is_countdown2030: false
+    is_covid: false
+    sp_indicator: '1.16'
+    related_indicators: NT_ANT_HAZ_NE2; NT_ANT_WHZ_NE2; NT_ANT_WHZ_PO2; NT_ANT_HAZ_NE2_ONLY; NT_ANT_WHZ_NE2_ONLY; NT_ANT_WHZ_PO2_ONLY; NT_ANT_WHZ_NE2PO2
+    name: Number of girls and boys received two annual doses of vitamin A supplementation in priority countries
+    has_sdmx: false
+  SP_XPLSV_PRV:
+    rdm_id: 630
+    rdm_published: false
+    sector: Strategic Plan
+    domain: Strategic Plan
+    indicator_type: Output
+    tags: violence
+    is_emergency: false
+    is_sdg: false
+    is_sowc: false
+    is_unicef_custodian: false
+    is_countdown2030: false
+    is_covid: false
+    sp_indicator: 3.a.5
+    related_indicators: PT_CHLD_1-14_PS-PSY-V_CGVR; PT_F_15-17_SX-V; PT_M_15-17_SX-V
+    name: 'Prevention, risk mitigation and response services through UNICEF-supported programmes in humanitarian situations: percentage of UNICEF-targeted girls and boys in areas affected by landmines and other explosive weapons provided with relevant prevention and survivor assistance interventions (humanitarian)'
+    has_sdmx: false

@@ -1,4 +1,5 @@
 *! -unicefdata_examples-: Auxiliary program for -unicefdata-
+*! Version 1.9.0 - 20 October 2026   - Added example13 (country aggregates)
 *! Version 1.8.0 - 18 February 2026  - Added example12 (discovery caching)
 *! Version 1.7.1 - 01 February 2026  - Fixed examples 07, 09, 10, 11 for robustness
 *! Version 1.7.0 - 01 February 2026  - Added verbose option for debugging
@@ -767,4 +768,59 @@ program example12
     di as text "Use {bf:unicefdata, clearcache} to drop all cached frames"
 
     _verbose_msg "Example 12 completed successfully"
+end
+
+
+*  ----------------------------------------------------------------------------
+*  Example 13: Country aggregates - regional values vs. country averages (v2.7.0)
+*  Link: help unicefdata > Country aggregates
+*  Multi-line workflow: members() -> download the region's countries -> compare
+*  the published regional value with the unweighted country mean
+*  ----------------------------------------------------------------------------
+
+capture program drop example13
+program example13
+    _verbose_msg "Starting Example 13: Country aggregates (offline store)"
+
+    * 1. Who is in the UNICEF reporting region, from the shipped store (no network)
+    _verbose_msg "Listing members of UNICEF_WCA"
+    unicefdata aggregates, members(UNICEF_WCA)
+    local members "`r(members)'"
+    local nmembers = r(n_members)
+    local label "`r(label)'"
+    _verbose_msg "`nmembers' members: `members'"
+
+    * 2. Download the region's published aggregate value and its member countries
+    _verbose_msg "Downloading CME_MRY0T4 for UNICEF_WCA and its members (2023)"
+    unicefdata, indicator(CME_MRY0T4) countries(UNICEF_WCA `members') year(2023) ///
+        addmeta(region programme_region income_group) clear
+    _verbose_state "unicefdata"
+
+    * 3. The regional row carries the warehouse's own aggregate value
+    quietly summarize value if iso3 == "UNICEF_WCA"
+    local published = r(mean)
+
+    * 4. Unweighted mean of the member countries, for contrast
+    quietly summarize value if geo_type == 0
+    local countries_mean = r(mean)
+    local n_countries = r(N)
+
+    di as text ""
+    di as text "`label' (UNICEF_WCA), under-five mortality 2023"
+    di as text "  Published regional value: " as result %6.1f `published'
+    di as text "  Unweighted country mean:  " as result %6.1f `countries_mean' ///
+        as text " (" as result `n_countries' as text " of `nmembers' members report)"
+    di as text "  (the published U5MR aggregate is weighted by live births; the gap is expected)"
+    di as text ""
+
+    * 5. Labels and their codes travel together
+    _verbose_msg "region / region_code for the member countries"
+    tab region_code region if geo_type == 0
+
+    * 6. A country's memberships across agencies, as a dataset
+    _verbose_msg "Memberships of NGA as a dataset"
+    unicefdata aggregates, country(NGA) clear
+    list code agency label, clean noobs
+
+    _verbose_msg "Example 13 completed successfully"
 end

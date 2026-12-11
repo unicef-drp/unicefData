@@ -2,129 +2,142 @@ id: MG
 name: Migration
 version: '1.0'
 agency: UNICEF
-synced_at: '2025-12-09T02:27:41Z'
+synced_at: '2026-12-10T18:58:22.701959+00:00'
 dimensions:
 - id: REF_AREA
   position: 1
   codelist: CL_COUNTRY
   values:
-  - AZE
-  - BDI
-  - BEN
+  - NGA
+  - UNSDG_EUROPENORTHERNAMR
+  - AFG
   - BFA
-  - BGD
-  - BIH
   - CAF
-  - CMR
-  - COD
-  - COL
-  is_exhaustive: no
-  total_values_count: 417
+  - UNICEF_MENA
+  - UNICEF_SP_HIGHBURDEN
+  - UNSDG_REGION_GLOBAL
+  - WB_LMI
+  - RUS
+  is_exhaustive: false
+  total_values_count: 372
 - id: INDICATOR
   position: 2
   codelist: CL_UNICEF_INDICATOR
   values:
   - MG_INTERNAL_DISP_PERS
   - MG_INTNL_MG_CNTRY_DEST
+  - MG_NEW_INTERNAL_DISP
   - MG_RFGS_CNTRY_ASYLM
   - MG_RFGS_CNTRY_ASYLM_PER1000
   - MG_RFGS_CNTRY_ASYLM_PER_USD_GNI
   - MG_RFGS_CNTRY_ORIGIN
-  is_exhaustive: yes
-  total_values_count: 6
+  - MG_UNRWA_RFGS_CNTRY_ASYLM
+  is_exhaustive: false
+  total_values_count: 8
 - id: AGE
   position: 3
   codelist: CL_AGE
   values:
   - Y0T17
   - _T
-  is_exhaustive: yes
+  is_exhaustive: false
   total_values_count: 2
 - id: STAT_POP
   position: 4
   codelist: CL_STAT_POP
   values:
   - _T
-  - SH_NAT_POP
+  - POP_DISASTER
+  - SH_CONF_VIOLENCE
+  - SH_DISASTER
   - POP_CONF_VIOLENCE
-  is_exhaustive: yes
-  total_values_count: 3
+  - SH_NAT_POP
+  - SH_MG_POP
+  is_exhaustive: false
+  total_values_count: 7
 time_dimension: TIME_PERIOD
 primary_measure: OBS_VALUE
 attributes:
 - id: OBS_CONF
   codelist: CL_CONF_STATUS
   values: []
-  is_exhaustive: yes
-  total_values_count: 0.0
+  is_exhaustive: false
+  total_values_count: 0
 - id: UNIT_MEASURE
   codelist: CL_UNIT_MEASURE
   values:
+  - NUMBER
   - PCNT
   - PER1000
   - PER1USD_GNI_CAP
   - PS
-  is_exhaustive: yes
-  total_values_count: 4
+  is_exhaustive: false
+  total_values_count: 5
 - id: DATA_SOURCE
-  codelist: ~
+  codelist: null
   values:
-  - 'United Nations High Commissioner for Refugees, Global Trends: Forced Displacement
-    in 2023. UNHCR, 2024.'
   - Internal Displacement Monitoring Centre, Global Internal Displacement Database
-    (GIDD), IDMC, 2024.
+    (GIDD), IDMC, 2026.
+  - 'United Nations High Commissioner for Refugees, Global Trends: Forced Displacement
+    in 2025. UNHCR, 2026.'
   - United Nations Department of Economic and Social Affairs, Population Division
     (2024). International Migrant Stock 2024.
-  is_exhaustive: yes
-  total_values_count: 3
+  - United Nations Department of Economic and Social Affairs, Population Division
+    (2020). International Migrant Stock 2020.
+  is_exhaustive: false
+  total_values_count: 4
 - id: OBS_STATUS
   codelist: CL_OBS_STATUS
-  values: []
-  is_exhaustive: yes
-  total_values_count: 0.0
+  values:
+  - MD
+  is_exhaustive: false
+  total_values_count: 1
 - id: UNIT_MULTIPLIER
   codelist: CL_UNIT_MULT
-  values_min: 0.0
-  values_max: 0.0
-  total_values_count: 1
-- id: SOURCE_LINK
-  codelist: ~
   values:
-  - https://www.unhcr.org/refugee-statistics/download/
+  - '0'
+  - '3'
+  is_exhaustive: false
+  total_values_count: 2
+- id: SOURCE_LINK
+  codelist: null
+  values:
   - https://www.internal-displacement.org/database/displacement-data
+  - https://www.unhcr.org/refugee-statistics/download/
   - https://www.un.org/development/desa/pd/content/international-migrant-stock
-  is_exhaustive: yes
+  is_exhaustive: false
   total_values_count: 3
 - id: TIME_PERIOD_METHOD
-  codelist: ~
+  codelist: null
   values: []
-  is_exhaustive: yes
-  total_values_count: 0.0
+  is_exhaustive: false
+  total_values_count: 0
 - id: COVERAGE_TIME
-  codelist: ~
+  codelist: null
   values: []
-  is_exhaustive: yes
-  total_values_count: 0.0
+  is_exhaustive: false
+  total_values_count: 0
 - id: FREQ_COLL
   codelist: CL_FREQ_COLL
   values: []
-  is_exhaustive: yes
-  total_values_count: 0.0
+  is_exhaustive: false
+  total_values_count: 0
 - id: SERIES_FOOTNOTE
-  codelist: ~
+  codelist: null
   values: []
-  is_exhaustive: yes
-  total_values_count: 0.0
+  is_exhaustive: false
+  total_values_count: 0
 - id: OBS_FOOTNOTE
-  codelist: ~
+  codelist: null
   values:
+  - Calculation using country's child percentage from UNPD as an estimate of IDP child
+    percentage.
+  - Use country's child percentage from UNPD as an estimate of IDP child percentage.
+    Rounded to the 2nd significant number.
+  - Including refugees under UNHCR mandate, people in refugee-like situations and
+    the category Other people in need of international protection. National population
+    from 2024 World Population Prospects
   - Stateless and unknown origin refugees are only included in the global number.
-  - Stateless and unknown origin refugees are only included in the global number.
-    Under 18 refugee population from years 2001 to 2020 is extrapolated using the
-    known number of children and the total number of refugees. Only showing countries
-    and regions with 50% or more coverage of age and sex. For years 2021 and later,
-    under 18 population is estimated using the mean value of the the hierarchical
-    Bayesian model performed by UNHCR.
   - Including refugees under UNHCR mandate, people in refugee-like situations and
     the category Other people in need of international protection.
   - Under 18 refugee population from years 2001 to 2020 is extrapolated using the
@@ -132,21 +145,29 @@ attributes:
     and regions with 50% or more coverage of age and sex. For years 2021 and later,
     under 18 population is estimated using the mean value of the the hierarchical
     Bayesian model performed by UNHCR.
-  - Use country's child percentage from UNPD as an estimate of IDP child percentage.
-    Rounded to the 2nd significant number.
-  - GNI per capita from World Bank database 2024.
-  - Including refugees under UNHCR mandate, people in refugee-like situations and
-    the category Other people in need of international protection. National population
-    from 2024 World Population Prospects
-  is_exhaustive: yes
-  total_values_count: 7
+  - Stateless and unknown origin refugees are only included in the global number.
+    Under 18 refugee population from years 2001 to 2020 is extrapolated using the
+    known number of children and the total number of refugees. Only showing countries
+    and regions with 50% or more coverage of age and sex. For years 2021 and later,
+    under 18 population is estimated using the mean value of the the hierarchical
+    Bayesian model performed by UNHCR.
+  - GNI per capita from World Bank database 2025.
+  - The population of the State of Palestine includes West Bank and Gaza Strip.
+  is_exhaustive: false
+  total_values_count: 9
 primary_measure_summary:
   type: numerical
   min: 0.0
-  max: 3.0402181e+08
-  total_count: 5243
+  max: 168945204.0
+  total_count: 4654
 time_dimension_summary:
   type: numerical
   min: 2020.0
-  max: 2024.0
-  total_count: 5
+  max: 2025.0
+  total_count: 6
+sample:
+  start_period: '2020'
+  max_rows: 10000
+  rows_read: 10000
+  truncated: true
+  top_n: 10

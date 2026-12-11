@@ -1,8 +1,8 @@
 id: HIV_AIDS
-name: 'HIV/AIDS'
+name: 'HIV AIDS'
 version: '1.0'
 agency: UNICEF
-synced_at: '2026-02-15T15:06:47Z'
+synced_at: '2026-12-10T18:58:15.892948+00:00'
 dimensions:
 - id: REF_AREA
   position: 1

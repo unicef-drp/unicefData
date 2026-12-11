@@ -143,19 +143,19 @@ CACHE_MAX_AGE_DAYS <- 30
     }
     default_sequences <- list(
       ED = c("EDUCATION_UIS_SDG", "EDUCATION", "GLOBAL_DATAFLOW"),
-      PT = c("PT", "PT_CM", "PT_FGM", "CHILD_PROTECTION", "GLOBAL_DATAFLOW"),
-      COD = c("CAUSE_OF_DEATH", "CME", "MORTALITY", "GLOBAL_DATAFLOW"),
+      PT = c("PT", "PT_CM", "PT_FGM", "GLOBAL_DATAFLOW"),
+      COD = c("CAUSE_OF_DEATH", "CME", "GLOBAL_DATAFLOW"),
       PV = c("CHLD_PVTY", "GLOBAL_DATAFLOW"),
       NT = c("NUTRITION", "GLOBAL_DATAFLOW"),
       CME = c("CME", "GLOBAL_DATAFLOW"),
-      FD = c("FUNCTIONAL_DIFF", "DISABILITY", "HEALTH", "GLOBAL_DATAFLOW"),
-      HVA = c("HIV_AIDS", "HEALTH", "GLOBAL_DATAFLOW"),
-      IM = c("IMMUNISATION", "HEALTH", "GLOBAL_DATAFLOW"),
-      MNCH = c("MNCH", "HEALTH", "GLOBAL_DATAFLOW"),
+      FD = c("FUNCTIONAL_DIFF", "GLOBAL_DATAFLOW"),
+      HVA = c("HIV_AIDS", "GLOBAL_DATAFLOW"),
+      IM = c("IMMUNISATION", "GLOBAL_DATAFLOW"),
+      MNCH = c("MNCH", "GLOBAL_DATAFLOW"),
       ECD = c("ECD", "EDUCATION", "GLOBAL_DATAFLOW"),
       WS = c("WASH_HOUSEHOLDS", "WASH_SCHOOLS", "GLOBAL_DATAFLOW"),
-      DM = c("DM", "DEMOGRAPHICS", "GLOBAL_DATAFLOW"),
-      MG = c("MG", "MIGRATION", "GLOBAL_DATAFLOW"),
+      DM = c("DM", "GLOBAL_DATAFLOW"),
+      MG = c("MG", "GLOBAL_DATAFLOW"),
       GN = c("GENDER", "GLOBAL_DATAFLOW"),
       SPP = c("SOC_PROTECTION", "GLOBAL_DATAFLOW"),
       WT = c("WASH_HOUSEHOLDS", "WASH_SCHOOLS", "PT", "EDUCATION", "GLOBAL_DATAFLOW"),
@@ -300,6 +300,14 @@ CACHE_MAX_AGE_DAYS <- 30
 }
 
 
+#' Text of a child element in English, else the first language present
+#' @keywords internal
+.sdmx_text_en <- function(elem, tag, ns) {
+  node <- xml2::xml_find_first(elem, sprintf("./%s[@xml:lang='en']", tag), ns)
+  if (is.na(node)) node <- xml2::xml_find_first(elem, sprintf("./%s", tag), ns)
+  if (is.na(node)) "" else xml2::xml_text(node)
+}
+
 #' Parse SDMX codelist XML response
 #' @param xml_content Character. Raw XML content from API
 #' @return Named list of indicator metadata
@@ -327,13 +335,12 @@ CACHE_MAX_AGE_DAYS <- 30
     code_id <- xml2::xml_attr(code_elem, "id")
     if (is.na(code_id) || code_id == "") next
     
-    # Extract name
-    name_elem <- xml2::xml_find_first(code_elem, ".//common:Name", ns)
-    name <- if (!is.na(name_elem)) xml2::xml_text(name_elem) else ""
-    
-    # Extract description
-    desc_elem <- xml2::xml_find_first(code_elem, ".//common:Description", ns)
-    description <- if (!is.na(desc_elem)) xml2::xml_text(desc_elem) else ""
+    # Name and description in English. A code can carry several languages,
+    # and the first one is not always English: 8 codes came out in Spanish or
+    # Arabic (CME_ARR_U5MR, NT_VAS_TWODOSE, ...). codelist.R and flows.R
+    # already filter on xml:lang='en'.
+    name <- .sdmx_text_en(code_elem, "common:Name", ns)
+    description <- .sdmx_text_en(code_elem, "common:Description", ns)
     
     # Extract URN
     urn <- xml2::xml_attr(code_elem, "urn")
@@ -393,26 +400,56 @@ CACHE_MAX_AGE_DAYS <- 30
 
 
 #' Load cached indicator metadata
-#' @return List with 'indicators' and 'last_updated' or NULL
+#' @return List with 'indicators', 'last_updated' and 'path', or NULL
 #' @keywords internal
 .load_cache <- function() {
-  cache_path <- .get_cache_path()
-  
-  if (!file.exists(cache_path)) {
+  # The newest of the session/env cache and the copy shipped in inst/, as
+  # Python reads the newer of its bundled file and the per-user cache. Without
+  # the shipped copy a new session always started empty: it fetched on first
+  # use, and offline the registry was empty although a copy ships.
+  best <- NULL
+  for (path in unique(c(.get_cache_path(), .shipped_cache_path()))) {
+    cached <- .read_cache_file(path)
+    if (is.null(cached)) next
+    if (is.null(best) || .cache_newer(cached$last_updated, best$last_updated)) {
+      best <- cached
+    }
+  }
+  best
+}
+
+#' Path to the registry copy shipped with the package ("" when absent)
+#' @keywords internal
+.shipped_cache_path <- function() {
+  system.file("metadata", "current", CACHE_FILENAME, package = "unicefData")
+}
+
+#' Is timestamp a newer than b? A missing timestamp is the oldest.
+#' @keywords internal
+.cache_newer <- function(a, b) {
+  if (is.null(a) || is.na(a)) return(FALSE)
+  if (is.null(b) || is.na(b)) return(TRUE)
+  a > b
+}
+
+#' Read one registry cache file; NULL when missing or unreadable
+#' @keywords internal
+.read_cache_file <- function(cache_path) {
+  if (!nzchar(cache_path) || !file.exists(cache_path)) {
     return(NULL)
   }
-  
+
   tryCatch({
     if (!requireNamespace("yaml", quietly = TRUE)) {
       stop("Package 'yaml' is required but not available.")
     }
-    
+
     data <- yaml::read_yaml(cache_path)
-    
+
     if (is.null(data) || is.null(data$indicators)) {
       return(NULL)
     }
-    
+
     # Parse last updated
     last_updated <- NULL
     if (!is.null(data$metadata) && !is.null(data$metadata$last_updated)) {
@@ -421,12 +458,13 @@ CACHE_MAX_AGE_DAYS <- 30
         error = function(e) NULL
       )
     }
-    
+
     return(list(
       indicators = data$indicators,
-      last_updated = last_updated
+      last_updated = last_updated,
+      path = cache_path
     ))
-    
+
   }, error = function(e) {
     warning(sprintf("Failed to load cache: %s", e$message))
     return(NULL)
@@ -781,9 +819,14 @@ list_indicators <- function(dataflow = NULL, name_contains = NULL) {
   for (code in names(indicators)) {
     info <- indicators[[code]]
     
-    # Apply dataflow filter
+    # Apply dataflow filter. The codelist cache from the API has no
+    # 'category' (code, name, description, parent), so this filter matched
+    # nothing; and a cache that has one can disagree with the dataflow
+    # (PT_F_20-24_MRD_U18: category PT, dataflow PT_CM). Each code is
+    # resolved the way unicefData() resolves it, whatever the cache says.
     if (!is.null(dataflow)) {
-      if (is.null(info$category) || info$category != dataflow) {
+      resolved <- get_dataflow_for_indicator(code)
+      if (toupper(resolved %||% "") != toupper(dataflow)) {
         next
       }
     }
@@ -852,10 +895,18 @@ search_indicators <- function(query = NULL, category = NULL, limit = 50, show_de
   for (code in names(indicators)) {
     info <- indicators[[code]]
     
+    # The indicator's category: the cache's own field when there is one,
+    # else the prefix rule, as in Python (the API codelist has no
+    # 'category', so the filter matched nothing and the column was blank).
+    info_cat <- if (!is.null(info$category) && nzchar(info$category)) {
+      info$category
+    } else {
+      .infer_category(code)
+    }
+
     # Apply category filter
     if (!is.null(category)) {
-      info_cat <- if (!is.null(info$category)) toupper(info$category) else ""
-      if (info_cat != toupper(category)) {
+      if (toupper(info_cat) != toupper(category)) {
         next
       }
     }
@@ -874,7 +925,7 @@ search_indicators <- function(query = NULL, category = NULL, limit = 50, show_de
     matches[[length(matches) + 1]] <- list(
       code = code,
       name = info$name %||% "",
-      category = info$category %||% "",
+      category = info_cat,
       description = info$description %||% ""
     )
   }
@@ -1115,6 +1166,7 @@ get_cache_info <- function() {
   list(
     cache_path = cache_path,
     exists = file.exists(cache_path),
+    loaded_from = if (!is.null(cached$path)) cached$path else NULL,
     last_updated = if (!is.null(cached$last_updated)) format(cached$last_updated) else NULL,
     is_stale = .is_cache_stale(cached$last_updated),
     max_age_days = CACHE_MAX_AGE_DAYS,

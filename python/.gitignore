@@ -84,3 +84,6 @@ logs/
 
 # Legacy metadata output (real metadata is bundled in unicefdata/metadata/)
 metadata/
+
+# ...but the package-bundled metadata (unicefdata/metadata/) is real, versioned data
+!unicefdata/metadata/

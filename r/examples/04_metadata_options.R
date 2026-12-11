@@ -1,117 +1,82 @@
-# ============================================================================
-# 04_metadata_options.R - Add Metadata to Data
-# ============================================================================
-#
-# Demonstrates adding metadata columns to output.
-# Matches: python/examples/04_metadata_options.py
-#
-# Examples:
-#   1. Add region classification
-#   2. Add income group
-#   3. Add indicator name
-#   4. Combine multiple metadata
-#   5. Simplify output columns
-# ============================================================================
+#' # 04 Metadata options
+#'
+#' Add region, income group and indicator name columns to the data.
 
-# Source common setup (handles path resolution)
-.args <- commandArgs(trailingOnly = FALSE)
-.file_arg <- grep("^--file=", .args, value = TRUE)
-.script_dir <- if (length(.file_arg) > 0) {
-  dirname(normalizePath(sub("^--file=", "", .file_arg[1])))
-} else {
-  "."
-}
-source(file.path(.script_dir, "_setup.R"))
-data_dir <- get_validation_data_dir()
+source("_setup.R")
 
-cat(strrep("=", 70), "\n")
-cat("04_metadata_options.R - Add Metadata to Data\n")
-cat(strrep("=", 70), "\n")
+countries <- c("ALB", "USA", "BRA", "IND", "NGA", "ETH", "CHN")
 
-COUNTRIES <- c("ALB", "USA", "BRA", "IND", "NGA", "ETH", "CHN")
-
-# ============================================================================
-# Example 1: Add Region Classification
-# ============================================================================
-cat("\n--- Example 1: Add Region ---\n")
-cat("UNICEF/World Bank regional classification\n\n")
+#' ## Example 1: add the region
+#'
+#' The latest under-five mortality value per country, with the UNICEF region.
 
 df <- unicefData(
   indicator = "CME_MRY0T4",
-  countries = COUNTRIES,
-  year = 2020,
+  countries = countries,
+  year = "2015:2024",
   latest = TRUE,
-  add_metadata = c("region")
+  add_metadata = "region"
 )
+cat(nrow(df), "rows\n")
+df[, c("iso3", "country", "period", "value", "region")]
+save_csv(df, "04_ex1_region")
 
-cat("Columns:", paste(names(df), collapse = ", "), "\n")
-print(df[, c("iso3", "country", "region", "value")])
-
-# ============================================================================
-# Example 2: Add Income Group
-# ============================================================================
-cat("\n--- Example 2: Add Income Group ---\n")
-cat("World Bank income classification\n\n")
+#' ## Example 2: add the income group
+#'
+#' The same, with the World Bank income group.
 
 df <- unicefData(
   indicator = "CME_MRY0T4",
-  countries = COUNTRIES,
-  year = 2020,
+  countries = countries,
+  year = "2015:2024",
   latest = TRUE,
-  add_metadata = c("income_group")
+  add_metadata = "income_group"
 )
+cat(nrow(df), "rows\n")
+df[, c("iso3", "country", "period", "value", "income_group")]
+save_csv(df, "04_ex2_income")
 
-print(df[, c("iso3", "country", "income_group", "value")])
-
-# ============================================================================
-# Example 3: Add Indicator Name
-# ============================================================================
-cat("\n--- Example 3: Add Indicator Name ---\n")
-cat("Full indicator description\n\n")
+#' ## Example 3: add the indicator name
+#'
+#' Under-five (CME_MRY0T4) and neonatal (CME_MRM0) mortality, with the name of each indicator.
 
 df <- unicefData(
   indicator = c("CME_MRY0T4", "CME_MRM0"),
-  countries = c("ALB", "USA"),
-  year = 2020,
+  countries = countries,
+  year = "2015:2024",
   latest = TRUE,
-  add_metadata = c("indicator_name")
+  add_metadata = "indicator_name"
 )
+cat(nrow(df), "rows\n")
+df[, c("iso3", "indicator", "indicator_name", "period", "value")]
+save_csv(df, "04_ex3_indicator_name")
 
-print(df[, c("iso3", "indicator", "indicator_name", "value")])
-
-# ============================================================================
-# Example 4: Multiple Metadata
-# ============================================================================
-cat("\n--- Example 4: Multiple Metadata ---\n")
-cat("Combine region, income group, and indicator name\n\n")
+#' ## Example 4: several at once
+#'
+#' The region, the income group and the indicator name together.
 
 df <- unicefData(
   indicator = "CME_MRY0T4",
-  countries = COUNTRIES,
-  year = 2020,
+  countries = countries,
+  year = "2015:2024",
   latest = TRUE,
   add_metadata = c("region", "income_group", "indicator_name")
 )
+cat(nrow(df), "rows\n")
+df[, c("iso3", "value", "region", "income_group", "indicator_name")]
+save_csv(df, "04_ex4_multiple")
 
-cat("Columns:", paste(names(df), collapse = ", "), "\n")
-print(head(df[, c("iso3", "region", "income_group", "value")]))
-
-# ============================================================================
-# Example 5: Simplify Output
-# ============================================================================
-cat("\n--- Example 5: Simplify Output ---\n")
-cat("Keep only essential columns\n\n")
+#' ## Example 5: essential columns only
+#'
+#' simplify keeps only the essential columns.
 
 df <- unicefData(
   indicator = "CME_MRY0T4",
-  countries = COUNTRIES,
-  year = 2020,
+  countries = countries,
+  year = "2015:2024",
   simplify = TRUE
 )
-
-cat("Simplified columns:", paste(names(df), collapse = ", "), "\n")
-print(head(df))
-
-cat("\n", strrep("=", 70), "\n", sep = "")
-cat("Metadata Options Complete!\n")
-cat(strrep("=", 70), "\n")
+cat(nrow(df), "rows,", ncol(df), "columns\n")
+names(df)
+head(df)
+save_csv(df, "04_ex5_simplify")

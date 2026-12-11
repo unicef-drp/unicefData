@@ -168,13 +168,13 @@ def write_yaml(output_path: str, indicator_to_dataflows: Dict[str, List[str]],
         f.write('indicator_to_dataflow:\n')
         for indicator in sorted(indicator_to_dataflows.keys()):
             dataflows = indicator_to_dataflows[indicator]
-            if len(dataflows) == 1:
-                f.write(f'  {indicator}: {dataflows[0]}\n')
-            else:
-                # Multiple dataflows - list format, GLOBAL_DATAFLOW always last
-                f.write(f'  {indicator}:\n')
-                for df in sort_dataflows_global_last(dataflows):
-                    f.write(f'    - {df}\n')
+            # Always emit list form (#A1 / issue #94) so the dataflows field is
+            # schema-consistent downstream — single-dataflow indicators no longer
+            # serialise as a bare scalar (which made dataflows[0] index a char).
+            # GLOBAL_DATAFLOW is always sorted last.
+            f.write(f'  {indicator}:\n')
+            for df in sort_dataflows_global_last(dataflows):
+                f.write(f'    - {df}\n')
         
         f.write('\n')
         

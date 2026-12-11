@@ -48,6 +48,7 @@ jobs:
         if: ${{ inputs.require_cross_language_tests }}
         run: |
           pytest tests/test_cross_language_output.py -v
+          pytest tests/test_canonical_grammar.py -v
 
       - name: Upload coverage to Codecov
         uses: codecov/codecov-action@v4
@@ -56,3 +57,35 @@ jobs:
           flags: python
           name: python-${{ matrix.python-version }}-${{ matrix.os }}
           fail_ci_if_error: false
+
+  wheel-gate:
+    # P1 (internal/R_PYTHON_ALIGNMENT_PLAN.md): the matrix above tests an
+    # EDITABLE install, which reads data from the source tree - a
+    # package-data glob regression would still pass it. This job builds the
+    # actual wheel, installs it into a clean environment, and runs the
+    # completeness gate from a neutral cwd so `import unicefdata` cannot
+    # resolve to the checkout: what ships is what gets tested.
+    name: Wheel completeness gate
+    runs-on: ubuntu-22.04
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Build the wheel
+        run: |
+          python -m pip install --upgrade pip build
+          python -m build --wheel "${{ inputs.py_pkg_dir }}" --outdir "${{ runner.temp }}/dist"
+
+      - name: Install the wheel into a clean environment
+        run: |
+          pip install pytest pyyaml
+          pip install "${{ runner.temp }}"/dist/*.whl
+
+      - name: Run the completeness gate against the installed wheel
+        run: |
+          cd "${{ runner.temp }}"
+          pytest --noconftest "$GITHUB_WORKSPACE/${{ inputs.py_pkg_dir }}/tests/test_package_completeness.py" -v

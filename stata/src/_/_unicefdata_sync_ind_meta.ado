@@ -1,6 +1,6 @@
 *******************************************************************************
 * _unicefdata_sync_ind_meta
-*! v 1.2.0   16Jan2026               by Joao Pedro Azevedo (UNICEF)
+*! v 1.2.2   08Dec2026               by Joao Pedro Azevedo (UNICEF)
 * Helper program for unicefdata_sync: Sync full indicator catalog
 *
 * Uses unicefdata_xmltoyaml (Python backend) to handle the large XML file
@@ -14,8 +14,8 @@ program define _unicefdata_sync_ind_meta, rclass
     local codelist_url "https://sdmx.data.unicef.org/ws/public/sdmxapi/rest/codelist/UNICEF/CL_UNICEF_INDICATOR/1.0"
     
     * Get timestamp
-    local synced_at : di %tcCCYY-NN-DD!THH:MM:SS clock("`c(current_date)' `c(current_time)'", "DMYhms")
-    local synced_at = trim("`synced_at'") + "Z"
+    _unicef_utc_now
+    local synced_at "`r(stamp)'"
     
     *---------------------------------------------------------------------------
     * Staleness check: skip if file exists and is less than 30 days old
@@ -97,9 +97,10 @@ program define _unicefdata_sync_ind_meta, rclass
     
     if (_rc != 0) {
         di as err "     Failed to download indicator codelist from API"
+        c_local sync_step_reason "could not download CL_UNICEF_INDICATOR"
         return scalar count = 0
         return scalar cached = 0
-        exit
+        exit 677
     }
     
     *---------------------------------------------------------------------------

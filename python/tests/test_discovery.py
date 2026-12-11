@@ -141,6 +141,32 @@ class TestListIndicators:
         assert "CME_MRY0" in result
         assert "IM_MCV1" not in result
 
+    def test_disc11b_filter_by_dataflow_without_category_key(self, monkeypatch):
+        """DISC-11b: the codelist cache from the API has no 'category' key
+        (code, name, description, parent only). list_indicators(dataflow=)
+        must still find the dataflow's indicators: it used to return none."""
+        import unicefdata.indicator_registry as reg
+        real_like = {
+            "CME_MRY0T4": {"code": "CME_MRY0T4", "name": "Under-five mortality rate", "parent": "CME"},
+            "CME_MRM0": {"code": "CME_MRM0", "name": "Neonatal mortality rate", "parent": "CME"},
+            "IM_DTP3": {"code": "IM_DTP3", "name": "DTP3 coverage", "parent": "IM"},
+        }
+        monkeypatch.setattr(reg, "_ensure_cache_loaded", lambda *a, **k: real_like)
+        result = reg.list_indicators(dataflow="CME")
+        assert set(result) == {"CME_MRY0T4", "CME_MRM0"}
+        assert set(reg.list_indicators(category="cme")) == {"CME_MRY0T4", "CME_MRM0"}
+
+    def test_disc11c_a_cached_category_does_not_override_the_dataflow(self, monkeypatch):
+        """DISC-11c: a cache that carries 'category' (R's, via UNICEF_DATA_HOME)
+        can disagree with the dataflow: PT_F_20-24_MRD_U18 is category PT
+        there, but its data are in PT_CM. The filter follows the resolver."""
+        import unicefdata.indicator_registry as reg
+        cache = {"PT_F_20-24_MRD_U18": {"code": "PT_F_20-24_MRD_U18", "name": "Child marriage",
+                                        "category": "PT"}}
+        monkeypatch.setattr(reg, "_ensure_cache_loaded", lambda *a, **k: cache)
+        assert set(reg.list_indicators(dataflow="PT_CM")) == {"PT_F_20-24_MRD_U18"}
+        assert reg.list_indicators(dataflow="PT") == {}
+
     def test_disc12_filter_by_name(self):
         """DISC-12: list_indicators(name_contains="mortality") returns matches."""
         from unicefdata.indicator_registry import list_indicators

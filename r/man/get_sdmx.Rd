@@ -45,7 +45,7 @@ if FALSE (default), use efficient pre-fetch filtering (totals only per schema).}
 
 \item{format}{One of "csv", "sdmx-xml", "sdmx-json"; default "csv".}
 
-\item{labels}{One of "both","id","none"; default "both".}
+\item{labels}{One of "id","both","none"; default "id" (codes only).}
 
 \item{tidy}{Logical; if TRUE, rename core columns and retain metadata; default TRUE.}
 

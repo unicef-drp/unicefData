@@ -2,24 +2,24 @@ id: EDUCATION_FLS
 name: EDU - Learning and Skills
 version: '1.0'
 agency: UNICEF
-synced_at: '2025-12-09T02:27:20Z'
+synced_at: '2026-12-10T18:57:46.618206+00:00'
 dimensions:
 - id: REF_AREA
   position: 1
   codelist: CL_COUNTRY
   values:
-  - AZE
-  - UNICEF_WCA
-  - ARE
-  - AUS
-  - BEL
-  - BGD
-  - BGR
-  - BHR
-  - CYP
-  - DNK
-  is_exhaustive: no
-  total_values_count: 77
+  - AU_AFRICA
+  - AU_CENTRAL_AFRICA
+  - AU_EASTERN_AFRICA
+  - AU_NORTHERN_AFRICA
+  - AU_SOUTHERN_AFRICA
+  - AU_WESTERN_AFRICA
+  - SDGRC_ARAB
+  - SDGRC_AUC
+  - SDGRC_ECA_ALL
+  - SDGRC_ECA_AMU
+  is_exhaustive: false
+  total_values_count: 204
 - id: INDICATOR
   position: 2
   codelist: CL_UNICEF_INDICATOR
@@ -29,7 +29,7 @@ dimensions:
   - ED_SE_LPV_PRIM
   - ED_SE_LPV_PRIM_LD
   - ED_SE_LPV_PRIM_SD
-  is_exhaustive: yes
+  is_exhaustive: false
   total_values_count: 5
 - id: SEX
   position: 3
@@ -38,7 +38,7 @@ dimensions:
   - F
   - M
   - _T
-  is_exhaustive: yes
+  is_exhaustive: false
   total_values_count: 3
 time_dimension: TIME_PERIOD
 primary_measure: OBS_VALUE
@@ -46,26 +46,32 @@ attributes:
 - id: SOWC_FLAG_A
   codelist: CL_OBS_SOWC_NOTES
   values: []
-  is_exhaustive: yes
-  total_values_count: 0.0
+  is_exhaustive: false
+  total_values_count: 0
 - id: UNIT_MULTIPLIER
   codelist: CL_UNIT_MULT
   values: []
-  is_exhaustive: yes
-  total_values_count: 0.0
+  is_exhaustive: false
+  total_values_count: 0
 - id: UNIT_MEASURE
   codelist: CL_UNIT_MEASURE
   values:
   - PCNT
-  is_exhaustive: yes
+  is_exhaustive: false
   total_values_count: 1
 primary_measure_summary:
   type: numerical
   min: 0.0
-  max: 87.181296
-  total_count: 540
+  max: 97.2793150669689
+  total_count: 1491
 time_dimension_summary:
   type: numerical
   min: 2020.0
-  max: 2023.0
-  total_count: 4
+  max: 2024.0
+  total_count: 5
+sample:
+  start_period: '2020'
+  max_rows: 10000
+  rows_read: 8511
+  truncated: false
+  top_n: 10

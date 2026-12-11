@@ -1,145 +1,142 @@
 {
+  "generated_at": "2026-08-17T09:13:30Z",
   "cran": {
     "package": "unicefData",
     "registry": "CRAN",
     "version": "2.3.0",
     "published": "2026-03-03 21:20:08 UTC",
-    "last_day": 6,
-    "last_week": 43,
-    "last_month": 367,
+    "last_day": 5,
+    "last_week": 31,
+    "last_month": 96,
     "daily": [
       {
-        "date": "2026-03-04",
+        "date": "2026-07-18",
+        "count": 1
+      },
+      {
+        "date": "2026-07-19",
+        "count": 2
+      },
+      {
+        "date": "2026-07-20",
+        "count": 2
+      },
+      {
+        "date": "2026-07-21",
+        "count": 4
+      },
+      {
+        "date": "2026-07-22",
+        "count": 3
+      },
+      {
+        "date": "2026-07-23",
+        "count": 1
+      },
+      {
+        "date": "2026-07-24",
+        "count": 3
+      },
+      {
+        "date": "2026-07-25",
+        "count": 1
+      },
+      {
+        "date": "2026-07-26",
+        "count": 4
+      },
+      {
+        "date": "2026-07-27",
+        "count": 2
+      },
+      {
+        "date": "2026-07-28",
+        "count": 4
+      },
+      {
+        "date": "2026-07-29",
+        "count": 6
+      },
+      {
+        "date": "2026-07-31",
+        "count": 1
+      },
+      {
+        "date": "2026-08-02",
+        "count": 6
+      },
+      {
+        "date": "2026-08-03",
+        "count": 2
+      },
+      {
+        "date": "2026-08-04",
+        "count": 2
+      },
+      {
+        "date": "2026-08-05",
+        "count": 2
+      },
+      {
+        "date": "2026-08-06",
+        "count": 2
+      },
+      {
+        "date": "2026-08-07",
+        "count": 3
+      },
+      {
+        "date": "2026-08-08",
         "count": 12
       },
       {
-        "date": "2026-03-05",
-        "count": 36
-      },
-      {
-        "date": "2026-03-06",
-        "count": 5
-      },
-      {
-        "date": "2026-03-07",
-        "count": 8
-      },
-      {
-        "date": "2026-03-08",
-        "count": 19
-      },
-      {
-        "date": "2026-03-09",
-        "count": 7
-      },
-      {
-        "date": "2026-03-10",
-        "count": 15
-      },
-      {
-        "date": "2026-03-11",
-        "count": 12
-      },
-      {
-        "date": "2026-03-12",
+        "date": "2026-08-09",
         "count": 9
       },
       {
-        "date": "2026-03-13",
-        "count": 40
+        "date": "2026-08-10",
+        "count": 4
       },
       {
-        "date": "2026-03-14",
-        "count": 27
+        "date": "2026-08-11",
+        "count": 5
       },
       {
-        "date": "2026-03-15",
-        "count": 10
+        "date": "2026-08-12",
+        "count": 5
       },
       {
-        "date": "2026-03-16",
-        "count": 24
+        "date": "2026-08-14",
+        "count": 3
       },
       {
-        "date": "2026-03-17",
+        "date": "2026-08-15",
+        "count": 5
+      }
+    ],
+    "total_period": 94,
+    "daily_avg": 3.6,
+    "total_since_publish": 1298,
+    "weekly": [
+      {
+        "week": "2026-W29",
+        "count": 3
+      },
+      {
+        "week": "2026-W30",
+        "count": 18
+      },
+      {
+        "week": "2026-W31",
         "count": 19
       },
       {
-        "date": "2026-03-18",
-        "count": 13
+        "week": "2026-W32",
+        "count": 32
       },
       {
-        "date": "2026-03-19",
-        "count": 7
-      },
-      {
-        "date": "2026-03-20",
-        "count": 14
-      },
-      {
-        "date": "2026-03-21",
-        "count": 15
-      },
-      {
-        "date": "2026-03-22",
-        "count": 20
-      },
-      {
-        "date": "2026-03-23",
-        "count": 12
-      },
-      {
-        "date": "2026-03-24",
-        "count": 4
-      },
-      {
-        "date": "2026-03-25",
-        "count": 8
-      },
-      {
-        "date": "2026-03-26",
-        "count": 3
-      },
-      {
-        "date": "2026-03-27",
-        "count": 15
-      },
-      {
-        "date": "2026-03-28",
-        "count": 3
-      },
-      {
-        "date": "2026-03-29",
-        "count": 4
-      },
-      {
-        "date": "2026-03-30",
-        "count": 6
-      }
-    ],
-    "total_period": 367,
-    "daily_avg": 13.6,
-    "total_since_publish": 367,
-    "weekly": [
-      {
-        "week": "2026-W10",
-        "count": 80
-      },
-      {
-        "week": "2026-W11",
-        "count": 120
-      },
-      {
-        "week": "2026-W12",
-        "count": 112
-      },
-      {
-        "week": "2026-W13",
-        "count": 49
-      },
-      {
-        "week": "2026-W14",
-        "count": 6
+        "week": "2026-W33",
+        "count": 22
       }
     ]
   },
@@ -147,152 +144,172 @@
     "package": "unicefdata",
     "registry": "PyPI",
     "version": "2.4.1",
-    "last_day": 11,
-    "last_week": 584,
-    "last_month": 891,
     "daily": [
       {
-        "date": "2026-03-02",
-        "count": 4
-      },
-      {
-        "date": "2026-03-03",
-        "count": 8
-      },
-      {
-        "date": "2026-03-04",
-        "count": 14
-      },
-      {
-        "date": "2026-03-05",
-        "count": 14
-      },
-      {
-        "date": "2026-03-06",
-        "count": 1
-      },
-      {
-        "date": "2026-03-07",
+        "date": "2026-07-18",
         "count": 19
       },
       {
-        "date": "2026-03-08",
-        "count": 8
+        "date": "2026-07-19",
+        "count": 54
       },
       {
-        "date": "2026-03-09",
-        "count": 15
+        "date": "2026-07-20",
+        "count": 30
       },
       {
-        "date": "2026-03-10",
+        "date": "2026-07-21",
+        "count": 16
+      },
+      {
+        "date": "2026-07-22",
+        "count": 26
+      },
+      {
+        "date": "2026-07-23",
+        "count": 33
+      },
+      {
+        "date": "2026-07-24",
+        "count": 24
+      },
+      {
+        "date": "2026-07-25",
+        "count": 31
+      },
+      {
+        "date": "2026-07-26",
         "count": 18
       },
       {
-        "date": "2026-03-11",
-        "count": 2
+        "date": "2026-07-27",
+        "count": 19
       },
       {
-        "date": "2026-03-12",
-        "count": 6
+        "date": "2026-07-28",
+        "count": 11
       },
       {
-        "date": "2026-03-13",
+        "date": "2026-07-29",
         "count": 10
       },
       {
-        "date": "2026-03-14",
-        "count": 7
+        "date": "2026-07-30",
+        "count": 28
       },
       {
-        "date": "2026-03-15",
-        "count": 4
+        "date": "2026-07-31",
+        "count": 10
       },
       {
-        "date": "2026-03-16",
-        "count": 12
+        "date": "2026-08-01",
+        "count": 20
       },
       {
-        "date": "2026-03-17",
-        "count": 12
+        "date": "2026-08-02",
+        "count": 22
       },
       {
-        "date": "2026-03-18",
-        "count": 5
+        "date": "2026-08-03",
+        "count": 13
       },
       {
-        "date": "2026-03-19",
-        "count": 1
+        "date": "2026-08-04",
+        "count": 47
       },
       {
-        "date": "2026-03-20",
-        "count": 41
+        "date": "2026-08-05",
+        "count": 14
       },
       {
-        "date": "2026-03-21",
-        "count": 25
+        "date": "2026-08-06",
+        "count": 9
       },
       {
-        "date": "2026-03-22",
-        "count": 21
+        "date": "2026-08-07",
+        "count": 17
       },
       {
-        "date": "2026-03-23",
-        "count": 256
+        "date": "2026-08-08",
+        "count": 15
       },
       {
-        "date": "2026-03-24",
-        "count": 74
+        "date": "2026-08-09",
+        "count": 15
       },
       {
-        "date": "2026-03-25",
-        "count": 111
+        "date": "2026-08-10",
+        "count": 15
       },
       {
-        "date": "2026-03-26",
-        "count": 295
+        "date": "2026-08-11",
+        "count": 13
       },
       {
-        "date": "2026-03-27",
-        "count": 485
+        "date": "2026-08-12",
+        "count": 23
       },
       {
-        "date": "2026-03-28",
-        "count": 64
-      },
-      {
-        "date": "2026-03-29",
-        "count": 55
-      },
-      {
-        "date": "2026-03-30",
+        "date": "2026-08-13",
         "count": 29
       },
       {
-        "date": "2026-03-31",
-        "count": 47
+        "date": "2026-08-14",
+        "count": 18
+      },
+      {
+        "date": "2026-08-15",
+        "count": 2
+      },
+      {
+        "date": "2026-08-16",
+        "count": 4
       }
     ],
-    "total_period": 1663,
-    "daily_avg": 55.4,
-    "total_all_time": 2372,
+    "total_period": 605,
+    "daily_avg": 20.2,
+    "total_all_time": 8678,
     "by_os": {
-      "unknown": 1137
+      "unknown": 6845
     },
     "by_python_version": {
-      "null": 470,
-      "3.11": 310,
-      "3.12": 161,
-      "3.10": 159,
-      "3.13": 27,
-      "3.14": 6,
-      "3.9": 4
+      "3.11": 3095,
+      "3.12": 1453,
+      "3.10": 911,
+      "null": 696,
+      "3.13": 629,
+      "3.14": 59,
+      "3.9": 2
     }
   },
   "ssc": {
     "package": "UNICEFDATA",
     "registry": "SSC",
-    "version": "2.4.0",
-    "note": "Install pandas to fetch SSC stats automatically. Alternatively, query in Stata: ssc install ssccount; ssccount unicefdata"
+    "version": "2.4.1",
+    "monthly": [
+      {
+        "month": "2026-02",
+        "hits": 297
+      },
+      {
+        "month": "2026-03",
+        "hits": 1154
+      },
+      {
+        "month": "2026-04",
+        "hits": 1040
+      },
+      {
+        "month": "2026-05",
+        "hits": 727
+      }
+    ],
+    "total_period": 3218,
+    "months_fetched": 12,
+    "authors": [
+      "Joao Pedro Azevedo"
+    ],
+    "note": "Monthly hits from RePEc SSC archive (4 months with data, 12 fetched). See http://fmwww.bc.edu/repec/bocode/s/sscstats.html"
   },
   "github": {
     "repo": "unicef-drp/unicefData"
@@ -305,10 +322,35 @@
           "month": "2026-02",
           "downloads": 0,
           "views": 6
+        },
+        {
+          "month": "2026-03",
+          "downloads": 0,
+          "views": 22
+        },
+        {
+          "month": "2026-04",
+          "downloads": 1,
+          "views": 11
+        },
+        {
+          "month": "2026-05",
+          "downloads": 0,
+          "views": 4
+        },
+        {
+          "month": "2026-06",
+          "downloads": 0,
+          "views": 3
+        },
+        {
+          "month": "2026-07",
+          "downloads": 0,
+          "views": 3
         }
       ],
-      "total_downloads": 0,
-      "total_views": 6
+      "total_downloads": 1,
+      "total_views": 49
     },
     "wbopendata": {
       "handle": "repec:boc:bocode:s457234",
@@ -1217,10 +1259,35 @@
           "month": "2026-02",
           "downloads": 8,
           "views": 71
+        },
+        {
+          "month": "2026-03",
+          "downloads": 1,
+          "views": 49
+        },
+        {
+          "month": "2026-04",
+          "downloads": 2,
+          "views": 54
+        },
+        {
+          "month": "2026-05",
+          "downloads": 1,
+          "views": 29
+        },
+        {
+          "month": "2026-06",
+          "downloads": 1,
+          "views": 20
+        },
+        {
+          "month": "2026-07",
+          "downloads": 3,
+          "views": 16
         }
       ],
-      "total_downloads": 5001,
-      "total_views": 24490
+      "total_downloads": 5009,
+      "total_views": 24658
     },
     "yaml": {
       "handle": "repec:boc:bocode:s459607",
@@ -1229,10 +1296,105 @@
           "month": "2026-02",
           "downloads": 0,
           "views": 1
+        },
+        {
+          "month": "2026-03",
+          "downloads": 1,
+          "views": 3
+        },
+        {
+          "month": "2026-04",
+          "downloads": 0,
+          "views": 7
+        },
+        {
+          "month": "2026-05",
+          "downloads": 0,
+          "views": 0
+        },
+        {
+          "month": "2026-06",
+          "downloads": 0,
+          "views": 1
+        },
+        {
+          "month": "2026-07",
+          "downloads": 0,
+          "views": 0
         }
       ],
-      "total_downloads": 0,
-      "total_views": 1
+      "total_downloads": 1,
+      "total_views": 12
     }
+  },
+  "ssc_related": {
+    "WBOPENDATA": [
+      {
+        "month": "2025-06",
+        "hits": 1495
+      },
+      {
+        "month": "2025-07",
+        "hits": 1519
+      },
+      {
+        "month": "2025-08",
+        "hits": 1047
+      },
+      {
+        "month": "2025-09",
+        "hits": 2170
+      },
+      {
+        "month": "2025-10",
+        "hits": 2503
+      },
+      {
+        "month": "2025-11",
+        "hits": 2960
+      },
+      {
+        "month": "2025-12",
+        "hits": 3193
+      },
+      {
+        "month": "2026-01",
+        "hits": 2315
+      },
+      {
+        "month": "2026-02",
+        "hits": 1355
+      },
+      {
+        "month": "2026-03",
+        "hits": 3513
+      },
+      {
+        "month": "2026-04",
+        "hits": 2141
+      },
+      {
+        "month": "2026-05",
+        "hits": 3638
+      }
+    ],
+    "YAML": [
+      {
+        "month": "2026-02",
+        "hits": 511
+      },
+      {
+        "month": "2026-03",
+        "hits": 3419
+      },
+      {
+        "month": "2026-04",
+        "hits": 3266
+      },
+      {
+        "month": "2026-05",
+        "hits": 2505
+      }
+    ]
   }
 }

@@ -1,0 +1,118 @@
+{
+ "indicatorId": 208,
+ "code": "DM_POP_U18",
+ "helixCode": "DM_POP_U18",
+ "ownerAgency": {
+  "id": 1,
+  "organization": "United Nations Children's Fund"
+ },
+ "sector": "9",
+ "domain": "10",
+ "subdomain": "",
+ "isPublished": true,
+ "attributes": [
+  {
+   "attributeId": 1,
+   "attributeName": "Indicator Name",
+   "attributeCode": "NAME",
+   "displayName": "Name",
+   "value": "Population under age 18",
+   "languageId": 1,
+   "language": "English",
+   "languageISO": "eng",
+   "isMultilingual": true,
+   "weight": 1
+  },
+  {
+   "attributeId": 3,
+   "attributeName": "Indicator Definition",
+   "attributeCode": "DEFINITION",
+   "displayName": "Indicator Definition",
+   "value": "Population under age 18",
+   "languageId": 1,
+   "language": "English",
+   "languageISO": "eng",
+   "isMultilingual": true,
+   "weight": 3
+  },
+  {
+   "attributeId": 4,
+   "attributeName": "Numerator Definition",
+   "attributeCode": "NUM_DEFINITION",
+   "displayName": "Num Definition",
+   "value": "Population under age 18",
+   "languageId": 1,
+   "language": "English",
+   "languageISO": "eng",
+   "isMultilingual": true,
+   "weight": 4
+  },
+  {
+   "attributeId": 5,
+   "attributeName": "Denominator Definition",
+   "attributeCode": "DEN_DEFINITION",
+   "displayName": "Den Definition",
+   "value": "NA",
+   "languageId": 1,
+   "language": "English",
+   "languageISO": "eng",
+   "isMultilingual": true,
+   "weight": 5
+  },
+  {
+   "attributeId": 6,
+   "attributeName": "Additional Details",
+   "attributeCode": "ADD_DET",
+   "displayName": "Additional Details",
+   "value": "Expressed in thousands",
+   "languageId": 1,
+   "language": "English",
+   "languageISO": "eng",
+   "isMultilingual": false,
+   "weight": 6
+  },
+  {
+   "attributeId": 7,
+   "attributeName": "Population used for aggregation",
+   "attributeCode": "POP_AGGR",
+   "displayName": "Population used for aggregation",
+   "value": "Population under 18",
+   "languageId": 1,
+   "language": "English",
+   "languageISO": "eng",
+   "isMultilingual": false,
+   "weight": 7
+  },
+  {
+   "attributeId": 8,
+   "attributeName": "Aggregation method",
+   "attributeCode": "METH_AGGR",
+   "displayName": "Aggregation Method",
+   "value": "Accumulation over countries",
+   "languageId": 1,
+   "language": "English",
+   "languageISO": "eng",
+   "isMultilingual": false,
+   "weight": 8
+  }
+ ],
+ "classifications": [
+  {
+   "iclassId": 9,
+   "name": "IsCovid",
+   "type": "boolean",
+   "value": "true"
+  }
+ ],
+ "tags": [
+  {
+   "tagName": "under-eighteen"
+  }
+ ],
+ "agencies": [
+  {
+   "id": 1,
+   "organization": "United Nations Children's Fund"
+  }
+ ]
+}

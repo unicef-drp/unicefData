@@ -35,6 +35,7 @@ program define __unicef_parse_indicator_yaml, rclass
         local tier ""
         local tier_reason ""
         local tier_subcategory ""
+        local retired_dataflow ""
         local found 0
         
         *-----------------------------------------------------------------------
@@ -235,6 +236,11 @@ program define __unicef_parse_indicator_yaml, rclass
                             else if ("`field_name'" == "tier_subcategory") {
                                 local tier_subcategory "`field_value'"
                             }
+                            else if ("`field_name'" == "retired_dataflow") {
+                                * Present only for indicators whose dataflow
+                                * UNICEF has withdrawn. See _retired_dataflows.yaml.
+                                local retired_dataflow "`field_value'"
+                            }
                         }
                         
                         * ===================================================================
@@ -300,6 +306,7 @@ program define __unicef_parse_indicator_yaml, rclass
     return local ind_desc "`ind_desc'"
     return local ind_urn "`ind_urn'"
     return local tier "`tier'"
+    return local retired_dataflow "`retired_dataflow'"
     return local tier_reason "`tier_reason'"
     return local tier_subcategory "`tier_subcategory'"
     return local disagg_raw "`disagg_raw'"

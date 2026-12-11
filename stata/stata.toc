@@ -1,24 +1,25 @@
-v 2.4.1
+v 3.1.0
 d unicefData - UNICEF Data Warehouse Stata Package
 d
 d This package provides Stata commands to access the UNICEF Data Warehouse
 d via the SDMX REST API. Download 748+ indicators covering child health,
 d nutrition, education, protection, HIV/AIDS, WASH, and more.
 d
-d Version: 2.4.1 (2026-04-20)
+d Version: 3.0.0 (2026-12-03)
 d
 d Major Features:
+d   - Frame-based discovery caching for fast search (Stata 16+)
+d   - Automatic metadata setup on first use
 d   - Intelligent SDMX query engine with dimension extraction
 d   - Automatic dataflow detection from indicator codes
 d   - Three query modes: auto-detect, bypass, validation
 d   - Enriched metadata with tier and geographic classifications
 d   - YAML-based metadata synchronization
-d   - Comprehensive QA: 10 test categories (Gould 2001 methodology)
+d   - Comprehensive QA: 16 test families, 70 tests (Gould 2001 methodology)
 d   - Deterministic offline tests via fromfile() fixtures
 d
 d Commands:
 d   unicefdata - Main data download command with discovery features
-d     - unicefdata, categories       List indicator categories with counts
 d     - unicefdata, search(keyword)  Search indicators by keyword
 d     - unicefdata, flows            List available dataflows
 d     - unicefdata, indicators(CME)  List indicators in a dataflow

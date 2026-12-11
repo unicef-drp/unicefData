@@ -2,14 +2,14 @@
 
 [![Stata 14+](https://img.shields.io/badge/Stata-14%2B-blue)](https://www.stata.com/)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/licenses/MIT)
-[![Version](https://img.shields.io/badge/version-2.3.0-green)](https://github.com/unicef-drp/unicefData)
-[![Tests](https://img.shields.io/badge/tests-63%2F63%20passing-brightgreen)](stata/qa/)
+[![Version](https://img.shields.io/badge/version-2.6.0-green)](https://github.com/unicef-drp/unicefData)
+[![Tests](https://img.shields.io/badge/QA-5%20suites%20green-brightgreen)](qa/)
 
 **Stata component of the trilingual unicefData library for downloading UNICEF SDG indicators via SDMX API**
 
 This is the Stata implementation of the **unicefData** package. For other implementations, see the links below.
 
-> **Other languages:** [R](../R/README.md) | [Python](../python/README.md) | [Main README](../README.md)
+> **Other languages:** [R](../r/README.md) | [Python](../python/README.md) | [Main README](../README.md)
 
 ---
 
@@ -28,14 +28,33 @@ github install unicef-drp/unicefData, package(stata)
 ### From URL
 
 ```stata
-net install unicefdata, from("https://raw.githubusercontent.com/unicef-drp/unicefData/main/stata/ssc") replace
+net install unicefdata, from("https://raw.githubusercontent.com/unicef-drp/unicefData/main/stata") replace
 ```
+
+From a local checkout (development):
+
+```stata
+net install unicefdata, from("C:/path/to/unicefData/stata") replace
+discard
+```
+
+> As of 2.6.0 the package manifests carry every YAML metadata store as an
+> installation (`F`) entry, so `net install ..., replace` refreshes the RDM
+> registry and the other stores in `PLUS/_/` along with the code. Before that
+> fix an upgrade silently kept whatever metadata vintage was already
+> installed - the cause of "No RDM metadata" cards on up-to-date code.
 
 ### Manual Installation
 
-1. Copy `src/u/unicefdata.ado` to your ado path
-2. Copy `src/u/unicefdata.sthlp` to your ado path
-3. Copy `metadata/current/` folder to `ado/plus/_/`
+1. Copy the ado/sthlp/helper files from `src/` into your ado path
+   (the authoritative file list is the `f`/`F` entries in `src/unicefdata.pkg`)
+2. Copy every `src/_/*.yaml` store to `ado/plus/_/`. `src/_/` is Stata's
+   only metadata tree. It is built from one vintage of the repository's root
+   `metadata/`, which `src/_/_frozen.yaml` names, and does not change between
+   releases. Do not copy from the root `metadata/current/` instead: that is
+   the live tree, in Python's format and names (`dataflow_index.yaml`, not
+   `_dataflow_index.yaml`; schemas in `dataflows/`, not `_dataflows/`, and
+   with their code values)
 
 **Verify Installation:**
 
@@ -57,9 +76,6 @@ unicefdata, search(stunting)
 
 * List all dataflows
 unicefdata, flows
-
-* List categories
-unicefdata, categories
 
 * View dataflow schema
 unicefdata, dataflow(CME)
@@ -84,6 +100,392 @@ unicefdata, info(CME_MRY0T4)
 ```
 
 ---
+
+## RDM Reference Metadata
+
+Indicator reference metadata from UNICEF's [Reference Data Manager](https://rdmapi.unicef.org)
+(definitions, numerator/denominator, sector taxonomy, custodians, SDG/SOWC
+classifications) ships with the package and is resolved offline — no extra
+API calls at query time. Coverage is best-effort (about 75% of the registry);
+indicators without an RDM record are handled gracefully.
+
+### `describe` — full RDM record for one indicator
+
+```stata
+* Formatted RDM metadata block: definition, sector, custodian, data sources,
+* flags, related indicators, plus long-form texts (rationale, limitations,
+* computation method) when the details file is available
+unicefdata describe, indicator(CME_MRY0T4)
+
+* Options: ind() abbreviation, verbose, nodownload, metapath()
+unicefdata describe, ind(CME_MRY0T4) verbose
+```
+
+`describe` **returns everything it displays** in `r()`: the reference fields
+(`r(definition)`, `r(numerator)`, `r(denominator)`, `r(additional_details)`,
+`r(aggregation_method)`, `r(aggregation_population)`), the long-form texts
+(`r(rationale)`, `r(concepts)`, `r(computation_method)`, `r(limitations)`,
+`r(sdg_progress_methodology)` — full multi-paragraph strings with real
+newlines), the taxonomy (`r(sector)`, `r(domain)`, `r(subdomain)`,
+`r(indicator_type)`, `r(custodian)`, `r(co_custodians)`, `r(data_sources)`,
+`r(tags)`), all eight classifications (`r(sdg_target)`, `r(sp_indicator)`,
+`r(is_sdg)`, `r(is_sowc)`, `r(is_covid)`, `r(is_emergency)`,
+`r(is_countdown2030)`, `r(is_unicef_custodian)`), `r(related)` +
+`r(related_names)`, `r(dims)`, the links (`r(urn)`, `r(api_query)`,
+`r(rdm_record)`) and the provenance block (`r(rdm_id)`, `r(rdm_published)`,
+`r(metadata_vintage)`, `r(retrieved)`, `r(source)`, `r(citation)`) — see
+`help unicefdata`.
+
+**`info()` returns the same set (v2.6.0):** the info renderer forwards the
+card assembler's entire r() vector when the indicator resolves in the RDM
+registry, so `unicefdata, info(CODE)` and `unicefdata describe,
+indicator(CODE)` expose one machine-readable contract - aimed at programs,
+pipelines and LLM agents that read `r()` instead of scraping the rendered
+card. Codelist-only indicators and `brief` calls return the documented
+legacy keys only.
+
+### `describe … saving()` — export one indicator card as YAML
+
+```stata
+* Standalone single-indicator card, offline from the shipped metadata
+unicefdata describe, indicator(CME_MRY0T4) saving(card.yaml) replace
+
+* Reproducible by default; opt in to a provenance timestamp
+unicefdata describe, indicator(CME_MRY0T4) saving(card.yaml) replace stamp
+unicefdata describe, indicator(CME_MRY0T4) saving(card.yaml) replace ///
+    generated_at(2026-08-17T09:00:00)
+```
+
+The file carries the same **section order and key names** as the Python
+(`card_to_yaml()`) and R (`unicefDescribe(code, file =)`) exports: a `_metadata`
+provenance header (`generated_by`, `content_type`, `code`, `metadata_vintage`,
+`rdm_record`, `api_query`, and `generated_at` only when asked for) followed by
+`code`, `found` and the card sections `identity`, `reference`, `long_form`,
+`taxonomy`, `classification`, `related`, `dims`, `links`, `provenance`. Absent
+values and empty sections are omitted.
+
+The **scalar style differs by design** and the three files are *not*
+byte-identical to each other: Stata writes every string as a double-quoted
+scalar with `\n` escapes, while Python and R write multi-paragraph long-form
+values as YAML literal block scalars (`|-`). All three load to the same values
+under PyYAML, `yaml::read_yaml()` and `__unicef_rdm_lookup` — which reads both
+styles — so the files are interchangeable as *input*, not as bytes.
+
+`generated_at` is **never auto-filled**, in any of the three languages, so two
+exports of the same indicator from the same metadata vintage are byte-identical
+and can be diffed. `stamp` adds a wall-clock stamp; `generated_at(<ISO-8601>)`
+sets an explicit, reproducible one. The version in `generated_by` is parsed from
+the `*! v` header of `unicefdata.ado`, so it can never go stale.
+
+**`dims` is a contract, not a label.** Each entry is
+`{dimension, codes[], names[]}` carrying the *real* codelist values for the
+indicator's dataflow — read from the shipped `_unicefdata_dataflow_metadata.yaml`
+(dimension values) and `_unicefdata_codelists.yaml` (labels), the same stores
+Python and R read. `names` is written only when at least one label differs from
+its code, and the routing dimensions (`REF_AREA`, `INDICATOR`, `TIME_PERIOD`)
+are excluded. For `CME_MRY0T4` that is
+`SEX [F, M, _T]` and `WEALTH_QUINTILE [Q1 … Q5, _T]` with names
+`[Lowest, Second, Middle, Fourth, Highest, Total]` — identical to Python and R.
+The card returns the same triple in `r(n_dims)`, `r(dim<i>)`,
+`r(dim<i>_codes)` and `r(dim<i>_names)`, plus `r(dim<i>_ncodes)` (the true
+count); `r(dims)` / `r(dims_all)` are the flat `DIM (c1 c2 …)` display forms
+(`dims_all` keeps the routing dimensions as bare ids). The one-line
+`Disaggreg.` row on the `info()` card stays a compact human rendering.
+
+`r(dim<i>_codes)` and `r(dim<i>_names)` are both **`|`-joined**, never
+space-joined: a codelist code can contain spaces — `HIV_AIDS.DATA_SOURCE`
+carries `AIDS Indicator Survey 2003-04` — so a whitespace split would turn one
+code into five (it did, in the card export). Only the human `DIM (c1 c2 …)`
+display string is space-joined, and identically so in the three languages.
+
+A dimension carrying more than 500 codes is a data universe rather than a
+disaggregation codelist (`MNCH.DATA_SOURCE` has 2,878 entries on a single
+48 KB line). Those are reported **without** `codes[]` — never a silent partial
+list — with `r(dim<i>_ncodes)` giving the count. Python (`CARD_MAX_CODES`) and
+R apply the identical cap to the identical shared store
+(`_unicefdata_dataflow_metadata.yaml`), so a capped dimension is capped in all
+three and `codes[]` cannot differ between the languages — asserted on a
+27-indicator parity fixture (`qa/fixtures/card_dims_parity.yaml`) by the
+Python, R and Stata suites.
+
+### `search` — query the card store offline
+
+```stata
+* Free text over name, definition and the long-form texts
+unicefdata search, text(life table)
+
+* Card facets (all filters AND-compose, flags OR internally)
+unicefdata search, type(Impact) sdg(3)
+unicefdata search, flags(sowc countdown2030) sector(child)
+unicefdata search, tag(mortality) custodian(UNICEF) limit(20)
+```
+
+`sdg()` is a **prefix** match that stops at a target boundary — the character
+after the prefix must be a `.` or the end of the target, so `sdg(3.2)` →
+`3.2.1` and `3.2.2`, `sdg(3)` is all of Goal 3, and `sdg(1)` never reaches
+`16.2.1`; `type()` is an
+exact match on the RBM results-chain type (`Impact`, `Outcome`, `Output`,
+`Other`); `sector()`, `custodian()` and `tag()` are case-insensitive substrings;
+`flags()` accepts `sdg sowc covid emergency countdown2030 unicef_custodian`
+with or without the `is_` prefix — a `flags()` value that names no known flag
+matches **nothing** and the unrecognised names come back in
+`r(flags_unknown)`. `limit(0)` means no cap. Hits print as a table — code (a
+blue `info()` link), name, sector, and the matched-field snippet when `text()`
+was given — and come back in `r(codes)` with `r(n)` (total) and `r(n_shown)`.
+
+Two rules hold for **every** filter, in all three languages. First, a
+**supplied** filter that normalises to nothing — `sector("   ")`, `type("  ")`,
+`sdg(.)`, a `flags()` naming no known flag — matches **zero** rows: a filter is
+never silently dropped, and never degrades into "substring of the empty
+string", which returned every row with a non-empty value in that field. Only
+an *absent* option is "no filter". Second, matching folds case but the codes
+that come back carry the registry's **own spelling** — the store has mixed-case
+keys (`TRGT_2030_PV_CHLD_AllPOP_NATPOVL`) — so the three languages agree on the
+result *strings*, not just on the rows.
+
+**What is identical across the three languages, and what is not.** The three
+implementations search the *same* universe — the shipped card store
+`_unicefdata_indicators.yaml`, byte-identical in the Python, R and Stata trees
+— with the same filter semantics (AND-composition, `flags()` OR-ing, the
+`sdg()` boundary rule, case-insensitive substring matching, the same free-text
+field list and precedence), so **the set of matching codes is identical** for
+the same query in Stata, Python `search_indicators()` and R `unicefSearch()`.
+What is *not* identical is the presentation and the return surface: Stata
+prints a SMCL table and returns `r(codes)`/`r(n)`/`r(n_shown)`/`r(limit)`/
+`r(flags_unknown)`, Python returns a `DataFrame` (with
+`attrs['flags_unknown']`) and prints a plain-text table, and R returns a
+tibble (with `attr(x, "flags_unknown")`) and prints nothing. Result *ordering*
+also differs: Stata returns registry (file) order, Python sorts by
+category then code, R sorts by code.
+
+The older `unicefdata, search(keyword)` **option** is unchanged (code / name /
+dataflow search over the SDMX registry, with `dataflow()`, `byflow`, the tier
+switches and `clear`).
+
+### Default RDM enrichment — display block + dataset characteristics
+
+After every successful fetch, RDM metadata is attached **by default** for
+each queried indicator that has RDM enrichment: an RDM block is displayed
+per explicitly listed indicator (definition truncated to ~160 chars, sector,
+SDG target, custodian/sources when present, the four long-form sections —
+Why it matters, Concepts, Computation method, Limitations — a
+`unicefdata describe` tip and, since v3.0.0, a link to the RDM record), and
+`rdm_*` dataset characteristics are set. Python and R print the same block
+since 3.0.0:
+
+```stata
+unicefdata, indicator(CME_MRY0T4) countries(BRA) clear
+char list _dta[]
+* _dta[rdm_definition_CME_MRY0T4], _dta[rdm_sector_CME_MRY0T4],
+* _dta[rdm_domain_CME_MRY0T4], _dta[rdm_custodian_CME_MRY0T4],
+* _dta[rdm_sources_CME_MRY0T4]   (rdm_sources_* stores the data_sources field)
+* _dta[rdm_sdg_target_CME_MRY0T4] (SDG target, e.g. 3.2.1)
+* _dta[rdm_flags_CME_MRY0T4]      (space-separated TRUE flags among sdg sowc
+*                                  covid emergency countdown2030
+*                                  unicef_custodian; omitted when none true)
+* _dta[rdm_rationale_*], _dta[rdm_concepts_*], _dta[rdm_method_*],
+* _dta[rdm_limitations_*]         (full multi-paragraph texts, real newlines)
+```
+
+**Display tiering:** the long-form sections show their first paragraph by
+default (the header is annotated `(paragraph 1 of N — fullmetadata for all)`
+when more exist); the `fullmetadata` option prints all paragraphs, and
+`unicefdata describe` always prints everything with blank lines between
+paragraphs. The characteristics always store the full text.
+
+Indicators without an RDM record are simply skipped — never an error — and
+a requested indicator that failed or was skipped (absent from the fetched
+data) produces neither characteristics nor a display block. Bulk
+downloads (`indicator(all)` or `dataflow()` without `indicator()`) skip the
+display block but still set the characteristics for every fetched indicator
+with enrichment.
+
+Opt-outs: `nordmmeta` suppresses **both** the display block and the `rdm_*`
+characteristics; `nometadata` suppresses the display block only and shortens
+the header to the indicator, dataflow and observations (v3.0.0; the
+characteristics are still set); `nochar` suppresses the characteristics only
+(the display still prints). Char names are capped at Stata's 32-character limit: `-` maps
+to `_` and codes longer than 17 characters are shortened deterministically
+(first 11 chars + `_` + 5-digit hash tag; the longer `rdm_limitations_`
+prefix caps its suffix at 16 characters: first 10 chars + `_` + the same
+hash tag).
+
+```stata
+unicefdata, indicator(CME_MRY0T4) countries(BRA) nordmmeta clear   // no RDM display, no rdm_* chars
+```
+
+### `info()` — one merged card
+
+`unicefdata, info(CME_MRY0T4)` prints **one merged card** (registry + RDM in
+a single layout, one identity and one definition):
+
+```
+────────────────────────────────────────────────────────────────────────────────
+ CME_MRY0T4 — Under-five mortality rate                                SDG 3.2.1
+────────────────────────────────────────────────────────────────────────────────
+ Definition   Probability of dying between birth and exactly 5 years of age,
+              expressed per 1,000 live births
+ Sector       Child mortality · Type: Impact
+ Flags        SDG x   SOWC -   COVID -   Emergency -
+ Dataflow     CME, GLOBAL_DATAFLOW
+ Disaggreg.   SEX (F M _T) · WEALTH_QUINTILE (Q1 Q2 Q3 Q4 Q5 _T)
+ Related (26) SP_NUM_CEF · MNCH_ANC4 · MNCH_SAB · MNCH_PNCNB · +22 more
+ Links        methodology & limitations · RDM record · API query
+────────────────────────────────────────────────────────────────────────────────
+ Indicator details                                       full text: fullmetadata
+────────────────────────────────────────────────────────────────────────────────
+ Why it matters
+              Mortality rates among young children are a key output indicator
+              for child health and well-being, and, more broadly, for ...
+ Concepts
+              The under-five mortality rate as defined here is, strictly
+              speaking, not a rate (i.e. the number of deaths divided by ...
+ Computation method            (paragraph 1 of 5)
+              The UN Inter-agency Group for Child Mortality Estimation (UN
+              IGME) estimates are derived from national data from censuses, ...
+ Limitations                   (paragraph 1 of 2)
+              The UN IGME estimates are derived based on national data.
+              Countries often use a single source as their official ...
+────────────────────────────────────────────────────────────────────────────────
+ Fetch: unicefdata, indicator(CME_MRY0T4) clear
+────────────────────────────────────────────────────────────────────────────────
+```
+
+**One gutter, one width.** Labels start in column 2 and every value *and*
+every narrative body starts in column 15, so the card has a single left edge;
+the rules are bare `{hline}`s, which span `c(linesize)`, so the box always
+matches the width its text wraps at — `set linesize 79` and `set linesize 160`
+both render cleanly (this is asserted on captured renders in
+`qa/test_rdm_card.do`, TESTs 28–30).
+
+**Facts first, narrative after.** The quick facts — Definition (RDM full text
+when available, else the registry description), `Sector · Type: · Source:`, an
+ASCII flags glyph line (`x`/`-`, plus `Countdown2030 x` / `Custodian x` when
+true), Dataflow, the one-line `DIM (codes)` disaggregations summary,
+`Related (N)` with the first 4 codes as blue `info()` links plus a `+K more`
+link to `describe`, and the Links line (describe · RDM record · API query as
+browse links) — are **complete** before any long-form text. The long-form text
+follows in its own **Indicator details** section, whose header carries a single
+clickable `fullmetadata` link; the per-section annotation is a right-aligned
+`(paragraph 1 of N)`, shown only when `N > 1`. An indicator with no long-form
+record simply ends after the facts rule — no empty section header.
+
+A long header name **wraps** into the gutter instead of being truncated, and
+the related list is **deduped** (the RDM API repeats entries for 14
+indicators). The URN and the full per-dimension Values/Codes breakdown print
+only under `verbose`. A data
+fetch with `verbose` prints the fuller RDM block per explicitly listed
+indicator (sector, type, SDG, classification flags, linkified related
+indicators) instead of the default compact block. All RDM content is
+silently omitted when the indicator has no RDM enrichment, and the
+fetch-time blocks are suppressed by `nordmmeta`.
+
+`unicefdata describe` uses the same gutter and the same bare `{hline}` rules,
+so its field rows line up and its wrapped paragraphs are rectangular.
+
+### One indicator card, many renderers
+
+`describe`, the `info()` card, `search` and the card export all read the **same
+assembler**, `_unicef_indicator_card` (`src/_/_unicef_indicator_card.ado`) — no
+lookup logic is duplicated across the surfaces. It resolves one indicator from
+`_unicefdata_indicators.yaml` (RDM enrichment), `_unicefdata_indicator_details.yaml`
+(long-form texts) and `_unicefdata_indicators_metadata.yaml` (SDMX codelist:
+URN, dataflows, disaggregations) and returns the card as flat `r()` macros whose
+names map one-to-one onto the Python and R card keys. It never errors: an
+unknown code comes back as `r(found)=0` plus `r(message)`.
+
+```stata
+_unicef_indicator_card, indicator(CME_MRY0T4)
+display "`r(citation)'"
+* UNICEF. Under-five mortality rate (CME_MRY0T4). UNICEF RDM + SDMX, vintage 2026-08-17.
+```
+
+### Metadata files
+
+Two YAML files back the RDM surface (authoritative in `src/_/`; installed
+into `PLUS/_/` by the package manifests):
+
+| File | Contents | Used by |
+|------|----------|---------|
+| `_unicefdata_indicators.yaml` | Short enrichment fields per indicator (rdm_id, definition, sector/domain, custodian, data sources, tags, SDG/SOWC/COVID/emergency flags, related indicators, names in fr/es/ar) | `describe`, default RDM display + `rdm_*` chars, `info()`, `verbose` block |
+| `_unicefdata_indicator_details.yaml` | Long-form texts (full definition, numerator, denominator, rationale, concepts, limitations, computation method, SDG progress methodology) | `describe` (downloaded once and cached under `PLUS/_/` if not shipped) |
+
+> **Sync preservation:** the Stata metadata sync (`unicefdata_sync`) now
+> preserves the RDM enrichment when it regenerates
+> `_unicefdata_indicators.yaml`: the existing file's rdm-schema keys are
+> re-merged into the regenerated blocks (`_unicef_rdm_preserve`, map-schema
+> output). The RDM fields themselves are still refreshed by the Python
+> metadata sync (`python -m unicefdata.run_sync`).
+
+A third store backs the country aggregates (v2.7.0):
+
+| File | Contents | Used by |
+|------|----------|---------|
+| `_unicefdata_country_aggregates.yaml` | Country <-> aggregate memberships from UNICEF DAPM's Country-and-Region-Metadata ETL: UNICEF reporting and programme regions, World Bank income levels and regions, WHO regions, UNSD M49 regions and SIDS / LDC / LLDC lists, UNFPA and African Union regions (155 aggregates, 11 agencies); nesting inferred into `parent` | `unicefdata aggregates`, `addmeta()`, `geo_type` |
+
+It is produced by the Python sync (`python -m unicefdata.crm_client`) and
+mirrored byte-identically into `src/_/`. An installed copy is refreshed with
+`unicefdata, sync(aggregates)` (or `unicefdata_sync, aggregates from(<checkout>/stata/src)`).
+
+### `sync(rdm)` — refresh the shipped RDM stores (v2.6.0)
+
+The SDMX sync targets *preserve* rdm_* keys but cannot *create* them, so a
+stale or pre-RDM installed registry needs the shipped stores re-fetched:
+
+```stata
+unicefdata, sync(rdm)          // or: unicefdata_sync, rdm
+```
+
+Re-installs the five RDM reference stores (registry, long-form details,
+vocabulary, reference-only records, retired dataflows) into `PLUS/_/`.
+Fetching them is this target's entire job, so zero stores fetched is an
+error (r 601) rather than a silent success; `path()`/`suffix()` are refused
+(the target always writes to the installed tree).
+
+**Self-heal (v2.6.0):** once per session, if the installed registry lacks
+the `rdm_synced_at` header the RDM sync stamps, the package refreshes the
+RDM stores automatically (the `rdmonly` path - core stores are left alone).
+A failed or vintage-stale refresh says so and names the manual fix; it never
+breaks the command that triggered it.
+
+---
+
+## Country Aggregates (v2.7.0)
+
+Which countries make up `UNICEF_LAC`? Which aggregates is Brazil part of? Both
+answer offline from the shipped store, and the same functions exist in Python
+and R.
+
+```stata
+unicefdata aggregates, members(UNICEF_LAC)        // 37 ISO3 codes; r(members) r(label) r(parent) ...
+unicefdata aggregates, country(BRA)               // UNICEF_LAC, UNICEF_LACRO, WB_UMI, WHO_AMRO, ...
+unicefdata aggregates, list agency(UNICEF) type(UNICEF_REP_REG_GLOBAL)
+unicefdata aggregates, country(BRA) clear         // the same as a dataset in memory
+```
+
+Hierarchy roots (`UNICEF_REPORTING_REGIONS`, `UNICEF_PROGRAMME_REGIONS`) are
+not listed; nested aggregates report their containing aggregate in `parent`
+(`UNICEF_ESA` inside `UNICEF_SSA`). The warehouse publishes regional *values*
+under these codes, so they are valid in `countries()`:
+
+```stata
+unicefdata, indicator(CME_MRY0T4) countries(UNICEF_SSA UNICEF_WCA BRA) year(2023) clear
+```
+
+`addmeta()` reads the same store. `region` is the UNICEF reporting region at
+its top level (East Asia and Pacific, Europe and Central Asia, Latin America
+and Caribbean, Middle East and North Africa, North America, South Asia,
+Sub-Saharan Africa), `programme_region` the regional office (EAPRO ... WCARO),
+`income_group` the current World Bank classification, `continent` the six
+continents recomposed from UNSD M49; `sids`, `ldc`, `lldc` are 0/1 flags.
+Each classification key also creates its `_code` companion (`region_code` =
+`UNICEF_SSA`, `income_group_code` = `WB_LMI`, ...). Aggregate rows are left
+empty.
+
+```stata
+unicefdata, indicator(CME_MRY0T4) year(2023) addmeta(region programme_region income_group continent sids) clear
+tab region_code region if geo_type == 0
+```
 
 ## Post-Production Options
 
@@ -114,22 +516,70 @@ unicefdata, indicator(CME_MRY0T4) mrv(3) clear
 
 ### Circa (Nearest Year)
 
+For each series (a country and its sex, age, wealth, ... values) the observation nearest the year; every year is requested, a tie goes to the earlier year, and rows with no value are skipped. The same rule in Python, R and Stata: see [circa: the nearest year](../README.md#circa-the-nearest-year).
+
 ```stata
 unicefdata, indicator(NT_ANT_HAZ_NE2) year(2015) circa clear
 ```
 
 ### Disaggregation Filters
 
+> **3.0.0 changes results.** `_T` is the default for every dimension where it
+> is served, return codes for an unknown country or indicator change, and
+> `attributes()` that matches nothing leaves 0 observations. `raw` applies
+> `countries()` and your selections, and no default; exact duplicate
+> observations are dropped with a note (`keepduplicates` keeps them). See
+> "Breaking changes" in [CHANGELOG.md](CHANGELOG.md). The variables and
+> options of Stata, R and Python side by side are under "Output columns" in
+> the [repository README](../README.md#output-columns): the core names are
+> the same, Stata keeps only the columns served (and every one of them), R
+> and Python always return the same set.
+
+Every disaggregation option (`sex()`, `age()`, `wealth()`, `residence()`,
+`maternal_edu()`, `education_level()`, `disability()`) follows one rule, the
+same in R and Python (v3.0.0): one code, several (separated by spaces, `+` or
+commas; any case), or `ALL` for every value, the total included.
+
 ```stata
 * By sex
 unicefdata, indicator(NT_ANT_HAZ_NE2) sex(_T M F) clear
 
-* By wealth quintile
-unicefdata, indicator(NT_ANT_HAZ_NE2) wealth(Q1 Q5 _T) clear
+* By wealth quintile: these three are the same request
+unicefdata, indicator(CME_MRY0T4) countries(BGD) wealth(Q1 Q5) clear
+unicefdata, indicator(CME_MRY0T4) countries(BGD) wealth(Q1+Q5) clear
+unicefdata, indicator(CME_MRY0T4) countries(BGD) wealth(q1, q5) clear
+
+* Every quintile and the total
+unicefdata, indicator(CME_MRY0T4) countries(BGD) wealth(ALL) clear
 
 * Combined
 unicefdata, indicator(NT_ANT_HAZ_NE2) sex(_T M F) wealth(Q1 Q5) clear
 ```
+
+- A dimension you do not select keeps its total `_T` wherever `_T` is served,
+  whatever the indicator metadata says; the default is applied after the
+  download, so every value is requested. Where `_T` is not served, age takes
+  the first of `Y0T4 Y0T14 Y0T17 Y15T49 ALLAGE`, disability `PD`, and any
+  other dimension keeps every value. Under `nofilter` no default is applied.
+- Codes that are not served are dropped with a note listing the values that
+  are; if none is served the result has 0 observations.
+- When a default leaves out values the data serve, a note says which:
+
+```
+Note: CME_MRY0T4 - defaults applied; other values are available:
+  sex: _T (default); also F M
+  wealth: _T (default); also Q1 Q2 Q3 Q4 Q5
+  Select them with the option, e.g. sex(F), or ALL for every value.
+```
+
+- `attributes()` (with `wide_attributes` or `wide_indicators`) takes codes
+  the same way, with the leading underscore optional (`_Q1` = `Q1`), and
+  filters the rows the options above selected: compare quintiles with
+  `wealth(ALL) attributes(_T _Q1 _Q5) wide_attributes`.
+
+The same cases are tested in all three languages (QA DL-15):
+`tests/fixtures/selection_cases.txt` at the repository root;
+`python scripts/parity.py` runs them in the three and prints one table.
 
 ### Diagnose Empty Results (v2.4.0+)
 
@@ -153,7 +603,16 @@ return list
 * r(nearest_year)    = 1989
 ```
 
-Without `diagnose`, empty results are returned with no metadata (faster).
+Without `diagnose`, an empty result still says why in two cases (3.0.0, as
+in Python and R): `r(query_status)` is `country_not_found` when the indicator
+is served but not for the requested countries, and `filtered_to_empty` when a
+selection matched nothing, with `r(message)`. A code that is not in the
+shipped country or region list is still requested and named in a note; when none of the
+codes is known, the status is `country_unknown`. The same value is stored in
+`char _dta[unicefdata_query_status]`, and `char _dta[unicefdata_retrieved_at]`
+records when the data came back. An indicator no dataflow serves exits with
+r(677). A request the server or the connection refuses exits with its own
+code (r(631) for a refused connection) and "Request failed".
 
 ---
 
@@ -178,10 +637,11 @@ unicefdata, indicator(code) [options]
 
 | Option | Description |
 |--------|-------------|
-| `sex(list)` | Sex filter: `_T` (total), `F`, `M` |
-| `wealth(list)` | Wealth quintiles: `Q1` to `Q5`, `_T` |
-| `residence(list)` | Urban/rural: `U`, `R`, `_T` |
-| `age(list)` | Age groups |
+| `sex(list)` | Sex: `_T` (total, default), `F`, `M`, several, or `ALL` |
+| `wealth(list)` | Wealth quintiles: `Q1` to `Q5`, `_T`, several, or `ALL` |
+| `residence(list)` | Urban/rural: `U`, `R`, `_T`, several, or `ALL` |
+| `age(list)` | Age groups: one, several, or `ALL` |
+| `maternal_edu(list)`, `education_level(list)`, `disability(list)` | Same rule; see [Disaggregation Filters](#disaggregation-filters) |
 
 ### Post-Production Options
 
@@ -191,16 +651,26 @@ unicefdata, indicator(code) [options]
 | `latest` | Keep only most recent value per country |
 | `mrv(n)` | Keep N most recent values |
 | `circa` | Find closest available year |
+| `addmeta(keys)` | Country-level columns from the shipped country-aggregates store: `region` (UNICEF reporting region, top level), `programme_region`, `income_group`, `continent`, `wb_region`, `who_region`, `sids`, `ldc`, `lldc`; each classification key also creates its `_code` companion (`region_code`, ...) |
 
 ### Discovery Options
 
 | Option | Description |
 |--------|-------------|
-| `search(term)` | Search indicators by keyword |
+| `search(term)` | Search indicators by keyword (code / name / dataflow) |
 | `flows` | List all dataflows |
 | `categories` | List indicator categories |
 | `dataflow(name)` | Show dataflow schema |
 | `info(code)` | Show indicator info |
+
+### Subcommands
+
+| Subcommand | Description |
+|------------|-------------|
+| `unicefdata describe, indicator(code)` | Full RDM record for one indicator; `saving(file.yaml) [replace]` exports the card |
+| `unicefdata search, [text() type() sdg() flags() sector() custodian() tag() limit()]` | Query the indicator card store offline (filters AND-compose) |
+| `unicefdata, sync(target)` | Refresh the metadata YAMLs; `sync(aggregates)` re-fetches the country-aggregates store (validated before it replaces the installed copy) |
+| `unicefdata aggregates, list [agency() type()] \| country(ISO3) \| members(CODE) [clear]` | Country <-> aggregate memberships from the shipped store, offline (v2.7.0) |
 
 ### Other Options
 
@@ -209,6 +679,8 @@ unicefdata, indicator(code) [options]
 | `clear` | Replace data in memory |
 | `clearcache` | Drop cached frames and reload metadata |
 | `noerror` | Return empty dataset instead of error on failure |
+| `raw` | Served column names and codes; no default; `countries()`, years and the selections you give still apply |
+| `keepduplicates` | Keep exact duplicate observations (dropped with a note by default) |
 | `fromfile(path)` | Load data from CSV fixture instead of API |
 | `tofile(path)` | Save API response to CSV for offline testing |
 | `verbose` | Show detailed progress |
@@ -224,27 +696,50 @@ Discovery commands include tier filters to control which indicators appear:
 * Default: Tier 1 only (verified and downloadable)
 unicefdata, search(stunting) limit(10)
 
-* Include Tier 2 (officially defined, may have no data)
+* Include Tier 2 (officially defined, no dataflow)
 unicefdata, search(stunting) limit(10) showtier2
 
-* Include Tier 3 (legacy/undocumented)
+* Include Tier 3 (none ship, so the same rows as showtier2)
 unicefdata, search(stunting) limit(10) showtier3
 
 * Include all tiers
 unicefdata, search(stunting) limit(20) showall
 
-* Include orphan indicators
+* Orphan indicators are the Tier 2 set; on its own this
+* returns the default rows, so use showtier2 or showall
 unicefdata, search(stunting) showorphans
 ```
 
 ### Tier Classification
 
-| Tier | Count | Description |
-|------|------:|-------------|
-| **Tier 1** | 480 | Verified and downloadable |
-| **Tier 2** | 0 | Limited/deprecated |
-| **Tier 3** | 0 | No data available |
-| **Tier 4** | 258 | No dataflow mapping (orphans) |
+Measured from the shipped `_unicefdata_indicators_metadata.yaml`:
+
+| Tier | `tier_reason` | Count | Meaning |
+|------|---------------|------:|---------|
+| **Tier 1** | `metadata_and_data` | 479 | in the codelist AND has a dataflow mapping |
+| **Tier 2** | `metadata_only_no_data` / `metadata_no_data` | 317 | in the codelist, no dataflow mapping (6 of them had one that UNICEF retired or unpublished) |
+| **Tier 3** | `data_only_no_metadata` | **0** | in a dataflow but NOT in the codelist |
+
+Total 796. The earlier four-tier table here (480 / 0 / 0 / 258, with Tier 4 as
+"orphans") described a scheme replaced on 2026-01-25 and has not matched the
+data since.
+
+**Tier 2 and "orphan" are the same set.** Tier is assigned purely on whether a
+dataflow mapping exists (`stata/src/py/enrich_stata_metadata_complete.py:70-95`,
+assignment at `:155-161`). All 311 tier-2 indicators carry **no `dataflows` key at
+all** - the generator writes that key only when a mapping exists (`:140-142`), so
+it is an absent field rather than an empty list - and every indicator lacking it is
+tier 2. That matters for
+the search flags — see the `showtier2` / `showtier3` / `showorphans` notes in
+`unicefdata.sthlp`.
+
+**Tier 3 is empty by construction, not by coincidence.** The generator hardcodes
+`has_metadata = True` before classifying
+(`stata/src/py/enrich_stata_metadata_complete.py:155-161`), so the tier-3 branch
+(`not has_metadata and has_data`) is unreachable, and nothing scans dataflow
+contents for codes missing from the codelist — the only way a tier-3 candidate
+could be found. A populated tier 3 did ship once (280 records, commit
+`bcaac546`, 2026-01-18) and has been 0 since `326081be`.
 
 ---
 
@@ -289,8 +784,6 @@ stata/
 │   │   ├── _unicef_*.ado       # YAML processing, metadata
 │   │   └── __unicef_*.ado      # Private utilities
 │   └── py/                     # Python metadata generators
-├── metadata/                   # YAML metadata cache
-│   └── current/                # Latest metadata files
 ├── qa/                         # Quality assurance (38/38 tests)
 ├── examples/                   # Usage examples
 └── ssc/                        # SSC distribution package
@@ -523,7 +1016,7 @@ Website: [jpazvd.github.io](https://jpazvd.github.io/)
 
 ## License
 
-MIT License - See [LICENSE](../LICENSE)
+MIT License - See [LICENSE](../python/LICENSE)
 
 ## Support
 

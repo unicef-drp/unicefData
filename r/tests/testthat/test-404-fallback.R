@@ -1,47 +1,41 @@
 # Test 404 fallback behavior (PR #14)
-# Invalid indicators should return empty result, not throw error
+# Since 3.0.0 an indicator no dataflow serves is an error of class
+# unicef_not_found, as Python raises SDMXNotFoundError and Stata exits with
+# r(677); before, it was a warning and an empty data frame.
 # NOTE: These are live API tests - skip in CI to avoid rate limiting (HTTP 403)
 
-test_that("invalid indicator returns empty data frame without error", {
+test_that("invalid indicator is an error of class unicef_not_found", {
   skip_if_not_installed("unicefData")
   skip_on_cran()  # Requires network
   skip_on_ci()    # API rate limiting on GitHub runners
-  
-  # Test with clearly invalid indicator code
-  result <- unicefData(
-    indicator = "INVALID_XYZ_NONEXISTENT", 
-    countries = "ALB", 
-    year = 2020
+
+  err <- expect_error(
+    suppressMessages(unicefData(
+      indicator = "INVALID_XYZ_NONEXISTENT",
+      countries = "ALB",
+      year = 2020
+    )),
+    class = "unicef_not_found"
   )
-  
-  # Should return data frame (possibly empty)
-  expect_s3_class(result, "data.frame")
-  
-  # Empty result is expected for invalid indicator
-  # (404 fallback should have tried GLOBAL_DATAFLOW and found nothing)
-  expect_true(nrow(result) == 0 || nrow(result) > 0)  # Either outcome is valid
+  # The fallback was walked before giving up, and the error says where
+  expect_equal(err$indicator, "INVALID_XYZ_NONEXISTENT")
+  expect_true("GLOBAL_DATAFLOW" %in% err$tried_dataflows)
 })
 
-test_that("404 fallback preserves standard column structure", {
+test_that("the not-found error can be caught to carry on", {
   skip_if_not_installed("unicefData")
   skip_on_cran()
   skip_on_ci()    # API rate limiting on GitHub runners
-  
-  # Even with invalid indicator, structure should be consistent
-  result <- unicefData(
-    indicator = "FAKE_INDICATOR_404_TEST",
-    countries = "USA",
-    year = 2020
+
+  result <- tryCatch(
+    suppressMessages(unicefData(
+      indicator = "FAKE_INDICATOR_404_TEST",
+      countries = "USA",
+      year = 2020
+    )),
+    unicef_not_found = function(e) NULL
   )
-  
-  expect_s3_class(result, "data.frame")
-  
-  # If data is returned (fallback succeeded), check standard columns
-  if (nrow(result) > 0) {
-    expect_true("iso3" %in% names(result) || "ref_area" %in% names(result))
-    expect_true("period" %in% names(result) || "time_period" %in% names(result))
-    expect_true("value" %in% names(result) || "obs_value" %in% names(result))
-  }
+  expect_null(result)
 })
 
 test_that("valid indicator after 404 test still works", {

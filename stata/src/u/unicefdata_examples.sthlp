@@ -1,5 +1,5 @@
 {smcl}
-{* *! version 1.8.0  18Feb2026}{...}
+{* *! version 1.9.0  20Oct2026}{...}
 {vieweralsosee "[D] unicefdata" "help unicefdata"}{...}
 {vieweralsosee "[D] get_sdmx" "help get_sdmx"}{...}
 {viewerjumpto "Syntax" "unicefdata_examples##syntax"}{...}
@@ -82,6 +82,10 @@ to see each step executed:
 {p 4 8 2}
 {cmd:example12} — Discovery caching performance (Stata 16+){p_end}
 {p 8 8 2}Runs {cmd:search()} twice to demonstrate frame-based caching speedup. Uses {cmd:nocache} to force re-parse.{p_end}
+
+{p 4 8 2}
+{cmd:example13} — Country aggregates: published regional value vs. country mean (v2.7.0){p_end}
+{p 8 8 2}Reads the members of UNICEF_WCA from the shipped store with {cmd:unicefdata aggregates, members()}, downloads the region and its members, contrasts the warehouse's regional value with the unweighted country mean, shows {cmd:region} next to {cmd:region_code}, then lists Nigeria's memberships as a dataset.{p_end}
 
 {dlgtab:Verbose Option}
 

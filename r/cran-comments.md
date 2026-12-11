@@ -1,54 +1,39 @@
-## Resubmission - v2.3.0
+## Update - v3.0.0
 
-This is a resubmission addressing reviewer feedback from:
-* **Benjamin Altmann (2026-02-19)** — Cache directory compliance
-* **Uwe Ligges (2026-02-10)** — Software name quoting and DESCRIPTION metadata
+This is an update of unicefData 2.3.0, on CRAN since 2026-03-03.
 
-### Changes Since Last Submission
+3.0.0 is a major version. The R, 'Python' and 'Stata' clients now give the
+same result for the same call: one default (`_T`) for every dimension, one
+rule for selecting disaggregations, an explanation attached to every empty
+result, and errors raised the same way. Some calls therefore return
+different rows or columns; NEWS.md lists each change and what to do in
+existing code.
 
-* Moved cache directory from `.unicef_cache/` to `tempdir()` for CRAN policy compliance (primary issue)
-* Replaced `cat()` with `message()` in user-facing output functions
-* All examples use `\dontrun{}` to avoid network calls and stateful side effects in automated checks; deterministic behavior is covered by fixture-based unit tests
-* Reworded DESCRIPTION to lead with "An R client..." (trilingual suite mentioned secondarily)
-* Removed `devtools` from Suggests (development-only dependency)
-* Bundled test fixtures for offline deterministic testing
-
-### Previously Addressed (v2.2.0)
-
-* Single-quoted software names ('Python', 'Stata') in Description
-* Added UNICEF Data Warehouse URL in Description
-* Fixed LICENSE file format (DCF stub)
-* Removed `unlockBinding()` — refactored to use `new.env()` environments
-* Replaced Unicode symbols with ASCII in roxygen documentation
-* Added missing `@return` tags
+The CRAN check page for 2.3.0 shows a NOTE in the additional "donttest"
+check: files written to `~/.cache/R/unicefData`. For 3.0.0 we ran
+`R CMD check --as-cran --run-donttest` with
+`_R_CHECK_THINGS_IN_OTHER_DIRS_=true`: the package wrote nothing outside the
+check directory, and nothing in the `tools::R_user_dir()` cache. The one file
+that check reported was a Microsoft Office log written to the temporary
+directory by another program during the run.
 
 ## R CMD check results
 
-0 errors | 0 warnings | 2 notes
+0 errors | 0 warnings | 1 note
 
-**NOTE 1** (CRAN incoming feasibility): New submission.
+The note is the Office log described above ("checking for new files in some
+other directories"); it does not come from the package.
 
-**NOTE 2** (Spell check): Possibly misspelled words in DESCRIPTION:
-* SDG — Sustainable Development Goals (UN framework)
-* SDMX — Statistical Data and Metadata eXchange (ISO 17369 standard)
-* lookups — standard English term
-* memoisation — British English spelling (standard in computer science)
+## Test environments
 
-All terms are correct and domain-specific.
+* Windows 11 x64, R 4.6.1 (local): `R CMD check --as-cran --run-donttest`
 
-## URL Checks
+## URL checks
 
-URLs pointing to `https://data.unicef.org/` may return HTTP 403 to automated checkers (UNICEF uses bot detection). The URLs are valid and accessible in any browser. The SDMX API endpoint (`https://sdmx.data.unicef.org/`) responds correctly.
+URLs on `https://data.unicef.org/` may return HTTP 403 to automated checkers
+(UNICEF uses bot detection). They are valid and open in any browser. The SDMX
+API endpoint (`https://sdmx.data.unicef.org/`) responds correctly.
 
-## Test Environments
+## Reverse dependencies
 
-* Windows 10 x64, R 4.5.1 (local)
-* macOS (latest), R release (GitHub Actions)
-* Windows (latest), R release (GitHub Actions)
-* Ubuntu 22.04, R release / R devel / R oldrel-1 (GitHub Actions)
-
-All tests pass on all platforms (0 errors | 0 warnings).
-
-## Downstream Dependencies
-
-None (new package).
+None.

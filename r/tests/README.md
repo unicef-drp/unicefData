@@ -2,7 +2,7 @@
 
 This directory contains integration and functional tests for the R `unicefData` package. For unit tests (testthat), see `tests/testthat/`.
 
-> **See also:** [validation/README.md](../../validation/README.md) for the complete testing infrastructure documentation.
+> **See also:** `validation/README.md` (development repository) for the complete testing infrastructure documentation.
 
 ## Quick Start
 
@@ -53,7 +53,7 @@ Rscript tests/test_mock_data.R
 - Check time series ordering
 - Cross-country comparisons
 
-See [Mock API documentation](../../internal/mock_design/) for details.
+The fixture files and their format are described in [tests/fixtures/api_responses/README.md](../../tests/fixtures/api_responses/README.md).
 
 ## `run_tests.R`
 

@@ -1,8 +1,8 @@
 # UNICEF Open Data APIs — Comprehensive Developer Guide
 *SDMX Data Warehouse · Reference Data Manager (RDM) · Open Data Portal*
 
-**Last Updated:** January 2026  
-**Package Version:** unicefdata v1.9.1+ (Stata), unicefData (R/Python)
+**Last Updated:** December 2026  
+**Package Version:** unicefData 3.1.0 (R, Python and Stata)
 
 ---
 
@@ -108,6 +108,12 @@ https://sdmx.data.unicef.org/webservice/data.html
 
 ## 4. Reference Data Manager (RDM) API
 
+> **See also:** [RDM_API_REFERENCE.md](RDM_API_REFERENCE.md) — the full endpoint
+> catalog, response schemas, and verified gotchas — and
+> [RDM_INTEGRATION_PLAN.md](RDM_INTEGRATION_PLAN.md) — how RDM metadata is synced into
+> the `unicefdata` packages (sync-time enrichment, `add_metadata` options, describe
+> helpers).
+
 ### 4.1 Purpose
 
 The RDM API provides **authoritative reference metadata** used across UNICEF systems.
@@ -126,13 +132,13 @@ https://rdmapi.unicef.org/api/doc/index.html
 
 ```bash
 # Countries
-curl https://rdmapi.unicef.org/api/countries
+curl https://rdmapi.unicef.org/api/countries/current
 
-# Indicators
+# Indicators (names only; published indicators without an API key)
 curl https://rdmapi.unicef.org/api/indicators
 
-# Indicator details
-curl https://rdmapi.unicef.org/api/indicators/{INDICATOR_ID}
+# One indicator, with all attributes, by code (e.g. CME_MRY0T4) or numeric ID
+curl https://rdmapi.unicef.org/api/indicators/{CODE}
 ```
 
 ---
@@ -168,7 +174,7 @@ The `unicefdata` package provides a **high-level wrapper** around the SDMX API, 
 ssc install unicefdata, replace
 
 * Or from GitHub (development version)
-net install unicefdata, from("https://raw.githubusercontent.com/unicef-drp/unicefData/main/stata/ssc") replace
+net install unicefdata, from("https://raw.githubusercontent.com/unicef-drp/unicefData/main/stata") replace
 ```
 
 ### 5.3 Basic Usage
@@ -252,11 +258,11 @@ unicefdata, flows
 ### 5.7 Search for Indicators
 
 ```stata
-* Search by keyword
+* Search codes and names by keyword (case-insensitive)
 unicefdata, search(mortality)
 
-* Search with regex
-unicefdata, search("^CME_") regex
+* Show more results (default 20)
+unicefdata, search(mortality) limit(50)
 ```
 
 ---
@@ -294,25 +300,30 @@ DIM1.DIM2.DIM3....DIMn
 
 ### 6.3 Dimension Order (Critical)
 
-Dimension order is **fixed per dataflow**.
-
-Examples inferred from tested queries:
+Dimension order is **fixed per dataflow**, and the number of positions in the
+key equals the number of dimensions. Time is not part of the key: filter it
+with `startPeriod` and `endPeriod`.
 
 **CME**
 ```
-REF_AREA . INDICATOR . SEX . WEALTH . TIME
+REF_AREA . INDICATOR . SEX . WEALTH_QUINTILE
 ```
 
-**Nutrition**
+**NUTRITION**
 ```
-REF_AREA . INDICATOR . SEX . AGE . WEALTH . RESIDENCE . TIME
+REF_AREA . INDICATOR . SEX . AGE . WEALTH_QUINTILE . RESIDENCE . MATERNAL_EDU_LVL . HEAD_OF_HOUSE
 ```
 
-SDMX does **not** support named parameters — order is mandatory.
+SDMX does **not** support named parameters — order is mandatory. Section 10.3
+lists more dataflows; the schema files the packages ship hold the order for
+every dataflow.
 
 ---
 
 ### 6.4 Recommended Query Patterns
+
+The patterns below are for a four-dimension dataflow such as CME; add one
+position per extra dimension.
 
 #### Single indicator, selected countries, totals only (best practice)
 
@@ -353,7 +364,7 @@ COUNTRY.IND1+IND2+IND3._T._T
 | format | csv | Preferred |
 | labels | id | Machine‑safe |
 | labels=both | optional | Inspection |
-| sdmx-compact-2.1 | optional | JSON |
+| format=sdmx-compact-2.1 | optional | XML (SDMX-ML 2.1) |
 
 Canonical suffix:
 ```
@@ -469,12 +480,17 @@ REF_AREA . INDICATOR . SEX . WEALTH_QUINTILE
 
 **EDUCATION:**
 ```
-REF_AREA . INDICATOR . SEX . EDUCATION_LEVEL . WEALTH_QUINTILE . RESIDENCE
+REF_AREA . INDICATOR . SEX . EDUCATION_LEVEL . WEALTH_QUINTILE . RESIDENCE . UNIT_MEASURE
 ```
 
 **NUTRITION:**
 ```
-REF_AREA . INDICATOR . SEX . AGE . WEALTH_QUINTILE . RESIDENCE
+REF_AREA . INDICATOR . SEX . AGE . WEALTH_QUINTILE . RESIDENCE . MATERNAL_EDU_LVL . HEAD_OF_HOUSE
+```
+
+**CHLD_PVTY (child poverty):**
+```
+REF_AREA . INDICATOR . SEX . RESIDENCE
 ```
 
 ---
@@ -490,29 +506,3 @@ REF_AREA . INDICATOR . SEX . AGE . WEALTH_QUINTILE . RESIDENCE
 ---
 
 *This document is intended to serve as a stable technical reference for UNICEF SDMX‑based analytics and data engineering pipelines.*
-
-
-
-https://sdmx.data.unicef.org/ws/public/sdmxapi/rest/data/UNICEF,CME,1.0/BRA+MEX...?format=csv&labels=id
-
-https://sdmx.data.unicef.org/ws/public/sdmxapi/rest/data/UNICEF,CME,1.0/BRA+MEX.._T.?format=csv&labels=id
-
-https://sdmx.data.unicef.org/ws/public/sdmxapi/rest/data/UNICEF,CME,1.0/BRA+MEX.._T+F+M.?format=csv&labels=id
-
-https://sdmx.data.unicef.org/ws/public/sdmxapi/rest/data/UNICEF,CME,1.0/BRA+MEX...?format=csv&labels=id
-
-https://sdmx.data.unicef.org/ws/public/sdmxapi/rest/data/UNICEF,CME,1.0/BRA+MEX.._T._T?format=csv&labels=id
-
-
-
-https://sdmx.data.unicef.org/ws/public/sdmxapi/rest/data/UNICEF,CME,1.0/BRA+MEX...?format=csv-ts&labels=id
-
-https://sdmx.data.unicef.org/ws/public/sdmxapi/rest/data/UNICEF,CME,1.0/BRA+MEX.._T.?format=csv-ts&labels=id
-
-https://sdmx.data.unicef.org/ws/public/sdmxapi/rest/data/UNICEF,CME,1.0/BRA+MEX.._T+F+M.?format=csv-ts&labels=id
-
-https://sdmx.data.unicef.org/ws/public/sdmxapi/rest/data/UNICEF,CME,1.0/BRA+MEX...?format=csv-ts&labels=id
-
-https://sdmx.data.unicef.org/ws/public/sdmxapi/rest/data/UNICEF,CME,1.0/BRA+MEX.._T._T?format=csv-ts&labels=id
-
-

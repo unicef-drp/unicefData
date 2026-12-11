@@ -80,6 +80,25 @@ parse_year <- function(year) {
   if (is.null(year)) {
     return(list(start_year = NULL, end_year = NULL, year_list = NULL))
   }
+  # 4-digit years only, as in Python and Stata: anything else is an error of
+  # class "unicef_invalid_request" naming what was given (it was "Year must
+  # be 4 digits", after a "NAs introduced by coercion" warning).
+  given <- paste(year, collapse = ",")
+  yr4 <- function(x) {
+    txt <- trimws(as.character(x))
+    if (length(txt) == 0 || any(!grepl("^[0-9]{4}$", txt))) {
+      .stop_invalid_request(sprintf(
+        'year takes 4-digit years: 2020, "2015:2023" or "2015,2018,2020" (got: %s).', given))
+    }
+    as.integer(txt)
+  }
+  if (is.numeric(year)) yr4(year)
+  if (is.character(year)) {
+    if (length(year) != 1) yr4(year)
+    parts <- trimws(strsplit(year, "[:,]")[[1]])
+    yr4(parts)
+    if (grepl(":", year) && length(parts) != 2) yr4(year)
+  }
 
   # Single integer
   if (is.numeric(year) && length(year) == 1) {
@@ -123,10 +142,52 @@ parse_year <- function(year) {
     return(list(start_year = yr, end_year = yr, year_list = NULL))
   }
 
-  stop(paste0(
-    "Invalid year format: ", year, ". ",
-    "Expected integer, 'YYYY:YYYY', 'YYYY,YYYY,YYYY', or integer vector."
-  ))
+  .stop_invalid_request(sprintf(
+    'year takes 4-digit years: 2020, "2015:2023" or "2015,2018,2020" (got: %s).', given))
+}
+
+#' Signal a request unicefData() cannot send
+#'
+#' An error of class \code{unicef_invalid_request} (a malformed year, or
+#' neither an indicator nor a dataflow), as Python raises
+#' \code{InvalidRequestError} and Stata exits with r(198).
+#' @keywords internal
+.stop_invalid_request <- function(msg) {
+  stop(structure(class = c("unicef_invalid_request", "error", "condition"),
+                 list(message = msg, call = NULL)))
+}
+
+#' Stop when a dataflow does not exist
+#'
+#' An error of class \code{unicef_not_found} (\code{e$dataflow}) for a
+#' dataflow the UNICEF warehouse does not have, as Python raises
+#' \code{SDMXNotFoundError} and Stata exits with r(677). It used to be
+#' ignored: the fallbacks ran and returned another dataflow's data. A
+#' dataflow with a schema shipped with the package exists; for any other, one
+#' request to the dataflow endpoint: 404 is the error, anything else (a
+#' dataflow added since the schemas were synced, no network) lets the call go
+#' on as before.
+#' @keywords internal
+.check_dataflow_exists <- function(dataflow) {
+  if (is.null(dataflow)) return(invisible(NULL))
+  dir <- tryCatch(.find_metadata_dir(), error = function(e) NULL)
+  for (flow in unique(toupper(trimws(as.character(dataflow))))) {
+    if (!nzchar(flow)) next
+    if (!is.null(dir) && file.exists(file.path(dir, "dataflows", paste0(flow, ".yaml")))) next
+    url <- sprintf("https://sdmx.data.unicef.org/ws/public/sdmxapi/rest/dataflow/UNICEF/%s/latest", flow)
+    status <- tryCatch(httr::status_code(httr::GET(url, httr::timeout(30))),
+                       error = function(e) NA_integer_)
+    if (identical(as.integer(status), 404L)) {
+      stop(structure(
+        class = c("unicef_not_found", "error", "condition"),
+        list(message = sprintf(
+          "Not Found (404): Dataflow '%s' does not exist. List the dataflows with list_dataflows().",
+          flow),
+          call = NULL, dataflow = flow, indicator = NULL, tried_dataflows = flow)
+      ))
+    }
+  }
+  invisible(NULL)
 }
 
 #' Apply circa matching to find closest available years
@@ -136,40 +197,39 @@ parse_year <- function(year) {
 #'
 #' @param df Data frame with iso3, period, value columns
 #' @param target_years Vector of target years to match
+#' @param extra Dimensions of the served dataflows (.dataflow_dimensions)
 #' @return Data frame with observations closest to each target year
 #' @keywords internal
-apply_circa <- function(df, target_years) {
+apply_circa <- function(df, target_years, extra = character(0)) {
   if (!"period" %in% names(df) || !"iso3" %in% names(df)) {
     return(df)
   }
 
+  # Rows with no value are not candidates, as in Python and Stata (an
+  # all-NA series returned an NA row here).
+  if ("value" %in% names(df)) {
+    df <- df[!is.na(df$value), , drop = FALSE]
+  }
   if (nrow(df) == 0) {
     return(df)
   }
 
-  # Determine grouping columns
-  group_cols <- "iso3"
-  if ("indicator" %in% names(df)) {
-    group_cols <- c("iso3", "indicator")
-  }
-
-  has_value <- "value" %in% names(df)
+  # A series is a country and its dimension values, so sex = "ALL" keeps the
+  # nearest year for F, M and _T each (it kept one row per country and
+  # indicator). See .series_key.
+  group_cols <- .series_key(df, extra)
 
   results <- list()
 
   for (target in target_years) {
-    # For each group, find the closest observation to target year.
-    # Prefer non-NA values; fall back to NA if all values are NA for a group.
+    # Nearest first; on a tie the earlier year, as for nearest_year.
     closest <- df %>%
+      dplyr::mutate(.dist = abs(period - target)) %>%
+      dplyr::arrange(.dist, period) %>%
       dplyr::group_by(dplyr::across(dplyr::all_of(group_cols))) %>%
-      dplyr::mutate(
-        dist = abs(period - target),
-        .has_value = if (has_value) !is.na(value) else TRUE
-      ) %>%
-      dplyr::arrange(!.has_value, dist) %>%
       dplyr::slice(1) %>%
       dplyr::ungroup() %>%
-      dplyr::select(-dist, -.has_value) %>%
+      dplyr::select(-.dist) %>%
       dplyr::mutate(target_year = target)
 
     results[[length(results) + 1]] <- closest
@@ -182,6 +242,103 @@ apply_circa <- function(df, target_years) {
     dplyr::distinct(dplyr::across(-target_year), .keep_all = TRUE)
 
   return(result)
+}
+
+# The columns that identify a series for circa, latest and mrv, besides iso3:
+# the dimensions, as Stata's _unicef_circa_key and Python's _CIRCA_KEY. A list
+# of what to keep, not of what to leave out: the attribute columns differ by
+# dataflow and by observation.
+.series_key_dims <- c("indicator", "sex", "age", "wealth_quintile", "residence",
+                      "maternal_edu_lvl", "disability_status", "education_level",
+                      "ethnic_group", "head_of_house", "reporting_lvl", "freq_coll",
+                      "geo_type", "unit")
+
+# iso3 and every dimension column of df: what one series shares. The same
+# key for circa, latest and mrv, in R, Python and Stata (#274). extra adds
+# the served dataflows' dimensions (.dataflow_dimensions).
+.series_key <- function(df, extra = character(0)) {
+  c("iso3", intersect(unique(c(.series_key_dims, extra)), names(df)))
+}
+
+# The dimensions of the dataflows that served the data, lower case:
+# sub_domain, sch_type and the like, which .series_key_dims does not name.
+# With nofilter, or any other value than _T, they tell one series from
+# another (#274). Empty when no schema is shipped.
+.dataflow_dimensions <- function(flows) {
+  dims <- character(0)
+  for (flow in unique(stats::na.omit(as.character(flows)))) {
+    if (!nzchar(flow)) next
+    d <- tryCatch(suppressMessages(dataflow_schema(flow)$dimensions),
+                  error = function(e) character(0))
+    dims <- union(dims, tolower(as.character(d)))
+  }
+  setdiff(dims, c("ref_area", "country", "indicator", "time_period"))
+}
+
+.classify_year_miss <- function(avail_years,
+                                countries = NULL,
+                                start_year = NULL,
+                                end_year = NULL,
+                                year_list = NULL,
+                                indicator = NULL) {
+  # Why a year-filtered result is empty, from the years the data has for the
+  # requested countries (all countries when none was requested). The same
+  # rule and words as Python (_classify_year_miss) and Stata
+  # (_unicef_year_miss): year_beyond_range when every requested year is
+  # before the first year with data or after the last, else year_not_found
+  # (a gap). nearest_year: the year with data nearest a requested year (the
+  # earlier on a tie).
+  avail <- sort(unique(as.integer(avail_years)))
+  avail <- avail[!is.na(avail)]
+  where <- paste(countries, collapse = ", ")
+  for_where <- if (nzchar(where)) paste0(" for ", where) else ""
+  prefix <- if (!is.null(indicator) && nzchar(indicator[1])) paste0(indicator[1], ": ") else ""
+
+  if (!is.null(year_list)) {
+    targets <- sort(unique(as.integer(year_list)))
+    targets <- targets[!is.na(targets)]
+    year_desc <- paste(targets, collapse = ", ")
+    query_year <- targets
+    dist <- function(y) min(abs(y - targets))
+    beyond <- length(avail) > 0 && all(targets < avail[1] | targets > avail[length(avail)])
+  } else {
+    lo <- as.integer(start_year %||% end_year)
+    hi <- as.integer(end_year %||% start_year)
+    year_desc <- if (lo == hi) as.character(lo) else sprintf("%d-%d", lo, hi)
+    query_year <- if (lo == hi) lo else as.integer((lo + hi) %/% 2)
+    dist <- function(y) max(lo - y, y - hi, 0L)
+    beyond <- length(avail) > 0 && (hi < avail[1] || lo > avail[length(avail)])
+  }
+
+  nearest <- if (length(avail) > 0) {
+    d <- vapply(avail, dist, numeric(1))
+    avail[which(d == min(d))[1]]
+  } else {
+    NA_integer_
+  }
+  span <- if (length(avail) == 0) "" else if (avail[1] == avail[length(avail)]) {
+    as.character(avail[1])
+  } else {
+    sprintf("%d-%d", avail[1], avail[length(avail)])
+  }
+  n <- length(avail)
+  if (beyond) {
+    status <- "year_beyond_range"
+    message <- sprintf("%sno data%s in %s, which is outside the years with data%s (%s); the nearest is %s.",
+                       prefix, for_where, year_desc, for_where, span, nearest)
+  } else {
+    status <- "year_not_found"
+    message <- sprintf("%sno data%s in %s. There is data%s in %d other %s (%s); the nearest is %s.",
+                       prefix, for_where, year_desc, for_where, n,
+                       if (n == 1) "year" else "years", span, nearest)
+  }
+  list(
+    query_status = status,
+    query_year = query_year,
+    available_years = avail,
+    nearest_year = nearest,
+    message = message
+  )
 }
 
 # =============================================================================
@@ -289,18 +446,57 @@ list_unicef_codelist <- memoise::memoise(
 #'     \item String with comma: Non-contiguous years (e.g., "2015,2018,2020")
 #'     \item Integer vector: Explicit list of years (e.g., c(2015, 2018, 2020))
 #'   }
-#' @param sex Sex disaggregation: "_T" (total, default), "F" (female), "M" (male).
-#' @param totals Logical; if FALSE (default), excludes observations with _T (total) codes in dimension values,
-#'   matching Python/Stata behavior. Set to TRUE to include totals.
-#' @param age Filter by age group. Default is NULL (keeps totals).
-#' @param wealth Filter by wealth quintile. Default is NULL (keeps totals).
-#' @param residence Filter by residence (e.g. "URBAN", "RURAL"). Default is NULL (keeps totals).
-#' @param maternal_edu Filter by maternal education. Default is NULL (keeps totals).
+#' @param sex Sex disaggregation: "_T" (total, default), "F" (female), "M" (male),
+#'   c("F", "M") or "F+M" (both), "ALL" or NULL (every value).
+#'   Every disaggregation (sex, age, wealth, residence, maternal_edu,
+#'   education_level, disability) takes one code, several (a vector, or one
+#'   string separated by "+", spaces or commas; any case) or "ALL" (every
+#'   value served, the total included). Codes that are not served are dropped
+#'   with a warning; if none is served the result has 0 rows. The same rule
+#'   applies in Python and Stata.
+#'   With no selection, each dimension keeps its total "_T" wherever "_T" is
+#'   served, whatever the indicator metadata says. Where "_T" is not served,
+#'   age takes the first served of "Y0T4", "Y0T14", "Y0T17", "Y15T49",
+#'   "ALLAGE"; disability takes "PD" (persons without disabilities); any other
+#'   dimension keeps every value. Dimensions with no option of their own
+#'   (head_of_house, ethnic_group, ...) follow the same rule. A default only
+#'   keeps values that are served, so it never empties a result; when it leaves
+#'   other values out, a note names them. A selection on a dimension the
+#'   indicator does not have is ignored, with a warning. \code{raw = TRUE}
+#'   applies no default.
+#' @param totals Logical; if TRUE, the request asks the server for "_T" in every
+#'   dimension of the dataflow (a smaller download). If FALSE (default), every
+#'   value is downloaded and the defaults described under \code{sex} pick the
+#'   total afterwards. As in Python.
+#' @param age Filter by age group: one SDMX AGE code, several, or "ALL". Default is
+#'   NULL: "_T", else the first served of "Y0T4", "Y0T14", "Y0T17",
+#'   "Y15T49", "ALLAGE", else every age.
+#' @param wealth Filter by wealth quintile (e.g. "Q1", c("Q1", "Q5"), "ALL").
+#'   Default is NULL: "_T" where served, else every value.
+#' @param residence Filter by residence (e.g. "U", "R", "U+R", "ALL"). The
+#'   words "URBAN", "RURAL" and "TOTAL" (any case) mean U, R and _T. Default
+#'   is NULL: "_T" where served, else every value.
+#' @param maternal_edu Filter by maternal education (MATERNAL_EDU_LVL). Default is NULL: "_T"
+#'   where served, else every value.
+#' @param education_level Filter by the EDUCATION_LEVEL dimension - distinct
+#'   from maternal_edu (MATERNAL_EDU_LVL): two SDMX dimensions, two parameters
+#'   (canonical grammar, alignment plan G1). Default is NULL: "_T" where
+#'   served, else every value (case E01).
+#' @param disability Filter by disability status (DISABILITY_STATUS: "_T",
+#'   "PD", "PWD"). Default is NULL: "_T" where served, else "PD" (persons
+#'   without disabilities), else every value. Canonical short name shared with
+#'   Python/Stata (G2).
 #' @param tidy Logical; if TRUE (default), returns cleaned tibble with standardized column names.
 #' @param include_label_columns Logical; if FALSE (default), drops human-readable label-expansion columns added by SDMX when labels=both; produces a codes-only schema consistent across R/Python/Stata.
 #' @param country_names Logical; if TRUE (default), adds country name column.
 #' @param max_retries Number of retry attempts on failure (default: 3).
 #'   Previously called 'retry'. Both parameter names are supported.
+#' @param fallback_dataflows Logical; if TRUE (default), a dataflow that does
+#'   not serve the indicator is followed by the other dataflows that may. If
+#'   FALSE, only \code{dataflow} (or the one detected) is requested, and one
+#'   that does not serve the indicator is an error of class
+#'   \code{unicef_not_found}. Python's \code{fallback_dataflows}, Stata's
+#'   \code{nofallback}.
 #' @param cache Logical; if TRUE, memoises results.
 #' @param detail "data" (default) or "structure" for metadata.
 #' @param version Optional SDMX version; if NULL, auto-detected.
@@ -312,32 +508,117 @@ list_unicef_codelist <- memoise::memoise(
 #'   "wide_sex", "wide_age", "wide_wealth", "wide_residence", "wide_maternal_edu".
 #' @param pivot Character vector of column(s) to pivot to wide format.
 #'   Alternative to format parameter for custom pivoting.
-#' @param latest Logical; if TRUE, keep only the most recent non-missing value per country.
-#'   The year may differ by country. Useful for cross-sectional analysis.
+#' @param latest Logical; if TRUE, keep only the most recent non-missing value
+#'   of each series: a country, an indicator and its dimension values
+#'   (\code{sex = "ALL"} keeps one row per sex). The year may differ by
+#'   series. Useful for cross-sectional analysis.
 #' @param circa Logical; if TRUE, for each specified year find the closest available
 #'   data point. When exact years aren't available, returns observations with periods
 #'   closest to the requested year(s). Different countries may have different actual
 #'   years. Only applies when specific years are requested.
-#' @param add_metadata Character vector of metadata to add: "region", "income_group",
-#'   "continent", "indicator_name", "indicator_category".
+#' @param add_metadata Character vector of metadata to add. Country-level
+#'   options come offline from the shipped country-aggregates store
+#'   (Country-and-Region-Metadata ETL; `NA` on aggregate rows): "region"
+#'   (UNICEF reporting region, top level; alias "reporting_region"),
+#'   "programme_region" (UNICEF regional office), "income_group" (current World
+#'   Bank income level), "continent" (six continents from UNSD M49),
+#'   "wb_region", "who_region", and the logical flags "sids", "ldc", "lldc".
+#'   Each classification key adds its label column and a `<key>_code`
+#'   companion (`region_code` = "UNICEF_SSA", `income_group_code` = "WB_LMI").
+#'   Indicator-level options: "indicator_name", "indicator_category". Also accepts RDM
+#'   (UNICEF Reference Data Management) enrichment keywords joined from the
+#'   shipped indicator registry by indicator code: "definition", "sector",
+#'   "domain", "custodian", "data_sources", "unit" (each adds a character
+#'   column of the same name; "unit" is the indicator-registry unit of
+#'   measure), "sdg" (adds the logical is_sdg flag), or the convenience
+#'   group "rdm" (= definition, sector, domain, custodian, data_sources). Indicators without RDM
+#'   enrichment get NA in these columns - missing metadata never errors.
+#'   These enrichment COLUMNS remain opt-in; the RDM reference-metadata
+#'   ATTRIBUTES are attached by default (see \code{rdm_metadata}).
+#' @param rdm_metadata Logical; if TRUE (default), every successful fetch
+#'   attaches \code{attr(df, "rdm_metadata")}: a named list keyed by indicator
+#'   code carrying the RDM (UNICEF Reference Data Management) enrichment
+#'   fields definition, sector, domain, custodian, data_sources, sdg_target,
+#'   is_sdg, sp_indicator, is_countdown2030, and is_unicef_custodian, plus
+#'   the long-form texts rationale, concepts, computation_method, and
+#'   limitations (sourced lazily from the shipped details file; paragraphs
+#'   are separated by real \code{"\n\n"} blank lines) for each queried
+#'   indicator that has RDM enrichment. Indicators
+#'   without an RDM record simply do not appear in the list, and absent fields
+#'   are omitted per code - missing metadata never errors. When a single
+#'   indicator was queried, the compact convenience attributes
+#'   \code{attr(df, "indicator_definition")} and
+#'   \code{attr(df, "indicator_custodian")} are also attached (consistent with
+#'   the \code{attr(df, "query_status")} convention). Set to FALSE to disable
+#'   all RDM attributes. The add_metadata enrichment columns are unaffected
+#'   and stay opt-in.
+#' @param nometadata Logical; if FALSE (default), print after the download what Stata
+#'   prints: the indicator, dataflow, name, description and number of
+#'   observations, then for each indicator with an RDM record its definition,
+#'   sector, SDG target, custodian and sources, the first paragraph of why it
+#'   matters, concepts, computation method and limitations, and where to find
+#'   the full metadata (\code{unicefInfo()}, \code{unicefDescribe()} and the
+#'   RDM record's URL). If TRUE, print only the indicator, dataflow and number
+#'   of observations. Printed with \code{message()}, so
+#'   \code{suppressMessages()} silences it. \code{rdm_metadata = FALSE} drops
+#'   the RDM part only.
+#' @param fullmetadata Logical; if TRUE, print every paragraph of the long-form RDM
+#'   sections after the download, not only the first.
 #' @param dropna Logical; if TRUE, remove rows with missing values.
 #' @param simplify Logical; if TRUE, keep only essential columns.
-#' @param mrv Integer; keep only the N most recent values per country (Most Recent Values).
-#' @param raw Logical; if TRUE, return raw SDMX data without column standardization.
-#'   Default is FALSE (clean, standardized output matching Python package).
-#' @param ignore_duplicates Logical; if FALSE (default), raises an error when exact
-#'   duplicate rows are found (all column values identical). Set to TRUE to allow
-#'   automatic removal of duplicates.
+#' @param mrv Integer; keep only the N most recent values of each series, as
+#'   for \code{latest} (Most Recent Values).
+#' @param raw Logical; if TRUE, return the data with the columns the API
+#'   serves (\code{REF_AREA}, \code{INDICATOR}, \code{TIME_PERIOD},
+#'   \code{OBS_VALUE}, \code{SEX}, ...), the names Python and Stata return,
+#'   and no \code{country} column (before 3.0.0 R renamed the first four to
+#'   \code{iso3}, \code{indicator}, \code{period}, \code{value} and added
+#'   \code{country}), with no default applied: every value of a dimension you
+#'   do not select is kept. \code{countries}, the years and the selections
+#'   you pass (\code{sex}, \code{age}, \code{wealth}, ...) still apply, as
+#'   in Python and Stata. Before 3.0.0 a selection with \code{raw = TRUE}
+#'   also applied every default. A year or a range applies; a list of two or
+#'   more years, \code{circa}, \code{latest} and \code{mrv} do not take
+#'   \code{raw = TRUE} and stop with an error of class
+#'   \code{unicef_invalid_request}, in all three languages (#277; R
+#'   applied them before 3.1.0). Default is FALSE (clean, standardized output
+#'   matching Python package).
+#' @param keep_duplicates Logical; exact duplicate rows (all values identical)
+#'   are dropped, with a warning saying how many, as in Python and Stata. If
+#'   TRUE, they are kept. Not applied with \code{raw = TRUE}. Default FALSE.
+#' @param ignore_duplicates No longer needed: duplicates are dropped by
+#'   default (see \code{keep_duplicates}). Before 3.0.0 this argument was
+#'   documented but had no effect, and duplicates were kept. Accepted and
+#'   ignored.
+#' @param quiet Logical; if TRUE, print nothing: no dataflow lines, no
+#'   metadata display and no defaults note (all \code{message()}s of the
+#'   call). Warnings about the request itself (a code not served, duplicates
+#'   dropped, a country with no data) are still given. Python:
+#'   \code{quiet=True}; Stata: prefix the command with \code{quietly}.
+#'   Default FALSE.
 #' @param diagnose Logical; if TRUE, fetch all data without year filter and classify
 #'   empty results via attributes on the returned tibble. Enables \code{attr(df, "query_status")},
 #'   \code{attr(df, "available_years")}, \code{attr(df, "nearest_year")}, and
 #'   \code{attr(df, "message")}. Slower (downloads full dataset for year classification).
 #'   If FALSE (default), passes year filter to API (faster, no diagnostics).
 #'   MCP tools should set \code{diagnose = TRUE} for structured error reporting.
+#'   See \code{docs/QUERY_STATUS_CODES.md} for the full specification of the
+#'   \code{query_status} codes, including the non-contiguous \code{year} list case.
 #' @param page_size Deprecated and ignored. The UNICEF SDMX CSV endpoint always
 #'   returns the full dataset regardless of this value. Will emit a warning if supplied.
 #' @return Tibble with indicator data, or xml_document if detail="structure".
 #'   The 'period' column contains decimal years (see Time Period Handling section).
+#'   An indicator that no dataflow serves is an error of class
+#'   \code{unicef_not_found} (Python: \code{SDMXNotFoundError}; Stata:
+#'   r(677)). An indicator that is served, but not for the requested
+#'   countries or disaggregation values, gives 0 rows with
+#'   \code{attr(x, "query_status")} \code{"country_not_found"} or
+#'   \code{"filtered_to_empty"}, and a warning; \code{"country_unknown"}
+#'   when none of the requested codes is in the shipped country list (an
+#'   unknown code among known ones is named in a warning and still
+#'   requested). Country codes match in any case.
+#'   Attribute \code{retrieved_at} holds the UTC time the data came back
+#'   (ISO 8601, e.g. \code{"2026-12-02T21:48:13Z"}).
 #'
 #' @section Cross-Platform Consistency:
 #' By default, unicefData returns a codes-only schema that matches the Python
@@ -394,6 +675,29 @@ list_unicef_codelist <- memoise::memoise(
 #'   add_metadata = c("region", "income_group")
 #' )
 #'
+#' # RDM reference metadata is attached as attributes by default
+#' df <- unicefData(
+#'   indicator = "CME_MRY0T4",
+#'   countries = c("BRA", "USA")
+#' )
+#' attr(df, "rdm_metadata")           # named list keyed by indicator code:
+#'                                    # definition ... is_unicef_custodian,
+#'                                    # plus rationale, concepts,
+#'                                    # computation_method, limitations
+#' attr(df, "indicator_definition")   # compact single-indicator attrs
+#' attr(df, "indicator_custodian")
+#'
+#' # RDM enrichment COLUMNS stay opt-in:
+#' # definition, sector, domain, custodian, data_sources
+#' df <- unicefData(
+#'   indicator = "CME_MRY0T4",
+#'   countries = c("BRA", "USA"),
+#'   add_metadata = "rdm"
+#' )
+#'
+#' # Opt out of the RDM attributes entirely
+#' df <- unicefData(indicator = "CME_MRY0T4", rdm_metadata = FALSE)
+#'
 #' # Multiple indicators merged automatically
 #' df <- unicefData(
 #'   indicator = c("CME_MRY0T4", "NT_ANT_HAZ_NE2_MOD"),
@@ -414,10 +718,13 @@ unicefData <- function(
     wealth        = NULL,
     residence     = NULL,
     maternal_edu  = NULL,
+    education_level = NULL,
+    disability    = NULL,
     tidy          = TRUE,
     include_label_columns = FALSE,
     country_names = TRUE,
     max_retries   = 3,
+    fallback_dataflows = TRUE,
     cache         = FALSE,
     detail        = c("data", "structure"),
     version       = NULL,
@@ -429,14 +736,30 @@ unicefData <- function(
     latest        = FALSE,
     circa         = FALSE,
     add_metadata  = NULL,
+    rdm_metadata  = TRUE,
+    nometadata    = FALSE,
+    fullmetadata  = FALSE,
     dropna        = FALSE,
     simplify      = FALSE,
     mrv           = NULL,
     raw           = FALSE,
     ignore_duplicates = FALSE,
     diagnose      = FALSE,
-    page_size     = NULL
+    page_size     = NULL,
+    keep_duplicates = FALSE,
+    quiet         = FALSE
 ) {
+  if (isTRUE(quiet)) {
+    # The same call, with every message() of it silenced; warnings still
+    # reach the caller. match.call() keeps sex missing when it was not given,
+    # which raw = TRUE relies on.
+    call <- match.call()
+    call$quiet <- FALSE
+    return(suppressMessages(eval(call, parent.frame())))
+  }
+  # raw = TRUE applies only the selections the caller made; sex defaults to
+  # "_T", so whether it was given is read here, before anything changes it.
+  sex_given <- !missing(sex)
   if (!is.null(page_size)) {
     warning("page_size is deprecated and ignored: the UNICEF SDMX CSV endpoint always returns the full dataset. Remove this argument from your code.")
   }
@@ -446,6 +769,39 @@ unicefData <- function(
   start_year <- year_spec$start_year
   end_year <- year_spec$end_year
   year_list <- year_spec$year_list
+  if (isTRUE(circa) && is.null(start_year) && is.null(year_list)) {
+    # As Python and Stata (r(198)): circa needs a year to be near. It was
+    # ignored, and every year came back.
+    .stop_invalid_request(paste0(
+      "circa needs a year: year = 2015, circa = TRUE returns, for each ",
+      "country, the observation nearest 2015."))
+  }
+  if (isTRUE(raw)) {
+    # raw = TRUE returns the rows as served, so the steps that choose rows by
+    # year do not apply. R applied them and Python and Stata skipped them, so
+    # the same call returned different rows by language; all three refuse
+    # them now (#277). A year or a range is a filter the API applies, and
+    # stays.
+    refused <- c(
+      "a list of years" = !is.null(year_list) && length(unique(year_list)) > 1,
+      "circa" = isTRUE(circa),
+      "latest" = isTRUE(latest),
+      "mrv" = !is.null(mrv)
+    )
+    if (any(refused)) {
+      .stop_invalid_request(paste0(
+        "raw = TRUE returns the rows as served, so it does not take ",
+        paste(names(refused)[refused], collapse = ", "),
+        ". Use a year or a range (year = \"2015:2020\") with raw = TRUE, ",
+        "or drop raw = TRUE."))
+    }
+  }
+  # Every year is asked for with circa, as in Python and Stata: it needs the
+  # years around the target to find the nearest. Asked for 2016 alone, the
+  # API answered 404 and the result was year_not_found, naming the nearest
+  # year without returning it.
+  fetch_start <- if (isTRUE(circa) || isTRUE(diagnose)) NULL else start_year
+  fetch_end   <- if (isTRUE(circa) || isTRUE(diagnose)) NULL else end_year
 
   format <- match.arg(format)
   detail <- match.arg(detail)
@@ -455,10 +811,13 @@ unicefData <- function(
     indicator <- trimws(as.character(indicator))
     indicator <- indicator[nzchar(indicator)]
     if (length(indicator) == 0) {
-      stop("No valid indicator codes provided (all empty or whitespace). ",
-           "Use search_indicators() to find valid codes.")
+      .stop_invalid_request(paste0("No valid indicator codes provided (all empty or whitespace). ",
+                                   "Use search_indicators() to find valid codes."))
     }
   }
+
+  # A dataflow the warehouse does not have is an error (Python and Stata too).
+  .check_dataflow_exists(dataflow)
 
   # Validate metadata parameter
   if (!metadata %in% c("light", "full")) {
@@ -502,20 +861,19 @@ unicefData <- function(
         indicator = indicator,
         dataflow = df_id,
         countries = countries,
-        start_year = start_year,
-        end_year = end_year,
+        start_year = if (isTRUE(circa)) NULL else start_year,
+        end_year = if (isTRUE(circa)) NULL else end_year,
         max_retries = max_retries,
         version = version,
-        verbose = FALSE
+        verbose = FALSE,
+        fallback_dataflows = fallback_dataflows
       )
     })
   } else {
     message("")
-    # diagnose=TRUE: fetch WITHOUT year filter, classify empty results
-    # diagnose=FALSE (default): pass year filter to API (faster)
-    fetch_start <- if (isTRUE(diagnose)) NULL else start_year
-    fetch_end   <- if (isTRUE(diagnose)) NULL else end_year
-    result <- fetcher(
+    # diagnose=TRUE or circa: fetch WITHOUT year filter (fetch_start and
+    # fetch_end, set above); otherwise pass the years to the API (faster)
+result <- fetcher(
       indicator = indicator,
       dataflow = if (!is.null(dataflow)) dataflow[1] else NULL,
       countries = countries,
@@ -525,28 +883,123 @@ unicefData <- function(
       version = version,
       verbose = TRUE,
       totals = totals,
-      labels = labels
+      labels = labels,
+      fallback_dataflows = fallback_dataflows
+    )
+  }
+  # When the data came back, in UTC: attached as attr(x, "retrieved_at") so a
+  # caller can cite it (Python: attrs['retrieved_at']; Stata stamps
+  # char _dta[unicefdata_timestamp], in the local clock).
+  retrieved_at <- format(Sys.time(), tz = "UTC", "%Y-%m-%dT%H:%M:%SZ")
+
+  # Codes not in the shipped country list (CL_COUNTRY). They were requested
+  # anyway - the warehouse adds codes between syncs - and a warning names
+  # them when the call returns. When none of the requested codes is known
+  # and nothing came back, the status is "country_unknown" rather than
+  # "country_not_found" and that warning is the only one. As in Python and
+  # Stata.
+  unknown_codes <- .unknown_area_codes(countries)
+  all_unknown <- length(unknown_codes) > 0 &&
+    length(unknown_codes) == length(unique(toupper(trimws(as.character(countries)))))
+  warn_unknown <- length(unknown_codes) > 0
+  if (warn_unknown) {
+    on.exit(if (warn_unknown) warning(sprintf(
+      "Not in the country list shipped with unicefData (CL_COUNTRY): %s. Requested anyway; check the code (ISO3, or an aggregate code: list_aggregates()).",
+      paste(unknown_codes, collapse = ", ")), call. = FALSE), add = TRUE)
+  }
+  fetched_flows <- attr(result, "dataflow")
+  if (is.null(fetched_flows)) fetched_flows <- dataflow
+  flow_by_ind <- attr(result, "dataflow_by_indicator")
+  # Their dimensions, for the series key of circa, latest and mrv (#274)
+  series_dims <- if (isTRUE(circa) || isTRUE(latest) || (!is.null(mrv) && mrv > 0)) {
+    .dataflow_dimensions(fetched_flows)
+  } else character(0)
+  # The summary Stata prints after a download (.download_summary_lines);
+  # message(), so suppressMessages() silences it; never breaks a fetch.
+  print_summary <- function(frame) {
+    if (is.null(frame) || nrow(frame) == 0) return(invisible())
+    tryCatch(
+      message(paste(.download_summary_lines(frame, indicator, fetched_flows,
+                                            nometadata = nometadata,
+                                            rdm_display = rdm_metadata,
+                                            fullmetadata = fullmetadata),
+                    collapse = "\n")),
+      error = function(e) invisible()
     )
   }
 
   # --- Query status classification (diagnose=TRUE) ---
   if (isTRUE(diagnose)) {
     if (is.null(result) || nrow(result) == 0) {
-      # Empty result — classify as indicator_not_found or country_not_found
       empty <- dplyr::tibble()
-      attr(empty, "query_status") <- "indicator_not_found"
       attr(empty, "query_indicator") <- indicator[1]
       attr(empty, "query_countries") <- countries
       if (!is.null(start_year) || !is.null(end_year))
         attr(empty, "query_year") <- start_year %||% end_year
-      attr(empty, "message") <- sprintf(
-        "Indicator '%s' returned no data.", indicator[1]
-      )
+
+      # An indicator no dataflow serves is an error (unicef_not_found)
+      # from the main fetch already; the probe only needs to say whether any
+      # country has data.
+      probe <- tryCatch(fetcher(
+        indicator = indicator,
+        dataflow = if (!is.null(dataflow)) dataflow[1] else NULL,
+        countries = NULL,
+        start_year = NULL,
+        end_year = NULL,
+        max_retries = max_retries,
+        version = version,
+        # page_size is NOT forwarded: it is a deprecated no-op on unicefData()
+        # and unicefData_raw() has no such formal, so passing it here raised
+        # "unused argument (page_size = ...)" on the diagnose + empty-result path.
+        verbose = FALSE,
+        totals = totals,
+        labels = labels,
+        fallback_dataflows = fallback_dataflows
+      ), unicef_not_found = function(e) NULL)
+
+      ref_col <- if ("REF_AREA" %in% names(probe)) {
+        "REF_AREA"
+      } else if ("iso3" %in% names(probe)) {
+        "iso3"
+      } else {
+        NULL
+      }
+
+      if (!is.null(probe) && nrow(probe) > 0 && !is.null(ref_col)) {
+        all_countries <- sort(unique(as.character(probe[[ref_col]])))
+        sample_countries <- head(all_countries, 20)
+        attr(empty, "query_status") <- "country_not_found"
+        attr(empty, "available_countries") <- sample_countries
+        # The words used without diagnose, and in Python and Stata; the
+        # countries with data are in attr "available_countries".
+        attr(empty, "message") <- .empty_country_message("country_not_found", indicator[1], countries)
+        if (all_unknown) {
+          attr(empty, "query_status") <- "country_unknown"
+          attr(empty, "message") <- .empty_country_message("country_unknown", indicator, unknown_codes)
+          warn_unknown <- FALSE
+        }
+        # With a warning, as without diagnose and as in Python.
+        warning(attr(empty, "message"), call. = FALSE)
+      } else {
+        attr(empty, "query_status") <- "indicator_not_found"
+        attr(empty, "message") <- sprintf(
+          "Indicator '%s' returned no data.", indicator[1]
+        )
+      }
+      attr(empty, "retrieved_at") <- retrieved_at
+      if (!raw && format == "long") empty <- .empty_long_result(empty, simplify)
       return(empty)
     }
 
-    # Data found — apply year filter client-side
-    if (!is.null(start_year) || !is.null(end_year)) {
+    # Data found — apply year filter client-side.
+    # For a non-contiguous year list the [min, max] envelope is NOT the query:
+    # the strict `period %in% year_list` filter below is the real one. Narrowing
+    # here first would discard the very years the year-list diagnostics need to
+    # report as available, so skip the envelope filter in that case (mirrors the
+    # Python side, which passes start/end as None when diagnose + year_list).
+    range_start <- if (!is.null(year_list)) NULL else start_year
+    range_end   <- if (!is.null(year_list)) NULL else end_year
+    if (!is.null(range_start) || !is.null(range_end)) {
       period_col <- if ("period" %in% names(result)) "period"
                     else if ("TIME_PERIOD" %in% names(result)) "TIME_PERIOD"
                     else NULL
@@ -554,42 +1007,32 @@ unicefData <- function(
         result_pre <- result
         year_vals <- as.integer(substr(as.character(result[[period_col]]), 1, 4))
         keep <- rep(TRUE, nrow(result))
-        if (!is.null(start_year)) keep <- keep & year_vals >= as.integer(start_year)
-        if (!is.null(end_year))   keep <- keep & year_vals <= as.integer(end_year)
+        if (!is.null(range_start)) keep <- keep & year_vals >= as.integer(range_start)
+        if (!is.null(range_end))   keep <- keep & year_vals <= as.integer(range_end)
         result <- result[keep, , drop = FALSE]
 
         if (nrow(result) == 0) {
-          # Country has data but not for the requested year(s)
-          avail_years <- sort(unique(as.integer(substr(
-            as.character(result_pre[[period_col]]), 1, 4
-          ))))
-          target <- as.integer(start_year %||% end_year)
-          nearest <- if (length(avail_years) > 0)
-            avail_years[which.min(abs(avail_years - target))] else NA_integer_
-          min_yr <- if (length(avail_years) > 0) min(avail_years) else NA_integer_
-          max_yr <- if (length(avail_years) > 0) max(avail_years) else NA_integer_
-
+          status <- .classify_year_miss(
+            avail_years = sort(unique(as.integer(substr(
+              as.character(result_pre[[period_col]]), 1, 4
+            )))),
+            countries = countries,
+            start_year = start_year,
+            end_year = end_year,
+            indicator = indicator[1]
+          )
           empty <- dplyr::tibble()
-          # Distinguish gap vs beyond range
-          if (length(avail_years) > 0 && (target > max_yr || target < min_yr)) {
-            attr(empty, "query_status") <- "year_beyond_range"
-            attr(empty, "message") <- sprintf(
-              "Year %d is outside the available data range for %s. Data covers %d-%d. Nearest available: %d.",
-              target, paste(countries, collapse = ", "), min_yr, max_yr, nearest
-            )
-          } else {
-            attr(empty, "query_status") <- "year_not_found"
-            attr(empty, "message") <- sprintf(
-              "No data for %s in %d. Data exists for other years. Nearest available: %d.",
-              paste(countries, collapse = ", "), target, nearest
-            )
-          }
+          attr(empty, "query_status") <- status$query_status
           attr(empty, "query_indicator") <- indicator[1]
           attr(empty, "query_countries") <- countries
-          attr(empty, "query_year") <- target
-          attr(empty, "available_years") <- avail_years
-          attr(empty, "nearest_year") <- nearest
-          message(sprintf("Note: %s", attr(empty, "message")))
+          attr(empty, "query_year") <- status$query_year
+          attr(empty, "available_years") <- status$available_years
+          attr(empty, "nearest_year") <- status$nearest_year
+          attr(empty, "message") <- status$message
+          # A warning, as in Python (Stata: a note).
+          warning(attr(empty, "message"), call. = FALSE)
+          attr(empty, "retrieved_at") <- retrieved_at
+          if (!raw && format == "long") empty <- .empty_long_result(empty, simplify)
           return(empty)
         }
       }
@@ -599,7 +1042,24 @@ unicefData <- function(
     attr(result, "query_status") <- "ok"
   }
 
-  if (is.null(result) || nrow(result) == 0) return(result)
+  if (is.null(result) || nrow(result) == 0) {
+    if (!is.null(result)) {
+      attr(result, "retrieved_at") <- retrieved_at
+      if (identical(attr(result, "query_status"), "country_not_found")) {
+        status <- if (all_unknown) "country_unknown" else "country_not_found"
+        msg <- .empty_country_message(status, indicator,
+                                      if (all_unknown) unknown_codes else countries)
+        attr(result, "query_status") <- status
+        attr(result, "message") <- msg
+        if (all_unknown) warn_unknown <- FALSE
+        # Several indicators: each was warned about already, one by one.
+        if (all_unknown || !isTRUE(attr(result, "warned"))) warning(msg, call. = FALSE)
+      }
+      # The core columns, not none or the API's raw names (#237).
+      if (!raw && format == "long") result <- .empty_long_result(result, simplify)
+    }
+    return(result)
+  }
 
   # 2. Filter Data (Sex, Age, Wealth, etc.)
   # Only apply if not raw, or if user explicitly asked for filters?
@@ -609,16 +1069,44 @@ unicefData <- function(
   # But if user specified sex="F", they expect filtering even in raw mode?
   # Let's apply filtering if not raw OR if specific filters are provided.
 
-  # Check if filters are default
-  is_default_filters <- (sex == "_T") # Add others if they were params
-
-  if (!raw || !is_default_filters) {
-    # Pass indicator code and dataflow for metadata-driven filtering
-    # Uses disaggregations_with_totals and dataflow-specific logic (e.g., NUTRITION uses Y0T4 for age)
-    ind_code <- if (!is.null(indicator) && length(indicator) == 1) indicator else NULL
-    df_code <- if (!is.null(dataflow) && length(dataflow) == 1) dataflow else NULL
-    result <- filter_unicef_data(result, indicator_code = ind_code, dataflow = df_code, sex = sex, age = age, wealth = wealth, residence = residence, maternal_edu = maternal_edu)
+  # Check if filters are default. identical(), not ==: sex may be a vector
+  # (c("F", "M")) or NULL, and `||` below errors on anything but one TRUE or
+  # FALSE. The other selections count too - raw = TRUE with wealth = "Q1"
+  # used to skip filtering altogether and return every quintile.
+  # raw = TRUE: only the selections the caller made, no default (sex = "_T"
+  # counts only if it was given); the same rule in Python and Stata. Before
+  # 3.0.0 any selection with raw = TRUE also applied every default.
+  ind_code <- if (!is.null(indicator) && length(indicator) == 1) indicator else NULL
+  df_code <- if (length(fetched_flows) == 1) fetched_flows else NULL
+  rows_fetched <- nrow(result)
+  select_rows <- function(df, ind_code, df_code) {
+    filter_unicef_data(
+      df, indicator_code = ind_code, dataflow = df_code,
+      sex = if (raw && !sex_given) NULL else sex, age = age, wealth = wealth,
+      residence = residence, maternal_edu = maternal_edu,
+      education_level = education_level, disability = disability,
+      defaults = !raw
+    )
   }
+  # Several indicators: the selections and defaults are made for each
+  # indicator on its own rows, then the rows are bound, as in Python and
+  # Stata (#336). Over the bound rows, a default served by one indicator
+  # dropped another's: NT_ANT_HAZ_NE2 (age _T) with PT_CHLD_Y0T4_REG (age
+  # Y0T4 only) kept no PT_CHLD_Y0T4_REG row, and said nothing.
+  inds_served <- if ("INDICATOR" %in% names(result)) unique(stats::na.omit(result$INDICATOR)) else character(0)
+  if (length(inds_served) > 1) {
+    pieces <- lapply(inds_served, function(ind) {
+      one <- result[!is.na(result$INDICATOR) & result$INDICATOR == ind, , drop = FALSE]
+      flow <- if (!is.null(flow_by_ind) && ind %in% names(flow_by_ind)) flow_by_ind[[ind]] else NULL
+      select_rows(one, ind, flow)
+    })
+    result <- dplyr::bind_rows(pieces)
+  } else {
+    result <- select_rows(result, ind_code, df_code)
+  }
+  # A selection the caller made matched nothing: said on the result (as in
+  # Python and Stata), which the steps below would not keep.
+  empty_status <- if (rows_fetched > 0 && nrow(result) == 0) "filtered_to_empty" else NULL
 
   # Add spacing after logs for single dataflow (verbose mode)
   if (is.null(dataflow) || length(dataflow) <= 1) {
@@ -637,10 +1125,15 @@ unicefData <- function(
       }
     }
   } else if (raw) {
-    # Minimal processing for raw (rename core cols)
+    # raw: the core columns get their working names for the steps below
+    # (year lists, mrv, latest, format), and the served names back before
+    # the data is returned (.raw_served_names). No country column is added:
+    # raw returns what the API serves, as in Python and Stata. The country
+    # column is REF_AREA, or REF_AREA_ORIG in MG_FLOW (#226).
+     raw_country <- .country_column(names(result)) %||% "REF_AREA"
      result <- result %>%
         dplyr::rename(
-          iso3      = REF_AREA,
+          iso3      = dplyr::all_of(raw_country),
           indicator = INDICATOR,
           period    = TIME_PERIOD,
           value     = OBS_VALUE
@@ -649,14 +1142,6 @@ unicefData <- function(
           period = as.numeric(period), # Simple conversion
           value = as.numeric(value)
         )
-
-      if (country_names && "iso3" %in% names(result)) {
-         result <- result %>%
-          dplyr::left_join(
-            countrycode::codelist %>% dplyr::select(iso3 = iso3c, country = country.name.en),
-            by = "iso3"
-          )
-      }
   }
 
   # Apply column filtering based on metadata parameter
@@ -695,7 +1180,9 @@ unicefData <- function(
       "obs_conf", "obs_footnote", "time_period_method", "data_source_priority",
       "custodian", "wgtd_sampl_size", "cause_group", "ethnic_group_name",
       "disability_status_name", "education_level_name", "admin_level_name",
-      "ref_area_parent", "sowc_flag_a", "sowc_flag_b", "sowc_flag_c"
+      # ref_area_parent is kept: in a subnational dataflow it is the
+      # region's country, which countries filters (#226), as in Python.
+      "sowc_flag_a", "sowc_flag_b", "sowc_flag_c"
     )
 
     # Patterns to KEEP:
@@ -734,25 +1221,77 @@ unicefData <- function(
 
   # 4. Post-processing (Metadata, MRV, Latest, Format)
 
+  result_pre_year_list <- if (isTRUE(diagnose) && !is.null(year_list) && !isTRUE(circa) &&
+                              "period" %in% names(result)) {
+    result
+  } else {
+    NULL
+  }
+
   # Filter to specific years if year_list provided (non-contiguous years)
   if (!is.null(year_list) && "period" %in% names(result)) {
     if (circa) {
       # Apply circa: find closest available year for each target
-      result <- apply_circa(result, year_list)
+      result <- apply_circa(result, year_list, series_dims)
     } else {
       # Strict filter to only requested years
       result <- result %>% dplyr::filter(period %in% year_list)
+      if (isTRUE(diagnose) && nrow(result) == 0 && !is.null(result_pre_year_list) &&
+          nrow(result_pre_year_list) > 0) {
+        status <- .classify_year_miss(
+          avail_years = sort(unique(as.integer(result_pre_year_list$period))),
+          countries = countries,
+          year_list = year_list,
+          indicator = indicator[1]
+        )
+        attr(result, "query_status") <- status$query_status
+        attr(result, "query_indicator") <- indicator[1]
+        attr(result, "query_countries") <- countries
+        attr(result, "query_year") <- status$query_year
+        attr(result, "available_years") <- status$available_years
+        attr(result, "nearest_year") <- status$nearest_year
+        attr(result, "message") <- status$message
+      }
     }
   } else if (circa && !is.null(year) && "period" %in% names(result)) {
     # Circa mode with single year or range
     target_years <- if (start_year == end_year) c(start_year) else c(start_year, end_year)
-    result <- apply_circa(result, target_years)
+    result <- apply_circa(result, target_years, series_dims)
+  }
+
+  # Exact duplicates (every column identical): dropped, with a warning saying
+  # how many - the same in Python and Stata; keep_duplicates = TRUE keeps
+  # them. Before 3.0.0 R kept them (ignore_duplicates had no effect).
+  if (!raw && !isTRUE(keep_duplicates) && !is.null(result) && nrow(result) > 0) {
+    dup <- duplicated(result)
+    if (any(dup)) {
+      result <- result[!dup, , drop = FALSE]
+      warning(sprintf("Dropped %d exact duplicate rows (all values identical); keep_duplicates = TRUE keeps them.",
+                      sum(dup)), call. = FALSE)
+    }
   }
 
   # Add metadata columns
-  if (!is.null(add_metadata) && "iso3" %in% names(result)) {
-    result <- add_country_metadata(result, add_metadata)
-    result <- add_indicator_metadata(result, add_metadata)
+  if (!is.null(add_metadata)) {
+    # Expand the "rdm" convenience group (definition, sector, domain,
+    # custodian, data_sources) before dispatching to the helpers
+    add_metadata <- .expand_rdm_metadata(add_metadata)
+    if ("iso3" %in% names(result)) {
+      result <- add_country_metadata(result, add_metadata)
+      result <- add_indicator_metadata(result, add_metadata)
+    }
+    # RDM enrichment columns (joined by indicator code; NA when unmatched)
+    result <- add_rdm_metadata(result, add_metadata)
+  }
+
+  # Capture the indicator codes for the RDM attributes now: wide pivots below
+  # (e.g. format = "wide_indicators") can drop the indicator column
+  rdm_codes <- if (!is.null(indicator)) {
+    unique(indicator)
+  } else if ("indicator" %in% names(result)) {
+    unique(as.character(result$indicator))
+  } else {
+    NULL
   }
 
   # Drop NA values
@@ -762,12 +1301,12 @@ unicefData <- function(
 
   # Most Recent Values (MRV)
   if (!is.null(mrv) && mrv > 0 && "iso3" %in% names(result)) {
-    result <- apply_mrv(result, mrv)
+    result <- apply_mrv(result, mrv, series_dims)
   }
 
   # Latest value per country
   if (latest && "iso3" %in% names(result)) {
-    result <- apply_latest(result)
+    result <- apply_latest(result, series_dims)
   }
 
   # Format transformation
@@ -780,6 +1319,30 @@ unicefData <- function(
     result <- simplify_columns(result, format)
   }
 
+  # raw: the served names, as Python and Stata return them (3.0.0; before,
+  # R returned iso3, indicator, period, value and added country).
+  if (raw) {
+    result <- .raw_served_names(result, country = raw_country)
+  }
+
+  # RDM reference-metadata attributes: attached by default on every successful
+  # fetch (attr(df, "rdm_metadata") named list + compact single-indicator
+  # attrs); rdm_metadata = FALSE disables all RDM attributes. Attached last so
+  # the wide pivots above cannot strip them.
+  result <- .attach_rdm_attrs(
+    result, indicator,
+    codes = rdm_codes, rdm_metadata = rdm_metadata
+  )
+  attr(result, "retrieved_at") <- retrieved_at
+  if (!is.null(empty_status) && nrow(result) == 0) {
+    attr(result, "query_status") <- empty_status
+    attr(result, "message") <- sprintf(
+      "%s: the data exists, but none of it matches the requested disaggregation values (the warning above lists the values served).",
+      paste(indicator, collapse = ", "))
+  }
+  if (!raw && format == "long" && nrow(result) == 0) result <- .empty_long_result(result, simplify)
+  print_summary(result)
+
   return(result)
 }
 
@@ -788,23 +1351,34 @@ unicefData <- function(
 # =============================================================================
 
 #' Add country-level metadata columns
+#'
+#' Data-driven from the shipped country-aggregates store (see
+#' `aggregates.R`): `region` is the UNICEF reporting region at its top level
+#' (EAP, ECA, LAC, MENA, NA, SA, SSA), `programme_region` the regional-office
+#' classification, `income_group` the current World Bank income level,
+#' `continent` the six-continent label recomposed from UNSD M49 regions, plus
+#' `wb_region`, `who_region` and the logical `sids` / `ldc` / `lldc` flags.
+#' `region`, `income_group` and `continent` fall back to the embedded tables
+#' for codes the store lacks. Aggregate rows (non-ISO3 codes) stay `NA`.
 #' @keywords internal
 add_country_metadata <- function(df, metadata_list) {
-  if ("region" %in% metadata_list) {
-    region_map <- get_country_regions()
-    df <- df %>% dplyr::mutate(region = region_map[iso3])
+  maps <- .country_metadata_maps(metadata_list)
+  if (length(maps) == 0 || !"iso3" %in% names(df)) return(df)
+  iso3 <- as.character(df$iso3)
+  is_country <- !is.na(iso3) & nchar(iso3) == 3
+  for (col in .COUNTRY_META_COLS) {
+    if (is.null(maps[[col]])) next
+    mapping <- maps[[col]]
+    if (col %in% c("sids", "ldc", "lldc")) {
+      values <- iso3 %in% names(mapping)
+      values[!is_country] <- NA
+      df[[col]] <- values
+    } else {
+      values <- unname(mapping[iso3])
+      values[!is_country] <- NA_character_
+      df[[col]] <- as.character(values)
+    }
   }
-
-  if ("income_group" %in% metadata_list) {
-    income_map <- get_income_groups()
-    df <- df %>% dplyr::mutate(income_group = income_map[iso3])
-  }
-
-  if ("continent" %in% metadata_list) {
-    continent_map <- get_continents()
-    df <- df %>% dplyr::mutate(continent = continent_map[iso3])
-  }
-
   df
 }
 
@@ -839,42 +1413,38 @@ add_indicator_metadata <- function(df, metadata_list) {
 
 
 #' Apply Most Recent Values filter
+#'
+#' Keeps the n most recent observations of each series: a country, an
+#' indicator and its dimension values (.series_key), as for circa and latest,
+#' in Python and Stata too (#274). It was the country and indicator, so
+#' mrv = 2 with sex = "ALL" gave two rows across the sexes.
 #' @keywords internal
-apply_mrv <- function(df, n) {
-  if ("indicator" %in% names(df)) {
-    df %>%
-      dplyr::arrange(iso3, indicator, dplyr::desc(period)) %>%
-      dplyr::group_by(iso3, indicator) %>%
-      dplyr::slice_head(n = n) %>%
-      dplyr::ungroup()
-  } else {
-    df %>%
-      dplyr::arrange(iso3, dplyr::desc(period)) %>%
-      dplyr::group_by(iso3) %>%
-      dplyr::slice_head(n = n) %>%
-      dplyr::ungroup()
-  }
+apply_mrv <- function(df, n, extra = character(0)) {
+  key <- .series_key(df, extra)
+  df %>%
+    dplyr::arrange(dplyr::across(dplyr::all_of(key)), dplyr::desc(period)) %>%
+    dplyr::group_by(dplyr::across(dplyr::all_of(key))) %>%
+    dplyr::slice_head(n = n) %>%
+    dplyr::ungroup()
 }
 
 
 #' Apply latest value filter
+#'
+#' Keeps the latest non-missing observation of each series, as for mrv
+#' (#274): one row per series; on two rows with the latest period, the
+#' first. It kept every row of the country and indicator's latest year, so
+#' with sex = "ALL" a sex whose data stopped a year earlier was lost.
 #' @keywords internal
-apply_latest <- function(df) {
+apply_latest <- function(df, extra = character(0)) {
   if ("value" %in% names(df)) {
     df <- df %>% dplyr::filter(!is.na(value))
   }
-
-  if ("indicator" %in% names(df)) {
-    df %>%
-      dplyr::group_by(iso3, indicator) %>%
-      dplyr::filter(period == max(period, na.rm = TRUE)) %>%
-      dplyr::ungroup()
-  } else {
-    df %>%
-      dplyr::group_by(iso3) %>%
-      dplyr::filter(period == max(period, na.rm = TRUE)) %>%
-      dplyr::ungroup()
-  }
+  key <- .series_key(df, extra)
+  df %>%
+    dplyr::group_by(dplyr::across(dplyr::all_of(key))) %>%
+    dplyr::slice_max(period, n = 1, with_ties = FALSE) %>%
+    dplyr::ungroup()
 }
 
 
@@ -897,7 +1467,7 @@ apply_format <- function(df, format, pivot = NULL) {
     # Identify columns to keep as index
     id_cols <- c("iso3")
     if ("country" %in% names(df)) id_cols <- c(id_cols, "country")
-    for (col in c("region", "income_group", "continent")) {
+    for (col in .COUNTRY_META_COLS) {
       if (col %in% names(df)) id_cols <- c(id_cols, col)
     }
     if (n_indicators > 1 && "indicator" %in% names(df)) {
@@ -923,7 +1493,7 @@ apply_format <- function(df, format, pivot = NULL) {
     # Identify columns to keep as index
     id_cols <- c("iso3", "period")
     if ("country" %in% names(df)) id_cols <- c(id_cols[1], "country", id_cols[2])
-    for (col in c("region", "income_group", "continent")) {
+    for (col in .COUNTRY_META_COLS) {
       if (col %in% names(df)) id_cols <- c(id_cols, col)
     }
 
@@ -964,7 +1534,7 @@ apply_format <- function(df, format, pivot = NULL) {
     id_cols <- c("iso3", "period")
     if ("country" %in% names(df)) id_cols <- c(id_cols[1], "country", id_cols[2])
     if ("indicator" %in% names(df)) id_cols <- c(id_cols, "indicator")
-    for (col in c("region", "income_group", "continent")) {
+    for (col in .COUNTRY_META_COLS) {
       if (col %in% names(df)) id_cols <- c(id_cols, col)
     }
     # Add non-pivot disaggregation dimensions to index
@@ -1003,7 +1573,7 @@ apply_format <- function(df, format, pivot = NULL) {
     # Identify columns to keep as index (same as wide_indicators)
     id_cols <- c("iso3", "period")
     if ("country" %in% names(df)) id_cols <- c(id_cols[1], "country", id_cols[2])
-    for (col in c("region", "income_group", "continent")) {
+    for (col in .COUNTRY_META_COLS) {
       if (col %in% names(df)) id_cols <- c(id_cols, col)
     }
 
@@ -1023,10 +1593,37 @@ apply_format <- function(df, format, pivot = NULL) {
 
 #' Simplify columns to essentials
 #' @keywords internal
+#' An empty long result with the core columns (#237)
+#'
+#' Before #237 an empty result had no columns, or the API's raw names
+#' (`REF_AREA`, `TIME_PERIOD`, `OBS_VALUE`), so code written for a non-empty
+#' result failed on a valid empty one. The core columns of
+#' docs/ARCHITECTURE.md section 5.1, typed as a non-empty result types them
+#' (`geo_type` is numeric in R, as `clean_unicef_data()` makes it); the
+#' dataflow's dimension and attribute columns are not known without rows. The
+#' attributes of `x` (`query_status`, `message`, `retrieved_at`, ...) are kept.
+#' Python does the same.
+#' @keywords internal
+#' @noRd
+.empty_long_result <- function(x, simplify = FALSE) {
+  out <- dplyr::tibble(
+    iso3 = character(), country = character(), period = numeric(),
+    geo_type = numeric(), indicator = character(), indicator_name = character(),
+    value = numeric(), unit = character()
+  )
+  if (isTRUE(simplify)) out <- simplify_columns(out, "long")
+  if (!is.null(x)) {
+    for (a in setdiff(names(attributes(x)), c("names", "row.names", "class"))) {
+      attr(out, a) <- attr(x, a)
+    }
+  }
+  out
+}
+
 simplify_columns <- function(df, format) {
   if (format == "long") {
     essential <- c("iso3", "country", "indicator", "period", "value")
-    metadata_cols <- c("region", "income_group", "continent", "indicator_name")
+    metadata_cols <- c(.COUNTRY_META_COLS, "indicator_name")
     available <- intersect(c(essential, metadata_cols), names(df))
     df %>% dplyr::select(dplyr::all_of(available))
   } else {
