@@ -45,10 +45,11 @@ display "metadata vintage: `r(metadata_vintage)'"
 
 *' ## Example 5: a dimension the indicator does not have
 *'
-*' CME_MRY0T4 has no residence dimension, so the selection is ignored, with a warning, and the rows are those of Example 1. Stata has no `residence` variable.
+*' CME_MRY0T4 has no residence dimension, so the selection is ignored, with a warning, and the rows are those of Example 1. Stata has no `residence` variable. The warning also comes back in r(): `r(warning_codes)`, and the code, message and a hint naming what the dataflow serves in `r(warning_1_code)`, `r(warning_1_message)` and `r(warning_1_hint)`.
 
 unicefdata, `call' residence(U) clear
 display _N " rows"
+display "warning: " r(warning_1_code) " - " r(warning_1_hint)
 capture confirm variable residence
 display cond(_rc, "no residence variable", "a residence variable")
 save_csv 10_ex5_no_residence

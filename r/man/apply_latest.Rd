@@ -8,8 +8,10 @@ apply_latest(df, extra = character(0))
 }
 \description{
 Keeps the latest non-missing observation of each series, as for mrv
-(#274): one row per series; on two rows with the latest period, the
-first. It kept every row of the country and indicator's latest year, so
-with sex = "ALL" a sex whose data stopped a year earlier was lost.
+(#274): every row of the series' latest period, so two sources in that
+period are both returned, and no_total_served says so (#473). It kept
+every row of the country and indicator's latest year, so with sex =
+"ALL" a sex whose data stopped a year earlier was lost. A row with no
+period is never taken (#479).
 }
 \keyword{internal}

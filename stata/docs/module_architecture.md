@@ -41,13 +41,20 @@ graph LR
         PARSEV2["__unicef_parse_ind_yaml_v2\n(v2 via yaml.ado)"]
         LOADCACHE["__unicef_load_indicators_cache\n(frame cache)"]
         SYNCDF["__unicefdata_sync_dataflow_index\n(dataflow index)"]
-        SYNCSCH["__unicefdata_sync_df_schema\n(schema writer)"]
+        SYNCSCH["__unicefdata_sync_df_schema\n(schema writer; uncalled,\nkept for a Stata build)"]
         SYNCIND["__unicefdata_sync_ind_meta\n(indicator catalog)"]
         SYNCHIST["__unicefdata_update_sync_history\n(history writer)"]
         REFRESH["unicefdata_refresh_all.ado\n(full refresh)"]
     end
 
     subgraph Infra["Shared Infrastructure"]
+        SETUP["__unicefdata_setup\n(install metadata)"]
+        CHKYAML["__unicefdata_check_yaml\n(yaml.ado version)"]
+        LW["__linewrap\n(text wrapping)"]
+        MLW["__metadata_linewrap\n(graph labels)"]
+    end
+
+    subgraph YamlPkg["yaml package (a dependency, installed separately)"]
         YAML["yaml.ado\n(YAML dispatcher)"]
         YREAD["yaml_read.ado"]
         YWRITE["yaml_write.ado"]
@@ -62,11 +69,6 @@ graph LR
         YFAST["__yaml_fastread\n(shallow parser)"]
         YCOLL["__yaml_collapse\n(long→wide pivot)"]
         YTOK["__yaml_tokenize_line\n(streaming tokenizer)"]
-        SETUP["__unicefdata_setup\n(install metadata)"]
-        CHKYAML["__unicefdata_check_yaml\n(yaml.ado version)"]
-        SETDF["__set_default_dataflows\n(fallback globals)"]
-        LW["__linewrap\n(text wrapping)"]
-        MLW["__metadata_linewrap\n(graph labels)"]
     end
 
     %% --- Entry → Subcommands ---
@@ -90,7 +92,6 @@ graph LR
 
     %% --- Entry → Infrastructure ---
     UD --> SETUP
-    UD --> YAML
 
     %% --- Subcommands → helpers ---
     SEARCH --> LOADCACHE
@@ -109,7 +110,6 @@ graph LR
     SYNC --> SYNCDF
     SYNC --> SYNCIND
     SYNC --> SYNCHIST
-    SYNCDF --> SYNCSCH
     SYNCIND --> XML2Y
     REFRESH --> SYNC
 
@@ -153,12 +153,14 @@ graph LR
     classDef meta fill:#9b59b6,stroke:#7d3c98,color:#fff
     classDef infra fill:#e8a838,stroke:#b07a20,color:#fff
     classDef external fill:#d35400,stroke:#a04000,color:#fff
+    classDef dep fill:#bdc3c7,stroke:#7f8c8d,color:#333
 
     class UD,GS,EX entry
     class FLOWS,SEARCH,LISTIND,INFO,DFINFO,SYNC subcmd
     class FETCH,BKEY,FILT,DFDIR,DISAGG,RENAME fetch
     class XML2Y,XML2YPY,XMLPARSE,XMLSCHEMA,XMLPY,XMLST,XMLLINES,PARSEYAML,PARSEALL,PARSEV2,LOADCACHE,SYNCDF,SYNCSCH,SYNCIND,SYNCHIST,REFRESH meta
-    class YAML,YREAD,YWRITE,YGET,YLIST,YDESC,YDIR,YCLEAR,YFRAMES,YVALID,YMATA,YFAST,YCOLL,YTOK,SETUP,CHKYAML,SETDF,LW,MLW infra
+    class YAML,YREAD,YWRITE,YGET,YLIST,YDESC,YDIR,YCLEAR,YFRAMES,YVALID,YMATA,YFAST,YCOLL,YTOK dep
+    class SETUP,CHKYAML,LW,MLW infra
     class API external
 ```
 
@@ -181,7 +183,7 @@ graph LR
     class PY,PARSE,PYBACK,STBACK,LINES strategy
 ```
 
-### YAML Read Paths (`yaml_read.ado`)
+### YAML Read Paths (`yaml_read.ado`, yaml package)
 
 ```mermaid
 graph LR
@@ -213,7 +215,6 @@ graph LR
     DF --> X2Y["unicefdata_xmltoyaml"]
     CL --> X2Y
     IND --> X2Y
-    IDX --> SCHEMA["__unicefdata_sync_df_schema\n(per-dataflow YAML)"]
     HIST --> HISTW["__unicefdata_update_sync_history"]
 
     IDX -.-> API
@@ -250,7 +251,7 @@ graph LR
 
 | Module                                 | Role                              | Layer          | Calls                                                                                                                                                                                                                                                                                                                       |
 | -------------------------------------- | --------------------------------- | -------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `unicefdata.ado`                       | Main entry point & dispatcher     | Entry          | `get_sdmx`, `__unicef_list_dataflows`, `__unicef_search_indicators`, `__unicef_list_indicators`, `__unicef_indicator_info`, `__unicef_dataflow_info`, `unicefdata_sync`, `__get_dataflow_direct`, `__unicef_get_disagg_totals`, `__unicef_build_schema_key`, `__unicef_get_indicator_filters`, `__unicefdata_setup`, `yaml` |
+| `unicefdata.ado`                       | Main entry point & dispatcher     | Entry          | `get_sdmx`, `__unicef_list_dataflows`, `__unicef_search_indicators`, `__unicef_list_indicators`, `__unicef_indicator_info`, `__unicef_dataflow_info`, `unicefdata_sync`, `__get_dataflow_direct`, `__unicef_get_disagg_totals`, `__unicef_build_schema_key`, `__unicef_get_indicator_filters`, `__unicefdata_setup`         |
 | `get_sdmx.ado`                         | Low-level SDMX data fetcher       | Entry          | `__unicef_fetch_paged`, `__unicef_get_indicator_filters`, `__get_sdmx_rename_year_columns`                                                                                                                                                                                                                                  |
 | `unicefdata_examples.ado`              | Interactive examples (12)         | Entry          | `unicefdata`                                                                                                                                                                                                                                                                                                                |
 | `unicefdata_sync.ado`                  | Metadata sync orchestrator        | Subcommand     | `unicefdata_xmltoyaml`, `__unicefdata_sync_dataflow_index`, `__unicefdata_sync_ind_meta`, `__unicefdata_update_sync_history`                                                                                                                                                                                                |
@@ -267,39 +268,36 @@ graph LR
 | `__get_dataflow_direct.ado`            | Indicator → dataflow YAML lookup  | Fetch          | (leaf)                                                                                                                                                                                                                                                                                                                      |
 | `__unicef_get_disagg_totals.ado`       | Get dimensions with \_T totals    | Fetch          | (leaf)                                                                                                                                                                                                                                                                                                                      |
 | `__get_sdmx_rename_year_columns.ado`   | Rename year columns (wide format) | Fetch          | (leaf)                                                                                                                                                                                                                                                                                                                      |
-| `unicefdata_xmltoyaml.ado`             | XML→YAML converter (dispatcher)   | Metadata       | `__xmltoyaml_get_schema`, `unicefdata_xmltoyaml_py`, `__xmltoyaml_parse`                                                                                                                                                                                                                                                    |
+| `unicefdata_xmltoyaml.ado`             | XML→YAML converter (dispatcher)   | Metadata       | `__xmltoyaml_get_schema`, `unicefdata_xmltoyaml_py`, `__xmltoyaml_parse`, `__xmltoyaml_parse_lines`                                                                                                                                                                                                                         |
 | `unicefdata_xmltoyaml_py.ado`          | Python XML backend                | Metadata       | Python script `unicefdata_xml2yaml.py`                                                                                                                                                                                                                                                                                      |
-| `__xmltoyaml_parse.ado`                | Parse dispatcher (Python→Stata)   | Metadata       | `__xmltoyaml_parse_python`, `__xmltoyaml_parse_stata`                                                                                                                                                                                                                                                                       |
-| `__xmltoyaml_parse_stata.ado`          | Stata XML parser                  | Metadata       | `__xmltoyaml_parse_lines`                                                                                                                                                                                                                                                                                                   |
 | `__xmltoyaml_parse_lines.ado`          | Line-by-line XML element parser   | Metadata       | (leaf)                                                                                                                                                                                                                                                                                                                      |
-| `__xmltoyaml_parse_python.ado`         | Python XML parser wrapper         | Metadata       | Python script `unicefdata_xml2yaml.py`                                                                                                                                                                                                                                                                                      |
-| `__xmltoyaml_get_schema.ado`           | SDMX type schema registry         | Metadata       | (leaf)                                                                                                                                                                                                                                                                                                                      |
 | `__unicef_parse_indicator_yaml.ado`    | Single-indicator YAML parser      | Metadata       | (leaf)                                                                                                                                                                                                                                                                                                                      |
 | `__unicef_parse_indicators_yaml.ado`   | Full catalog YAML parser (v1)     | Metadata       | (leaf)                                                                                                                                                                                                                                                                                                                      |
 | `__unicef_parse_ind_yaml_v2.ado`       | Full catalog YAML parser (v2)     | Metadata       | `__unicefdata_check_yaml`, `yaml`                                                                                                                                                                                                                                                                                           |
 | `__unicef_load_indicators_cache.ado`   | Frame-cached indicator loader     | Metadata       | `__unicef_parse_ind_yaml_v2`                                                                                                                                                                                                                                                                                                |
-| `__unicefdata_sync_df_schema.ado`      | Write single dataflow schema YAML | Metadata       | (leaf)                                                                                                                                                                                                                                                                                                                      |
-| `__unicefdata_sync_ind_meta.ado`       | Sync indicator catalog            | Metadata       | `unicefdata_xmltoyaml`                                                                                                                                                                                                                                                                                                      |
-| `__unicefdata_update_sync_history.ado` | Write sync history YAML           | Metadata       | (leaf)                                                                                                                                                                                                                                                                                                                      |
-| `yaml.ado`                             | YAML subcommand dispatcher        | Infrastructure | `yaml_read`, `yaml_write`, `yaml_get`, `yaml_list`, `yaml_describe`, `yaml_dir`, `yaml_clear`, `yaml_frames`, `yaml_validate`                                                                                                                                                                                               |
-| `yaml_read.ado`                        | YAML file reader (3 parse paths)  | Infrastructure | `__yaml_mataread`, `__yaml_fastread`, `__yaml_collapse`, `__yaml_tokenize_line`                                                                                                                                                                                                                                             |
-| `yaml_write.ado`                       | YAML file writer                  | Infrastructure | (leaf)                                                                                                                                                                                                                                                                                                                      |
-| `yaml_get.ado`                         | Retrieve YAML key values          | Infrastructure | (leaf)                                                                                                                                                                                                                                                                                                                      |
-| `yaml_list.ado`                        | List YAML keys/values             | Infrastructure | (leaf)                                                                                                                                                                                                                                                                                                                      |
-| `yaml_describe.ado`                    | Show YAML structure               | Infrastructure | (leaf)                                                                                                                                                                                                                                                                                                                      |
-| `yaml_dir.ado`                         | List YAML data in memory          | Infrastructure | (leaf)                                                                                                                                                                                                                                                                                                                      |
-| `yaml_clear.ado`                       | Clear YAML data from memory       | Infrastructure | (leaf)                                                                                                                                                                                                                                                                                                                      |
-| `yaml_frames.ado`                      | List YAML frames                  | Infrastructure | (leaf)                                                                                                                                                                                                                                                                                                                      |
-| `yaml_validate.ado`                    | Validate YAML against schema      | Infrastructure | (leaf)                                                                                                                                                                                                                                                                                                                      |
-| `__yaml_mataread.ado`                  | Mata-accelerated bulk parser      | Infrastructure | (leaf)                                                                                                                                                                                                                                                                                                                      |
-| `__yaml_fastread.ado`                  | Shallow YAML fast parser          | Infrastructure | (leaf)                                                                                                                                                                                                                                                                                                                      |
-| `__yaml_collapse.ado`                  | Long→wide YAML pivot              | Infrastructure | (leaf)                                                                                                                                                                                                                                                                                                                      |
-| `__yaml_tokenize_line.ado`             | YAML line tokenizer               | Infrastructure | (leaf)                                                                                                                                                                                                                                                                                                                      |
+| `yaml.ado`                             | YAML subcommand dispatcher        | yaml package   | `yaml_read`, `yaml_write`, `yaml_get`, `yaml_list`, `yaml_describe`, `yaml_dir`, `yaml_clear`, `yaml_frames`, `yaml_validate`                                                                                                                                                                                               |
+| `yaml_read.ado`                        | YAML file reader (3 parse paths)  | yaml package   | `__yaml_mataread`, `__yaml_fastread`, `__yaml_collapse`, `__yaml_tokenize_line`                                                                                                                                                                                                                                             |
+| `yaml_write.ado`                       | YAML file writer                  | yaml package   | (leaf)                                                                                                                                                                                                                                                                                                                      |
+| `yaml_get.ado`                         | Retrieve YAML key values          | yaml package   | (leaf)                                                                                                                                                                                                                                                                                                                      |
+| `yaml_list.ado`                        | List YAML keys/values             | yaml package   | (leaf)                                                                                                                                                                                                                                                                                                                      |
+| `yaml_describe.ado`                    | Show YAML structure               | yaml package   | (leaf)                                                                                                                                                                                                                                                                                                                      |
+| `yaml_dir.ado`                         | List YAML data in memory          | yaml package   | (leaf)                                                                                                                                                                                                                                                                                                                      |
+| `yaml_clear.ado`                       | Clear YAML data from memory       | yaml package   | (leaf)                                                                                                                                                                                                                                                                                                                      |
+| `yaml_frames.ado`                      | List YAML frames                  | yaml package   | (leaf)                                                                                                                                                                                                                                                                                                                      |
+| `yaml_validate.ado`                    | Validate YAML against schema      | yaml package   | (leaf)                                                                                                                                                                                                                                                                                                                      |
+| `__yaml_mataread.ado`                  | Mata-accelerated bulk parser      | yaml package   | (leaf)                                                                                                                                                                                                                                                                                                                      |
+| `__yaml_fastread.ado`                  | Shallow YAML fast parser          | yaml package   | (leaf)                                                                                                                                                                                                                                                                                                                      |
+| `__yaml_collapse.ado`                  | Long→wide YAML pivot              | yaml package   | (leaf)                                                                                                                                                                                                                                                                                                                      |
+| `__yaml_tokenize_line.ado`             | YAML line tokenizer               | yaml package   | (leaf)                                                                                                                                                                                                                                                                                                                      |
 | `__unicefdata_setup.ado`               | First-run metadata installer      | Infrastructure | (leaf)                                                                                                                                                                                                                                                                                                                      |
 | `__unicefdata_check_yaml.ado`          | Check/install yaml.ado version    | Infrastructure | (leaf)                                                                                                                                                                                                                                                                                                                      |
-| `__set_default_dataflows.ado`          | Hardcoded fallback dataflows      | Infrastructure | (leaf)                                                                                                                                                                                                                                                                                                                      |
 | `__linewrap.ado`                       | Text line wrapping                | Infrastructure | (leaf)                                                                                                                                                                                                                                                                                                                      |
 | `__metadata_linewrap.ado`              | Graph-label line wrapping         | Infrastructure | `__linewrap`                                                                                                                                                                                                                                                                                                                |
+
+Subprograms, defined inside their caller's file (no row of their own; `which` does not find them; #455):
+
+- in `unicefdata_xmltoyaml.ado`: `__xmltoyaml_get_schema`, `__xmltoyaml_parse`, `__xmltoyaml_parse_python`, `__xmltoyaml_parse_stata`;
+- in `unicefdata_sync.ado`: `__unicefdata_sync_dataflow_index`, `__unicefdata_sync_ind_meta`, `__unicefdata_update_sync_history`, `__unicefdata_sync_aggregates`, and `__unicefdata_sync_df_schema`, which nothing calls (the dataflow schemas need Python until a Stata build exists).
 
 ## Call Flow Example
 

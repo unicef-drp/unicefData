@@ -1,6 +1,6 @@
 _metadata:
   platform: python
-  synced_at: '2026-12-10T18:04:59.231038+00:00'
+  synced_at: '2026-12-14T14:06:20.667159+00:00'
   source: https://rdmapi.unicef.org
   content_type: rdm_reference_only
   description: RDM reference metadata for indicators that have NO SDMX data (unpublished RDM records reachable only by the code route). Fetched because some published indicator lists them as a related indicator; without them those links do not resolve.
@@ -1731,9 +1731,21 @@ indicators:
     name: Number of countries that are implementing salt iodization programmes with an effective coordination body for reducing iodine deficiency
     has_sdmx: false
   SP_IOIMSS:
-    rdm_id: 0
-    rdm_code: SP_IOIMSS
+    rdm_id: 625
     rdm_published: false
+    sector: Strategic Plan
+    domain: Strategic Plan
+    indicator_type: Output
+    tags: violence
+    is_emergency: false
+    is_sdg: false
+    is_sowc: false
+    is_unicef_custodian: false
+    is_countdown2030: false
+    is_covid: false
+    sp_indicator: 3.a.3
+    related_indicators: PT_CHLD_1-14_PS-PSY-V_CGVR; PT_F_15-17_SX-V; PT_M_15-17_SX-V
+    name: Number of countries in which an inter-operable information management system supports and tracks case management, incident monitoring, and programme monitoring (humanitarian)
     has_sdmx: false
   SP_ITN_USP:
     rdm_id: 602

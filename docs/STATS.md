@@ -1,6 +1,6 @@
 # unicefData — Package Download Statistics
 
-**Generated:** 2026-08-17 09:13 UTC
+**Generated:** 2026-12-14 09:04 UTC
 **Script:** `scripts/package_stats.py`
 
 ---
@@ -10,65 +10,69 @@
 | Platform | Package | Version | Registry |
 |----------|---------|---------|----------|
 | R | unicefData | 2.3.0 | CRAN |
-| Python | unicefdata | 2.4.1 | PyPI |
-| Stata | UNICEFDATA | 2.4.1 | SSC |
+| Python | unicefdata | 3.1.0 | PyPI |
+| Stata | UNICEFDATA | 3.1.0 | SSC |
 
 ---
 
 ## CRAN (R)
 
-**Total since CRAN publish (2026-02-19):** 1,298 downloads
+**Total since CRAN publish (2026-02-19):** 2,244 downloads
 
 | Period | Downloads |
 |--------|-----------|
-| Last day | 5 |
-| Last 7 days | 31 |
-| Last 30 days | 96 |
-| Daily average | 3.6 |
+| Last day | 10 |
+| Last 7 days | 46 |
+| Last 30 days | 303 |
+| Daily average | 10.1 |
 
 ### Weekly Trend
 
 | Week | Downloads |
 |------|-----------|
-| 2026-W29 | 3 |
-| 2026-W30 | 18 |
-| 2026-W31 | 19 |
-| 2026-W32 | 32 |
-| 2026-W33 | 22 |
+| 2026-W46 | 25 |
+| 2026-W47 | 90 |
+| 2026-W48 | 83 |
+| 2026-W49 | 59 |
+| 2026-W50 | 36 |
 
 ---
 
 ## PyPI (Python)
 
-**Total over PyPIStats retention window (~last 180 days):** 8,678 downloads
+**Total over PyPIStats retention window (~last 180 days):** 5,071 downloads
 
 | Period | Downloads |
 |--------|-----------|
-| Daily average | 20.2 |
+| Last day | 6 |
+| Last 7 days | 219 |
+| Last 30 days | 595 |
+| Daily average | 61.5 |
 
 ### By Operating System
 
 | OS | Downloads |
 |----|-----------|
-| unknown | 6,845 |
+| unknown | 3,061 |
 
 ### By Python Version (top 8)
 
 | Version | Downloads |
 |---------|-----------|
-| 3.11 | 3,095 |
-| 3.12 | 1,453 |
-| 3.10 | 911 |
-| null | 696 |
-| 3.13 | 629 |
-| 3.14 | 59 |
-| 3.9 | 2 |
+| 3.11 | 1,255 |
+| 3.12 | 759 |
+| null | 417 |
+| 3.13 | 387 |
+| 3.10 | 200 |
+| 3.14 | 38 |
+| 3.15 | 3 |
+| 3.8 | 1 |
 
 ---
 
 ## SSC (Stata)
 
-**Total (last 4 months):** 3,218 hits
+**Total (last 8 months):** 5,171 hits
 
 ### Monthly Hits
 
@@ -78,8 +82,12 @@
 | 2026-03 | 1,154 |
 | 2026-04 | 1,040 |
 | 2026-05 | 727 |
+| 2026-06 | 527 |
+| 2026-07 | 527 |
+| 2026-08 | 383 |
+| 2026-09 | 516 |
 
-> Monthly hits from RePEc SSC archive (4 months with data, 12 fetched). See http://fmwww.bc.edu/repec/bocode/s/sscstats.html
+> Monthly hits from RePEc SSC archive (8 months with data, 12 fetched). See http://fmwww.bc.edu/repec/bocode/s/sscstats.html
 
 ---
 

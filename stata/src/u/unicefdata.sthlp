@@ -1,5 +1,5 @@
 {smcl}
-{* *! version 3.1.0  10Dec2026}{...}
+{* *! version 3.2.0  14Dec2026}{...}
 {vieweralsosee "[R] import delimited" "help import delimited"}{...}
 {vieweralsosee "" "--"}{...}
 {vieweralsosee "unicefdata_sync" "help unicefdata_sync"}{...}
@@ -13,7 +13,7 @@
 {viewerjumpto "Metadata" "unicefdata##metadata"}{...}
 {viewerjumpto "Author" "unicefdata##author"}{...}
 {hline}
-{cmd:help unicefdata}{right:{bf:version 3.1.0}}
+{cmd:help unicefdata}{right:{bf:version 3.2.0}}
 {hline}
 
 {title:Title}
@@ -57,7 +57,8 @@
 {synopt :{opt long}} keep data in long format (default){p_end}
 {synopt :{opt wide}} reshape with years as columns (yr2018, yr2019, etc.){p_end}
 {synopt :{opt wide_indicators}} reshape with indicators as columns{p_end}
-{synopt :{opt wide_attributes}} reshape with disaggregations as columns{p_end}
+{synopt :{opt wide_dimensions(dims)}} reshape with the named dimension(s) as columns{p_end}
+{synopt :{opt wide_attributes}} deprecated alias of {opt wide_dimensions()}; bare, pivots every dimension with more than one value{p_end}
 {synopt :{opt latest}} keep only the most recent value per country-disaggregation{p_end}
 {synopt :{opt circa}} find closest available year{p_end}
 {synopt :{opt clear}} replace data in memory{p_end}
@@ -156,8 +157,11 @@ codes by default; map to labels via metadata as needed. This matches the default
 behavior in the R and Python implementations.{p_end}
 
 {phang2}• {bf:Wide format:} When using {opt wide}, year columns are prefixed with {cmd:yr} 
-(e.g., {cmd:yr2018}, {cmd:yr2019}). Context variables (iso3, country, indicator, sex, 
-wealth_quintile, data_source, unit, geo_type) appear before year columns.{p_end}
+(e.g., {cmd:yr2018}, {cmd:yr2019}); a monthly period is {cmd:yr2015_917}, the period
+with three decimals and the point an underscore (a Stata name cannot hold a dot).
+The id columns come first: iso3, country, geo_type, the country columns, indicator
+when several are requested, each disaggregation with more than one value, and
+data_source where two sources give one cell (see {help unicefdata##wide_rules:the wide formats}).{p_end}
 
 {phang2}• {bf:Sparse mode:} By default, columns with no data are dropped. Use {opt nosparse} 
 to keep all 22 standard columns for cross-platform consistency.{p_end}
@@ -215,7 +219,9 @@ If omitted, all available years are retrieved.
 {opt circa} finds the closest available year for each country when the exact 
 requested year is not available. This allows cross-country comparisons when 
 data availability varies. Different countries may have different actual years 
-in the result. Only applies when {opt year()} is specified.
+in the result. Only applies when {opt year()} is specified. An observation
+with no period is never taken. {opt keepduplicates} applies as without
+{opt circa}: an observation nearest two years is returned once (#479).
 {p_end}
 {pstd}
 Example: {cmd:year(2015), circa} might return 2014 data for Country A and
@@ -925,14 +931,14 @@ empty:
 {p_end}
 
 {p2colset 8 44 46 2}
-{p2col :{cmd:(no options)}}13 columns - populated only (the default){p_end}
-{p2col :{cmd:metadata(full)}}13 - adds label columns only where they have data{p_end}
-{p2col :{cmd:nosparse}}15 - keeps standard columns that exist but are empty{p_end}
+{p2col :{cmd:(no options)}}14 columns - populated only (the default){p_end}
+{p2col :{cmd:metadata(full)}}14 - adds label columns only where they have data{p_end}
+{p2col :{cmd:nosparse}}16 - keeps standard columns that exist but are empty{p_end}
 {p2col :{cmd:metadata(full) nosparse}}23 - the FULL rectangular schema{p_end}
 {p2colreset}
 
 {pstd}
-So to get every standard column - including {cmd:indicator_name},
+So to get every standard column - including
 {cmd:unit_name}, {cmd:age}, {cmd:residence}, {cmd:maternal_edu_lvl},
 {cmd:obs_status_name}, {cmd:ref_period} and {cmd:country_notes} - present even
 when empty, ask for both:
@@ -955,6 +961,13 @@ Standard column schema (present in full with {opt metadata(full)} {opt nosparse}
 {phang2}{cmd:maternal_edu_lvl}, {cmd:lower_bound}, {cmd:upper_bound}, {cmd:obs_status}, {cmd:obs_status_name}, {cmd:data_source}, {cmd:ref_period}, {cmd:country_notes}{p_end}
 
 {pstd}
+{cmd:indicator_name} is filled by default from the shipped indicator metadata
+({cmd:_unicefdata_indicators.yaml}, no request), as in Python and R. A code
+that file does not name keeps its value. Not with {opt raw}; the wide layouts
+do not carry it.
+{p_end}
+
+{pstd}
 Use {opt simplify} to keep only essential columns ({cmd:iso3}, {cmd:country}, {cmd:indicator}, 
 {cmd:period}, {cmd:value}, {cmd:lower_bound}, {cmd:upper_bound}).
 {p_end}
@@ -965,8 +978,9 @@ Use {opt simplify} to keep only essential columns ({cmd:iso3}, {cmd:country}, {c
 
 {pstd}
 {cmd:unicefdata} offers four output formats for different analytical needs. The default 
-is {cmd:long}, which is the most flexible. The three {cmd:wide_*} options reshape data 
-for specific cross-tabulation or pivot scenarios.
+is {cmd:long}, which is the most flexible. The three wide formats ({cmd:wide},
+{cmd:wide_indicators}, {cmd:wide_dimensions()}) reshape data for specific
+cross-tabulation or pivot scenarios.
 {p_end}
 
 {dlgtab:Output Formats}
@@ -1009,64 +1023,76 @@ separate columns. Use this format when you need maximum flexibility.
 
 {phang}
 {opt wide} reshapes data to wide format with years as columns, using {cmd:yr} prefix.
-The data are fetched in long format and reshaped by Stata.
+The data are fetched in long format and reshaped by Stata, with the rules of the R and
+Python packages (see {help unicefdata##wide_rules:the wide formats}).
 Result structure:
 {p_end}
-{phang2}Rows: iso3 x indicator x all disaggregation values (sex, wealth, age, residence, matedu){p_end}
-{phang2}Columns: yr2018, yr2019, yr2020, yr2021, etc. (years with "yr" prefix){p_end}
+{phang2}Rows: iso3 x country x geo_type, then indicator when several are requested, each
+disaggregation with more than one value in the result, and data_source where two
+sources give one cell{p_end}
+{phang2}Columns: yr2018, yr2019, yr2020, yr2021, etc. (years with "yr" prefix); a monthly
+period is yr2015_917 (2015 + 11/12, three decimals, the point an underscore){p_end}
 {phang2}Use case: Time-series analysis, trend visualization{p_end}
-{phang2}{bf:Note:} Cannot combine with {cmd:wide_indicators} or {cmd:wide_attributes} (different reshape methods){p_end}
+{phang2}{bf:Note:} Cannot combine with {cmd:wide_indicators} or {cmd:wide_dimensions()}{p_end}
 
 {phang}
-{opt wide_attributes} {it:(v1.5.1)} reshapes data to wide format with disaggregation 
-attributes as column suffixes. Use this when you want all disaggregation variations 
-as separate columns.
+{opt wide_dimensions(dims)} reshapes data so that the values of the named dimension(s)
+become columns: any disaggregation dimension of the result (sex, age, wealth,
+residence, maternal_edu, education_level, disability, ...), by its option name or
+its column name. SDMX attributes (obs_status, unit_measure, ...) and data_source
+cannot be pivoted.
 {p_end}
 {phang2}Result structure:{p_end}
-{phang2}Rows: iso3 x country x period (time years){p_end}
-{phang2}Columns: indicator_T, indicator_M, indicator_F, indicator_Q1, etc.{p_end}
+{phang2}Rows: iso3 x country x geo_type x period x indicator, and every disaggregation
+present that is not pivoted, so that no observations are merged{p_end}
+{phang2}Columns: value_<code> for one dimension (value_F, value_M, value__T for sex); the
+codes joined by _ for several (F_Q1, F_Q5, M_Q1, ... for sex and wealth){p_end}
 {phang2}Use case: Compare disaggregations side-by-side, wealth gap analysis, gender parity analysis{p_end}
-{phang2}Example for sex: CME_MRY0T4_T (total), CME_MRY0T4_M (male), CME_MRY0T4_F (female){p_end}
-{phang2}Example for wealth: NT_ANT_HAZ_NE2_Q1 (poorest), ..., NT_ANT_HAZ_NE2_Q5 (richest){p_end}
-{phang2}Example for combined: CME_MRY0T4_M_Q1 (male in poorest quintile){p_end}
-{phang2}Use {opt attributes()} to filter which suffixes appear in output{p_end}
+{phang2}Each column is labelled with its code(s); a character a Stata name cannot hold
+becomes _ ({help strtoname()}).{p_end}
+
+{phang}
+{opt wide_attributes} is a deprecated alias: {cmd:wide_attributes(sex)} is
+{cmd:wide_dimensions(sex)}, and bare {cmd:wide_attributes} pivots every dimension with
+more than one value in the result (an error if there is none). Until 3.1.0 its
+columns were named <indicator>_<code>.
+{p_end}
 
 {phang}
 {opt wide_indicators} {it:(v1.3.0; enhanced v1.5.2)} reshapes data so that different indicators 
 become separate columns. Use this for cross-indicator analysis.
 {p_end}
 {phang2}Result structure:{p_end}
-{phang2}Rows: iso3 x country x period (and optionally disaggregations if attributes=ALL){p_end}
-{phang2}Columns: CME_MRY0T4, IM_DTP3, NT_ANT_HAZ_NE2, etc. (indicators as columns){p_end}
-{phang2}Default behavior: each dimension left with several values keeps its default (see {help unicefdata##defaults:Default behavior}){p_end}
-{phang2}v1.5.2 improvement: Now creates empty numeric columns for all requested indicators, {p_end}
-{phang2}even when some indicators have zero observations after filtering. This prevents reshape{p_end}
-{phang2}failures and "variable not found" errors.{p_end}
+{phang2}Rows: iso3 x country x geo_type x period, each disaggregation with more than one
+value in the result, and data_source where two sources give one cell{p_end}
+{phang2}Columns: CME_MRY0T4, IM_DTP3, NT_ANT_HAZ_NE2, etc. (indicators as columns), each
+labelled with its code{p_end}
+{phang2}With one indicator it pivots too: one column for it (until 3.1.0, error 198).{p_end}
+{phang2}A requested indicator with no observations has an empty numeric column (v1.5.2),
+so that a script naming it does not fail.{p_end}
 {phang2}Use case: Compare multiple indicators side-by-side, correlation analysis, reliable batch processing{p_end}
-{phang2}{bf:Constraint:} Requires two or more indicators. An error is raised if only one
-indicator is specified. Use {cmd:wide} format instead for single-indicator reshaping.{p_end}
 
 {phang}
 {opt attributes(string)} {it:(v1.5.1)} specifies which disaggregation attribute values 
-to keep when using {cmd:wide_attributes} or {cmd:wide_indicators}. This allows flexible 
-filtering of rows before reshaping.
+to keep when using {cmd:wide_dimensions()} or {cmd:wide_indicators}. This allows flexible 
+filtering of rows before reshaping. It is deprecated: the selection options ({opt sex()},
+{opt wealth()}, ...) say which values are kept, in every format.
 {p_end}
 
 {pstd}
 {bf:Key Facts About attributes():}
 {p_end}
-{phang2}• Works with: {cmd:wide_attributes} and {cmd:wide_indicators} (not with {cmd:long} or {cmd:wide}){p_end}
-{phang2}• {bf:Constraint:} Using {cmd:attributes()} without {cmd:wide_attributes} or {cmd:wide_indicators} raises {err:error 198}.{p_end}
+{phang2}• Works with: {cmd:wide_dimensions()} (or its alias {cmd:wide_attributes}) and {cmd:wide_indicators} (not with {cmd:long} or {cmd:wide}){p_end}
+{phang2}• {bf:Constraint:} Using {cmd:attributes()} without {cmd:wide_dimensions()} or {cmd:wide_indicators} raises {err:error 198}.{p_end}
 {phang2}• Syntax: codes separated by spaces, {cmd:+} or commas, in any case; the leading underscore is optional ({cmd:_Q1} = {cmd:Q1}){p_end}
-{phang2}• Default for {cmd:wide_indicators}: each dimension left with several values keeps its default (see {it:Default behavior}){p_end}
-{phang2}• Default for {cmd:wide_attributes}: no further filtering - the rows the disaggregation options selected{p_end}
+{phang2}• Default ({cmd:attributes()} empty): no further filtering - the rows the selection options selected, the defaults applied to the dimensions not selected, as in {cmd:long}{p_end}
 {phang2}• Special keyword: {cmd:ALL} - keep all attribute combinations{p_end}
 {phang2}• Filtering applied: BEFORE reshape operations, not after{p_end}
 
 {pstd}
-{bf:Important Constraint:} {cmd:wide_attributes} and {cmd:wide_indicators} {bf:cannot} 
-be used together. This is because they represent different reshape strategies. 
-Attempting both simultaneously results in ERROR 198.
+{bf:Important Constraint:} {cmd:wide}, {cmd:wide_indicators} and {cmd:wide_dimensions()}
+{bf:cannot} be used together: each is one layout. Attempting two results in ERROR 198,
+before anything is downloaded.
 {p_end}
 
 {pstd}
@@ -1078,8 +1104,8 @@ Attempting both simultaneously results in ERROR 198.
 
 {phang2}{bf:Pattern 2:} Equity gap analysis (wealth, gender, geography)
 {p_end}
-{phang3}{cmd:wealth(ALL) wide_attributes attributes(_T _Q1 _Q5)} - compare richest vs poorest{p_end}
-{phang3}{cmd:sex(ALL) wide_attributes attributes(_T _M _F)} - compare gender disparities{p_end}
+{phang3}{cmd:wealth(_T Q1 Q5) wide_dimensions(wealth)} - compare richest vs poorest{p_end}
+{phang3}{cmd:sex(ALL) wide_dimensions(sex)} - compare gender disparities{p_end}
 
 {phang2}{bf:Pattern 3:} Cross-indicator comparison
 {p_end}
@@ -1087,7 +1113,7 @@ Attempting both simultaneously results in ERROR 198.
 
 {phang2}{bf:Pattern 4:} Full disaggregation matrix
 {p_end}
-{phang3}{cmd:wide_indicators attributes(ALL)} - all sex/age/wealth combinations{p_end}
+{phang3}{cmd:sex(ALL) wealth(ALL) wide_indicators} - all sex/wealth combinations, each an id column{p_end}
 
 {pstd}
 {bf:Supported Attribute Codes:}
@@ -1146,8 +1172,8 @@ Attempting both simultaneously results in ERROR 198.
 {phang2}2. Codes the data do not carry are named in a note, with the values that are served.{p_end}
 {phang2}3. If no row matches, 0 observations remain, with a message - not the unfiltered data.{p_end}
 {phang2}4. Case-insensitive: {cmd:attributes(_T)} = {cmd:attributes(_t)}.{p_end}
-{phang2}5. For {cmd:wide_indicators}, default ({cmd:attributes()} empty) = {cmd:_T} (totals only).{p_end}
-{phang2}6. For {cmd:wide_attributes}, default ({cmd:attributes()} empty) = the rows the disaggregation options selected.{p_end}
+{phang2}5. For {cmd:wide_indicators}, default ({cmd:attributes()} empty) = the rows the selection options selected; an explicit {cmd:sex(ALL)} is kept (until 3.1.0 it was filtered to {cmd:_T}).{p_end}
+{phang2}6. For {cmd:wide_dimensions()}, default ({cmd:attributes()} empty) = the rows the selection options selected.{p_end}
 {phang2}7. {cmd:attributes()} filters the rows already selected: without {cmd:wealth()}, wealth is at its total, so {cmd:attributes(_Q1 _Q5)} needs {cmd:wealth(ALL)} (or {cmd:wealth(Q1 Q5)}) as well.{p_end}
 {phang2}8. R and Python have no {cmd:attributes()}: the selection options do the same job there, and here.
 {cmd:wealth(_T Q1 Q5)} keeps the same rows as {cmd:wealth(ALL) attributes(_T _Q1 _Q5)}; in Python
@@ -1190,6 +1216,8 @@ keys are then created empty.{p_end}
 
 {phang}
 {opt dropna} drops observations with missing values. Aligned with R/Python {cmd:dropna} parameter.
+Applied before {opt mrv()}, as in Python and R: {cmd:mrv(2) dropna} returns the
+two most recent values (#479).
 
 {phang}
 {opt simplify} keeps only essential columns: {cmd:iso3}, {cmd:country}, {cmd:indicator}, 
@@ -1202,10 +1230,23 @@ wealth, residence, maternal education, education level, disability, ethnic
 group, and the dataflow's own, such as {cmd:sub_domain}), the same series as
 {opt circa}. So {cmd:sex(ALL) latest} returns the latest value for each sex, and
 {cmd:disability(ALL) latest} for each disability group. The year may differ by
-series. Useful for cross-sectional analysis. Python and R do the same.
+series. {cmd:data_source} is not part of a series: it says where a number
+comes from. Two sources in the latest year are both kept, with the
+{cmd:no_total_served} note: choose one after the download. An observation
+with no period is never taken. Not with {opt mrv()}: the two together are
+{err:error 198}, in all three languages (#479). Useful for
+cross-sectional analysis. Python and R do the same.
+{cmd:data_source_priority}, a string returned where the dataflow serves it
+(MNCH, NUTRITION, CAUSE_OF_DEATH), is {cmd:"1"} for the custodian's preferred
+source of a year and {cmd:"0"} for another survey in the same calendar year;
+{opt latest}, {opt mrv()} and {opt circa} take the {cmd:"1"} of a year over a
+{cmd:"0"}, with the {cmd:source_priority_used} note where the {cmd:"0"} would
+otherwise have been returned (#480).
 
 {phang}
-{opt mrv(#)} keeps the N most recent values of each series, as for {opt latest}.
+{opt mrv(#)} keeps the N most recent values of each series, as for {opt latest}:
+every observation of those years. An observation with no period is never
+taken. Not with {opt latest} (#479).
 
 {phang}
 {opt raw} returns the data with the variables as served ({cmd:ref_area},
@@ -1213,7 +1254,12 @@ series. Useful for cross-sectional analysis. Python and R do the same.
 or standardization, and applies no default: every value of a dimension you
 do not select is kept. {opt countries()} and the selections you make
 ({opt sex()}, {opt age()}, {opt wealth()}, ...) still apply, as in Python and
-R. Before 3.0.0 {opt raw} ignored both (every country was returned) and then
+R. An explicit {cmd:_T} that an indicator does not serve keeps every row of
+that indicator: {cmd:age(_T) raw} with no age total keeps every age, and with
+several indicators one that serves no {cmd:_T} keeps its rows whatever the
+others serve (#478; before, the default age or PD was used, and a {cmd:_T}
+served by one indicator dropped another's rows without a word). Before 3.0.0
+{opt raw} ignored both (every country was returned) and then
 failed with r(110). A year or a range ({opt year(2015:2020)}) applies; a
 list of two or more years, {opt circa}, {opt latest} and {opt mrv()} do not
 take {opt raw} and stop with r(198), in all three languages (#277; before
@@ -1286,7 +1332,15 @@ option had no effect and the fallbacks always ran.
 {opt subnational} {it:(v1.8.0)} enables access to subnational dataflows such as
 {cmd:WASH_HOUSEHOLD_SUBNAT}. By default, subnational dataflows are blocked because
 they contain very large datasets that may take considerable time to download.
-Use this option to explicitly enable access to these dataflows.
+Use this option to explicitly enable access to these dataflows. A dataflow is
+subnational when its id ends in {cmd:_SUBNAT}, {cmd:_SUB} or {cmd:_SUBNATIONAL},
+or contains {cmd:_SUBNAT_}. Without the option, a subnational first dataflow is
+an error (r(198)); among several indicators, that indicator is skipped with a
+note, the warning {cmd:subnational_required} and its own
+{cmd:r(failed_}{it:k}{cmd:_status)} {cmd:subnational_required} (#467), and
+r(198) when every one is skipped; the fallbacks leave them out.
+Python ({cmd:subnational=True}) and R ({cmd:subnational = TRUE}) follow the
+same rule.
 {p_end}
 
 {phang2}Example: {cmd:unicefdata, indicator(WS_PPL_W-B) subnational clear}{p_end}
@@ -1332,14 +1386,24 @@ Not in the wide formats. With {opt raw}, none: raw returns the data as served.
 result had no variables. {p_end}
 
 {phang}Without {opt diagnose}, year filters are sent to the SDMX API server-side
-(faster, but no year diagnostics). An empty result still sets
-{cmd:r(query_status)} and {cmd:r(message)} when the reason is known:
+(faster, but no year diagnostics). {cmd:r(query_status)} is still set on
+every call (#467): {cmd:ok} with rows, or {cmd:partial} when some of several
+indicators have none; for an empty result, with {cmd:r(message)}, the reason
+when it is known:
 {cmd:country_not_found} (the indicator is served, but not for the requested
 countries), {cmd:country_unknown} (the same, and none of the requested codes
 is in the shipped country list, {cmd:_unicefdata_countries.yaml}, or region
-list, {cmd:_unicefdata_regions.yaml}) or
-{cmd:filtered_to_empty} (a selection you made matched nothing). An indicator
-that no dataflow serves exits with r(677).{p_end}
+list, {cmd:_unicefdata_regions.yaml}),
+{cmd:filtered_to_empty} (a selection you made matched nothing) or a year
+status; otherwise {cmd:no_data}. An indicator
+that no dataflow serves exits with r(677); among several indicators, only when
+none of them returns rows (the message names each one not served). Otherwise
+the others' observations are returned, and that indicator is named in a note,
+the warning {cmd:indicator_not_served} and its {cmd:r(failed_}{it:k}{cmd:_*)}
+entry. A failed request (not a 404) for any of several indicators ends the
+command with its return code and returns nothing: {bf:behaviour change} (#467),
+the others' observations were returned with a note, which an outage made look
+complete. Python and R do the same.{p_end}
 {phang}Country codes are matched in any case ({cmd:bgd} = {cmd:BGD}). A code
 the shipped list does not have is still requested, since the warehouse adds
 codes between syncs, and a note names it. Python and R give the same statuses
@@ -1582,50 +1646,63 @@ Get 5 most recent values per country:{p_end}
 Simplify output to essential columns:{p_end}
 {p 8 12}{stata "unicefdata, indicator(CME_MRY0T4) simplify dropna clear" :. unicefdata, indicator(CME_MRY0T4) simplify dropna clear}{p_end}
 
+{marker wide_rules}{...}
 {pstd}
-{ul:Reshape Options (v1.5.1): wide, wide_attributes, wide_indicators with attributes()}
+{ul:The wide formats: wide, wide_indicators, wide_dimensions()}
 
 {pstd}
-{bf:Understanding the Three Reshape Options:}
-
-{phang}
-{bf:1. wide} - Pivots years as columns (standard time-series format):
-{p_end}
-{phang2}Rows: iso3 × indicator × disaggregation attributes (sex, age, wealth, etc.)
-{p_end}
-{phang2}Columns: yr2018, yr2019, yr2020, yr2021 (years as columns with "yr" prefix)
-{p_end}
-{phang2}Use: When you want time-series analysis with years as columns
+The three wide formats reshape the long rows with the rules of the R and Python
+packages ({cmd:format = "wide"}, {cmd:"wide_indicators"}, {cmd:"wide_dimensions"}):
 {p_end}
 
 {phang}
-{bf:2. wide_attributes} - Pivots disaggregation suffixes (e.g., sex, wealth):
+{bf:1. wide} - one column per year (yr2018, yr2019, ...; a monthly period yr2015_917).
 {p_end}
-{phang2}Rows: iso3 × country × period (time)
-{p_end}
-{phang2}Columns: indicator_T, indicator_M, indicator_F (for sex disaggregation)
-{p_end}
-{phang2}Use: When you want all attribute variations as separate columns
-{p_end}
-{phang2}Example: CME_MRY0T4_T (total), CME_MRY0T4_M (male), CME_MRY0T4_F (female)
-{p_end}
-
 {phang}
-{bf:3. wide_indicators} - Pivots indicators as columns (cross-indicator analysis):
+{bf:2. wide_indicators} - one column per indicator, also for one indicator.
 {p_end}
-{phang2}Rows: iso3 × country × period × (optionally disaggregations if attributes=ALL)
-{p_end}
-{phang2}Columns: CME_MRY0T4, IM_DTP3, NT_ANT_HAZ_NE2 (indicators as columns)
-{p_end}
-{phang2}Use: When you want to compare multiple indicators side-by-side
-{p_end}
-{phang2}Default: each dimension left with several values keeps its default (see {help unicefdata##defaults:Default behavior})
+{phang}
+{bf:3. wide_dimensions(dims)} - one column per value of the named dimension(s):
+value_<code> for one dimension, the codes joined by _ for several.
+{cmd:wide_attributes()} is its deprecated alias.
 {p_end}
 
 {pstd}
-{bf:Important:} {cmd:wide_attributes} and {cmd:wide_indicators} {bf:cannot} be used together.
-Choose one reshape option. The {opt attributes()} option applies filtering before 
-reshape and works with both options.
+{bf:Rules common to the three:}
+{p_end}
+{phang2}• {bf:Id columns first:} iso3, country, geo_type, then period (not in {cmd:wide}),
+indicator (in {cmd:wide} when several are requested; always in {cmd:wide_dimensions()}),
+the country columns {opt addmeta()} added, each disaggregation with more than one value
+in the result (in {cmd:wide_dimensions()} every one not pivoted), and data_source where
+two sources give one cell. An id column with no value is dropped.{p_end}
+{phang2}• {bf:No observations merged:} a row with no value fills no cell; rows the same in
+every column the layout keeps are one observation and fill their cell once; two other
+rows for one cell are {err:error 198}, naming the cells and the columns the rows differ
+in. The long format returns them all.{p_end}
+{phang2}• {bf:Two sources in one cell} (an AIS and a DHS value for one country-year, say):
+the rows of that layout row are split by source, data_source an id column after the
+dimensions, carrying the source in those rows and empty in the others. The note that
+data_source has no total adds "the wide layout keeps one row per source for these
+country-years". data_source is never pivoted.{p_end}
+{phang2}• {bf:An empty result} keeps the format's id columns, with 0 observations, also
+when every value is missing.{p_end}
+{phang2}• {bf:Rows left out:} a row with no period ({cmd:wide}) or no code in a pivot
+dimension cannot be placed in a column; it is left out, and a note says how many. The
+long format returns it.{p_end}
+{phang2}• {bf:Refused before any download, with error 198:} two formats together,
+{cmd:wide_dimensions} or {cmd:wide_attributes()} with no dimension, an attribute or
+data_source in it, and an
+option that reads as a format and is none ({cmd:wide_sex}, say). A dimension the result
+does not have is refused after the download, naming the dimensions it has.{p_end}
+{phang2}• {bf:Names:} a Stata name cannot hold a dot, so a monthly period is
+yr2015_917 (three decimals, the point an underscore); a whole year stays yr2015. An
+indicator or pivot code a Stata name cannot hold has its other characters made _
+({help strtoname()}); each column is labelled with its code(s). The R and Python
+packages keep the period and the codes as they are.{p_end}
+
+{pstd}
+The {opt attributes()} option, deprecated, filters the rows before the reshape, with
+{cmd:wide_dimensions()} or {cmd:wide_indicators}.
 
 {pstd}
 {ul:Supported Attribute Codes for attributes() Option:}
@@ -1660,7 +1737,7 @@ reshape and works with both options.
 {phang2}{cmd:ALL} - Keep all attribute combinations{p_end}
 
 {pstd}
-{ul:Reshape Examples - wide, wide_attributes, wide_indicators}
+{ul:Reshape Examples - wide, wide_dimensions(), wide_indicators}
 
 {pstd}
 Quick single-command examples:{p_end}
@@ -1668,17 +1745,17 @@ Quick single-command examples:{p_end}
 {phang2}{bf:wide} - Years as columns:{p_end}
 {p 8 12}{stata "unicefdata, indicator(CME_MRY0T4) countries(USA BRA) year(2018:2021) wide clear" :. unicefdata, indicator(CME_MRY0T4) countries(USA BRA) year(2018:2021) wide clear}{p_end}
 
-{phang2}{bf:wide_attributes} - Disaggregations as column suffixes:{p_end}
-{p 8 12}{stata "unicefdata, indicator(CME_MRY0T4) countries(USA BRA) year(2020) sex(ALL) wide_attributes clear" :. unicefdata, indicator(CME_MRY0T4) countries(USA BRA) year(2020) sex(ALL) wide_attributes clear}{p_end}
+{phang2}{bf:wide_dimensions()} - Disaggregations as columns (value_F, value_M, value__T):{p_end}
+{p 8 12}{stata "unicefdata, indicator(CME_MRY0T4) countries(USA BRA) year(2020) sex(ALL) wide_dimensions(sex) clear" :. unicefdata, indicator(CME_MRY0T4) countries(USA BRA) year(2020) sex(ALL) wide_dimensions(sex) clear}{p_end}
 
 {phang2}{bf:wide_indicators} - Indicators as columns:{p_end}
 {p 8 12}{stata "unicefdata, indicator(CME_MRY0T4 IM_DTP3) countries(USA BRA CHN) year(2020) wide_indicators clear" :. unicefdata, indicator(CME_MRY0T4 IM_DTP3) countries(USA BRA CHN) year(2020) wide_indicators clear}{p_end}
 
-{phang2}{bf:attributes()} - Filter specific disaggregations (requires NUTRITION dataflow):{p_end}
-{p 8 12}{stata "unicefdata, indicator(NT_ANT_HAZ_NE2) dataflow(NUTRITION) countries(ETH KEN) wealth(ALL) wide_attributes attributes(_Q1 _Q5) clear" :. unicefdata, indicator(NT_ANT_HAZ_NE2) dataflow(NUTRITION) countries(ETH KEN) wealth(ALL) wide_attributes attributes(_Q1 _Q5) clear}{p_end}
+{phang2}Two wealth quintiles as columns (requires NUTRITION dataflow):{p_end}
+{p 8 12}{stata "unicefdata, indicator(NT_ANT_HAZ_NE2) dataflow(NUTRITION) countries(ETH KEN) wealth(Q1 Q5) wide_dimensions(wealth) clear" :. unicefdata, indicator(NT_ANT_HAZ_NE2) dataflow(NUTRITION) countries(ETH KEN) wealth(Q1 Q5) wide_dimensions(wealth) clear}{p_end}
 
 {pstd}
-{bf:Note:} {cmd:wide_attributes} and {cmd:wide_indicators} cannot be used together.{p_end}
+{bf:Note:} {cmd:wide}, {cmd:wide_indicators} and {cmd:wide_dimensions()} cannot be used together.{p_end}
 
 {pstd}
 {ul:v1.3.0-v1.5.0 Features}
@@ -1850,7 +1927,6 @@ Using {opt wide} option - Time series format:{p_end}
 {cmd}
         . unicefdata, indicator(CME_MRY0T4) countries(USA BRA IND CHN) ///
             year(2015:2023) wide clear
-        . keep if sex == "_T"
         . list iso3 country yr2015 yr2020 yr2023, sep(0) noobs
         . gen change_2015_2023 = yr2023 - yr2015
         . gen pct_change = (change_2015_2023 / yr2015) * 100
@@ -1861,29 +1937,27 @@ Using {opt wide_indicators} - Multiple indicators as columns (v1.5.2):{p_end}
 {cmd}
         . unicefdata, indicator(CME_MRY0T4 CME_MRY0 IM_DTP3 IM_MCV1) ///
             countries(AFG ETH PAK NGA) latest wide_indicators clear
-        . keep if sex == "_T"
         . describe CME_MRY0T4 CME_MRY0 IM_DTP3 IM_MCV1
         . list iso3 country CME_MRY0T4 CME_MRY0 IM_DTP3 IM_MCV1, sep(0) noobs
         . correlate CME_MRY0T4 IM_DTP3
 {txt}      ({stata "unicefdata_examples example09":click to run})
 
 {pstd}
-Using {opt wide_attributes} - Disaggregations as columns (v1.5.1):{p_end}
+Using {opt wide_dimensions()} - Disaggregations as columns:{p_end}
 {cmd}
         . unicefdata, indicator(CME_MRY0T4) countries(IND PAK BGD) ///
-            year(2020) sex(ALL) wide_attributes clear
-        . list iso3 country CME_MRY0T4_T CME_MRY0T4_M CME_MRY0T4_F, sep(0) noobs
-        . gen mf_gap = CME_MRY0T4_M - CME_MRY0T4_F
+            year(2020) sex(ALL) wide_dimensions(sex) clear
+        . list iso3 country value__T value_M value_F, sep(0) noobs
+        . gen mf_gap = value_M - value_F
 {txt}      ({stata "unicefdata_examples example10":click to run})
 
 {pstd}
 Using {opt attributes()} filter - Targeted disaggregation (requires NUTRITION dataflow):{p_end}
 {cmd}
         . unicefdata, indicator(NT_ANT_HAZ_NE2) dataflow(NUTRITION) countries(IND PAK BGD ETH) ///
-            latest wealth(ALL) attributes(_T _Q1 _Q5) wide_attributes clear
-        . list iso3 country NT_ANT_HAZ_NE2_T NT_ANT_HAZ_NE2_Q1 NT_ANT_HAZ_NE2_Q5, ///
-            sep(0) noobs
-        . gen wealth_gap = NT_ANT_HAZ_NE2_Q1 - NT_ANT_HAZ_NE2_Q5
+            latest wealth(ALL) attributes(_T _Q1 _Q5) wide_dimensions(wealth) clear
+        . list iso3 country value__T value_Q1 value_Q5, sep(0) noobs
+        . gen wealth_gap = value_Q1 - value_Q5
 {txt}      ({stata "unicefdata_examples example11":click to run})
 
 {pstd}
@@ -1952,15 +2026,21 @@ For advanced options, use the standalone command ({helpb unicefdata_sync}):{p_en
 {synopt:{cmd:r(end_year)}}end year (if specified){p_end}
 {synopt:{cmd:r(wide)}}wide format indicator{p_end}
 {synopt:{cmd:r(wide_indicators)}}wide_indicators format indicator {it:(v1.3.0)}{p_end}
+{synopt:{cmd:r(wide_dimensions)}}the dimension(s) {opt wide_dimensions()} pivoted, by their column names ({cmd:all} for bare {opt wide_attributes}){p_end}
 {synopt:{cmd:r(addmeta)}}metadata columns added {it:(v1.3.0)}{p_end}
 {synopt:{cmd:r(url)}}API URL used for download{p_end}
 {synopt:{cmd:r(fail_message)}}error description when {cmd:r(success)}==0{p_end}
-{synopt:{cmd:r(message)}}with an empty result from {opt fromfile()} or a fetch with no rows: why{p_end}
+{synopt:{cmd:r(message)}}with an empty result from {opt fromfile()} or a fetch with no rows: why; with {cmd:partial}, the indicators with no rows{p_end}
 {synopt:{cmd:r(tried_dataflows)}}comma-separated list of dataflows attempted (on 404){p_end}
-{synopt:{cmd:r(query_status)}}why a result is empty: {cmd:country_not_found}, {cmd:country_unknown}, {cmd:filtered_to_empty}, {cmd:year_not_found} or {cmd:year_beyond_range}; with {opt diagnose}, always set (also {cmd:ok}). Also stored as {cmd:char _dta[unicefdata_query_status]}{p_end}
+{synopt:{cmd:r(query_status)}}set on every call (#467; it was set only with {opt diagnose} or for an empty result): {cmd:ok} with observations; {cmd:partial} when some of several indicators returned observations and others none; for an empty result, why: {cmd:country_not_found}, {cmd:country_unknown}, {cmd:filtered_to_empty}, {cmd:year_not_found}, {cmd:year_beyond_range}, or {cmd:no_data} when the reason is unknown (with {opt diagnose}, {cmd:indicator_not_found}); with several indicators and none returning observations, the last one's. Also stored as {cmd:char _dta[unicefdata_query_status]} when it is not {cmd:ok}{p_end}
 {synopt:{cmd:r(message)}}that reason, in words (the note printed){p_end}
 {synopt:{cmd:r(available_years)}}with {cmd:year_not_found} or {cmd:year_beyond_range}: the years with data for the requested countries{p_end}
 {synopt:{cmd:r(available_countries)}}with {opt diagnose}, when the countries gave nothing: up to 20 codes that have data{p_end}
+{synopt:{cmd:r(n_failed)}}several indicators, some with no observations: how many (#467){p_end}
+{synopt:{cmd:r(failed_}{it:k}{cmd:_indicator)}, {cmd:r(failed_}{it:k}{cmd:_status)}, {cmd:r(failed_}{it:k}{cmd:_message)}}for {it:k} = 1 to 20: each such indicator, its own status (as {cmd:r(query_status)} for one indicator, {cmd:no_data}, or {cmd:indicator_not_served}, served by no dataflow tried, or {cmd:subnational_required}, skipped for a subnational first dataflow) and why; Python {cmd:attrs["failed_indicators"]}, R {cmd:attr(df, "failed_indicators")}{p_end}
+{synopt:{cmd:r(n_warnings)}}the number of warnings with a code, when there is one: so far {cmd:dimension_absent}, a selection on a dimension the indicator does not have (ignored, with a note), and {cmd:filter_not_served}, requested codes that are not served (dropped, with a note; none kept: 0 observations and {cmd:r(query_status)} {cmd:filtered_to_empty}), and {cmd:circa_year_used}, {cmd:circa} returned another year than requested for some countries (one per indicator, with a note; the hint lists country, target and the periods returned, at most 20), and {cmd:no_total_served}, two observations share country, period, indicator and every other dimension and differ only in a dimension with no {cmd:_T} that no option selects ({cmd:data_source}, ...; one per indicator and dimension, with a note; the hint lists the values and country-years and says to filter after the download; not with {cmd:raw} or {cmd:nofilter}), and {cmd:source_priority_used}, {opt latest}, {opt mrv()} or {opt circa} took the source with {cmd:data_source_priority} {cmd:"1"} over another in the same calendar year ({cmd:"0"}; said where that year is chosen and the {cmd:"0"} would otherwise have been returned, one per indicator, with a note; the hint lists country, year, the sources set aside and the ones used, at most 20), and {cmd:indicator_not_served}, one of several indicators is served by no dataflow tried (the others' observations returned, with a note; the hint names the subnational dataflows not tried), and {cmd:subnational_required}, one of several indicators skipped for a subnational first dataflow (the hint says to add {opt subnational}) (#467){p_end}
+{synopt:{cmd:r(warning_codes)}}their codes, space-separated. Also stored as {cmd:char _dta[unicefdata_warnings]}{p_end}
+{synopt:{cmd:r(warning_}{it:k}{cmd:_code)}, {cmd:r(warning_}{it:k}{cmd:_message)}, {cmd:r(warning_}{it:k}{cmd:_hint)}}for {it:k} = 1 to 20: the code, the note printed, and a hint (for {cmd:dimension_absent}, what the dataflow serves: {cmd:CME serves sex, wealth_quintile}; for {cmd:filter_not_served}, the values served: {cmd:select from Q1 _T, or ALL for every value}); {cmd:r(warnings_truncated)} = 1 when there were more{p_end}
 
 {p2col 5 25 29 2: Dataset characteristics (unless {opt nochar})}{p_end}
 {synopt:{cmd:_dta[unicefdata_retrieved_at]}}when the data came back, ISO 8601: in UTC (ending {cmd:Z}), as Python's and R's {cmd:retrieved_at}, when Stata's Python integration is set up ({cmd:set python_exec}); otherwise local time, without an offset{p_end}
@@ -2131,11 +2211,13 @@ To synchronize metadata from the UNICEF SDMX API:{p_end}
 {phang2}{cmd:. unicefdata_sync, verbose}{p_end}
 
 {pstd}
-{cmd:unicefdata} ships {cmd:yaml} 3.0.1 and needs at least that version to read the
-indicator metadata. If Stata finds an older {cmd:yaml.ado}, {cmd:unicefdata} tries to
-install 3.0.1 from GitHub, and stops with an error naming the old copy if it cannot.
-To update {cmd:yaml} yourself:{p_end}
-{phang2}{cmd:. net install yaml, from("https://raw.githubusercontent.com/jpazvd/yaml/v3.0.1/src") replace force}{p_end}
+{cmd:yaml} is a separate package, not part of {cmd:unicefdata}. On Stata 16 or later,
+{cmd:search()} uses {cmd:yaml} 3.0.1 or later to load the indicator metadata into a
+cached frame. The first time it does, if Stata finds no {cmd:yaml.ado} or an older one,
+{cmd:unicefdata} installs {cmd:yaml} 3.0.2 from GitHub, without output. If that fails,
+{cmd:search()} reads the metadata line by line instead, which is slower and needs no
+{cmd:yaml}; with {cmd:verbose} it says so. To install or update {cmd:yaml} yourself:{p_end}
+{phang2}{cmd:. net install yaml, from("https://raw.githubusercontent.com/jpazvd/yaml/v3.0.2/src") replace force}{p_end}
 {pstd}
 SSC serves an older {cmd:yaml} (1.9.2), so do not use {cmd:ssc install yaml}.{p_end}
 

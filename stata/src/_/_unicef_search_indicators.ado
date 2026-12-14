@@ -1,7 +1,11 @@
 *******************************************************************************
 * _unicef_search_indicators.ado
-*! v 2.2.2   10Dec2026               by Joao Pedro Azevedo (UNICEF)
+*! v 2.2.3   12Dec2026               by Joao Pedro Azevedo (UNICEF)
 * Search UNICEF indicators by keyword using YAML metadata
+* v2.2.3: clear leaves the results in memory on Stata 16+. The cache path
+*         preserved the data and never cancelled it, so the old data came
+*         back when the program ended. The results also record the package
+*         version (3.1.0); they said 2.6.0.
 * v2.2.2: showtier2 and showtier3 also show indicators with no dataflow
 *         (#284). They returned the default rows before.
 * v2.1.0: Three-channel output (screen, r-class, dataset+char)
@@ -219,7 +223,7 @@ program define _unicef_search_indicators, rclass
                 label variable parent "Parent category"
 
                 * Store dataset characteristics
-                char _dta[unicefdata_version]         "2.6.0"
+                char _dta[unicefdata_version]         "3.2.0"
                 char _dta[unicefdata_command]          "search"
                 char _dta[unicefdata_search_keyword]   "`keyword'"
                 char _dta[unicefdata_search_n_matches] "`n_matches'"
@@ -241,6 +245,11 @@ program define _unicef_search_indicators, rclass
                 * Sort by indicator code
                 sort indicator_code
                 compress
+
+                * Keep these results: the preserve above (before the cache
+                * load) would otherwise put the old data back when the
+                * program ends, so clear left nothing (fixed in 2.2.3).
+                restore, not
             }
             else {
                 restore
@@ -564,7 +573,7 @@ program define _unicef_search_indicators, rclass
                 label variable indicator_name "Indicator name"
                 label variable dataflows "Dataflow(s)"
 
-                char _dta[unicefdata_version]         "2.6.0"
+                char _dta[unicefdata_version]         "3.2.0"
                 char _dta[unicefdata_command]          "search"
                 char _dta[unicefdata_search_keyword]   "`keyword'"
                 char _dta[unicefdata_search_n_matches] "`n_matches'"

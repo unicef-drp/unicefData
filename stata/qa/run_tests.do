@@ -12,15 +12,15 @@
 *
 * Test Categories:
 *   0 - Environment Checks (ENV-01 to ENV-05)
-*   1 - Basic Downloads (DL-01 to DL-26)
-*   2 - Discovery Commands (DISC-01 to DISC-06)
+*   1 - Basic Downloads (DL-01 to DL-26), Data Integrity (DATA-01)
+*   2 - Discovery Commands (DISC-01 to DISC-03, DISC-06), Tiers (TIER-01 to TIER-03)
 *   3 - Metadata Sync (SYNC-01 to SYNC-05, SYNC-07)
 *   4 - Transformations & Metadata (TRANS/META/MULTI)
-*   5 - Robustness & Performance (EDGE/PERF/REGR)
+*   5 - Robustness & Performance (EDGE/PERF/CIRCA/REGR)
 *   6 - Cross-Platform Consistency (XPLAT-01 to XPLAT-05)
 *   7 - Error Conditions (ERR-01 to ERR-10) [Gould 2001]
 *   8 - Extreme Cases (EXT-01 to EXT-06) [Gould 2001]
-*   9 - Deterministic/Offline Tests (DET-01 to DET-37) [Gould 2001, Phase 6]
+*   9 - Deterministic/Offline Tests (DET-01 to DET-55) [Gould 2001, Phase 6]
 * 
 * Testing Best Practices:
 *   1. NO empty capture blocks - always run explicit commands inside cap
@@ -128,6 +128,39 @@ if (_rc != 0) {
 }
 discard
 
+* yaml is a dependency, not part of the package (#455), so the sandbox has
+* none after net install. Provide it through the package's own check, so the
+* suite exercises the same path a user's first call does. Sources, first
+* readable one that meets the minimum wins:
+*   1. the folder in the environment variable UNICEFDATA_YAML_SRC (a yaml
+*      src/ folder holding stata.toc and yaml.pkg)
+*   2. a yaml-dev checkout next to this repository: <repo>/../yaml-dev/src
+*   3. only if neither works: the check's defaults (the pinned GitHub tag,
+*      then main), which need the network
+* It asks for 3.0.2, the pin, not the parser's 3.0.1 minimum: the sandbox
+* (qa/_plus) is reused between runs, and net install leaves the files of a
+* dropped manifest entry behind, so an older bundled install's yaml 3.0.1
+* would otherwise pass and the suite would never test the pinned release.
+local _ysrc : env UNICEFDATA_YAML_SRC
+local _ysources ""
+if (`"`_ysrc'"' != "") local _ysources `""`_ysrc'""'
+local _ysources `"`_ysources' "`statadir'/../../yaml-dev/src""'
+noi di as text `"Installing yaml (a dependency) into the sandbox from: `_ysources'"'
+capture noisily _unicefdata_check_yaml, minversion(3.0.2) sources(`_ysources')
+if (_rc != 0) {
+    noi di as text "  no local yaml source worked; trying the check's own sources (network)"
+    capture noisily _unicefdata_check_yaml, minversion(3.0.2)
+}
+if (_rc != 0) {
+    local _yrc = _rc
+    di as error "Could not provide yaml 3.0.2+ in the sandbox (rc=`_yrc')."
+    di as error "  Set UNICEFDATA_YAML_SRC to a yaml src/ folder, or clone"
+    di as error "  jpazvd/yaml next to this repository as yaml-dev."
+    exit `_yrc'
+}
+noi di as text "  yaml " as result "`r(version)'" as text " from " as result `"`r(source)'"'
+discard
+
 * The dataflow schemas (one YAML file per dataflow in src/_/_dataflows) are not in the package
 * manifest, so net install leaves the sandbox without them. Install them from
 * this same checkout, so the tests run the code under test against the
@@ -200,6 +233,7 @@ else noi di as error "  WARNING: fixtures/fixtures.zip not found; 12 fixture-gat
 local args `0'
 local target_test ""
 local verbose 0
+local _list_only 0
 
 foreach arg of local args {
     if upper("`arg'") == "VERBOSE" {
@@ -265,11 +299,6 @@ foreach arg of local args {
         di as text "  SYNC-05  sync(aggregates): validated re-fetch of the country-aggregates store"
         di as text "  SYNC-07  Live: forcestata and forcepython write the same metadata (#225)"
         di as text ""
-        di as text "  Format Options:"
-        di as text "  FMT-01   Long format"
-        di as text "  FMT-02   Wide format"
-        di as text "  FMT-03   Wide indicators format"
-        di as text ""
         di as text "  Transformations & Metadata (P1):"
         di as text "  TRANS-01 Wide format reshape"
         di as text "  TRANS-02 Latest/MRV filters"
@@ -280,6 +309,7 @@ foreach arg of local args {
         di as text "  META-05  addmeta is data-driven (Caribbean, programme_region, aggregates empty)"
         di as text "  META-06  addmeta(indicator_name) and other indicator keys run"
         di as text "  MULTI-01 Multi-indicator wide_indicators"
+        di as text "  MULTI-02 get_sdmx wide option (API csv-ts format)"
         di as text ""
         di as text "  Robustness & Performance (P2):"
         di as text "  EDGE-01  Empty results handling"
@@ -292,10 +322,6 @@ foreach arg of local args {
         di as text "  CIRCA-04 circa on a no-data query fails cleanly"
         di as text "  REGR-01  Regression snapshot check"
         di as text ""
-        di as text "  YAML Integration:"
-        di as text "  YAML-01  XML to YAML conversion"
-        di as text "  YAML-02  YAML metadata reading"
-        di as text ""
         di as text "  Cross-Platform Consistency (CRITICAL):"
         di as text "  XPLAT-01 Compare metadata YAML files (Python/R/Stata)"
         di as text "  XPLAT-02 Verify variable naming consistency"
@@ -305,7 +331,7 @@ foreach arg of local args {
         di as text ""
         di as text "  Error Conditions (Gould 2001):"
         di as text "  ERR-01   Error: mutually exclusive formats (wide + wide_indicators)"
-        di as text "  ERR-02   Error: wide_indicators with single indicator"
+        di as text "  ERR-02   wide_indicators with a single indicator pivots (r(198) until #476)"
         di as text "  ERR-03   Error: attributes() without wide_attributes"
         di as text "  ERR-04   Error: invalid country code"
         di as text "  ERR-05   Error: inverted year range"
@@ -361,11 +387,36 @@ foreach arg of local args {
         di as text "  DET-35   Offline: the indicator list, the Stata and Python parsers write the same file (#225)"
         di as text "  DET-36   Offline: the two copies of the YAML and XML helpers match (#225)"
         di as text "  DET-37   Offline: what the Stata writers quote, an outside YAML parser reads back (#225)"
-        exit
+        di as text "  DET-38   Offline: the walk's note names only the dataflows tried (#446)"
+        di as text "  DET-39   Offline: a subnational dataflow without the option is refused"
+        di as text "  DET-40   Offline: indicator_name is filled by default (#241)"
+        di as text "  DET-41   Offline: the not-found message names the skipped subnational dataflows (#462)"
+        di as text "  DET-42   Offline: a selection on a dimension the data lacks is said and returned in r() (#463)"
+        di as text "  DET-43   Offline: search(), clear keeps the results; the data say the package version"
+        di as text "  DET-44   Offline: requested codes not served are said and returned in r() (#468)"
+        di as text "  DET-45   Offline: circa that returns another year says so and returns it in r() (#469)"
+        di as text "  DET-46   Offline: a dimension with no total that splits a country-year is said and returned in r() (#470)"
+        di as text "  DET-47   Offline: data_source is not part of a series; circa, latest and mrv keep ties and say so (#473)"
+        di as text "  DET-48   Offline: data_source_priority is returned when the dataflow serves it (#480)"
+        di as text "  DET-49   Offline: circa, latest and mrv prefer data_source_priority 1 in a year and say so (#480)"
+        di as text "  DET-50   Offline: several indicators, one served by no dataflow: the others' rows, partial (#467)"
+        di as text "  DET-51   Offline: no period is never latest, mrv or circa; circa and keepduplicates; latest with mrv r(198) (#479)"
+        di as text "  DET-52   Offline: a selection or default drops an indicator's rows with no value in the dimension (#479)"
+        di as text "  DET-53   Offline: the wide formats reshape spec/fixtures/wide as Python and R (#476)"
+        di as text "  DET-54   Offline: wide, wide_indicators and wide_dimensions() through unicefdata: id columns, ties, monthly names (#476)"
+        di as text "  DET-55   Offline: the wide formats refuse an unknown format, a bad pivot and a clash with r(198) (#476)"
+        local _list_only 1
     }
     else {
         local target_test "`arg'"
     }
+}
+
+* list: stop here. An exit inside the foreach above only ends the loop (this
+* is a do-file, not a program; checked in Stata 17 batch, 14 Dec 2026), so
+* list mode went on to run every test, live ones included.
+if `_list_only' {
+    exit
 }
 
 *===============================================================================
@@ -2212,14 +2263,11 @@ if $run_downloads == 1 | "`target_test'" == "DL-15" {
                     if (`"`r'"' != "") local opt "`opt' year(`r')"
                 }
                 else if ("`o'" == "latest") local opt "`opt' latest"
+                * subnational: a flag, as in Python and R (K02, K03;
+                * resolver.subnational). Until Python and R had it, a
+                * subnational dataflow named here added the option.
+                else if ("`o'" == "subnational") local opt "`opt' subnational"
                 else local opt `"`opt' `o'(`r')"'
-                * A subnational dataflow named: Stata's subnational option,
-                * which Python and R do not need (K02, #226; the patterns are
-                * unicefdata's; scripts/conformance.py spells it the same).
-                if inlist("`o'", "dataflow", "nofallback") {
-                    local _uf = upper(`"`r'"')
-                    if (strmatch("`_uf'", "*_SUBNAT") | strmatch("`_uf'", "*_SUB") | strmatch("`_uf'", "*_SUBNATIONAL") | strmatch("`_uf'", "*_SUBNAT_*")) local opt "`opt' subnational"
-                }
             }
             * The special tokens; the rest are dimensions.
             local want_status ""
@@ -2364,9 +2412,10 @@ if $run_downloads == 1 | "`target_test'" == "DL-16" {
         wide_attributes(wealth) attributes(_T _Q1 _Q5) clear
     if (_rc != 0) local dl16_bad "`dl16_bad' a:rc=`=_rc'"
     else {
-        capture confirm variable CME_MRY0T4_Q1 CME_MRY0T4_Q5 CME_MRY0T4__T
+        * value_<code>, as in Python and R (#476): CME_MRY0T4_<code> before
+        capture confirm variable value_Q1 value_Q5 value__T, exact
         if (_rc) local dl16_bad "`dl16_bad' a:missing-columns"
-        capture confirm variable CME_MRY0T4_Q2
+        capture confirm variable value_Q2, exact
         if (!_rc) local dl16_bad "`dl16_bad' a:Q2-kept"
     }
 
@@ -2376,9 +2425,9 @@ if $run_downloads == 1 | "`target_test'" == "DL-16" {
         wide_attributes(wealth) attributes(q1, q5) clear
     if (_rc != 0) local dl16_bad "`dl16_bad' b:rc=`=_rc'"
     else {
-        capture confirm variable CME_MRY0T4_Q1 CME_MRY0T4_Q5
+        capture confirm variable value_Q1 value_Q5, exact
         if (_rc) local dl16_bad "`dl16_bad' b:missing-columns"
-        capture confirm variable CME_MRY0T4__T
+        capture confirm variable value__T, exact
         if (!_rc) local dl16_bad "`dl16_bad' b:_T-kept"
     }
 
@@ -2647,7 +2696,8 @@ if $run_downloads == 1 | "`target_test'" == "DL-21" {
 
     clear
     cap noi unicefdata, indicator(CME_MRY0T4) fromfile("`dl21_csv'") countries(BGD ZZZ) clear
-    if (_rc | _N != 2 | "`r(query_status)'" != "") local dl21_bad "`dl21_bad' c:rc=`=_rc',N=`=_N',qs=`r(query_status)'"
+    * ok on every call (#467): it was set only with diagnose
+    if (_rc | _N != 2 | "`r(query_status)'" != "ok") local dl21_bad "`dl21_bad' c:rc=`=_rc',N=`=_N',qs=`r(query_status)'"
 
     clear
     cap noi unicefdata, indicator(CME_MRY0T4) fromfile("`dl21_csv'") countries(bgd) clear
@@ -4455,9 +4505,10 @@ if $run_transform == 1 | "`target_test'" == "TRANS-01" {
             * Check for year columns
             confirm variable yr2019
             confirm variable yr2020
-            * Rows should be unique on iso3 × indicator × disaggregations
-            local dup_key "iso3 indicator"
-            foreach v in sex wealth_quintile age residence matedu {
+            * Rows should be unique on iso3 x disaggregations (one indicator:
+            * no indicator column, spec GET-F01; #476)
+            local dup_key "iso3"
+            foreach v in indicator sex wealth_quintile age residence maternal_edu_lvl data_source {
                 cap confirm variable `v'
                 if _rc == 0 local dup_key "`dup_key' `v'"
             }
@@ -6312,15 +6363,18 @@ if $run_err == 1 | "`target_test'" == "ERR-01" {
 }
 
 if $run_err == 1 | "`target_test'" == "ERR-02" {
-    test_start, id("ERR-02") desc("Error: wide_indicators with single indicator")
+    test_start, id("ERR-02") desc("wide_indicators with a single indicator pivots (r(198) until #476)")
+    * Until plan step W3 (#476) one indicator was refused with r(198); Python
+    * and R pivot it, a column named after the indicator (spec GET-F02).
     cap noi {
-        unicefdata, indicator(CME_MRY0T4) wide_indicators clear
+        unicefdata, indicator(CME_MRY0T4) countries(BGD) wide_indicators clear
+        confirm numeric variable CME_MRY0T4, exact
+        confirm variable iso3 country geo_type period, exact
+        assert _N > 0
     }
-    * Assert the SPECIFIC code. `_rc != 0' accepted r(199) unrecognized
-    * command, so this passed with unicefdata not installed at all.
     local _e = _rc
-    if `_e' == 198 test_pass, id("ERR-02") msg("Correctly rejected single-indicator wide_indicators (rc=198)")
-    else test_fail, id("ERR-02") msg("Expected rc=198 for single-indicator wide_indicators, got rc=`_e'")
+    if `_e' == 0 test_pass, id("ERR-02") msg("wide_indicators with one indicator: a CME_MRY0T4 column, `=_N' rows")
+    else test_fail, id("ERR-02") msg("wide_indicators with one indicator did not pivot, rc=`_e'")
 }
 
 if $run_err == 1 | "`target_test'" == "ERR-03" {
@@ -6607,19 +6661,21 @@ if $run_ext == 1 | "`target_test'" == "EXT-03" {
 
 if $run_ext == 1 | "`target_test'" == "EXT-04" {
     test_start, id("EXT-04") desc("Extreme: wide_attributes with sex M/F/_T")
-    * wide_attributes(sex) pivots sex; bare wide_attributes pivots every
-    * dimension the data carry (sex and wealth here: suffix _<sex>_<wealth>).
-    * Until 3.0.0 the bare form, which this test used, was ignored - the data
-    * stayed long - and the test passed on _N > 0 alone.
+    * wide_attributes(sex), the alias of wide_dimensions(sex), pivots sex;
+    * bare wide_attributes pivots every dimension with more than one value
+    * (sex here: wealth is at its total). Until 3.0.0 the bare form, which
+    * this test used, was ignored - the data stayed long - and the test
+    * passed on _N > 0 alone. The columns are value_<code>, as in Python and
+    * R (spec, plan step W3; #476): CME_MRY0T4_<code> until then.
     cap noi {
         unicefdata, indicator(CME_MRY0T4) countries(BGD) sex(M F _T) wide_attributes(sex) clear
         assert _N > 0
-        confirm variable CME_MRY0T4_F CME_MRY0T4_M CME_MRY0T4__T, exact
+        confirm variable value_F value_M value__T, exact
     }
     local ext04_rc = _rc
     cap noi {
         unicefdata, indicator(CME_MRY0T4) countries(BGD) sex(M F _T) wide_attributes clear
-        confirm variable CME_MRY0T4_F__T CME_MRY0T4_M__T CME_MRY0T4__T__T, exact
+        confirm variable value_F value_M value__T, exact
     }
     local ext04_bare = _rc
     if (`ext04_rc' == 0 & `ext04_bare' == 0) test_pass, id("EXT-04") msg("`=_N' obs; wide_attributes(sex) one column per sex; bare form pivots every dimension")
@@ -8838,6 +8894,2090 @@ if $run_det == 1 | "`target_test'" == "DET-37" {
     if (`_w37_rc' != 0) test_fail, id("DET-37") msg("the writers could not be checked") rc(`_w37_rc')
     else if ("`_w37_bad'" == "") test_pass, id("DET-37") msg("24 hard codes and names: both sync parsers and unicefdata_xmltoyaml read back by PyYAML as written")
     else test_fail, id("DET-37") msg("`_w37_bad'") rc(9)
+}
+
+*-------------------------------------------------------------------------------
+* DET-38: the walk's note names only the dataflows tried (#446)
+*   PURPOSE: for a code not in the shipped metadata, the note listed the
+*            resolver's whole walk, but without subnational the walk skips
+*            the subnational dataflows (_unicef_drop_subnat): example 09's
+*            note named CME_SUBNATIONAL, which its "Tried dataflows" lacked.
+*   EXPECTED: without subnational, the note lacks CME_SUBNATIONAL; with
+*            subnational, the note lists it. This call finds data, so no
+*            "Not tried" line follows either way: since #462 the skipped
+*            dataflows are named only in the not-found message (DET-41),
+*            as in Python and R. Offline: fromfile() serves the response,
+*            and the note prints before any request.
+*-------------------------------------------------------------------------------
+if $run_det == 1 | "`target_test'" == "DET-38" {
+    test_start, id("DET-38") desc("Offline: the walk's note names only the dataflows tried")
+    local _n38_bad ""
+    tempfile _n38_csv _n38_log
+    tempname _n38_fh
+    file open `_n38_fh' using "`_n38_csv'", write text replace
+    file write `_n38_fh' "DATAFLOW,REF_AREA,INDICATOR,SEX,TIME_PERIOD,OBS_VALUE,UNIT_MEASURE" _n
+    file write `_n38_fh' "CME,BGD,CME_NOT_AN_INDICATOR,_T,2020,30,D_PER_1000" _n
+    file close `_n38_fh'
+    local _n38_ls = c(linesize)
+    foreach _n38_opt in nosub subnational {
+        local _n38_arg = cond("`_n38_opt'" == "subnational", "subnational", "")
+        * one line per message: the log wraps long lines with "> "
+        set linesize 255
+        qui log using "`_n38_log'", replace text name(_n38)
+        clear
+        cap noi unicefdata, indicator(CME_NOT_AN_INDICATOR) fromfile("`_n38_csv'") `_n38_arg' clear
+        local _n38_rc = _rc
+        qui log close _n38
+        set linesize `_n38_ls'
+        local _n38_note ""
+        local _n38_skip ""
+        file open `_n38_fh' using "`_n38_log'", read text
+        file read `_n38_fh' _n38_line
+        while r(eof) == 0 {
+            if strpos(`"`macval(_n38_line)'"', "is not in the shipped indicator metadata") local _n38_note `"`macval(_n38_line)'"'
+            if strpos(`"`macval(_n38_line)'"', "Not tried without the subnational option") local _n38_skip `"`macval(_n38_line)'"'
+            file read `_n38_fh' _n38_line
+        }
+        file close `_n38_fh'
+        if (`"`_n38_note'"' == "") local _n38_bad "`_n38_bad' `_n38_opt':no-note(rc=`_n38_rc')"
+        else if ("`_n38_opt'" == "nosub") {
+            if strpos(`"`_n38_note'"', "CME_SUBNATIONAL") local _n38_bad "`_n38_bad' nosub:note-lists-CME_SUBNATIONAL"
+            if (`"`_n38_skip'"' != "") local _n38_bad "`_n38_bad' nosub:not-tried-line-on-a-call-with-data"
+        }
+        else {
+            if !strpos(`"`_n38_note'"', "CME_SUBNATIONAL") local _n38_bad "`_n38_bad' subnational:note-lacks-CME_SUBNATIONAL"
+            if (`"`_n38_skip'"' != "") local _n38_bad "`_n38_bad' subnational:not-tried-line"
+        }
+    }
+    if ("`_n38_bad'" == "") test_pass, id("DET-38") msg("without subnational the note omits CME_SUBNATIONAL; with subnational it lists it; no Not-tried line on a call with data")
+    else test_fail, id("DET-38") msg("`_n38_bad'") rc(9)
+}
+
+*-------------------------------------------------------------------------------
+* DET-39: a subnational dataflow without the option is refused (resolver.subnational)
+*-------------------------------------------------------------------------------
+*   WHY: Python and R gained the subnational argument with Stata's rule (one
+*        rule in all three). When every indicator of several was skipped for
+*        a subnational first dataflow, Stata ended with r(601), "no dataflow
+*        tried has a schema"; it is r(198), as Python and R raise.
+*   EXPECTED: ED_FLS_NUM_GAP_SEX (first dataflow EDUCATION_FLS_SUBNATIONAL)
+*            alone: r(198); with ED_FLS_READ_GAP_SEX (the same): r(198), and
+*            with noerror r(successcode) 198; no request sent in either.
+*            Offline: get_sdmx is a stub that records dataflow() and answers
+*            601. (A subnational one beside another is skipped with a note;
+*            that call sends a request, so it is left to the live cases.)
+*-------------------------------------------------------------------------------
+if $run_det == 1 | "`target_test'" == "DET-39" {
+    test_start, id("DET-39") desc("Offline: a subnational dataflow without the option is refused")
+    local _w39_bad ""
+    local _w39_dir "`c(tmpdir)'/unicefdata_det39_stub"
+    cap noi {
+        foreach _rf in _dataflow_fallback_sequences.yaml _unicefdata_indicators_metadata.yaml {
+            capture copy "`statadir'/src/_/`_rf'" "`c(sysdir_plus)'_/`_rf'", replace
+        }
+        capture mkdir "`_w39_dir'"
+        tempname _w39_fh
+        file open `_w39_fh' using "`_w39_dir'/get_sdmx.ado", write text replace
+        file write `_w39_fh' "program define get_sdmx" _n
+        file write `_w39_fh' "    syntax, INDicator(string) [DATAflow(string) *]" _n
+        file write `_w39_fh' `"    mata: st_global("DET39_walk", st_global("DET39_walk") + " " + st_local("indicator") + ":" + st_local("dataflow"))"' _n
+        file write `_w39_fh' "    exit 601" _n
+        file write `_w39_fh' "end" _n
+        file close `_w39_fh'
+        adopath ++ "`_w39_dir'"
+        capture program drop get_sdmx
+
+        * one indicator: r(198), nothing requested
+        global DET39_walk ""
+        capture unicefdata, indicator(ED_FLS_NUM_GAP_SEX) countries(BGD) clear
+        local _rc1 = _rc
+        if (`_rc1' != 198) local _w39_bad "`_w39_bad' [one: rc `_rc1', want 198]"
+        if (strtrim("$DET39_walk") != "") local _w39_bad "`_w39_bad' [one: requested $DET39_walk]"
+
+        * two, both subnational: r(198) (it was r(601)), nothing requested
+        global DET39_walk ""
+        capture unicefdata, indicator(ED_FLS_NUM_GAP_SEX ED_FLS_READ_GAP_SEX) countries(BGD) clear
+        local _rc2 = _rc
+        if (`_rc2' != 198) local _w39_bad "`_w39_bad' [two: rc `_rc2', want 198]"
+        if (strtrim("$DET39_walk") != "") local _w39_bad "`_w39_bad' [two: requested $DET39_walk]"
+        capture unicefdata, indicator(ED_FLS_NUM_GAP_SEX ED_FLS_READ_GAP_SEX) countries(BGD) clear noerror
+        local _rc3 = _rc
+        local _sc3 = r(successcode)
+        if (`_rc3' != 0 | "`_sc3'" != "198") local _w39_bad "`_w39_bad' [two, noerror: rc `_rc3', successcode `_sc3', want 0 and 198]"
+
+    }
+    local _w39_rc = _rc
+    capture adopath - "`_w39_dir'"
+    capture program drop get_sdmx
+    capture erase "`_w39_dir'/get_sdmx.ado"
+    global DET39_walk ""
+    if (`_w39_rc' != 0) test_fail, id("DET-39") msg("the rule could not be checked") rc(`_w39_rc')
+    else if ("`_w39_bad'" == "") test_pass, id("DET-39") msg("subnational refused without the option: one r(198); all skipped r(198), noerror successcode 198")
+    else test_fail, id("DET-39") msg("`_w39_bad'") rc(9)
+}
+
+*-------------------------------------------------------------------------------
+* DET-40: indicator_name is filled by default from the shipped metadata (#241)
+*-------------------------------------------------------------------------------
+*   WHY: the data request serves no label column, so Stata returned no
+*        indicator_name unless addmeta(indicator_name) asked for it; Python
+*        and R fill it from _unicefdata_indicators.yaml (conformance GET-N05).
+*   EXPECTED: from a CSV with the served id columns only (no "Indicator"
+*            label column), indicator_name is "Under-five mortality rate" on
+*            every CME_MRY0T4 row, and with two indicators each row has its
+*            own code's name; raw adds no indicator_name; wide does not
+*            carry it. Offline: fromfile().
+*-------------------------------------------------------------------------------
+if $run_det == 1 | "`target_test'" == "DET-40" {
+    test_start, id("DET-40") desc("Offline: indicator_name is filled by default (#241)")
+    local _w40_bad ""
+    local _w40_one "`c(tmpdir)'/unicefdata_det40_one.csv"
+    local _w40_two "`c(tmpdir)'/unicefdata_det40_two.csv"
+    local _w40_u5 "Under-five mortality rate"
+    local _w40_st "Height-for-age <-2 SD (stunting)"
+    cap noi {
+        tempname _w40_fh
+        file open `_w40_fh' using "`_w40_one'", write text replace
+        file write `_w40_fh' "REF_AREA,INDICATOR,SEX,TIME_PERIOD,OBS_VALUE,UNIT_MEASURE" _n
+        file write `_w40_fh' "BGD,CME_MRY0T4,_T,2020,30.5,D_PER_1000_B" _n
+        file write `_w40_fh' "BGD,CME_MRY0T4,_T,2021,29.1,D_PER_1000_B" _n
+        file close `_w40_fh'
+        file open `_w40_fh' using "`_w40_two'", write text replace
+        file write `_w40_fh' "REF_AREA,INDICATOR,SEX,TIME_PERIOD,OBS_VALUE,UNIT_MEASURE" _n
+        file write `_w40_fh' "BGD,CME_MRY0T4,_T,2020,30.5,D_PER_1000_B" _n
+        file write `_w40_fh' "BGD,NT_ANT_HAZ_NE2,_T,2019,28.0,PCNT" _n
+        file close `_w40_fh'
+
+        * one indicator: every row named
+        unicefdata, indicator(CME_MRY0T4) fromfile("`_w40_one'") clear
+        capture confirm string variable indicator_name
+        if (_rc != 0) local _w40_bad "`_w40_bad' [one: no indicator_name]"
+        else {
+            quietly count if indicator_name != "`_w40_u5'"
+            if (r(N) > 0 | _N == 0) local _w40_bad "`_w40_bad' [one: `=r(N)' of `=_N' rows not named; first: `=indicator_name[1]']"
+        }
+
+        * two indicators: each row its own code's name
+        unicefdata, indicator(CME_MRY0T4 NT_ANT_HAZ_NE2) fromfile("`_w40_two'") clear
+        capture confirm string variable indicator_name
+        if (_rc != 0) local _w40_bad "`_w40_bad' [two: no indicator_name]"
+        else {
+            quietly count if indicator == "CME_MRY0T4" & indicator_name == "`_w40_u5'"
+            local _n_u5 = r(N)
+            quietly count if indicator == "NT_ANT_HAZ_NE2" & indicator_name == "`_w40_st'"
+            local _n_st = r(N)
+            if (`_n_u5' != 1 | `_n_st' != 1) local _w40_bad "`_w40_bad' [two: named rows `_n_u5' and `_n_st' of `=_N', want 1 and 1]"
+        }
+
+        * raw: no column added
+        unicefdata, indicator(CME_MRY0T4) fromfile("`_w40_one'") raw clear
+        capture confirm variable indicator_name
+        if (_rc == 0) local _w40_bad "`_w40_bad' [raw: indicator_name added]"
+
+        * wide: not carried
+        unicefdata, indicator(CME_MRY0T4) fromfile("`_w40_one'") wide clear
+        capture confirm variable indicator_name
+        if (_rc == 0) local _w40_bad "`_w40_bad' [wide: indicator_name present]"
+    }
+    local _w40_rc = _rc
+    capture erase "`_w40_one'"
+    capture erase "`_w40_two'"
+    if (`_w40_rc' != 0) test_fail, id("DET-40") msg("the fill could not be checked") rc(`_w40_rc')
+    else if ("`_w40_bad'" == "") test_pass, id("DET-40") msg("indicator_name filled by default: one and two indicators; none with raw or wide")
+    else test_fail, id("DET-40") msg("`_w40_bad'") rc(9)
+}
+
+*-------------------------------------------------------------------------------
+* DET-41: the not-found message names the skipped subnational dataflows (#462)
+*-------------------------------------------------------------------------------
+*   WHY: without subnational the walk skips the subnational dataflows. R
+*        named them on every call, Python only in its log, and Stata in the
+*        walk's note or with verbose. One rule in all three now: they are
+*        named in the not-found message, after "Tried dataflows".
+*   EXPECTED: CME_NOT_AN_INDICATOR, every request answered 404: r(677); the
+*            message has "Not tried without the subnational option:
+*            CME_SUBNATIONAL" after its "Tried dataflows" line (not in the
+*            note before the walk), and so has r(fail_message) with
+*            noerror; no request went to CME_SUBNATIONAL. With subnational:
+*            r(677), the walk reaches CME_SUBNATIONAL and no such line is
+*            printed. Two such indicators (the several-indicator path):
+*            r(677), the line after "Could not fetch data ...", and in
+*            r(fail_message).
+*            Offline: get_sdmx is a stub that records dataflow() and answers
+*            601 (get_sdmx's code for a 404).
+*-------------------------------------------------------------------------------
+if $run_det == 1 | "`target_test'" == "DET-41" {
+    test_start, id("DET-41") desc("Offline: the not-found message names the skipped subnational dataflows (#462)")
+    local _w41_bad ""
+    local _w41_dir "`c(tmpdir)'/unicefdata_det41_stub"
+    tempfile _w41_log
+    tempname _w41_fh
+    cap noi {
+        foreach _rf in _dataflow_fallback_sequences.yaml _unicefdata_indicators_metadata.yaml {
+            capture copy "`statadir'/src/_/`_rf'" "`c(sysdir_plus)'_/`_rf'", replace
+        }
+        capture mkdir "`_w41_dir'"
+        file open `_w41_fh' using "`_w41_dir'/get_sdmx.ado", write text replace
+        file write `_w41_fh' "program define get_sdmx" _n
+        file write `_w41_fh' "    syntax, INDicator(string) [DATAflow(string) *]" _n
+        file write `_w41_fh' `"    mata: st_global("DET41_walk", st_global("DET41_walk") + " " + st_local("dataflow"))"' _n
+        file write `_w41_fh' "    exit 601" _n
+        file write `_w41_fh' "end" _n
+        file close `_w41_fh'
+        adopath ++ "`_w41_dir'"
+        capture program drop get_sdmx
+        local _w41_ls = c(linesize)
+        foreach _w41_opt in nosub subnational multi {
+            local _w41_arg = cond("`_w41_opt'" == "subnational", "subnational", "")
+            local _w41_ind = cond("`_w41_opt'" == "multi", "CME_NOT_AN_INDICATOR CME_NOT_AN_INDICATOR_2", "CME_NOT_AN_INDICATOR")
+            local _w41_anchor = cond("`_w41_opt'" == "multi", "Could not fetch data for any", "Tried dataflows")
+            global DET41_walk ""
+            set linesize 255
+            qui log using "`_w41_log'", replace text name(_w41)
+            clear
+            cap noi unicefdata, indicator(`_w41_ind') `_w41_arg' clear
+            local _w41_rc = _rc
+            qui log close _w41
+            set linesize `_w41_ls'
+            local _w41_walk "$DET41_walk"
+            * the Not-tried line, and only after the message's anchor line
+            local _w41_skip ""
+            local _w41_k 0
+            local _w41_at 0
+            file open `_w41_fh' using "`_w41_log'", read text
+            file read `_w41_fh' _w41_line
+            while r(eof) == 0 {
+                local ++_w41_k
+                if strpos(`"`macval(_w41_line)'"', "`_w41_anchor'") local _w41_at `_w41_k'
+                if (`_w41_at' > 0 & `_w41_k' > `_w41_at' & strpos(`"`macval(_w41_line)'"', "Not tried without the subnational option")) local _w41_skip `"`macval(_w41_line)'"'
+                file read `_w41_fh' _w41_line
+            }
+            file close `_w41_fh'
+            if (`_w41_rc' != 677) local _w41_bad "`_w41_bad' [`_w41_opt': rc `_w41_rc', want 677]"
+            local _w41_hit : list posof "CME_SUBNATIONAL" in _w41_walk
+            if ("`_w41_opt'" != "subnational") {
+                if !strpos(`"`_w41_skip'"', "CME_SUBNATIONAL") local _w41_bad "`_w41_bad' [`_w41_opt': no Not-tried line after the message's first line]"
+                if (`_w41_hit' > 0) local _w41_bad "`_w41_bad' [`_w41_opt': requested CME_SUBNATIONAL]"
+                capture unicefdata, indicator(`_w41_ind') clear noerror
+                if !strpos(`"`r(fail_message)'"', "Not tried without the subnational option: CME_SUBNATIONAL") local _w41_bad "`_w41_bad' [`_w41_opt': r(fail_message) lacks it: `r(fail_message)']"
+            }
+            else {
+                if (`"`_w41_skip'"' != "") local _w41_bad "`_w41_bad' [subnational: Not-tried line printed]"
+                if (`_w41_hit' == 0) local _w41_bad "`_w41_bad' [subnational: CME_SUBNATIONAL not requested; walk:`_w41_walk']"
+            }
+        }
+    }
+    local _w41_rc = _rc
+    capture adopath - "`_w41_dir'"
+    capture program drop get_sdmx
+    capture erase "`_w41_dir'/get_sdmx.ado"
+    global DET41_walk ""
+    if (`_w41_rc' != 0) test_fail, id("DET-41") msg("the message could not be checked") rc(`_w41_rc')
+    else if ("`_w41_bad'" == "") test_pass, id("DET-41") msg("not found, one indicator and two: the message and r(fail_message) name CME_SUBNATIONAL as not tried; with subnational it is tried and not named")
+    else test_fail, id("DET-41") msg("`_w41_bad'") rc(9)
+}
+
+*-------------------------------------------------------------------------------
+* DET-42: a selection on a dimension the data lacks: said, and in r() (#463)
+*-------------------------------------------------------------------------------
+*   WHY: Stata said it before the fetch, from the schema, as "NOT supported"
+*        in error colour, and returned nothing. Python and R said it after
+*        the fetch, from the data, in other words. One rule now: after the
+*        fetch, one line, "<indicator> has no <dim> dimension; the selection
+*        <codes> is ignored", and the dimension_absent warning in r(), the
+*        spec's form (conformance GET-X01).
+*   EXPECTED: CME_MRY0T4 (CME: sex and wealth_quintile, no residence),
+*            residence(U): rc 0, the selection ignored (1 row, the default
+*            sex); the line once, as a note; no "NOT supported";
+*            r(n_warnings) 1, r(warning_codes) dimension_absent,
+*            r(warning_1_message) the line, r(warning_1_hint) "CME serves
+*            sex, wealth_quintile"; char _dta[unicefdata_warnings]. The same
+*            with raw. Two indicators: one warning each. residence(ALL),
+*            residence(_T), residence(total) and sex(F): no line, no
+*            r(n_warnings). Two indicators, CME_MRY0T4 with an empty age
+*            (its rows bound to NT_ANT_HAZ_NE2's, which has Y0T4 and Y0T2),
+*            age(Y0T4), with and without raw: one dimension_absent for
+*            CME_MRY0T4, no filter_not_served, 2 rows (it said
+*            filter_not_served "returning 0 rows" and kept the row; raw said
+*            nothing) (#479). Offline: fromfile().
+*-------------------------------------------------------------------------------
+if $run_det == 1 | "`target_test'" == "DET-42" {
+    test_start, id("DET-42") desc("Offline: a selection on a dimension the data lacks is said and returned in r() (#463)")
+    local _w42_bad ""
+    local _w42_one "`c(tmpdir)'/unicefdata_det42_one.csv"
+    local _w42_two "`c(tmpdir)'/unicefdata_det42_two.csv"
+    local _w42_emp "`c(tmpdir)'/unicefdata_det42_emp.csv"
+    local _w42_text "CME_MRY0T4 has no residence dimension; the selection U is ignored"
+    tempfile _w42_log
+    tempname _w42_fh
+    cap noi {
+        file open `_w42_fh' using "`_w42_one'", write text replace
+        file write `_w42_fh' "REF_AREA,INDICATOR,SEX,WEALTH_QUINTILE,TIME_PERIOD,OBS_VALUE,UNIT_MEASURE" _n
+        file write `_w42_fh' "BGD,CME_MRY0T4,_T,_T,2020,29.1,D_PER_1000_B" _n
+        file write `_w42_fh' "BGD,CME_MRY0T4,F,_T,2020,26.9,D_PER_1000_B" _n
+        file close `_w42_fh'
+        file open `_w42_fh' using "`_w42_two'", write text replace
+        file write `_w42_fh' "REF_AREA,INDICATOR,SEX,WEALTH_QUINTILE,TIME_PERIOD,OBS_VALUE,UNIT_MEASURE" _n
+        file write `_w42_fh' "BGD,CME_MRY0T4,_T,_T,2020,29.1,D_PER_1000_B" _n
+        file write `_w42_fh' "BGD,CME_MRY0,_T,_T,2020,24.0,D_PER_1000_B" _n
+        file close `_w42_fh'
+        file open `_w42_fh' using "`_w42_emp'", write text replace
+        file write `_w42_fh' "REF_AREA,INDICATOR,SEX,AGE,TIME_PERIOD,OBS_VALUE,UNIT_MEASURE" _n
+        file write `_w42_fh' "BGD,CME_MRY0T4,_T,,2020,29.1,D_PER_1000_B" _n
+        file write `_w42_fh' "BGD,NT_ANT_HAZ_NE2,_T,Y0T4,2020,30.0,PCNT" _n
+        file write `_w42_fh' "BGD,NT_ANT_HAZ_NE2,_T,Y0T2,2020,25.0,PCNT" _n
+        file close `_w42_fh'
+        local _w42_ls = c(linesize)
+        foreach _w42_case in sel raw two all tot total served empty rawempty {
+            local _w42_ind "CME_MRY0T4"
+            local _w42_file "`_w42_one'"
+            local _w42_opt "residence(U)"
+            if ("`_w42_case'" == "raw") local _w42_opt "residence(U) raw"
+            if ("`_w42_case'" == "two") {
+                local _w42_ind "CME_MRY0T4 CME_MRY0"
+                local _w42_file "`_w42_two'"
+            }
+            if ("`_w42_case'" == "all") local _w42_opt "residence(ALL)"
+            if ("`_w42_case'" == "tot") local _w42_opt "residence(_T)"
+            if ("`_w42_case'" == "total") local _w42_opt "residence(total)"
+            if ("`_w42_case'" == "served") local _w42_opt "sex(F)"
+            if inlist("`_w42_case'", "empty", "rawempty") {
+                local _w42_ind "CME_MRY0T4 NT_ANT_HAZ_NE2"
+                local _w42_file "`_w42_emp'"
+                local _w42_opt "age(Y0T4)"
+                if ("`_w42_case'" == "rawempty") local _w42_opt "age(Y0T4) raw"
+            }
+            set linesize 255
+            qui log using "`_w42_log'", replace text name(_w42)
+            clear
+            cap noi unicefdata, indicator(`_w42_ind') fromfile("`_w42_file'") `_w42_opt' clear
+            local _w42_rc = _rc
+            * r() first: log close clears it
+            local _w42_n = r(n_warnings)
+            local _w42_codes "`r(warning_codes)'"
+            local _w42_msg `"`r(warning_1_message)'"'
+            local _w42_hint `"`r(warning_1_hint)'"'
+            qui log close _w42
+            set linesize `_w42_ls'
+            local _w42_char : char _dta[unicefdata_warnings]
+            local _w42_N = _N
+            * the lines said
+            local _w42_said 0
+            local _w42_old 0
+            file open `_w42_fh' using "`_w42_log'", read text
+            file read `_w42_fh' _w42_line
+            while r(eof) == 0 {
+                if strpos(`"`macval(_w42_line)'"', "has no residence dimension") local ++_w42_said
+                if strpos(`"`macval(_w42_line)'"', "NOT supported") local ++_w42_old
+                file read `_w42_fh' _w42_line
+            }
+            file close `_w42_fh'
+            if (`_w42_rc' != 0) local _w42_bad "`_w42_bad' [`_w42_case': rc `_w42_rc']"
+            if (`_w42_old' > 0) local _w42_bad "`_w42_bad' [`_w42_case': the old NOT supported warning]"
+            if inlist("`_w42_case'", "sel", "raw") {
+                if (`_w42_said' != 1) local _w42_bad "`_w42_bad' [`_w42_case': said `_w42_said' times]"
+                if (`_w42_n' != 1 | "`_w42_codes'" != "dimension_absent") local _w42_bad "`_w42_bad' [`_w42_case': n_warnings `_w42_n', codes `_w42_codes']"
+                if (`"`_w42_msg'"' != "`_w42_text'") local _w42_bad "`_w42_bad' [`_w42_case': message `_w42_msg']"
+                if (`"`_w42_hint'"' != "CME serves sex, wealth_quintile") local _w42_bad "`_w42_bad' [`_w42_case': hint `_w42_hint']"
+                if ("`_w42_char'" != "dimension_absent") local _w42_bad "`_w42_bad' [`_w42_case': char `_w42_char']"
+            }
+            if ("`_w42_case'" == "sel" & `_w42_N' != 1) local _w42_bad "`_w42_bad' [sel: `_w42_N' rows, want 1]"
+            if ("`_w42_case'" == "raw" & `_w42_N' != 2) local _w42_bad "`_w42_bad' [raw: `_w42_N' rows, want 2]"
+            if ("`_w42_case'" == "two") {
+                if (`_w42_said' != 2 | `_w42_n' != 2 | "`_w42_codes'" != "dimension_absent dimension_absent") local _w42_bad "`_w42_bad' [two: said `_w42_said', n_warnings `_w42_n', codes `_w42_codes']"
+            }
+            if inlist("`_w42_case'", "empty", "rawempty") {
+                if (`_w42_n' != 1 | "`_w42_codes'" != "dimension_absent" | `"`_w42_msg'"' != "CME_MRY0T4 has no age dimension; the selection Y0T4 is ignored" | `_w42_N' != 2) local _w42_bad "`_w42_bad' [`_w42_case': n_warnings `_w42_n', codes `_w42_codes', message `_w42_msg', `_w42_N' rows]"
+            }
+            if inlist("`_w42_case'", "all", "tot", "total", "served") {
+                if (`_w42_said' != 0 | "`_w42_n'" != "." | "`_w42_char'" != "") local _w42_bad "`_w42_bad' [`_w42_case': said `_w42_said', n_warnings `_w42_n', char `_w42_char']"
+            }
+        }
+    }
+    local _w42_rc = _rc
+    capture erase "`_w42_one'"
+    capture erase "`_w42_two'"
+    capture erase "`_w42_emp'"
+    if (`_w42_rc' != 0) test_fail, id("DET-42") msg("the warning could not be checked") rc(`_w42_rc')
+    else if ("`_w42_bad'" == "") test_pass, id("DET-42") msg("residence(U) on CME: one line, r(n_warnings) 1, code, message, hint and char; raw too; one each for two indicators; none for ALL, _T, total or a served sex; an indicator with an empty age among two: dimension_absent, with and without raw")
+    else test_fail, id("DET-42") msg("`_w42_bad'") rc(9)
+}
+
+*-------------------------------------------------------------------------------
+* DET-43: search(), clear keeps the results; the data say the package version
+*-------------------------------------------------------------------------------
+*   WHY: On Stata 16+ search() preserved the data before loading its cache
+*        and never cancelled that, so with clear the old data came back when
+*        the program ended: the results and their characteristics were lost.
+*        And char _dta[unicefdata_version] was hard-coded: "3.0.0" on fetched
+*        data and "2.6.0" on search results, under the 3.1.0 package.
+*   EXPECTED: unicefdata, search(mortality) clear: rc 0, rows in memory,
+*            char _dta[unicefdata_command] "search"; on it and on data fetched
+*            with fromfile(), char _dta[unicefdata_version] is the package
+*            version (the "v" line of unicefdata.pkg). On Stata 16+ the
+*            search ran on its frames cache: char
+*            _dta[unicefdata_cache_method] "frames", or the test could not
+*            see the bug, which is in that path (#479). Offline.
+*-------------------------------------------------------------------------------
+if $run_det == 1 | "`target_test'" == "DET-43" {
+    test_start, id("DET-43") desc("Offline: search(), clear keeps the results; the data say the package version")
+    local _w43_bad ""
+    local _w43_csv "`c(tmpdir)'/unicefdata_det43.csv"
+    tempname _w43_fh
+    cap noi {
+        * The package version, from the manifest net install read.
+        local _w43_pkgv ""
+        file open `_w43_fh' using "`statadir'/unicefdata.pkg", read text
+        file read `_w43_fh' _w43_line
+        file close `_w43_fh'
+        if (regexm(`"`_w43_line'"', "^v +([0-9.]+)")) local _w43_pkgv = regexs(1)
+        if ("`_w43_pkgv'" == "") local _w43_bad "`_w43_bad' no version on the first line of unicefdata.pkg;"
+
+        clear
+        set obs 3
+        gen x = _n
+        capture noisily unicefdata, search(mortality) clear
+        local _w43_rc = _rc
+        local _w43_cmd : char _dta[unicefdata_command]
+        local _w43_v   : char _dta[unicefdata_version]
+        local _w43_cm  : char _dta[unicefdata_cache_method]
+        if (`_w43_rc' != 0) local _w43_bad "`_w43_bad' search rc `_w43_rc';"
+        else {
+            capture confirm variable indicator_code
+            if (_rc | _N == 0) local _w43_bad "`_w43_bad' search, clear left no results (N=`=_N');"
+            if ("`_w43_cmd'" != "search") local _w43_bad "`_w43_bad' search: unicefdata_command is [`_w43_cmd'];"
+            if ("`_w43_v'" != "`_w43_pkgv'") local _w43_bad "`_w43_bad' search: unicefdata_version is [`_w43_v'], the package is `_w43_pkgv';"
+            if (c(stata_version) >= 16 & "`_w43_cm'" != "frames") local _w43_bad "`_w43_bad' search: unicefdata_cache_method is [`_w43_cm'], want frames on Stata 16+ (the path of the bug did not run);"
+        }
+
+        file open `_w43_fh' using "`_w43_csv'", write text replace
+        file write `_w43_fh' "REF_AREA,INDICATOR,SEX,WEALTH_QUINTILE,TIME_PERIOD,OBS_VALUE,UNIT_MEASURE" _n
+        file write `_w43_fh' "BGD,CME_MRY0T4,_T,_T,2020,29.1,D_PER_1000_B" _n
+        file close `_w43_fh'
+        capture noisily unicefdata, indicator(CME_MRY0T4) fromfile("`_w43_csv'") clear
+        local _w43_rc = _rc
+        local _w43_v : char _dta[unicefdata_version]
+        if (`_w43_rc' != 0) local _w43_bad "`_w43_bad' fetch rc `_w43_rc';"
+        else if ("`_w43_v'" != "`_w43_pkgv'") local _w43_bad "`_w43_bad' fetch: unicefdata_version is [`_w43_v'], the package is `_w43_pkgv';"
+    }
+    local _w43_rc = _rc
+    capture file close `_w43_fh'
+    capture erase "`_w43_csv'"
+    if (`_w43_rc' != 0) test_fail, id("DET-43") msg("the check could not run") rc(`_w43_rc')
+    else if ("`_w43_bad'" == "") test_pass, id("DET-43") msg("search, clear: results in memory, command search, version `_w43_pkgv', cache `_w43_cm'; fetched data: version `_w43_pkgv'")
+    else test_fail, id("DET-43") msg("`_w43_bad'") rc(9)
+}
+
+*-------------------------------------------------------------------------------
+* DET-44: requested codes not served: said, and in r() (#468)
+*-------------------------------------------------------------------------------
+*   WHY: Stata said it ("wealth: Q9 not in the data ..."; with nothing left,
+*        in error colour and the variable's name), but returned nothing, and
+*        with several indicators in raw it judged the codes against every
+*        indicator's values at once. One rule now, as Python and R: per
+*        indicator, "<indicator>: <column> <codes> not in the data[ -
+*        returning 0 rows]; values served: <values>", as a note, and the
+*        filter_not_served warning in r() (conformance GET-W07, GET-W08).
+*   EXPECTED: CME_MRY0T4 (wealth _T and Q1): wealth(Q1 Q9) keeps Q1, one
+*            note, r(n_warnings) 1, r(warning_codes) filter_not_served,
+*            message and hint, char; the same with raw. wealth(Q9): 0 rows,
+*            r(query_status) filtered_to_empty, " - returning 0 rows". Two
+*            indicators, CME_MRY0 serving Q2 not Q1: wealth(Q1) says it for
+*            CME_MRY0 only, with and without raw. wealth(Q9) residence(U):
+*            filter_not_served then dimension_absent. wealth(ALL),
+*            wealth(Q1) and wealth(_T): nothing. sex(M) wealth(Q1): the sex
+*            warning only, 0 rows (no second warning on the emptied data;
+*            review of #471, as Python and R). raw, CME_MRY0 serving no
+*            wealth _T: wealth(_T) raw keeps CME_MRY0T4's _T row and all 3
+*            of CME_MRY0's, 4 rows, no note; age(_T) raw with no age _T keeps
+*            both ages, 2 rows; disability(_T) raw with PD and PWD, no _T,
+*            keeps both, 2 rows, not PD alone (raw has no defaults; #478, as
+*            Python and R). age(Y0T4) wealth(Q9), also raw: dimension_absent
+*            then filter_not_served (dimension order, #477). Two indicators,
+*            age(Y0T4) wealth(Q1 Q2), raw and not: each indicator's two
+*            warnings together, age first, in the order requested
+*            (CME_MRY0T4 first), as Python and R. The same with CME_MRY0T4
+*            requested twice, raw: no warning of CME_MRY0 is lost (review of
+*            #483). wealth(q1 q9), in lower case: the same as wealth(Q1 Q9),
+*            the codes said in upper case, as Python and R (#479). Offline:
+*            fromfile().
+*-------------------------------------------------------------------------------
+if $run_det == 1 | "`target_test'" == "DET-44" {
+    test_start, id("DET-44") desc("Offline: requested codes not served are said and returned in r() (#468)")
+    local _w44_bad ""
+    local _w44_one "`c(tmpdir)'/unicefdata_det44_one.csv"
+    local _w44_two "`c(tmpdir)'/unicefdata_det44_two.csv"
+    local _w44_tot "`c(tmpdir)'/unicefdata_det44_tot.csv"
+    local _w44_age "`c(tmpdir)'/unicefdata_det44_age.csv"
+    local _w44_dis "`c(tmpdir)'/unicefdata_det44_dis.csv"
+    local _w44_kept "CME_MRY0T4: wealth_quintile Q9 not in the data; values served: Q1 _T"
+    local _w44_none "CME_MRY0T4: wealth_quintile Q9 not in the data - returning 0 rows; values served: Q1 _T"
+    local _w44_mry0 "CME_MRY0: wealth_quintile Q1 not in the data - returning 0 rows; values served: Q2 _T"
+    local _w44_hint "select from Q1 _T, or ALL for every value"
+    tempfile _w44_log
+    tempname _w44_fh
+    cap noi {
+        file open `_w44_fh' using "`_w44_one'", write text replace
+        file write `_w44_fh' "REF_AREA,INDICATOR,SEX,WEALTH_QUINTILE,TIME_PERIOD,OBS_VALUE,UNIT_MEASURE" _n
+        file write `_w44_fh' "BGD,CME_MRY0T4,_T,_T,2020,29.1,D_PER_1000_B" _n
+        file write `_w44_fh' "BGD,CME_MRY0T4,_T,Q1,2020,40.2,D_PER_1000_B" _n
+        file write `_w44_fh' "BGD,CME_MRY0T4,F,_T,2020,26.9,D_PER_1000_B" _n
+        file close `_w44_fh'
+        file open `_w44_fh' using "`_w44_two'", write text replace
+        file write `_w44_fh' "REF_AREA,INDICATOR,SEX,WEALTH_QUINTILE,TIME_PERIOD,OBS_VALUE,UNIT_MEASURE" _n
+        file write `_w44_fh' "BGD,CME_MRY0T4,_T,_T,2020,29.1,D_PER_1000_B" _n
+        file write `_w44_fh' "BGD,CME_MRY0T4,_T,Q1,2020,40.2,D_PER_1000_B" _n
+        file write `_w44_fh' "BGD,CME_MRY0,_T,_T,2020,24.0,D_PER_1000_B" _n
+        file write `_w44_fh' "BGD,CME_MRY0,_T,Q2,2020,30.5,D_PER_1000_B" _n
+        file close `_w44_fh'
+        * CME_MRY0 serves no wealth _T (#478)
+        file open `_w44_fh' using "`_w44_tot'", write text replace
+        file write `_w44_fh' "REF_AREA,INDICATOR,SEX,WEALTH_QUINTILE,TIME_PERIOD,OBS_VALUE,UNIT_MEASURE" _n
+        file write `_w44_fh' "BGD,CME_MRY0T4,_T,_T,2020,29.1,D_PER_1000_B" _n
+        file write `_w44_fh' "BGD,CME_MRY0T4,_T,Q1,2020,40.2,D_PER_1000_B" _n
+        file write `_w44_fh' "BGD,CME_MRY0,_T,Q1,2020,31.0,D_PER_1000_B" _n
+        file write `_w44_fh' "BGD,CME_MRY0,_T,Q2,2020,30.5,D_PER_1000_B" _n
+        file write `_w44_fh' "BGD,CME_MRY0,_T,Q3,2020,28.0,D_PER_1000_B" _n
+        file close `_w44_fh'
+        * No age _T (#478)
+        file open `_w44_fh' using "`_w44_age'", write text replace
+        file write `_w44_fh' "REF_AREA,INDICATOR,SEX,AGE,TIME_PERIOD,OBS_VALUE,UNIT_MEASURE" _n
+        file write `_w44_fh' "BGD,CME_MRY0T4,_T,Y0T4,2020,29.1,D_PER_1000_B" _n
+        file write `_w44_fh' "BGD,CME_MRY0T4,_T,Y15T49,2020,12.0,D_PER_1000_B" _n
+        file close `_w44_fh'
+        * No disability _T: the default would be PD (review of #482)
+        file open `_w44_fh' using "`_w44_dis'", write text replace
+        file write `_w44_fh' "REF_AREA,INDICATOR,SEX,DISABILITY_STATUS,TIME_PERIOD,OBS_VALUE,UNIT_MEASURE" _n
+        file write `_w44_fh' "BGD,CME_MRY0T4,_T,PD,2020,29.1,D_PER_1000_B" _n
+        file write `_w44_fh' "BGD,CME_MRY0T4,_T,PWD,2020,35.0,D_PER_1000_B" _n
+        file close `_w44_fh'
+        local _w44_ls = c(linesize)
+        foreach _w44_case in kept raw lower none two rawtwo both all served tot earlier rawtot rawage rawdis order raworder indord rawindord rawdup {
+            local _w44_ind "CME_MRY0T4"
+            local _w44_file "`_w44_one'"
+            local _w44_opt "wealth(Q1 Q9)"
+            if ("`_w44_case'" == "raw") local _w44_opt "wealth(Q1 Q9) raw"
+            if ("`_w44_case'" == "lower") local _w44_opt "wealth(q1 q9)"
+            if ("`_w44_case'" == "none") local _w44_opt "wealth(Q9)"
+            if inlist("`_w44_case'", "two", "rawtwo") {
+                local _w44_ind "CME_MRY0T4 CME_MRY0"
+                local _w44_file "`_w44_two'"
+                local _w44_opt "wealth(Q1)"
+                if ("`_w44_case'" == "rawtwo") local _w44_opt "wealth(Q1) raw"
+            }
+            if ("`_w44_case'" == "both") local _w44_opt "wealth(Q9) residence(U)"
+            if ("`_w44_case'" == "all") local _w44_opt "wealth(ALL)"
+            if ("`_w44_case'" == "served") local _w44_opt "wealth(Q1)"
+            if ("`_w44_case'" == "tot") local _w44_opt "wealth(_T)"
+            if ("`_w44_case'" == "earlier") local _w44_opt "sex(M) wealth(Q1)"
+            if ("`_w44_case'" == "rawtot") {
+                local _w44_ind "CME_MRY0T4 CME_MRY0"
+                local _w44_file "`_w44_tot'"
+                local _w44_opt "wealth(_T) raw"
+            }
+            if ("`_w44_case'" == "rawage") {
+                local _w44_file "`_w44_age'"
+                local _w44_opt "age(_T) raw"
+            }
+            if ("`_w44_case'" == "rawdis") {
+                local _w44_file "`_w44_dis'"
+                local _w44_opt "disability(_T) raw"
+            }
+            if ("`_w44_case'" == "order") local _w44_opt "age(Y0T4) wealth(Q9)"
+            if ("`_w44_case'" == "raworder") local _w44_opt "age(Y0T4) wealth(Q9) raw"
+            if inlist("`_w44_case'", "indord", "rawindord", "rawdup") {
+                local _w44_ind "CME_MRY0T4 CME_MRY0"
+                if ("`_w44_case'" == "rawdup") local _w44_ind "CME_MRY0T4 CME_MRY0T4 CME_MRY0"
+                local _w44_file "`_w44_two'"
+                local _w44_opt "age(Y0T4) wealth(Q1 Q2)"
+                if ("`_w44_case'" != "indord") local _w44_opt "age(Y0T4) wealth(Q1 Q2) raw"
+            }
+            set linesize 255
+            qui log using "`_w44_log'", replace text name(_w44)
+            clear
+            cap noi unicefdata, indicator(`_w44_ind') fromfile("`_w44_file'") `_w44_opt' clear
+            local _w44_rc = _rc
+            * r() first: log close clears it
+            local _w44_n = r(n_warnings)
+            local _w44_codes "`r(warning_codes)'"
+            local _w44_msg `"`r(warning_1_message)'"'
+            local _w44_hint1 `"`r(warning_1_hint)'"'
+            local _w44_msg3 `"`r(warning_3_message)'"'
+            local _w44_all ""
+            forvalues _w44_k = 1/`=max(0, real("`r(n_warnings)'"))' {
+                local _w44_all `"`_w44_all'|`r(warning_`_w44_k'_message)'"'
+            }
+            local _w44_qs "`r(query_status)'"
+            qui log close _w44
+            set linesize `_w44_ls'
+            local _w44_char : char _dta[unicefdata_warnings]
+            local _w44_N = _N
+            local _w44_said 0
+            local _w44_err 0
+            file open `_w44_fh' using "`_w44_log'", read text
+            file read `_w44_fh' _w44_line
+            while r(eof) == 0 {
+                if strpos(`"`macval(_w44_line)'"', "Note: CME_MRY0") & strpos(`"`macval(_w44_line)'"', "not in the data") local ++_w44_said
+                if strpos(`"`macval(_w44_line)'"', "wealth: Q") local ++_w44_err
+                file read `_w44_fh' _w44_line
+            }
+            file close `_w44_fh'
+            if (`_w44_rc' != 0) local _w44_bad "`_w44_bad' [`_w44_case': rc `_w44_rc']"
+            if (`_w44_err' > 0) local _w44_bad "`_w44_bad' [`_w44_case': the old line naming the option]"
+            if inlist("`_w44_case'", "kept", "raw", "lower") {
+                if (`_w44_said' != 1 | `_w44_n' != 1 | "`_w44_codes'" != "filter_not_served") local _w44_bad "`_w44_bad' [`_w44_case': said `_w44_said', n_warnings `_w44_n', codes `_w44_codes']"
+                if (`"`_w44_msg'"' != "`_w44_kept'") local _w44_bad "`_w44_bad' [`_w44_case': message `_w44_msg']"
+                if (`"`_w44_hint1'"' != "`_w44_hint'") local _w44_bad "`_w44_bad' [`_w44_case': hint `_w44_hint1']"
+                if ("`_w44_char'" != "filter_not_served") local _w44_bad "`_w44_bad' [`_w44_case': char `_w44_char']"
+                if (`_w44_N' != 1) local _w44_bad "`_w44_bad' [`_w44_case': `_w44_N' rows, want 1]"
+            }
+            if ("`_w44_case'" == "none") {
+                if (`_w44_said' != 1 | `_w44_n' != 1 | `"`_w44_msg'"' != "`_w44_none'") local _w44_bad "`_w44_bad' [none: said `_w44_said', n_warnings `_w44_n', message `_w44_msg']"
+                if (`_w44_N' != 0 | "`_w44_qs'" != "filtered_to_empty") local _w44_bad "`_w44_bad' [none: `_w44_N' rows, status `_w44_qs']"
+            }
+            if inlist("`_w44_case'", "two", "rawtwo") {
+                if (`_w44_said' != 1 | `_w44_n' != 1 | `"`_w44_msg'"' != "`_w44_mry0'") local _w44_bad "`_w44_bad' [`_w44_case': said `_w44_said', n_warnings `_w44_n', message `_w44_msg']"
+                if (`_w44_N' != 1) local _w44_bad "`_w44_bad' [`_w44_case': `_w44_N' rows, want 1]"
+            }
+            if inlist("`_w44_case'", "rawtot", "rawage", "rawdis") {
+                local _w44_want = cond("`_w44_case'" == "rawtot", 4, 2)
+                if (`_w44_said' != 0 | "`_w44_n'" != "." | `_w44_N' != `_w44_want') local _w44_bad "`_w44_bad' [`_w44_case': said `_w44_said', n_warnings `_w44_n', `_w44_N' rows, want `_w44_want']"
+            }
+            if ("`_w44_case'" == "earlier") {
+                if (`_w44_said' != 1 | `_w44_n' != 1 | `"`_w44_msg'"' != "CME_MRY0T4: sex M not in the data - returning 0 rows; values served: F _T" | `_w44_N' != 0) local _w44_bad "`_w44_bad' [earlier: said `_w44_said', n_warnings `_w44_n', message `_w44_msg', `_w44_N' rows]"
+            }
+            if ("`_w44_case'" == "both" & "`_w44_codes'" != "filter_not_served dimension_absent") local _w44_bad "`_w44_bad' [both: codes `_w44_codes']"
+            if inlist("`_w44_case'", "order", "raworder") {
+                if ("`_w44_codes'" != "dimension_absent filter_not_served" | !strpos(lower(`"`_w44_msg'"'), "age")) local _w44_bad "`_w44_bad' [`_w44_case': codes `_w44_codes', first `_w44_msg']"
+            }
+            if inlist("`_w44_case'", "indord", "rawindord") {
+                if ("`_w44_codes'" != "dimension_absent filter_not_served dimension_absent filter_not_served") local _w44_bad "`_w44_bad' [`_w44_case': codes `_w44_codes']"
+                if (substr(`"`_w44_msg'"', 1, 11) != "CME_MRY0T4 " | substr(`"`_w44_msg3'"', 1, 9) != "CME_MRY0 ") local _w44_bad "`_w44_bad' [`_w44_case': first `_w44_msg', third `_w44_msg3']"
+            }
+            if ("`_w44_case'" == "rawdup") {
+                if (!strpos(`"`_w44_all'"', "|CME_MRY0: wealth_quintile Q1 not in the data") | !strpos(`"`_w44_all'"', "|CME_MRY0 has no age")) local _w44_bad "`_w44_bad' [rawdup: a warning of CME_MRY0 is lost: `_w44_all']"
+            }
+            if inlist("`_w44_case'", "all", "served", "tot") {
+                if (`_w44_said' != 0 | "`_w44_n'" != "." | "`_w44_char'" != "") local _w44_bad "`_w44_bad' [`_w44_case': said `_w44_said', n_warnings `_w44_n', char `_w44_char']"
+            }
+        }
+    }
+    local _w44_rc = _rc
+    capture file close `_w44_fh'
+    capture erase "`_w44_one'"
+    capture erase "`_w44_tot'"
+    capture erase "`_w44_age'"
+    capture erase "`_w44_dis'"
+    capture erase "`_w44_two'"
+    if (`_w44_rc' != 0) test_fail, id("DET-44") msg("the warning could not be checked") rc(`_w44_rc')
+    else if ("`_w44_bad'" == "") test_pass, id("DET-44") msg("age before wealth and two indicators: warnings in dimension order, per indicator as requested (#477); wealth(Q1 Q9), raw and lower case: one note, r() code, message, hint, char; Q9: 0 rows, filtered_to_empty; two indicators: said for the one emptied, also raw; with dimension_absent in order; none for ALL, a served code or _T; one after an earlier selection empties; raw: a _T an indicator does not serve keeps its rows")
+    else test_fail, id("DET-44") msg("`_w44_bad'") rc(9)
+}
+
+*-------------------------------------------------------------------------------
+* DET-45: circa returned another year: said, and in r() (#469)
+*-------------------------------------------------------------------------------
+*   WHY: circa gave the nearest year's rows without a word (Stata said
+*        "Applying circa matching" in verbose only; Python and R nothing).
+*        The spec's circa rule: "Warning circa_year_used names each
+*        substitution" (conformance GET-Y01). A substitution is floor(period)
+*        != target; one warning per indicator; the hint lists country, target
+*        and the periods returned, at most 20 (JP's D1-D3 on #469).
+*   EXPECTED: NT_ANT_HAZ_NE2 BGD, 2015-11 and 2019, year(2016) circa: one
+*            note, r(n_warnings) 1, r(warning_codes) circa_year_used,
+*            message "... for 1 of 1 countries", hint "BGD 2016 ->
+*            2015.917", char. 2016 served: nothing. Three countries (2016,
+*            2014, 2018-03): "2 of 3", "ETH 2016 -> 2014; NPL 2016 ->
+*            2018.25". year(2010:2020) and year(2010,2020) on one row (2015):
+*            "BGD 2010 -> 2015; BGD 2020 -> 2015", one row. A period that
+*            does not convert (ETH 2015-Q1) is not another year, and since
+*            #479 never a candidate: ETH returns no row, so "1 of 1", "BGD
+*            2016 -> 2015", one row ("1 of 2" before; review of #472).
+*            Offline: fromfile().
+*-------------------------------------------------------------------------------
+if $run_det == 1 | "`target_test'" == "DET-45" {
+    test_start, id("DET-45") desc("Offline: circa that returns another year says so and returns it in r() (#469)")
+    local _w45_bad ""
+    local _w45_hdr "REF_AREA,INDICATOR,SEX,TIME_PERIOD,OBS_VALUE,UNIT_MEASURE"
+    tempfile _w45_log
+    tempname _w45_fh
+    cap noi {
+        local _w45_ls = c(linesize)
+        foreach _w45_case in one exact three range list missing {
+            local _w45_csv "`c(tmpdir)'/unicefdata_det45_`_w45_case'.csv"
+            file open `_w45_fh' using "`_w45_csv'", write text replace
+            file write `_w45_fh' "`_w45_hdr'" _n
+            if ("`_w45_case'" == "one") {
+                file write `_w45_fh' "BGD,NT_ANT_HAZ_NE2,_T,2015-11,30.0,PCNT" _n
+                file write `_w45_fh' "BGD,NT_ANT_HAZ_NE2,_T,2019,28.0,PCNT" _n
+            }
+            if ("`_w45_case'" == "exact") {
+                file write `_w45_fh' "BGD,NT_ANT_HAZ_NE2,_T,2016,30.0,PCNT" _n
+                file write `_w45_fh' "BGD,NT_ANT_HAZ_NE2,_T,2019,28.0,PCNT" _n
+            }
+            if ("`_w45_case'" == "three") {
+                file write `_w45_fh' "BGD,NT_ANT_HAZ_NE2,_T,2016,30.0,PCNT" _n
+                file write `_w45_fh' "ETH,NT_ANT_HAZ_NE2,_T,2014,35.0,PCNT" _n
+                file write `_w45_fh' "NPL,NT_ANT_HAZ_NE2,_T,2018-03,31.0,PCNT" _n
+            }
+            if inlist("`_w45_case'", "range", "list") {
+                file write `_w45_fh' "BGD,NT_ANT_HAZ_NE2,_T,2015,30.0,PCNT" _n
+            }
+            if ("`_w45_case'" == "missing") {
+                file write `_w45_fh' "BGD,NT_ANT_HAZ_NE2,_T,2015,30.0,PCNT" _n
+                file write `_w45_fh' "ETH,NT_ANT_HAZ_NE2,_T,2015-Q1,35.0,PCNT" _n
+            }
+            file close `_w45_fh'
+            local _w45_opt "year(2016) circa"
+            if ("`_w45_case'" == "range") local _w45_opt "year(2010:2020) circa"
+            if ("`_w45_case'" == "list") local _w45_opt "year(2010,2020) circa"
+            local _w45_cty "BGD"
+            if ("`_w45_case'" == "three") local _w45_cty "BGD ETH NPL"
+            if ("`_w45_case'" == "missing") local _w45_cty "BGD ETH"
+            set linesize 255
+            qui log using "`_w45_log'", replace text name(_w45)
+            clear
+            cap noi unicefdata, indicator(NT_ANT_HAZ_NE2) countries(`_w45_cty') fromfile("`_w45_csv'") `_w45_opt' clear
+            local _w45_rc = _rc
+            * r() first: log close clears it
+            local _w45_n = r(n_warnings)
+            local _w45_codes "`r(warning_codes)'"
+            local _w45_msg `"`r(warning_1_message)'"'
+            local _w45_hint `"`r(warning_1_hint)'"'
+            qui log close _w45
+            set linesize `_w45_ls'
+            capture erase "`_w45_csv'"
+            local _w45_char : char _dta[unicefdata_warnings]
+            local _w45_N = _N
+            local _w45_said 0
+            file open `_w45_fh' using "`_w45_log'", read text
+            file read `_w45_fh' _w45_line
+            while r(eof) == 0 {
+                if strpos(`"`macval(_w45_line)'"', "Note: NT_ANT_HAZ_NE2: circa used another year") local ++_w45_said
+                file read `_w45_fh' _w45_line
+            }
+            file close `_w45_fh'
+            if (`_w45_rc' != 0) local _w45_bad "`_w45_bad' [`_w45_case': rc `_w45_rc']"
+            if ("`_w45_case'" == "exact") {
+                if (`_w45_said' != 0 | "`_w45_n'" != "." | "`_w45_char'" != "") local _w45_bad "`_w45_bad' [exact: said `_w45_said', n_warnings `_w45_n', char `_w45_char']"
+                continue
+            }
+            if (`_w45_said' != 1 | `_w45_n' != 1 | "`_w45_codes'" != "circa_year_used" | "`_w45_char'" != "circa_year_used") local _w45_bad "`_w45_bad' [`_w45_case': said `_w45_said', n_warnings `_w45_n', codes `_w45_codes', char `_w45_char']"
+            local _w45_m1 "NT_ANT_HAZ_NE2: circa used another year than requested for 1 of 1 countries"
+            if ("`_w45_case'" == "one") {
+                if (`"`_w45_msg'"' != "`_w45_m1'" | `"`_w45_hint'"' != "BGD 2016 -> 2015.917") local _w45_bad "`_w45_bad' [one: message `_w45_msg', hint `_w45_hint']"
+            }
+            if ("`_w45_case'" == "three") {
+                if (`"`_w45_msg'"' != "NT_ANT_HAZ_NE2: circa used another year than requested for 2 of 3 countries" | `"`_w45_hint'"' != "ETH 2016 -> 2014; NPL 2016 -> 2018.25") local _w45_bad "`_w45_bad' [three: message `_w45_msg', hint `_w45_hint']"
+            }
+            if ("`_w45_case'" == "missing") {
+                if (`"`_w45_msg'"' != "`_w45_m1'" | `"`_w45_hint'"' != "BGD 2016 -> 2015" | `_w45_N' != 1) local _w45_bad "`_w45_bad' [missing: message `_w45_msg', hint `_w45_hint', `_w45_N' rows]"
+            }
+            if inlist("`_w45_case'", "range", "list") {
+                if (`"`_w45_msg'"' != "`_w45_m1'" | `"`_w45_hint'"' != "BGD 2010 -> 2015; BGD 2020 -> 2015" | `_w45_N' != 1) local _w45_bad "`_w45_bad' [`_w45_case': message `_w45_msg', hint `_w45_hint', `_w45_N' rows]"
+            }
+        }
+    }
+    local _w45_rc = _rc
+    capture file close `_w45_fh'
+    if (`_w45_rc' != 0) test_fail, id("DET-45") msg("the warning could not be checked") rc(`_w45_rc')
+    else if ("`_w45_bad'" == "") test_pass, id("DET-45") msg("year(2016) circa: one note, r() code, message, hint BGD 2016 -> 2015.917, char; 2016 served: nothing; 2 of 3 countries listed; range and list: each target its own item, one row; a missing period is not another year and returns no row")
+    else test_fail, id("DET-45") msg("`_w45_bad'") rc(9)
+}
+
+*-------------------------------------------------------------------------------
+* DET-46: a dimension with no total splits a country-year: said, and in r() (#470)
+*-------------------------------------------------------------------------------
+*   WHY: a dimension that serves no _T keeps every value, so a country-year can
+*        come back with two rows that differ only in it (HVA_PREV_KNOW, Uganda,
+*        2011: the DHS and the AIDS Indicator Survey), and nothing said so. The
+*        spec's no_total_served: two rows share country, period, indicator and
+*        every other dimension and differ only in a dimension with no _T that
+*        no option selects; one source a year raises nothing (conformance
+*        GET-N10). JP's D1-D5 on #470: selectable dimensions are not
+*        candidates; filter after the download; not with raw or nofilter; the
+*        rows returned, after latest; at most 5 country-years and 10 values.
+*   EXPECTED: N10's shape (F and M, each AIS and DHS in 2011): one note,
+*            r(n_warnings) 1, r(warning_codes) no_total_served, message
+*            "HVA_PREV_KNOW: data_source has no total; 1 country-year has 2
+*            values", the hint, the char, 4 rows. Silent: one source a year;
+*            sex F and M from one source; raw; nofilter; latest (AIS and DHS
+*            in 2011, DHS in 2014: DHS 2014 alone, #473); girls from AIS
+*            and boys from DHS (the rows differ in sex too: not a split;
+*            review of #474). Offline: fromfile().
+*-------------------------------------------------------------------------------
+if $run_det == 1 | "`target_test'" == "DET-46" {
+    test_start, id("DET-46") desc("Offline: a dimension with no total that splits a country-year is said and returned in r() (#470)")
+    local _w46_bad ""
+    local _w46_hdr "REF_AREA,INDICATOR,SEX,AGE,DATA_SOURCE,TIME_PERIOD,OBS_VALUE,UNIT_MEASURE"
+    local _w46_ais "AIDS Indicator Survey 2011"
+    local _w46_dhs "Demographic and Health Survey 2011"
+    tempfile _w46_log
+    tempname _w46_fh
+    cap noi {
+        local _w46_ls = c(linesize)
+        foreach _w46_case in two one sex raw nofilter latest other {
+            local _w46_csv "`c(tmpdir)'/unicefdata_det46_`_w46_case'.csv"
+            file open `_w46_fh' using "`_w46_csv'", write text replace
+            file write `_w46_fh' "`_w46_hdr'" _n
+            if inlist("`_w46_case'", "two", "raw", "nofilter") {
+                file write `_w46_fh' "UGA,HVA_PREV_KNOW,F,Y15T49,`_w46_ais',2011,36,PCNT" _n
+                file write `_w46_fh' "UGA,HVA_PREV_KNOW,F,Y15T49,`_w46_dhs',2011,38,PCNT" _n
+                file write `_w46_fh' "UGA,HVA_PREV_KNOW,M,Y15T49,`_w46_ais',2011,40,PCNT" _n
+                file write `_w46_fh' "UGA,HVA_PREV_KNOW,M,Y15T49,`_w46_dhs',2011,43,PCNT" _n
+            }
+            if ("`_w46_case'" == "one") {
+                file write `_w46_fh' "UGA,HVA_PREV_KNOW,F,Y15T49,`_w46_ais',2011,36,PCNT" _n
+                file write `_w46_fh' "UGA,HVA_PREV_KNOW,F,Y15T49,Demographic and Health Survey 2016,2016,38,PCNT" _n
+            }
+            if ("`_w46_case'" == "sex") {
+                file write `_w46_fh' "UGA,HVA_PREV_KNOW,F,Y15T49,`_w46_dhs',2011,38,PCNT" _n
+                file write `_w46_fh' "UGA,HVA_PREV_KNOW,M,Y15T49,`_w46_dhs',2011,43,PCNT" _n
+            }
+            if ("`_w46_case'" == "other") {
+                file write `_w46_fh' "UGA,HVA_PREV_KNOW,F,Y15T49,`_w46_ais',2011,36,PCNT" _n
+                file write `_w46_fh' "UGA,HVA_PREV_KNOW,M,Y15T49,`_w46_dhs',2011,43,PCNT" _n
+            }
+            if ("`_w46_case'" == "latest") {
+                file write `_w46_fh' "UGA,HVA_PREV_KNOW,F,Y15T49,AIS,2011,36,PCNT" _n
+                file write `_w46_fh' "UGA,HVA_PREV_KNOW,F,Y15T49,DHS,2011,38,PCNT" _n
+                file write `_w46_fh' "UGA,HVA_PREV_KNOW,F,Y15T49,DHS,2014,40,PCNT" _n
+            }
+            file close `_w46_fh'
+            local _w46_opt ""
+            if ("`_w46_case'" == "raw") local _w46_opt "raw"
+            if ("`_w46_case'" == "nofilter") local _w46_opt "nofilter"
+            if ("`_w46_case'" == "latest") local _w46_opt "latest"
+            set linesize 255
+            qui log using "`_w46_log'", replace text name(_w46)
+            clear
+            cap noi unicefdata, indicator(HVA_PREV_KNOW) countries(UGA) fromfile("`_w46_csv'") `_w46_opt' clear
+            local _w46_rc = _rc
+            * r() first: log close clears it
+            local _w46_n = r(n_warnings)
+            local _w46_codes "`r(warning_codes)'"
+            local _w46_msg `"`r(warning_1_message)'"'
+            local _w46_hint `"`r(warning_1_hint)'"'
+            qui log close _w46
+            set linesize `_w46_ls'
+            capture erase "`_w46_csv'"
+            local _w46_char : char _dta[unicefdata_warnings]
+            local _w46_N = _N
+            local _w46_said 0
+            file open `_w46_fh' using "`_w46_log'", read text
+            file read `_w46_fh' _w46_line
+            while r(eof) == 0 {
+                if strpos(`"`macval(_w46_line)'"', "has no total;") local ++_w46_said
+                file read `_w46_fh' _w46_line
+            }
+            file close `_w46_fh'
+            if (`_w46_rc' != 0) local _w46_bad "`_w46_bad' [`_w46_case': rc `_w46_rc']"
+            if ("`_w46_case'" != "two") {
+                if (`_w46_said' != 0 | strpos("`_w46_codes' `_w46_char'", "no_total_served")) local _w46_bad "`_w46_bad' [`_w46_case': said `_w46_said', codes `_w46_codes', char `_w46_char']"
+                * latest: the latest year across sources, DHS 2014 (#473)
+                if ("`_w46_case'" == "latest" & `_w46_N' != 1) local _w46_bad "`_w46_bad' [latest: `_w46_N' rows]"
+                continue
+            }
+            if (`_w46_said' != 1 | `_w46_n' != 1 | "`_w46_codes'" != "no_total_served" | "`_w46_char'" != "no_total_served" | `_w46_N' != 4) local _w46_bad "`_w46_bad' [two: said `_w46_said', n_warnings `_w46_n', codes `_w46_codes', char `_w46_char', `_w46_N' rows]"
+            if (`"`_w46_msg'"' != "HVA_PREV_KNOW: data_source has no total; 1 country-year has 2 values") local _w46_bad "`_w46_bad' [two: message `_w46_msg']"
+            if (`"`_w46_hint'"' != "data_source: `_w46_ais', `_w46_dhs' (UGA 2011); keep one by filtering data_source after the download") local _w46_bad "`_w46_bad' [two: hint `_w46_hint']"
+        }
+    }
+    local _w46_rc = _rc
+    capture file close `_w46_fh'
+    if (`_w46_rc' != 0) test_fail, id("DET-46") msg("the warning could not be checked") rc(`_w46_rc')
+    else if ("`_w46_bad'" == "") test_pass, id("DET-46") msg("two sources in one year: one note, r() code, message, hint, char, 4 rows; silent: one source a year, sex F/M, raw, nofilter, latest, rows that differ in sex too")
+    else test_fail, id("DET-46") msg("`_w46_bad'") rc(9)
+}
+
+*-------------------------------------------------------------------------------
+* DET-47: data_source is not part of a series; ties are kept and said (#473)
+*-------------------------------------------------------------------------------
+*   WHY: data_source says where a number comes from, not what is measured; its
+*        values are survey rounds. Python and R had it in the series key, so
+*        circa, latest and mrv returned every survey; Stata left it out (under
+*        its working name source) but kept one of two rows in a tied year by
+*        sort order, and its circa dedupe dropped the second source. JP's
+*        decision on #473: data_source leaves the key in all three; every row
+*        of the period chosen is kept; two sources in one country-year always
+*        raise no_total_served, data_source a dimension or an attribute.
+*   EXPECTED: HVA_PREV_KNOW (HIV_AIDS, DATA_SOURCE a dimension), female:
+*            DHS 2006 and 2016 and MICS 2016 with latest: the two 2016 rows and
+*            no_total_served; DHS 2006, 2011, 2016 and MICS 2016 with mrv(2):
+*            3 rows; the same with year(2015) circa: the two 2016 rows,
+*            circa_year_used and no_total_served; DHS 2006, 2011 and 2016 with
+*            latest: 1 row, nothing said. DHS and MICS 2016 alone with
+*            year(2015:2017) circa: nearest both ends, the two rows once each.
+*            CME_MRY0T4 (CME, DATA_SOURCE an
+*            attribute): IGME 2015 and 2016 and DHS 2016 with latest: 2 rows and
+*            no_total_served. Offline: fromfile().
+*-------------------------------------------------------------------------------
+if $run_det == 1 | "`target_test'" == "DET-47" {
+    test_start, id("DET-47") desc("Offline: data_source is not part of a series; circa, latest and mrv keep ties and say so (#473)")
+    local _w47_bad ""
+    local _w47_hiv "REF_AREA,INDICATOR,SEX,AGE,DATA_SOURCE,TIME_PERIOD,OBS_VALUE,UNIT_MEASURE"
+    local _w47_cme "REF_AREA,INDICATOR,SEX,TIME_PERIOD,OBS_VALUE,UNIT_MEASURE,DATA_SOURCE"
+    local _w47_p "UGA,HVA_PREV_KNOW,F,Y15T49"
+    tempfile _w47_log
+    tempname _w47_fh
+    cap noi {
+        local _w47_ls = c(linesize)
+        foreach _w47_case in latest mrv circa one attr range {
+            local _w47_csv "`c(tmpdir)'/unicefdata_det47_`_w47_case'.csv"
+            file open `_w47_fh' using "`_w47_csv'", write text replace
+            if ("`_w47_case'" == "attr") {
+                file write `_w47_fh' "`_w47_cme'" _n
+                file write `_w47_fh' "UGA,CME_MRY0T4,_T,2015,50,D_PER_1000,IGME" _n
+                file write `_w47_fh' "UGA,CME_MRY0T4,_T,2016,48,D_PER_1000,IGME" _n
+                file write `_w47_fh' "UGA,CME_MRY0T4,_T,2016,47,D_PER_1000,DHS" _n
+            }
+            else {
+                file write `_w47_fh' "`_w47_hiv'" _n
+                if ("`_w47_case'" != "range") file write `_w47_fh' "`_w47_p',Demographic and Health Survey 2006,2006,30,PCNT" _n
+                if inlist("`_w47_case'", "mrv", "circa", "one") file write `_w47_fh' "`_w47_p',Demographic and Health Survey 2011,2011,35,PCNT" _n
+                file write `_w47_fh' "`_w47_p',Demographic and Health Survey 2016,2016,40,PCNT" _n
+                if ("`_w47_case'" != "one") file write `_w47_fh' "`_w47_p',Multiple Indicator Cluster Survey 2016,2016,41,PCNT" _n
+            }
+            file close `_w47_fh'
+            local _w47_ind "HVA_PREV_KNOW"
+            if ("`_w47_case'" == "attr") local _w47_ind "CME_MRY0T4"
+            local _w47_opt "latest"
+            if ("`_w47_case'" == "mrv") local _w47_opt "mrv(2)"
+            if ("`_w47_case'" == "circa") local _w47_opt "year(2015) circa"
+            if ("`_w47_case'" == "range") local _w47_opt "year(2015:2017) circa"
+            set linesize 255
+            qui log using "`_w47_log'", replace text name(_w47)
+            clear
+            cap noi unicefdata, indicator(`_w47_ind') countries(UGA) fromfile("`_w47_csv'") `_w47_opt' clear
+            local _w47_rc = _rc
+            * r() first: log close clears it
+            local _w47_codes "`r(warning_codes)'"
+            qui log close _w47
+            set linesize `_w47_ls'
+            capture erase "`_w47_csv'"
+            local _w47_N = _N
+            local _w47_said 0
+            file open `_w47_fh' using "`_w47_log'", read text
+            file read `_w47_fh' _w47_line
+            while r(eof) == 0 {
+                if strpos(`"`macval(_w47_line)'"', "data_source has no total; 1 country-year has 2 values") local ++_w47_said
+                file read `_w47_fh' _w47_line
+            }
+            file close `_w47_fh'
+            if (`_w47_rc' != 0) local _w47_bad "`_w47_bad' [`_w47_case': rc `_w47_rc']"
+            local _w47_wantN = cond("`_w47_case'" == "mrv", 3, cond("`_w47_case'" == "one", 1, 2))
+            local _w47_want "no_total_served"
+            if inlist("`_w47_case'", "circa", "range") local _w47_want "circa_year_used no_total_served"
+            if ("`_w47_case'" == "one") local _w47_want ""
+            local _w47_wsaid = ("`_w47_case'" != "one")
+            if (`_w47_N' != `_w47_wantN' | "`_w47_codes'" != "`_w47_want'" | `_w47_said' != `_w47_wsaid') local _w47_bad "`_w47_bad' [`_w47_case': `_w47_N' rows, codes `_w47_codes', said `_w47_said']"
+            if inlist("`_w47_case'", "latest", "circa", "range") {
+                quietly count if period == 2016
+                if (r(N) != 2) local _w47_bad "`_w47_bad' [`_w47_case': not the two 2016 rows]"
+            }
+        }
+    }
+    local _w47_rc = _rc
+    capture file close `_w47_fh'
+    if (`_w47_rc' != 0) test_fail, id("DET-47") msg("the check could not run") rc(`_w47_rc')
+    else if ("`_w47_bad'" == "") test_pass, id("DET-47") msg("latest, mrv(2), circa: ties across sources kept and said; one source: one row, silent; DATA_SOURCE an attribute: said")
+    else test_fail, id("DET-47") msg("`_w47_bad'") rc(9)
+}
+
+*-------------------------------------------------------------------------------
+* DET-48: data_source_priority is returned when the dataflow serves it (#480)
+*-------------------------------------------------------------------------------
+*   WHY: DATA_SOURCE_PRIORITY (MNCH, NUTRITION, CAUSE_OF_DEATH) was on the
+*        exclusion list, so it never reached the user. In NUTRITION a 0 marks
+*        a second survey in the same calendar year that the custodian does
+*        not prefer (each such year has exactly one 1): without the column,
+*        the choice could not be made after the download.
+*   EXPECTED: NUTRITION, PAK, three surveys (2013-01 and 2018-02 priority 1,
+*            2018-09 priority 0): data_source_priority is a string variable,
+*            right after data_source, with 1 1 0 in period order. CME (no
+*            DATA_SOURCE_PRIORITY): no such variable. Python and R the same
+*            (test_data_source_priority.py, test-data-source-priority.R).
+*            Offline: fromfile().
+*-------------------------------------------------------------------------------
+if $run_det == 1 | "`target_test'" == "DET-48" {
+    test_start, id("DET-48") desc("Offline: data_source_priority is returned when the dataflow serves it (#480)")
+    local _w48_bad ""
+    tempname _w48_fh
+    cap noi {
+        foreach _w48_case in nut cme {
+            local _w48_csv "`c(tmpdir)'/unicefdata_det48_`_w48_case'.csv"
+            file open `_w48_fh' using "`_w48_csv'", write text replace
+            if ("`_w48_case'" == "nut") {
+                file write `_w48_fh' "REF_AREA,INDICATOR,SEX,AGE,WEALTH_QUINTILE,RESIDENCE,MATERNAL_EDU_LVL,HEAD_OF_HOUSE,TIME_PERIOD,OBS_VALUE,UNIT_MEASURE,DATA_SOURCE,DATA_SOURCE_PRIORITY,OBS_STATUS" _n
+                file write `_w48_fh' "PAK,NT_BF_CBF_12_15,_T,_T,_T,_T,_T,_T,2018-02,69.6,PCNT,Pakistan DHS 2017-18,1,A" _n
+                file write `_w48_fh' "PAK,NT_BF_CBF_12_15,_T,_T,_T,_T,_T,_T,2018-09,68.4,PCNT,Pakistan NNS 2018,0,A" _n
+                file write `_w48_fh' "PAK,NT_BF_CBF_12_15,_T,_T,_T,_T,_T,_T,2013-01,70.1,PCNT,Pakistan DHS 2012-13,1,A" _n
+                local _w48_ind "NT_BF_CBF_12_15"
+                local _w48_cty "PAK"
+            }
+            else {
+                file write `_w48_fh' "REF_AREA,INDICATOR,SEX,TIME_PERIOD,OBS_VALUE,UNIT_MEASURE,DATA_SOURCE" _n
+                file write `_w48_fh' "BGD,CME_MRY0T4,_T,2020,29.1,D_PER_1000_B,UN IGME 2024" _n
+                local _w48_ind "CME_MRY0T4"
+                local _w48_cty "BGD"
+            }
+            file close `_w48_fh'
+            clear
+            cap noi unicefdata, indicator(`_w48_ind') countries(`_w48_cty') fromfile("`_w48_csv'") clear
+            local _w48_rc = _rc
+            capture erase "`_w48_csv'"
+            if (`_w48_rc' != 0) {
+                local _w48_bad "`_w48_bad' [`_w48_case': rc `_w48_rc']"
+                continue
+            }
+            capture confirm variable data_source, exact
+            if (_rc) local _w48_bad "`_w48_bad' [`_w48_case': no data_source]"
+            capture confirm variable data_source_priority, exact
+            local _w48_has = (_rc == 0)
+            if ("`_w48_case'" == "cme") {
+                if (`_w48_has') local _w48_bad "`_w48_bad' [cme: data_source_priority present]"
+                continue
+            }
+            if (!`_w48_has') {
+                local _w48_bad "`_w48_bad' [nut: no data_source_priority]"
+                continue
+            }
+            capture confirm string variable data_source_priority
+            if (_rc) local _w48_bad "`_w48_bad' [nut: data_source_priority not a string]"
+            quietly ds
+            local _w48_vars `r(varlist)'
+            local _w48_pos : list posof "data_source" in _w48_vars
+            local _w48_next : word `=`_w48_pos' + 1' of `_w48_vars'
+            if ("`_w48_next'" != "data_source_priority") local _w48_bad "`_w48_bad' [nut: after data_source comes `_w48_next']"
+            sort period
+            local _w48_got ""
+            forvalues _i = 1/`=_N' {
+                local _w48_got "`_w48_got' `=data_source_priority[`_i']'"
+            }
+            if (strtrim("`_w48_got'") != "1 1 0") local _w48_bad "`_w48_bad' [nut: values `_w48_got']"
+        }
+    }
+    local _w48_rc = _rc
+    capture file close `_w48_fh'
+    if (`_w48_rc' != 0) test_fail, id("DET-48") msg("the check could not run") rc(`_w48_rc')
+    else if ("`_w48_bad'" == "") test_pass, id("DET-48") msg("NUTRITION: data_source_priority after data_source, a string, 1 1 0; CME: no such variable")
+    else test_fail, id("DET-48") msg("`_w48_bad'") rc(9)
+}
+
+*-------------------------------------------------------------------------------
+* DET-49: circa, latest and mrv prefer data_source_priority 1 in a year (#480)
+*-------------------------------------------------------------------------------
+*   WHY: NUTRITION marks with 0 a second survey in the same calendar year that
+*        the custodian does not prefer (each such year has exactly one 1).
+*        latest took the later month: PAK NT_BF_CBF_12_15 gave NNS 2018-09
+*        (68.4, priority 0), not DHS 2018-02 (69.6, priority 1).
+*   EXPECTED: PAK, three surveys (2013-01 and 2018-02 priority 1, 2018-09
+*            priority 0). latest and mrv(1): one row, 69.6, DHS 2017-18,
+*            r(warning_codes) source_priority_used, message "...: a source
+*            with data_source_priority 1 was used over another in the same
+*            year for 1 of 1 countries", hint "PAK 2018: Pakistan NNS 2018 ->
+*            Pakistan DHS 2017-18", a note. year(2019) circa: 69.6, codes
+*            circa_year_used source_priority_used. mrv(2): 69.6 and 70.1.
+*            No option: 3 rows, no warning. A 2021 survey (priority 1)
+*            added, latest: 66.0, no warning (2018 is not chosen). 2018 with
+*            no 1, latest: 68.4, no warning. sex(ALL) latest, PAK sex F
+*            MICS 2018 (1) and BGD 2019: 60.0 69.6 71.0, "1 of 2 countries",
+*            the same hint (F is its own series; review of #484). The
+*            preferred survey the later one (DHS 2018-09, NNS 2018-02):
+*            latest, mrv(1), year(2019) circa: 69.6, nothing said (the plain
+*            choice was that row); mrv(3): 69.6 70.1 and year(2017) circa:
+*            69.6, said (NNS would have been returned). Python and R the same
+*            (test_source_priority.py, test-source-priority.R SPRI-09).
+*            Offline.
+*-------------------------------------------------------------------------------
+if $run_det == 1 | "`target_test'" == "DET-49" {
+    test_start, id("DET-49") desc("Offline: circa, latest and mrv prefer data_source_priority 1 in a year and say so (#480)")
+    local _w49_bad ""
+    local _w49_hdr "REF_AREA,INDICATOR,SEX,AGE,WEALTH_QUINTILE,RESIDENCE,MATERNAL_EDU_LVL,HEAD_OF_HOUSE,TIME_PERIOD,OBS_VALUE,UNIT_MEASURE,DATA_SOURCE,DATA_SOURCE_PRIORITY,OBS_STATUS"
+    local _w49_pre "PAK,NT_BF_CBF_12_15,_T,_T,_T,_T,_T,_T"
+    local _w49_msg "NT_BF_CBF_12_15: a source with data_source_priority 1 was used over another in the same year for 1 of 1 countries"
+    local _w49_hint "PAK 2018: Pakistan NNS 2018 -> Pakistan DHS 2017-18"
+    tempfile _w49_log
+    tempname _w49_fh
+    cap noi {
+        local _w49_ls = c(linesize)
+        foreach _w49_case in latest mrv1 circa mrv2 none later no1 sex plat pmrv1 pcirca pmrv3 pcirca17 {
+            local _w49_csv "`c(tmpdir)'/unicefdata_det49_`_w49_case'.csv"
+            file open `_w49_fh' using "`_w49_csv'", write text replace
+            file write `_w49_fh' "`_w49_hdr'" _n
+            local _w49_p18 "1"
+            if ("`_w49_case'" == "no1") local _w49_p18 "0"
+            * p...: the preferred survey is the later one of 2018
+            local _w49_tD "2018-02"
+            local _w49_tN "2018-09"
+            if (substr("`_w49_case'", 1, 1) == "p") {
+                local _w49_tD "2018-09"
+                local _w49_tN "2018-02"
+            }
+            file write `_w49_fh' "`_w49_pre',`_w49_tD',69.6,PCNT,Pakistan DHS 2017-18,`_w49_p18',A" _n
+            file write `_w49_fh' "`_w49_pre',`_w49_tN',68.4,PCNT,Pakistan NNS 2018,0,A" _n
+            if ("`_w49_case'" != "no1") file write `_w49_fh' "`_w49_pre',2013-01,70.1,PCNT,Pakistan DHS 2012-13,1,A" _n
+            if ("`_w49_case'" == "later") file write `_w49_fh' "`_w49_pre',2021,66.0,PCNT,Pakistan MICS 2021,1,A" _n
+            if ("`_w49_case'" == "sex") {
+                file write `_w49_fh' "PAK,NT_BF_CBF_12_15,F,_T,_T,_T,_T,_T,2018-05,71.0,PCNT,Pakistan MICS 2018,1,A" _n
+                file write `_w49_fh' "BGD,NT_BF_CBF_12_15,_T,_T,_T,_T,_T,_T,2019,60.0,PCNT,Bangladesh MICS 2019,1,A" _n
+            }
+            file close `_w49_fh'
+            local _w49_opt ""
+            if inlist("`_w49_case'", "latest", "later", "no1", "plat") local _w49_opt "latest"
+            if inlist("`_w49_case'", "mrv1", "pmrv1") local _w49_opt "mrv(1)"
+            if ("`_w49_case'" == "mrv2") local _w49_opt "mrv(2)"
+            if ("`_w49_case'" == "pmrv3") local _w49_opt "mrv(3)"
+            if inlist("`_w49_case'", "circa", "pcirca") local _w49_opt "year(2019) circa"
+            if ("`_w49_case'" == "pcirca17") local _w49_opt "year(2017) circa"
+            if ("`_w49_case'" == "sex") local _w49_opt "sex(ALL) latest"
+            local _w49_cty "PAK"
+            if ("`_w49_case'" == "sex") local _w49_cty "PAK BGD"
+            set linesize 255
+            qui log using "`_w49_log'", replace text name(_w49)
+            clear
+            cap noi unicefdata, indicator(NT_BF_CBF_12_15) countries(`_w49_cty') fromfile("`_w49_csv'") `_w49_opt' clear
+            local _w49_rc = _rc
+            * r() first: log close clears it
+            local _w49_codes "`r(warning_codes)'"
+            local _w49_k : list posof "source_priority_used" in _w49_codes
+            local _w49_m ""
+            local _w49_h ""
+            if (`_w49_k' > 0) {
+                local _w49_m `"`r(warning_`_w49_k'_message)'"'
+                local _w49_h `"`r(warning_`_w49_k'_hint)'"'
+            }
+            qui log close _w49
+            set linesize `_w49_ls'
+            capture erase "`_w49_csv'"
+            local _w49_said 0
+            file open `_w49_fh' using "`_w49_log'", read text
+            file read `_w49_fh' _w49_line
+            while r(eof) == 0 {
+                if strpos(`"`macval(_w49_line)'"', "Note: NT_BF_CBF_12_15: a source with data_source_priority 1") local ++_w49_said
+                file read `_w49_fh' _w49_line
+            }
+            file close `_w49_fh'
+            if (`_w49_rc' != 0) {
+                local _w49_bad "`_w49_bad' [`_w49_case': rc `_w49_rc']"
+                continue
+            }
+            sort value
+            local _w49_vals ""
+            forvalues _i = 1/`=_N' {
+                local _w49_vals "`_w49_vals' `=strofreal(value[`_i'], "%9.1f")'"
+            }
+            local _w49_vals = strtrim("`_w49_vals'")
+            local _w49_want ""
+            if inlist("`_w49_case'", "latest", "mrv1", "circa", "plat", "pmrv1", "pcirca", "pcirca17") local _w49_want "69.6"
+            if inlist("`_w49_case'", "mrv2", "pmrv3") local _w49_want "69.6 70.1"
+            if ("`_w49_case'" == "none") local _w49_want "68.4 69.6 70.1"
+            if ("`_w49_case'" == "later") local _w49_want "66.0"
+            if ("`_w49_case'" == "no1") local _w49_want "68.4"
+            if ("`_w49_case'" == "sex") local _w49_want "60.0 69.6 71.0"
+            if ("`_w49_vals'" != "`_w49_want'") local _w49_bad "`_w49_bad' [`_w49_case': values `_w49_vals', want `_w49_want']"
+            local _w49_mx "`_w49_msg'"
+            if ("`_w49_case'" == "sex") local _w49_mx = subinstr("`_w49_msg'", "1 of 1", "1 of 2", 1)
+            if inlist("`_w49_case'", "latest", "mrv1", "circa", "mrv2", "sex", "pmrv3", "pcirca17") {
+                if (`_w49_said' != 1 | `"`_w49_m'"' != "`_w49_mx'" | `"`_w49_h'"' != "`_w49_hint'") local _w49_bad "`_w49_bad' [`_w49_case': said `_w49_said', message `_w49_m', hint `_w49_h']"
+            }
+            else {
+                if (`_w49_said' != 0 | `_w49_k' != 0) local _w49_bad "`_w49_bad' [`_w49_case': said `_w49_said', codes `_w49_codes']"
+            }
+            if (inlist("`_w49_case'", "circa", "pcirca17") & "`_w49_codes'" != "circa_year_used source_priority_used") local _w49_bad "`_w49_bad' [`_w49_case': codes `_w49_codes']"
+            if inlist("`_w49_case'", "latest", "mrv1") {
+                if (data_source[1] != "Pakistan DHS 2017-18") local _w49_bad "`_w49_bad' [`_w49_case': data_source `=data_source[1]']"
+            }
+        }
+    }
+    local _w49_rc = _rc
+    capture file close `_w49_fh'
+    if (`_w49_rc' != 0) test_fail, id("DET-49") msg("the check could not run") rc(`_w49_rc')
+    else if ("`_w49_bad'" == "") test_pass, id("DET-49") msg("latest, mrv(1), circa: DHS 69.6, source_priority_used message, hint, note; mrv(2) 69.6 70.1; no option: 3 rows; a year not chosen and a year with no 1: nothing said; the preferred survey the later one: said only where the preference changed the rows (mrv(3), circa 2017)")
+    else test_fail, id("DET-49") msg("`_w49_bad'") rc(9)
+}
+
+*-------------------------------------------------------------------------------
+* DET-50: several indicators, one served by no dataflow (#467)
+*-------------------------------------------------------------------------------
+*   WHY: with several indicators, one that no dataflow serves was skipped
+*        without a word when the others had rows: r(query_status) was not
+*        set, and nothing said which indicator was missing. A failed request
+*        (not a 404) was noted and the others' rows returned, which an outage
+*        then made look complete. Python and R did the same in other ways.
+*   EXPECTED: CME_MRY0T4 (served, BGD) and CME_NOT_AN_INDICATOR (404 in every
+*            dataflow): the CME_MRY0T4 rows, r(query_status) partial,
+*            r(message) "no rows for CME_NOT_AN_INDICATOR (...)",
+*            r(n_failed) 1, r(failed_1_indicator/_status/_message) with
+*            indicator_not_served and "served by no dataflow (tried: ...)",
+*            r(warning_codes) indicator_not_served with the hint naming
+*            CME_SUBNATIONAL as not tried, a note, char partial. Two not
+*            served: r(677) naming both. One served for AFG only (none for
+*            BGD) and one not served: r(677) naming the one not served (D4).
+*            Two served for AFG only: 0 obs, the last one's status
+*            (country_not_found), r(n_failed) 2. CME_MRY0T4 and an indicator
+*            whose request fails (r(631)): r(631), nothing returned, also
+*            with noerror (D5; **Behaviour change**). ED_FLS_NUM_GAP_SEX
+*            (subnational first dataflow) and CME_MRY0T4: partial,
+*            r(failed_1_status) subnational_required, warning
+*            subnational_required (D8). On every call: ok for one indicator
+*            and for two served (no r(n_failed)); no_data for an empty file.
+*            Offline: get_sdmx is a stub that serves an inline CSV, answers
+*            601 (get_sdmx's code for a 404) or 631; the first request
+*            (copy) goes to a closed local port. Python and R the same
+*            (test_indicator_not_served.py, test-indicator-not-served.R).
+*-------------------------------------------------------------------------------
+if $run_det == 1 | "`target_test'" == "DET-50" {
+    test_start, id("DET-50") desc("Offline: several indicators, one served by no dataflow: the others' rows, partial; a failed request is an error (#467)")
+    local _w50_bad ""
+    local _w50_dir "`c(tmpdir)'/unicefdata_det50_stub"
+    local _w50_oldbase `"$UNICEFDATA_BASE_URL"'
+    local _w50_ls = c(linesize)
+    tempfile _w50_log
+    tempname _w50_fh
+    cap noi {
+        * This checkout's schemas and resolver inputs (as in DET-29)
+        local _w50_missing 0
+        foreach _df in CME GLOBAL_DATAFLOW CME_DF_2021_WQ {
+            capture confirm file "`c(sysdir_plus)'_/_dataflows/`_df'.yaml"
+            if (_rc) local _w50_missing 1
+        }
+        if (`_w50_missing') quietly _unicefdata_setup, replace quiet from("`statadir'/src")
+        foreach _rf in _dataflow_fallback_sequences.yaml _unicefdata_indicators_metadata.yaml {
+            capture copy "`statadir'/src/_/`_rf'" "`c(sysdir_plus)'_/`_rf'", replace
+        }
+        capture mkdir "`_w50_dir'"
+        * The data served: BGD 2019 and 2020; and a file with no rows
+        global DET50_csv "`_w50_dir'/served.csv"
+        local _w50_empty "`_w50_dir'/empty.csv"
+        file open `_w50_fh' using "$DET50_csv", write text replace
+        file write `_w50_fh' "DATAFLOW,REF_AREA,INDICATOR,SEX,TIME_PERIOD,OBS_VALUE,UNIT_MEASURE" _n
+        file write `_w50_fh' "CME,BGD,X,_T,2019,30,D_PER_1000" _n
+        file write `_w50_fh' "CME,BGD,X,_T,2020,29,D_PER_1000" _n
+        file close `_w50_fh'
+        file open `_w50_fh' using "`_w50_empty'", write text replace
+        file write `_w50_fh' "DATAFLOW,REF_AREA,INDICATOR,SEX,TIME_PERIOD,OBS_VALUE,UNIT_MEASURE" _n
+        file close `_w50_fh'
+        * The stub: an indicator in $DET50_fail answers 631, one in
+        * $DET50_served the rows above, one in $DET50_afg the same rows for
+        * AFG; any other 601
+        file open `_w50_fh' using "`_w50_dir'/get_sdmx.ado", write text replace
+        file write `_w50_fh' "program define get_sdmx" _n
+        file write `_w50_fh' "    syntax, INDicator(string) [DATAflow(string) *]" _n
+        file write `_w50_fh' `"    mata: _w50i = st_local("indicator"); st_numscalar("DET50_rc", anyof(tokens(st_global("DET50_fail")), _w50i) ? 631 : (anyof(tokens(st_global("DET50_served") + " " + st_global("DET50_afg")), _w50i) ? 0 : 601))"' _n
+        file write `_w50_fh' "    if (scalar(DET50_rc) == 631) exit 631" _n
+        file write `_w50_fh' "    if (scalar(DET50_rc) == 601) exit 601" _n
+        file write `_w50_fh' "    quietly import delimited using " (char(34)) (char(36)) "DET50_csv" (char(34)) ", clear varnames(1) stringcols(_all)" _n
+        file write `_w50_fh' "    quietly replace indicator = " (char(34)) (char(96)) "indicator" (char(39)) (char(34)) _n
+        file write `_w50_fh' "    if strpos(" (char(34)) " " (char(36)) "DET50_afg " (char(34)) ", " (char(34)) " " (char(96)) "indicator" (char(39)) " " (char(34)) ") quietly replace ref_area = " (char(34)) "AFG" (char(34)) _n
+        file write `_w50_fh' "end" _n
+        file close `_w50_fh'
+        adopath ++ "`_w50_dir'"
+        capture program drop get_sdmx
+        * The first request of each indicator (copy) is refused at once
+        global UNICEFDATA_BASE_URL "http://127.0.0.1:9/rest"
+
+        foreach _w50_case in ns none mix empty fail sub one both {
+            global DET50_served "CME_MRY0T4"
+            global DET50_afg ""
+            global DET50_fail ""
+            if ("`_w50_case'" == "ns")    local _w50_ind "CME_MRY0T4 CME_NOT_AN_INDICATOR"
+            if ("`_w50_case'" == "none")  local _w50_ind "CME_NOT_AN_INDICATOR CME_NOT_AN_INDICATOR_2"
+            if ("`_w50_case'" == "mix")   local _w50_ind "CME_MRM0 CME_NOT_AN_INDICATOR"
+            if ("`_w50_case'" == "empty") local _w50_ind "CME_MRM0 CME_MRY5T14"
+            if ("`_w50_case'" == "fail")  local _w50_ind "CME_MRY0T4 CME_MRY1T4"
+            if ("`_w50_case'" == "sub")   local _w50_ind "ED_FLS_NUM_GAP_SEX CME_MRY0T4"
+            if ("`_w50_case'" == "one")   local _w50_ind "CME_MRY0T4"
+            if ("`_w50_case'" == "both")  local _w50_ind "CME_MRY0T4 CME_MRM0"
+            if inlist("`_w50_case'", "mix", "empty") global DET50_afg "CME_MRM0 CME_MRY5T14"
+            if ("`_w50_case'" == "fail") global DET50_fail "CME_MRY1T4"
+            if ("`_w50_case'" == "both") global DET50_served "CME_MRY0T4 CME_MRM0"
+            set linesize 255
+            qui log using "`_w50_log'", replace text name(_w50)
+            clear
+            cap noi unicefdata, indicator(`_w50_ind') countries(BGD) max_retries(1) clear
+            local _w50_rc = _rc
+            * r() first: log close clears it
+            local _w50_qs "`r(query_status)'"
+            local _w50_msg `"`r(message)'"'
+            local _w50_nf "`r(n_failed)'"
+            local _w50_f1i "`r(failed_1_indicator)'"
+            local _w50_f1s "`r(failed_1_status)'"
+            local _w50_f1m `"`r(failed_1_message)'"'
+            local _w50_f2i "`r(failed_2_indicator)'"
+            local _w50_f2s "`r(failed_2_status)'"
+            local _w50_codes "`r(warning_codes)'"
+            local _w50_wk 0
+            foreach _w50_c in indicator_not_served subnational_required {
+                local _w50_p : list posof "`_w50_c'" in _w50_codes
+                if (`_w50_p' > 0) local _w50_wk `_w50_p'
+            }
+            local _w50_wm ""
+            local _w50_wh ""
+            if (`_w50_wk' > 0) {
+                local _w50_wm `"`r(warning_`_w50_wk'_message)'"'
+                local _w50_wh `"`r(warning_`_w50_wk'_hint)'"'
+            }
+            local _w50_n = _N
+            local _w50_char : char _dta[unicefdata_query_status]
+            local _w50_inds ""
+            if (`_w50_rc' == 0 & `_w50_n' > 0) {
+                capture levelsof indicator, local(_w50_inds) clean
+            }
+            qui log close _w50
+            set linesize `_w50_ls'
+            * The note, from the log
+            local _w50_note 0
+            file open `_w50_fh' using "`_w50_log'", read text
+            file read `_w50_fh' _w50_line
+            while r(eof) == 0 {
+                if strpos(`"`macval(_w50_line)'"', "Note: CME_NOT_AN_INDICATOR: served by no dataflow (tried: ") local _w50_note 1
+                file read `_w50_fh' _w50_line
+            }
+            file close `_w50_fh'
+            local _w50_t "[`_w50_case':"
+            if inlist("`_w50_case'", "ns", "sub") {
+                local _w50_miss = word("`_w50_ind'", cond("`_w50_case'" == "ns", 2, 1))
+                local _w50_st = cond("`_w50_case'" == "ns", "indicator_not_served", "subnational_required")
+                if (`_w50_rc' != 0) local _w50_bad "`_w50_bad' `_w50_t' rc `_w50_rc']"
+                if (`_w50_n' != 2 | "`_w50_inds'" != "CME_MRY0T4") local _w50_bad "`_w50_bad' `_w50_t' `_w50_n' rows of `_w50_inds']"
+                if ("`_w50_qs'" != "partial" | "`_w50_char'" != "partial") local _w50_bad "`_w50_bad' `_w50_t' status `_w50_qs', char `_w50_char']"
+                if (`"`_w50_msg'"' != "no rows for `_w50_miss' (failed_indicators gives each one's status)") local _w50_bad `"`_w50_bad' `_w50_t' message `_w50_msg']"'
+                if ("`_w50_nf'" != "1" | "`_w50_f1i'" != "`_w50_miss'" | "`_w50_f1s'" != "`_w50_st'") local _w50_bad "`_w50_bad' `_w50_t' n_failed `_w50_nf', failed_1 `_w50_f1i' `_w50_f1s']"
+                local _w50_p : list posof "`_w50_st'" in _w50_codes
+                if (`_w50_p' == 0) local _w50_bad "`_w50_bad' `_w50_t' warning codes `_w50_codes']"
+                if (`"`_w50_wm'"' != `"`_w50_f1m'"') local _w50_bad `"`_w50_bad' `_w50_t' warning message `_w50_wm' is not the entry's `_w50_f1m']"'
+                if ("`_w50_case'" == "ns") {
+                    if (!strpos(`"`_w50_f1m'"', "CME_NOT_AN_INDICATOR: served by no dataflow (tried: ")) local _w50_bad `"`_w50_bad' `_w50_t' failed_1_message `_w50_f1m']"'
+                    if (!strpos(`"`_w50_wh'"', "not tried without the subnational option: ") | !strpos(`"`_w50_wh'"', "CME_SUBNATIONAL")) local _w50_bad `"`_w50_bad' `_w50_t' hint `_w50_wh']"'
+                    if (!`_w50_note') local _w50_bad "`_w50_bad' `_w50_t' no note]"
+                }
+                else {
+                    if (`"`_w50_f1m'"' != "Skipping ED_FLS_NUM_GAP_SEX: subnational dataflow EDUCATION_FLS_SUBNATIONAL requires the subnational option") local _w50_bad `"`_w50_bad' `_w50_t' failed_1_message `_w50_f1m']"'
+                    if (`"`_w50_wh'"' != "add the subnational option to fetch EDUCATION_FLS_SUBNATIONAL") local _w50_bad `"`_w50_bad' `_w50_t' hint `_w50_wh']"'
+                }
+            }
+            else if inlist("`_w50_case'", "none", "mix") {
+                if (`_w50_rc' != 677) local _w50_bad "`_w50_bad' `_w50_t' rc `_w50_rc', want 677]"
+                capture unicefdata, indicator(`_w50_ind') countries(BGD) max_retries(1) clear noerror
+                local _w50_fm `"`r(fail_message)'"'
+                local _w50_want = cond("`_w50_case'" == "none", "Served by no dataflow: CME_NOT_AN_INDICATOR CME_NOT_AN_INDICATOR_2", "Served by no dataflow: CME_NOT_AN_INDICATOR")
+                if (!strpos(`"`_w50_fm'"', "`_w50_want'") | ("`_w50_case'" == "mix" & strpos(`"`_w50_fm'"', "CME_MRM0"))) local _w50_bad `"`_w50_bad' `_w50_t' fail_message `_w50_fm']"'
+            }
+            else if ("`_w50_case'" == "empty") {
+                if (`_w50_rc' != 0 | `_w50_n' != 0) local _w50_bad "`_w50_bad' `_w50_t' rc `_w50_rc', `_w50_n' rows]"
+                if ("`_w50_qs'" != "country_not_found") local _w50_bad "`_w50_bad' `_w50_t' status `_w50_qs']"
+                if ("`_w50_nf'" != "2" | "`_w50_f2i'" != "CME_MRY5T14" | "`_w50_f2s'" != "country_not_found") local _w50_bad "`_w50_bad' `_w50_t' n_failed `_w50_nf', failed_2 `_w50_f2i' `_w50_f2s']"
+            }
+            else if ("`_w50_case'" == "fail") {
+                if (`_w50_rc' != 631) local _w50_bad "`_w50_bad' `_w50_t' rc `_w50_rc', want 631]"
+                capture unicefdata, indicator(`_w50_ind') countries(BGD) max_retries(1) clear noerror
+                local _w50_fm `"`r(fail_message)'"'
+                local _w50_sc "`r(successcode)'"
+                local _w50_s "`r(success)'"
+                if ("`_w50_sc'" != "631" | "`_w50_s'" != "0" | `"`_w50_fm'"' != "A request for CME_MRY1T4 failed (r(631))") local _w50_bad `"`_w50_bad' `_w50_t' noerror: success `_w50_s', successcode `_w50_sc', fail_message `_w50_fm']"'
+            }
+            else {
+                local _w50_wn = cond("`_w50_case'" == "one", 2, 4)
+                if (`_w50_rc' != 0 | `_w50_n' != `_w50_wn') local _w50_bad "`_w50_bad' `_w50_t' rc `_w50_rc', `_w50_n' rows]"
+                if ("`_w50_qs'" != "ok" | "`_w50_char'" != "" | "`_w50_nf'" != "") local _w50_bad "`_w50_bad' `_w50_t' status `_w50_qs', char `_w50_char', n_failed `_w50_nf']"
+            }
+        }
+        * An empty file: no_data, also in the char
+        clear
+        unicefdata, indicator(CME_MRY0T4) fromfile("`_w50_empty'") clear
+        local _w50_qs "`r(query_status)'"
+        local _w50_char : char _dta[unicefdata_query_status]
+        if ("`_w50_qs'" != "no_data" | "`_w50_char'" != "no_data") local _w50_bad "`_w50_bad' [empty file: status `_w50_qs', char `_w50_char']"
+    }
+    local _w50_rc = _rc
+    * Always put the real get_sdmx, the base URL and the line size back
+    capture log close _w50
+    capture adopath - "`_w50_dir'"
+    capture program drop get_sdmx
+    capture erase "`_w50_dir'/get_sdmx.ado"
+    capture erase "$DET50_csv"
+    capture erase "`_w50_dir'/empty.csv"
+    global UNICEFDATA_BASE_URL `"`_w50_oldbase'"'
+    global DET50_csv ""
+    global DET50_served ""
+    global DET50_afg ""
+    global DET50_fail ""
+    capture scalar drop DET50_rc
+    set linesize `_w50_ls'
+    if (`_w50_rc' != 0) test_fail, id("DET-50") msg("the check could not run") rc(`_w50_rc')
+    else if (`"`_w50_bad'"' == "") test_pass, id("DET-50") msg("one not served: the other's rows, partial, failed_1 indicator_not_served, warning, hint, note; two not served and the D4 mix: r(677) naming them; served, no rows: last status, n_failed 2; a failed request: r(631), also with noerror; subnational first: subnational_required; ok for one and two; no_data for an empty file")
+    else test_fail, id("DET-50") msg(`"`_w50_bad'"') rc(9)
+}
+
+*-------------------------------------------------------------------------------
+* DET-51: no period is never chosen; circa and keepduplicates; latest with mrv (#479)
+*-------------------------------------------------------------------------------
+*   WHY: Python never took a row with no period ("2015-Q1" does not convert);
+*        Stata's latest did (missing sorts last, so period == period[_N] kept
+*        it), so did mrv (gsort -period ranked it inside the n kept) and circa
+*        for a series whose every period was missing (missing == missing).
+*        circa dropped exact duplicates whatever keepduplicates said, as R and
+*        Python did. latest with mrv was latest then mrv here, mrv then latest
+*        in Python and R. dropna came after mrv here, before it in Python and
+*        R (JP's D4-D6 on #479).
+*   EXPECTED: CME_MRY0T4 BGD, 2018 1, 2020 2, 2015-Q1 3: latest 2.0, mrv(3)
+*            1.0 2.0. Only 2015-Q1: latest, mrv(2) and year(2016) circa
+*            return 0 rows. 2014 4 and 2015-Q1: circa 4.0. 2015 5 twice and
+*            2019 9: year(2016) circa keepduplicates 5.0 5.0, without 5.0.
+*            2018 1, 2019 (no value), 2020 2: mrv(2) dropna 1.0 2.0. latest
+*            mrv(2): r(198) before the file is read (it does not exist).
+*            Python test_selection_rules.py; R test-selection-rules.R.
+*            Offline: fromfile().
+*-------------------------------------------------------------------------------
+if $run_det == 1 | "`target_test'" == "DET-51" {
+    test_start, id("DET-51") desc("Offline: no period is never latest, mrv or circa; circa and keepduplicates; latest with mrv r(198) (#479)")
+    local _w50_bad ""
+    local _w50_hdr "REF_AREA,INDICATOR,SEX,TIME_PERIOD,OBS_VALUE,UNIT_MEASURE"
+    local _w50_pre "BGD,CME_MRY0T4,_T"
+    tempname _w50_fh
+    cap noi {
+        foreach _w50_case in flatl flatm allql allqm allqc circa gkeep gdrop dna both {
+            local _w50_csv "`c(tmpdir)'/unicefdata_det50_`_w50_case'.csv"
+            capture erase "`_w50_csv'"
+            if ("`_w50_case'" != "both") {
+                file open `_w50_fh' using "`_w50_csv'", write text replace
+                file write `_w50_fh' "`_w50_hdr'" _n
+                if inlist("`_w50_case'", "flatl", "flatm") {
+                    file write `_w50_fh' "`_w50_pre',2018,1.0,PCNT" _n
+                    file write `_w50_fh' "`_w50_pre',2020,2.0,PCNT" _n
+                    file write `_w50_fh' "`_w50_pre',2015-Q1,3.0,PCNT" _n
+                }
+                if inlist("`_w50_case'", "allql", "allqm", "allqc") {
+                    file write `_w50_fh' "`_w50_pre',2015-Q1,3.0,PCNT" _n
+                }
+                if ("`_w50_case'" == "circa") {
+                    file write `_w50_fh' "`_w50_pre',2014,4.0,PCNT" _n
+                    file write `_w50_fh' "`_w50_pre',2015-Q1,3.0,PCNT" _n
+                }
+                if inlist("`_w50_case'", "gkeep", "gdrop") {
+                    file write `_w50_fh' "`_w50_pre',2015,5.0,PCNT" _n
+                    file write `_w50_fh' "`_w50_pre',2015,5.0,PCNT" _n
+                    file write `_w50_fh' "`_w50_pre',2019,9.0,PCNT" _n
+                }
+                if ("`_w50_case'" == "dna") {
+                    file write `_w50_fh' "`_w50_pre',2018,1.0,PCNT" _n
+                    file write `_w50_fh' "`_w50_pre',2019,,PCNT" _n
+                    file write `_w50_fh' "`_w50_pre',2020,2.0,PCNT" _n
+                }
+                file close `_w50_fh'
+            }
+            local _w50_opt ""
+            if inlist("`_w50_case'", "flatl", "allql") local _w50_opt "latest"
+            if ("`_w50_case'" == "flatm") local _w50_opt "mrv(3)"
+            if ("`_w50_case'" == "allqm") local _w50_opt "mrv(2)"
+            if inlist("`_w50_case'", "allqc", "circa", "gdrop") local _w50_opt "year(2016) circa"
+            if ("`_w50_case'" == "gkeep") local _w50_opt "year(2016) circa keepduplicates"
+            if ("`_w50_case'" == "dna") local _w50_opt "mrv(2) dropna"
+            if ("`_w50_case'" == "both") local _w50_opt "latest mrv(2)"
+            clear
+            cap noi unicefdata, indicator(CME_MRY0T4) countries(BGD) fromfile("`_w50_csv'") `_w50_opt' clear
+            local _w50_rc = _rc
+            capture erase "`_w50_csv'"
+            if ("`_w50_case'" == "both") {
+                if (`_w50_rc' != 198) local _w50_bad "`_w50_bad' [both: rc `_w50_rc', want 198]"
+                continue
+            }
+            if (`_w50_rc' != 0) {
+                local _w50_bad "`_w50_bad' [`_w50_case': rc `_w50_rc']"
+                continue
+            }
+            local _w50_vals ""
+            capture confirm numeric variable value
+            if (_rc == 0 & _N > 0) {
+                sort value
+                forvalues _i = 1/`=_N' {
+                    local _w50_vals "`_w50_vals' `=strofreal(value[`_i'], "%9.1f")'"
+                }
+            }
+            local _w50_vals = strtrim("`_w50_vals'")
+            local _w50_want ""
+            if ("`_w50_case'" == "flatl") local _w50_want "2.0"
+            if inlist("`_w50_case'", "flatm", "dna") local _w50_want "1.0 2.0"
+            if ("`_w50_case'" == "circa") local _w50_want "4.0"
+            if ("`_w50_case'" == "gkeep") local _w50_want "5.0 5.0"
+            if ("`_w50_case'" == "gdrop") local _w50_want "5.0"
+            if ("`_w50_vals'" != "`_w50_want'" | _N != `: word count `_w50_want'') local _w50_bad "`_w50_bad' [`_w50_case': values `_w50_vals' (`=_N' rows), want `_w50_want']"
+        }
+    }
+    local _w50_rc = _rc
+    capture file close `_w50_fh'
+    if (`_w50_rc' != 0) test_fail, id("DET-51") msg("the check could not run") rc(`_w50_rc')
+    else if ("`_w50_bad'" == "") test_pass, id("DET-51") msg("2015-Q1 never taken: latest 2.0, mrv(3) 1.0 2.0, every period missing: 0 rows for latest, mrv, circa; circa keepduplicates 2 rows, without 1; mrv(2) dropna 1.0 2.0; latest mrv(2) r(198) before any read")
+    else test_fail, id("DET-51") msg("`_w50_bad'") rc(9)
+}
+
+*-------------------------------------------------------------------------------
+* DET-52: a selection or default drops an indicator's rows with no value (#479)
+*-------------------------------------------------------------------------------
+*   WHY: a row with no value in a dimension was kept by every selection and
+*        default here and in R: the rule meant to keep the rows of another
+*        indicator without the dimension (parity case C19) kept an
+*        indicator's own rows with no value too. Python keeps only the codes
+*        named (isin). Rows of an indicator with no value in the column are
+*        still kept (JP's D7 on #479).
+*   EXPECTED: CME_MRY0T4 BGD 2020, sex _T 29.1, F 26.9, empty 30.0: sex(F)
+*            26.9; no selection (default _T) 29.1; sex(F) raw one row 26.9.
+*            Wealth _T 29.1, Q1 40.2, empty 30.0: the default 29.1. raw with
+*            CME_MRY0T4 (as above) and CME_MRY0 (24.0, no sex): sex(F) keeps
+*            26.9 and CME_MRY0's row, 24.0 26.9. Python
+*            test_selection_rules.py; R test-selection-rules.R (SELR-06).
+*            Offline: fromfile().
+*-------------------------------------------------------------------------------
+if $run_det == 1 | "`target_test'" == "DET-52" {
+    test_start, id("DET-52") desc("Offline: a selection or default drops an indicator's rows with no value in the dimension (#479)")
+    local _w51_bad ""
+    tempname _w51_fh
+    cap noi {
+        foreach _w51_case in sexf def rawf wdef rawtwo {
+            local _w51_csv "`c(tmpdir)'/unicefdata_det51_`_w51_case'.csv"
+            file open `_w51_fh' using "`_w51_csv'", write text replace
+            if ("`_w51_case'" != "wdef") {
+                file write `_w51_fh' "REF_AREA,INDICATOR,SEX,TIME_PERIOD,OBS_VALUE,UNIT_MEASURE" _n
+                file write `_w51_fh' "BGD,CME_MRY0T4,_T,2020,29.1,D_PER_1000_B" _n
+                file write `_w51_fh' "BGD,CME_MRY0T4,F,2020,26.9,D_PER_1000_B" _n
+                file write `_w51_fh' "BGD,CME_MRY0T4,,2020,30.0,D_PER_1000_B" _n
+                if ("`_w51_case'" == "rawtwo") file write `_w51_fh' "BGD,CME_MRY0,,2020,24.0,D_PER_1000_B" _n
+            }
+            else {
+                file write `_w51_fh' "REF_AREA,INDICATOR,SEX,WEALTH_QUINTILE,TIME_PERIOD,OBS_VALUE,UNIT_MEASURE" _n
+                file write `_w51_fh' "BGD,CME_MRY0T4,_T,_T,2020,29.1,D_PER_1000_B" _n
+                file write `_w51_fh' "BGD,CME_MRY0T4,_T,Q1,2020,40.2,D_PER_1000_B" _n
+                file write `_w51_fh' "BGD,CME_MRY0T4,_T,,2020,30.0,D_PER_1000_B" _n
+            }
+            file close `_w51_fh'
+            local _w51_ind "CME_MRY0T4"
+            local _w51_opt ""
+            if ("`_w51_case'" == "sexf") local _w51_opt "sex(F)"
+            if ("`_w51_case'" == "rawf") local _w51_opt "sex(F) raw"
+            if ("`_w51_case'" == "rawtwo") {
+                local _w51_ind "CME_MRY0T4 CME_MRY0"
+                local _w51_opt "sex(F) raw"
+            }
+            clear
+            cap noi unicefdata, indicator(`_w51_ind') countries(BGD) fromfile("`_w51_csv'") `_w51_opt' clear
+            local _w51_rc = _rc
+            capture erase "`_w51_csv'"
+            if (`_w51_rc' != 0) {
+                local _w51_bad "`_w51_bad' [`_w51_case': rc `_w51_rc']"
+                continue
+            }
+            local _w51_v "value"
+            capture confirm variable value
+            if (_rc) local _w51_v "obs_value"
+            capture confirm string variable `_w51_v'
+            if (_rc == 0) {
+                quietly gen double _w51_num = real(`_w51_v')
+                local _w51_v "_w51_num"
+            }
+            local _w51_vals ""
+            if (_N > 0) {
+                sort `_w51_v'
+                forvalues _i = 1/`=_N' {
+                    local _w51_vals "`_w51_vals' `=strofreal(`_w51_v'[`_i'], "%9.1f")'"
+                }
+            }
+            local _w51_vals = strtrim("`_w51_vals'")
+            local _w51_want ""
+            if inlist("`_w51_case'", "sexf", "rawf") local _w51_want "26.9"
+            if inlist("`_w51_case'", "def", "wdef") local _w51_want "29.1"
+            if ("`_w51_case'" == "rawtwo") local _w51_want "24.0 26.9"
+            if ("`_w51_vals'" != "`_w51_want'") local _w51_bad "`_w51_bad' [`_w51_case': values `_w51_vals', want `_w51_want']"
+        }
+    }
+    local _w51_rc = _rc
+    capture file close `_w51_fh'
+    if (`_w51_rc' != 0) test_fail, id("DET-52") msg("the check could not run") rc(`_w51_rc')
+    else if ("`_w51_bad'" == "") test_pass, id("DET-52") msg("a row with no sex: gone for sex(F), the default _T and sex(F) raw; no wealth: gone for the default; raw, another indicator with no sex: kept")
+    else test_fail, id("DET-52") msg("`_w51_bad'") rc(9)
+}
+
+*-------------------------------------------------------------------------------
+* DET-53: the wide formats reshape spec/fixtures/wide as Python and R (#476)
+*-------------------------------------------------------------------------------
+*   WHY: Stata reshaped with rules of its own: a dimension with more than one
+*        value made reshape fail (a note, and the long rows back),
+*        wide_indicators refused one indicator, wide_attributes() named its
+*        columns <indicator>_<code>, and two sources in one country-year were
+*        one cell. Plan step W3 gives Stata the rules of Python's _pivot_wide
+*        (W1, #487) and R's .pivot_wide (W2, #490), checked on the spec's
+*        fixtures (layer L1).
+*   EXPECTED: _unicef_pivot_wide on spec/fixtures/wide/long.csv returns the
+*            five fixtures: wide.csv (columns yr2015, read as 2015),
+*            wide_indicators.csv, wide_dimensions_sex.csv,
+*            wide_dimensions_sex_wealth_quintile.csv (through the alias
+*            wide_attributes and Stata's name wealth) and
+*            wide_dimensions_education_level.csv (IND_B): the same id
+*            columns in the same order, the same columns, rows and values.
+*            IND_C NPL 2016 has a DHS and a MICS row for each cell:
+*            data_source an id column and one row per source there. Python
+*            test_wide_shape.py; R test-wide-shape.R. Offline.
+*-------------------------------------------------------------------------------
+if $run_det == 1 | "`target_test'" == "DET-53" {
+    test_start, id("DET-53") desc("Offline: the wide formats reshape spec/fixtures/wide as Python and R (#476)")
+    local _w53_bad ""
+    local _w53_fx "`statadir'/../spec/fixtures/wide"
+    local _w53_idset "iso3 country geo_type period indicator sex wealth_quintile residence education_level data_source"
+    tempfile _w53_m _w53_e
+    cap noi {
+        foreach _w53_case in wide wide_indicators wds wdsw wdedu {
+            import delimited using "`_w53_fx'/long.csv", clear varnames(1) stringcols(_all) encoding(utf-8)
+            quietly destring period geo_type value, replace
+            local _w53_inds "IND_A IND_B IND_C"
+            if ("`_w53_case'" == "wide") {
+                local _w53_x "wide.csv"
+                local _w53_opt "format(wide)"
+            }
+            if ("`_w53_case'" == "wide_indicators") {
+                local _w53_x "wide_indicators.csv"
+                local _w53_opt "format(wide_indicators)"
+            }
+            if ("`_w53_case'" == "wds") {
+                local _w53_x "wide_dimensions_sex.csv"
+                local _w53_opt "format(wide_dimensions) pivot(sex)"
+            }
+            if ("`_w53_case'" == "wdsw") {
+                local _w53_x "wide_dimensions_sex_wealth_quintile.csv"
+                local _w53_opt "format(wide_attributes) pivot(sex wealth)"
+            }
+            if ("`_w53_case'" == "wdedu") {
+                local _w53_x "wide_dimensions_education_level.csv"
+                local _w53_opt "format(wide_dimensions) pivot(education_level)"
+                quietly keep if indicator == "IND_B"
+                local _w53_inds "IND_B"
+            }
+            capture noisily _unicef_pivot_wide, `_w53_opt' indicators(`_w53_inds')
+            if (_rc) {
+                local _w53_bad "`_w53_bad' [`_w53_case': rc `=_rc']"
+                continue
+            }
+            quietly export delimited using "`_w53_m'", replace
+            import delimited using "`_w53_fx'/`_w53_x'", varnames(nonames) stringcols(_all) clear encoding(utf-8)
+            local _w53_ke = c(k)
+            local _w53_ne = _N
+            forvalues _c = 1/`_w53_ke' {
+                local _w53_eh`_c' = v`_c'[1]
+            }
+            rename v* e*
+            quietly gen long _w53_r = _n
+            quietly save "`_w53_e'", replace
+            import delimited using "`_w53_m'", varnames(nonames) stringcols(_all) clear encoding(utf-8)
+            local _w53_km = c(k)
+            local _w53_nm = _N
+            forvalues _c = 1/`_w53_km' {
+                local _w53_mh`_c' = v`_c'[1]
+                if ("`_w53_case'" == "wide") local _w53_mh`_c' = regexr("`_w53_mh`_c''", "^yr", "")
+            }
+            rename v* m*
+            quietly gen long _w53_r = _n
+            quietly merge 1:1 _w53_r using "`_w53_e'", nogenerate
+            if (`_w53_ke' != `_w53_km' | `_w53_ne' != `_w53_nm') local _w53_bad "`_w53_bad' [`_w53_case': `_w53_km' columns x `_w53_nm' rows, want `_w53_ke' x `_w53_ne']"
+            * the id columns, in order
+            local _w53_eids ""
+            local _w53_mids ""
+            forvalues _c = 1/`_w53_ke' {
+                if (`: list _w53_eh`_c' in _w53_idset') local _w53_eids "`_w53_eids' `_w53_eh`_c''"
+            }
+            forvalues _c = 1/`_w53_km' {
+                if (`: list _w53_mh`_c' in _w53_idset') local _w53_mids "`_w53_mids' `_w53_mh`_c''"
+            }
+            if ("`_w53_eids'" != "`_w53_mids'") local _w53_bad "`_w53_bad' [`_w53_case': ids`_w53_mids', want`_w53_eids']"
+            * every column by its header: equal text, both empty, or equal numbers
+            forvalues _c = 1/`_w53_ke' {
+                local _w53_hit 0
+                forvalues _j = 1/`_w53_km' {
+                    if ("`_w53_mh`_j''" == "`_w53_eh`_c''") local _w53_hit `_j'
+                }
+                if (!`_w53_hit') {
+                    local _w53_bad "`_w53_bad' [`_w53_case': no column `_w53_eh`_c'']"
+                    continue
+                }
+                capture drop _w53_d
+                quietly gen byte _w53_d = 0 if _w53_r > 1
+                quietly replace _w53_d = 1 if _w53_r > 1 & !(e`_c' == m`_w53_hit' | (inlist(e`_c', "", ".") & inlist(m`_w53_hit', "", ".")) | (real(e`_c') < . & real(m`_w53_hit') < . & abs(real(e`_c') - real(m`_w53_hit')) <= 1e-9 * max(abs(real(e`_c')), abs(real(m`_w53_hit')))))
+                quietly count if _w53_d == 1
+                if (r(N) > 0) local _w53_bad "`_w53_bad' [`_w53_case': `_w53_eh`_c'' differs in `r(N)' rows]"
+            }
+        }
+    }
+    local _w53_rc = _rc
+    if (`_w53_rc' != 0) test_fail, id("DET-53") msg("the check could not run") rc(`_w53_rc')
+    else if ("`_w53_bad'" == "") test_pass, id("DET-53") msg("wide, wide_indicators, wide_dimensions(sex), wide_attributes(sex wealth), wide_dimensions(education_level): the five fixtures, ids in order, IND_C NPL 2016 one row per source")
+    else test_fail, id("DET-53") msg("`_w53_bad'") rc(9)
+}
+
+*-------------------------------------------------------------------------------
+* DET-54: the wide formats through unicefdata (#476)
+*-------------------------------------------------------------------------------
+*   WHY: the rules of DET-53 on the rows unicefdata returns: geo_type after
+*        country in every wide format, a dimension with more than one value
+*        an id column, data_source an id column where two sources give one
+*        cell (and the no-total hint says so), wide_indicators with one
+*        indicator, an empty result, monthly periods, and no notes.
+*   EXPECTED: CME_MRY0T4 BGD 2019 30.5, 2020 29.1 (and F 26.9), KEN 2020 41:
+*            wide: iso3 country geo_type yr2019 yr2020, 2 rows, no indicator;
+*            sex(ALL) wide: sex after geo_type, 3 rows; wide_indicators: iso3
+*            country geo_type period CME_MRY0T4, 3 rows; with CME_MRY0 asked
+*            too and not in the file: no CME_MRY0 column (as Python and R);
+*            sex(ALL) wide_dimensions(sex), wide_attributes(sex) and bare
+*            wide_attributes: iso3 country geo_type period indicator value_F
+*            value__T, 3 rows; countries(NGA) wide: 0 rows, iso3 country
+*            geo_type; 2015-11 and 2016: yr2015_917 yr2016; a row twice
+*            fills its cell once, a row with no value fills none; the same
+*            observation twice with another obs_status fills it once, no
+*            error; every value missing, wide: 0 rows, iso3 country geo_type
+*            (was r(111)); wide_dimensions(sex) with the default _T:
+*            value__T, without the value column's characteristics; sex(ALL)
+*            wide_dimensions(sex) with CME_MRY0 (no sex) asked too: its row
+*            left out and the note saying so printed. No reshape
+*            characteristics (_dta[ReS_*], __JVarLab) left on the data.
+*            HVA_PREV_KNOW UGA DHS 2006 30, DHS 2016 40, MICS 2016 41, KEN DHS
+*            2014 50, wide: data_source after geo_type; KEN "", UGA DHS (30,
+*            40), UGA MICS (41); no_total_served, its hint naming the wide
+*            layout. No "as columns", "into columns" or "Could not reshape"
+*            printed. Python test_wide_shape.py; R test-wide-shape.R.
+*            Offline: fromfile().
+*-------------------------------------------------------------------------------
+if $run_det == 1 | "`target_test'" == "DET-54" {
+    test_start, id("DET-54") desc("Offline: wide, wide_indicators and wide_dimensions() through unicefdata: id columns, ties, monthly names (#476)")
+    local _w54_bad ""
+    local _w54_cme "REF_AREA,INDICATOR,SEX,TIME_PERIOD,OBS_VALUE,UNIT_MEASURE"
+    local _w54_hiv "REF_AREA,INDICATOR,SEX,AGE,DATA_SOURCE,TIME_PERIOD,OBS_VALUE,UNIT_MEASURE"
+    tempfile _w54_log
+    tempname _w54_fh
+    cap noi {
+        local _w54_ls = c(linesize)
+        foreach _w54_case in wide sexall wi1 wi2 wd alias bare empty month dup tie obs2 allmiss wdT leftout {
+            local _w54_csv "`c(tmpdir)'/unicefdata_det54_`_w54_case'.csv"
+            file open `_w54_fh' using "`_w54_csv'", write text replace
+            if ("`_w54_case'" == "tie") {
+                file write `_w54_fh' "`_w54_hiv'" _n
+                file write `_w54_fh' "UGA,HVA_PREV_KNOW,F,Y15T49,DHS,2006,30,PCNT" _n
+                file write `_w54_fh' "UGA,HVA_PREV_KNOW,F,Y15T49,DHS,2016,40,PCNT" _n
+                file write `_w54_fh' "UGA,HVA_PREV_KNOW,F,Y15T49,MICS,2016,41,PCNT" _n
+                file write `_w54_fh' "KEN,HVA_PREV_KNOW,F,Y15T49,DHS,2014,50,PCNT" _n
+            }
+            else if ("`_w54_case'" == "month") {
+                file write `_w54_fh' "`_w54_cme'" _n
+                file write `_w54_fh' "BGD,CME_MRY0T4,_T,2015-11,31,D_PER_1000_B" _n
+                file write `_w54_fh' "BGD,CME_MRY0T4,_T,2016,30,D_PER_1000_B" _n
+            }
+            else if ("`_w54_case'" == "obs2") {
+                file write `_w54_fh' "`_w54_cme',OBS_STATUS" _n
+                file write `_w54_fh' "BGD,CME_MRY0T4,_T,2020,29.1,D_PER_1000_B,A" _n
+                file write `_w54_fh' "BGD,CME_MRY0T4,_T,2020,29.1,D_PER_1000_B,E" _n
+                file write `_w54_fh' "KEN,CME_MRY0T4,_T,2020,41,D_PER_1000_B,A" _n
+            }
+            else if ("`_w54_case'" == "allmiss") {
+                file write `_w54_fh' "`_w54_cme'" _n
+                file write `_w54_fh' "BGD,CME_MRY0T4,_T,2019,,D_PER_1000_B" _n
+                file write `_w54_fh' "BGD,CME_MRY0T4,_T,2020,,D_PER_1000_B" _n
+            }
+            else if ("`_w54_case'" == "leftout") {
+                file write `_w54_fh' "`_w54_cme'" _n
+                file write `_w54_fh' "BGD,CME_MRY0T4,F,2019,28,D_PER_1000_B" _n
+                file write `_w54_fh' "BGD,CME_MRY0T4,M,2019,33,D_PER_1000_B" _n
+                file write `_w54_fh' "BGD,CME_MRY0T4,_T,2019,30.5,D_PER_1000_B" _n
+                file write `_w54_fh' "BGD,CME_MRY0,,2019,25,D_PER_1000_B" _n
+            }
+            else if ("`_w54_case'" == "dup") {
+                file write `_w54_fh' "`_w54_cme'" _n
+                file write `_w54_fh' "BGD,CME_MRY0T4,_T,2020,29.1,D_PER_1000_B" _n
+                file write `_w54_fh' "BGD,CME_MRY0T4,_T,2020,29.1,D_PER_1000_B" _n
+                file write `_w54_fh' "BGD,CME_MRY0T4,_T,2021,,D_PER_1000_B" _n
+                file write `_w54_fh' "KEN,CME_MRY0T4,_T,2020,41,D_PER_1000_B" _n
+            }
+            else {
+                file write `_w54_fh' "`_w54_cme'" _n
+                file write `_w54_fh' "BGD,CME_MRY0T4,_T,2019,30.5,D_PER_1000_B" _n
+                file write `_w54_fh' "BGD,CME_MRY0T4,_T,2020,29.1,D_PER_1000_B" _n
+                file write `_w54_fh' "BGD,CME_MRY0T4,F,2020,26.9,D_PER_1000_B" _n
+                file write `_w54_fh' "KEN,CME_MRY0T4,_T,2020,41,D_PER_1000_B" _n
+            }
+            file close `_w54_fh'
+            local _w54_ind "CME_MRY0T4"
+            local _w54_cty "BGD KEN"
+            local _w54_opt "wide"
+            if ("`_w54_case'" == "sexall") local _w54_opt "sex(ALL) wide"
+            if ("`_w54_case'" == "wi1") local _w54_opt "wide_indicators"
+            if ("`_w54_case'" == "wi2") {
+                local _w54_ind "CME_MRY0T4 CME_MRY0"
+                local _w54_opt "wide_indicators"
+            }
+            if ("`_w54_case'" == "wd") local _w54_opt "sex(ALL) wide_dimensions(sex)"
+            if ("`_w54_case'" == "alias") local _w54_opt "sex(ALL) wide_attributes(sex)"
+            if ("`_w54_case'" == "bare") local _w54_opt "sex(ALL) wide_attributes"
+            if ("`_w54_case'" == "empty") local _w54_cty "NGA"
+            if ("`_w54_case'" == "allmiss") local _w54_cty "BGD"
+            if ("`_w54_case'" == "wdT") local _w54_opt "wide_dimensions(sex)"
+            if ("`_w54_case'" == "leftout") {
+                local _w54_ind "CME_MRY0T4 CME_MRY0"
+                local _w54_cty "BGD"
+                local _w54_opt "sex(ALL) wide_dimensions(sex)"
+            }
+            if ("`_w54_case'" == "month") local _w54_cty "BGD"
+            if ("`_w54_case'" == "tie") {
+                local _w54_ind "HVA_PREV_KNOW"
+                local _w54_cty "UGA KEN"
+            }
+            set linesize 255
+            qui log using "`_w54_log'", replace text name(_w54)
+            clear
+            cap noi unicefdata, indicator(`_w54_ind') countries(`_w54_cty') fromfile("`_w54_csv'") `_w54_opt' clear
+            local _w54_rc = _rc
+            * r() first: log close clears it
+            local _w54_codes "`r(warning_codes)'"
+            local _w54_hint ""
+            forvalues _k = 1/20 {
+                if ("`r(warning_`_k'_code)'" == "no_total_served") local _w54_hint `"`r(warning_`_k'_hint)'"'
+            }
+            local _w54_rwd "`r(wide_dimensions)'"
+            local _w54_res : char _dta[ReS_Xij_n]
+            local _w54_res2 : char _dta[__JVarLab]
+            local _w54_vch ""
+            capture confirm variable value__T, exact
+            if (_rc == 0) local _w54_vch : char value__T[indicator]
+            qui log close _w54
+            set linesize `_w54_ls'
+            capture erase "`_w54_csv'"
+            local _w54_note 0
+            local _w54_left 0
+            file open `_w54_fh' using "`_w54_log'", read text
+            file read `_w54_fh' _w54_line
+            while r(eof) == 0 {
+                if strpos(`"`macval(_w54_line)'"', "as columns") | strpos(`"`macval(_w54_line)'"', "into columns") | strpos(`"`macval(_w54_line)'"', "Could not reshape") local ++_w54_note
+                if strpos(`"`macval(_w54_line)'"', "cannot be placed in a column") local ++_w54_left
+                file read `_w54_fh' _w54_line
+            }
+            file close `_w54_fh'
+            if (`_w54_rc' != 0) {
+                local _w54_bad "`_w54_bad' [`_w54_case': rc `_w54_rc']"
+                continue
+            }
+            if (`_w54_note') local _w54_bad "`_w54_bad' [`_w54_case': an old wide note printed]"
+            if ("`_w54_res'`_w54_res2'" != "") local _w54_bad "`_w54_bad' [`_w54_case': reshape characteristics left: `_w54_res' `_w54_res2']"
+            local _w54_vars ""
+            if (c(k) > 0) {
+                foreach _v of varlist * {
+                    local _w54_vars "`_w54_vars' `_v'"
+                }
+            }
+            local _w54_vars = strtrim("`_w54_vars'")
+            local _w54_wv "iso3 country geo_type yr2019 yr2020"
+            local _w54_wn 2
+            if ("`_w54_case'" == "sexall") {
+                local _w54_wv "iso3 country geo_type sex yr2019 yr2020"
+                local _w54_wn 3
+            }
+            if ("`_w54_case'" == "wi1") {
+                local _w54_wv "iso3 country geo_type period CME_MRY0T4"
+                local _w54_wn 3
+            }
+            if ("`_w54_case'" == "wi2") {
+                local _w54_wv "iso3 country geo_type period CME_MRY0T4"
+                local _w54_wn 3
+            }
+            if ("`_w54_case'" == "obs2") {
+                local _w54_wv "iso3 country geo_type yr2020"
+                local _w54_wn 2
+            }
+            if ("`_w54_case'" == "allmiss") {
+                local _w54_wv "iso3 country geo_type"
+                local _w54_wn 0
+            }
+            if ("`_w54_case'" == "wdT") {
+                local _w54_wv "iso3 country geo_type period indicator value__T"
+                local _w54_wn 3
+            }
+            if ("`_w54_case'" == "leftout") {
+                local _w54_wv "iso3 country geo_type period indicator value_F value_M value__T"
+                local _w54_wn 1
+            }
+            if inlist("`_w54_case'", "wd", "alias", "bare") {
+                local _w54_wv "iso3 country geo_type period indicator value_F value__T"
+                local _w54_wn 3
+            }
+            if ("`_w54_case'" == "empty") {
+                local _w54_wv "iso3 country geo_type"
+                local _w54_wn 0
+            }
+            if ("`_w54_case'" == "month") {
+                local _w54_wv "iso3 country geo_type yr2015_917 yr2016"
+                local _w54_wn 1
+            }
+            if ("`_w54_case'" == "dup") {
+                local _w54_wv "iso3 country geo_type yr2020"
+                local _w54_wn 2
+            }
+            if ("`_w54_case'" == "tie") {
+                local _w54_wv "iso3 country geo_type data_source yr2006 yr2014 yr2016"
+                local _w54_wn 3
+            }
+            if ("`_w54_vars'" != "`_w54_wv'" | _N != `_w54_wn') {
+                local _w54_bad "`_w54_bad' [`_w54_case': `=_N' rows of `_w54_vars'; want `_w54_wn' of `_w54_wv']"
+                continue
+            }
+            * the values
+            local _w54_got ""
+            local _w54_want ""
+            if inlist("`_w54_case'", "wide", "sexall", "dup", "obs2") {
+                forvalues _i = 1/`=_N' {
+                    local _w54_got "`_w54_got' `=iso3[`_i']':`=strofreal(yr2020[`_i'], "%9.1f")'"
+                }
+                local _w54_want " BGD:29.1 KEN:41.0"
+                if ("`_w54_case'" == "sexall") local _w54_want " BGD:26.9 BGD:29.1 KEN:41.0"
+            }
+            if ("`_w54_case'" == "wide") {
+                local _w54_got "`_w54_got' `=strofreal(yr2019[1], "%9.1f")' `=strofreal(yr2019[2], "%9.1f")'"
+                local _w54_want "`_w54_want' 30.5 ."
+            }
+            if inlist("`_w54_case'", "wi1", "wi2") {
+                forvalues _i = 1/`=_N' {
+                    local _w54_got "`_w54_got' `=iso3[`_i']'`=period[`_i']':`=strofreal(CME_MRY0T4[`_i'], "%9.1f")'"
+                }
+                local _w54_want " BGD2019:30.5 BGD2020:29.1 KEN2020:41.0"
+            }
+            if ("`_w54_case'" == "wdT") {
+                forvalues _i = 1/`=_N' {
+                    local _w54_got "`_w54_got' `=iso3[`_i']'`=period[`_i']':`=strofreal(value__T[`_i'], "%9.1f")'"
+                }
+                local _w54_want " BGD2019:30.5 BGD2020:29.1 KEN2020:41.0"
+                local _w54_got "`_w54_got' char=`_w54_vch'"
+                local _w54_want "`_w54_want' char="
+            }
+            if ("`_w54_case'" == "leftout") {
+                local _w54_got "`=strofreal(value_F[1], "%9.1f")':`=strofreal(value_M[1], "%9.1f")':`=strofreal(value__T[1], "%9.1f")' note=`_w54_left'"
+                local _w54_want "28.0:33.0:30.5 note=1"
+            }
+            if inlist("`_w54_case'", "wd", "alias", "bare") {
+                forvalues _i = 1/`=_N' {
+                    local _w54_got "`_w54_got' `=iso3[`_i']'`=period[`_i']':`=strofreal(value_F[`_i'], "%9.1f")':`=strofreal(value__T[`_i'], "%9.1f")'"
+                }
+                local _w54_want " BGD2019:.:30.5 BGD2020:26.9:29.1 KEN2020:.:41.0"
+                local _w54_wd = cond("`_w54_case'" == "bare", "all", "sex")
+                local _w54_got "`_w54_got' r(wide_dimensions)=`_w54_rwd'"
+                local _w54_want "`_w54_want' r(wide_dimensions)=`_w54_wd'"
+            }
+            if ("`_w54_case'" == "month") {
+                local _w54_got "`=strofreal(yr2015_917[1], "%9.1f")' `=strofreal(yr2016[1], "%9.1f")'"
+                local _w54_want "31.0 30.0"
+            }
+            if ("`_w54_case'" == "tie") {
+                forvalues _i = 1/`=_N' {
+                    local _w54_got "`_w54_got' `=iso3[`_i']'/`=data_source[`_i']':`=strofreal(yr2006[`_i'], "%9.1f")':`=strofreal(yr2014[`_i'], "%9.1f")':`=strofreal(yr2016[`_i'], "%9.1f")'"
+                }
+                local _w54_want " KEN/:.:50.0:. UGA/DHS:30.0:.:40.0 UGA/MICS:.:.:41.0"
+                local _w54_got "`_w54_got' codes=`_w54_codes'"
+                local _w54_want "`_w54_want' codes=no_total_served"
+                if (!strpos(`"`_w54_hint'"', "the wide layout keeps one row per source")) local _w54_bad "`_w54_bad' [tie: hint `_w54_hint']"
+            }
+            if ("`_w54_got'" != "`_w54_want'") local _w54_bad "`_w54_bad' [`_w54_case':`_w54_got'; want`_w54_want']"
+        }
+    }
+    local _w54_rc = _rc
+    capture file close `_w54_fh'
+    if (`_w54_rc' != 0) test_fail, id("DET-54") msg("the check could not run") rc(`_w54_rc')
+    else if ("`_w54_bad'" == "") test_pass, id("DET-54") msg("wide: iso3 country geo_type yr2019 yr2020; sex(ALL): sex an id; wide_indicators of one: pivots; wide_dimensions(sex), the alias, bare: value_F value__T; empty: ids; yr2015_917; duplicates once; ties: one row per source, hint; no notes; obs_status twice: once; every value missing: ids; value__T without value's chars; a row left out: said; no reshape chars")
+    else test_fail, id("DET-54") msg("`_w54_bad'") rc(9)
+}
+
+*-------------------------------------------------------------------------------
+* DET-55: the wide formats refuse what they cannot do, with r(198) (#476)
+*-------------------------------------------------------------------------------
+*   WHY: Python and R refuse an unknown format, wide_dimensions with no
+*        dimension, an attribute or a dimension the result lacks, and two
+*        rows that are not the same observation in one cell, the cells
+*        named. Stata swallowed an unknown wide_* option (the legacy *
+*        catch-all), and its reshape failed with r(9) or left the data long.
+*   EXPECTED: r(198) before the file is read (fromfile() names a file that
+*            does not exist: r(601) if it were read) for bare
+*            wide_dimensions, wide_dimensions(), wide_dimensions(obs_status),
+*            wide_dimensions(data_source), wide_dimensions(all sex), wide
+*            with wide_indicators, wide_dimensions(sex) with
+*            wide_attributes(sex), wide_foo, wide_dims(sex) and wide_apple
+*            (not the bare alias), and wide_attributes() (it returned the
+*            long rows), each with its message. After the
+*            read: wide_dimensions(wealth) on rows with no wealth, r(198)
+*            "not a dimension of the result"; wide on two BGD 2020 rows
+*            (29.1 A, 30.0 E), r(198) naming iso3=BGD and period=2020 and
+*            "They differ in obs_status". Python test_wide_shape.py; R
+*            test-wide-shape.R. Offline: fromfile().
+*-------------------------------------------------------------------------------
+if $run_det == 1 | "`target_test'" == "DET-55" {
+    test_start, id("DET-55") desc("Offline: the wide formats refuse an unknown format, a bad pivot and a clash with r(198) (#476)")
+    local _w55_bad ""
+    local _w55_none "`c(tmpdir)'/unicefdata_det55_none.csv"
+    capture erase "`_w55_none'"
+    tempfile _w55_log
+    tempname _w55_fh
+    cap noi {
+        local _w55_ls = c(linesize)
+        * each option and the words its refusal says (r(198) alone was met
+        * by "not a format" for wide_dimensions(sex) when the option was
+        * not parsed)
+        local _w55_opts `" "wide_dimensions" "wide_dimensions()" "wide_dimensions(obs_status)" "wide_dimensions(data_source)" "wide_dimensions(all sex)" "wide wide_indicators" "wide_dimensions(sex) wide_attributes(sex)" "wide_foo" "wide_dims(sex)" "wide_apple" "wide_attributes()" "'
+        local _w55_says `" "needs the dimension(s)" "needs the dimension(s)" "wide_dimensions(obs_status): not a disaggregation dimension" "wide_dimensions(data_source): not a disaggregation dimension" "name no other" "cannot be combined" "is an alias of wide_dimensions()" "wide_foo is not a format" "wide_dims is not a format" "wide_apple is not a format" "wide_attributes() needs the dimension(s)" "'
+        local _w55_n : word count `_w55_opts'
+        forvalues _w55_k = 1/`_w55_n' {
+            local _w55_opt : word `_w55_k' of `_w55_opts'
+            local _w55_say : word `_w55_k' of `_w55_says'
+            set linesize 255
+            qui log using "`_w55_log'", replace text name(_w55)
+            clear
+            cap noi unicefdata, indicator(CME_MRY0T4) countries(BGD) fromfile("`_w55_none'") `_w55_opt' clear
+            local _w55_rc = _rc
+            qui log close _w55
+            set linesize `_w55_ls'
+            local _w55_said 0
+            file open `_w55_fh' using "`_w55_log'", read text
+            file read `_w55_fh' _w55_line
+            while r(eof) == 0 {
+                if strpos(`"`macval(_w55_line)'"', `"`_w55_say'"') local _w55_said 1
+                file read `_w55_fh' _w55_line
+            }
+            file close `_w55_fh'
+            if (`_w55_rc' != 198 | !`_w55_said') local _w55_bad "`_w55_bad' [`_w55_opt': rc `_w55_rc', want 198 before the read; said `_w55_said']"
+        }
+        foreach _w55_case in absent clash {
+            local _w55_csv "`c(tmpdir)'/unicefdata_det55_`_w55_case'.csv"
+            file open `_w55_fh' using "`_w55_csv'", write text replace
+            file write `_w55_fh' "REF_AREA,INDICATOR,SEX,TIME_PERIOD,OBS_VALUE,UNIT_MEASURE,OBS_STATUS" _n
+            file write `_w55_fh' "BGD,CME_MRY0T4,_T,2020,29.1,D_PER_1000_B,A" _n
+            if ("`_w55_case'" == "clash") file write `_w55_fh' "BGD,CME_MRY0T4,_T,2020,30.0,D_PER_1000_B,E" _n
+            file write `_w55_fh' "BGD,CME_MRY0T4,_T,2019,30.5,D_PER_1000_B,A" _n
+            file close `_w55_fh'
+            local _w55_opt "wide_dimensions(wealth)"
+            if ("`_w55_case'" == "clash") local _w55_opt "wide"
+            set linesize 255
+            qui log using "`_w55_log'", replace text name(_w55)
+            clear
+            cap noi unicefdata, indicator(CME_MRY0T4) countries(BGD) fromfile("`_w55_csv'") `_w55_opt' clear
+            local _w55_rc = _rc
+            qui log close _w55
+            set linesize `_w55_ls'
+            capture erase "`_w55_csv'"
+            local _w55_text ""
+            file open `_w55_fh' using "`_w55_log'", read text
+            file read `_w55_fh' _w55_line
+            while r(eof) == 0 {
+                if strpos(`"`macval(_w55_line)'"', "not a dimension of the result") local _w55_text "`_w55_text' absent"
+                if strpos(`"`macval(_w55_line)'"', "cannot hold these rows") & strpos(`"`macval(_w55_line)'"', "iso3=BGD, period=2020") & strpos(`"`macval(_w55_line)'"', "They differ in obs_status") local _w55_text "`_w55_text' clash"
+                file read `_w55_fh' _w55_line
+            }
+            file close `_w55_fh'
+            if (`_w55_rc' != 198 | strtrim("`_w55_text'") != "`_w55_case'") local _w55_bad "`_w55_bad' [`_w55_case': rc `_w55_rc', said:`_w55_text']"
+        }
+    }
+    local _w55_rc = _rc
+    capture file close `_w55_fh'
+    if (`_w55_rc' != 0) test_fail, id("DET-55") msg("the check could not run") rc(`_w55_rc')
+    else if ("`_w55_bad'" == "") test_pass, id("DET-55") msg("r(198) before the read: bare and empty wide_dimensions, an attribute, data_source, all with a name, two formats, the alias with its option, wide_foo, wide_dims(); after it: a dimension not in the result; a clash named with the columns it differs in")
+    else test_fail, id("DET-55") msg("`_w55_bad'") rc(9)
 }
 
 *===============================================================================

@@ -1,14 +1,14 @@
 _metadata:
   platform: python
   version: 2.0.0
-  synced_at: '2026-12-10T18:04:08.531209+00:00'
+  synced_at: '2026-12-14T14:05:50.786134+00:00'
   source: unicefdata.config + SDMX API
   agency: UNICEF
   content_type: indicators
   total_indicators: 821
   dataflows_covered: 29
   indicators_without_dataflow: 321
-  rdm_synced_at: '2026-12-10T18:04:59.231038+00:00'
+  rdm_synced_at: '2026-12-14T14:06:20.667159+00:00'
   rdm_source: https://rdmapi.unicef.org
   rdm_matched: 556
   rdm_unmatched: 265

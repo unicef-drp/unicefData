@@ -1,0 +1,28 @@
+id: HAZARD_INTENSITY
+name: '[DRAFT] Hazard Intensity'
+version: '1.0'
+agency: UNICEF
+synced_at: '2026-12-10T18:58:12.885333+00:00'
+dimensions:
+- id: ISO3_PARENT
+  position: 1
+  codelist: CL_COUNTRY
+- id: REF_AREA
+  position: 2
+  codelist: CL_GEO_REPO
+- id: INDICATOR
+  position: 3
+  codelist: CL_UNICEF_INDICATOR
+- id: MEASURE
+  position: 4
+  codelist: null
+- id: ADMIN_LEVEL
+  position: 5
+  codelist: CL_ADMIN_LEVEL
+time_dimension: TIME_PERIOD
+primary_measure: OBS_VALUE
+attributes:
+- id: UNIT_MEASURE
+  codelist: CL_UNIT_MEASURE
+- id: REGION
+  codelist: CL_COUNTRY

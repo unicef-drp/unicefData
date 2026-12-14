@@ -17,24 +17,26 @@ cd unicefData
 
 ### R
 
+From the repository root (the package is in `r/`):
+
 ```r
-devtools::load_all()
-devtools::test()
+devtools::load_all("r")
+devtools::test("r")
 ```
 
 ### Python
 
 ```bash
 cd python
-pip install -e .
+pip install -e ".[dev]"    # the dev extra brings pytest and responses
 pytest tests/
 ```
 
 ### Stata
 
 ```stata
-cd stata
-do install_local.do
+net install unicefdata, from("<path-to-checkout>/stata") replace
+discard
 ```
 
 ## Branching Strategy
@@ -66,15 +68,16 @@ This is a trilingual package (R, Python, Stata). When modifying shared behavior:
 
 | Platform | Primary File | Tests |
 |----------|-------------|-------|
-| R | `R/unicefData.R` | `devtools::test()` |
+| R | `r/R/unicefData.R` | `devtools::test("r")` |
 | Python | `python/unicefdata/unicefdata.py` | `pytest python/tests/` |
-| Stata | `stata/src/u/unicefdata.ado` | `do stata/qa/run_tests.do` |
+| Stata | `stata/src/u/unicefdata.ado` | `cd stata/qa`, then `do run_tests.do` (it must run from `stata/qa`) |
 
 ## The local gate (run before every push)
 
 One command runs every check that guards a merge: YAML and schema
-validation, the version check, Python, R, Stata QA and the three-language
-parity cases. It runs one language at a time, because the live API refuses
+validation, the API spec and its conformance cases, the version check, the
+frozen metadata trees, Python, R, Stata QA, and the three-language parity and
+conformance cases. It runs one language at a time, because the live API refuses
 parallel requests (HTTP 429).
 
 ```bash
@@ -103,11 +106,12 @@ python scripts/gate.py GO --rscript <Rscript> --r-libs <R library> --stata <Stat
 
 ## Documentation
 
-- Update `NEWS.md` for user-facing changes
+- Update `CHANGELOG.md` and the language's own (`r/NEWS.md`,
+  `python/CHANGELOG.md`, `stata/CHANGELOG.md`) for user-facing changes
 - For R: update roxygen2 comments and run `devtools::document()`
 - For Stata: update the `.sthlp` help files manually
 - For Python: update docstrings inline
 
 ## License
 
-By contributing, you agree that your contributions will be licensed under the [MIT License](python/LICENSE).
+By contributing, you agree that your contributions will be licensed under the [MIT License](LICENSE).

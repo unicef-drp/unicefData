@@ -3,17 +3,17 @@
 Planned improvements to unicefData in Python, R and Stata, by release.
 Each change lands in all three languages unless the item says otherwise.
 
-Updated 10 December 2026. To suggest a change, open an issue on
+Updated 14 December 2026. To suggest a change, open an issue on
 [unicef-drp/unicefData](https://github.com/unicef-drp/unicefData/issues).
 
 <!-- Maintainers: each item carries its tracking issue in the development
      repository ("dev #N") in an HTML comment. Update this file when one opens or closes;
-     the dev milestones v3.0.0, v3.1.0, v3.2.0 and v4.0.0 mirror its sections. -->
+     the dev milestones v3.0.0, v3.1.0, v3.3.0 and v4.0.0 mirror its sections
+     (3.2.0 had no milestone; its issues are listed in CHANGELOG.md). -->
 
 ## 3.0.0: released 3 December 2026
 
-The release that makes every empty result say why. Python 3.0.0 is on
-PyPI; the R (CRAN) and Stata (SSC) updates follow. It also includes:
+The release that makes every empty result say why. It also includes:
 
 - **A failed request is reported as a failure.** Python raises
   `SDMXServerError` (or `SDMXUnavailableError` for a 503) instead of
@@ -24,53 +24,55 @@ PyPI; the R (CRAN) and Stata (SSC) updates follow. It also includes:
 - **Python's `describe_indicator()` prints the indicator's record**, as R
   and Stata do. <!-- dev #210 -->
 
-Still open from 3.0.0: the weekly metadata refresh does not yet pass on
-the main branch. <!-- dev #199, #215 -->
-
-## 3.1.0: fixes
+## 3.1.0: released 10 December 2026
 
 Planned as 3.0.1 and numbered 3.1.0 because some of these fixes change
 what an unchanged call returns. What the release contains is in
 [CHANGELOG.md](../CHANGELOG.md).
 
-- **Two new dataflows can be queried.** The December 2026 metadata lists
-  `EDUCATION_FLS_SUBNATIONAL` and `MG_FLOW`, but requests to them fail in
-  all three languages: the request assumes the indicator is the second
-  dimension, and in these dataflows it is the third. The request will
-  follow each dataflow's own dimension order. <!-- dev #226 -->
+- **Two new dataflows can be queried.** Requests to
+  `EDUCATION_FLS_SUBNATIONAL` and `MG_FLOW` failed in all three languages:
+  the request assumed the indicator is the second dimension, and in these
+  dataflows it is the third. The request now follows each dataflow's own
+  dimension order. <!-- dev #226 -->
 - **Stata: the total by default for every dimension.** For an indicator
-  with a dimension the command has no option for, Python and R return the
-  total and Stata returns every value (five rows instead of one for
-  `ED_FLS_NUM_ITEMS`). Stata will return the total too. <!-- dev #227 -->
-- **Stata: sync times in real UTC.** The metadata files Stata writes are
+  with a dimension the command has no option for, Stata returned every
+  value where Python and R return the total (five rows instead of one for
+  `ED_FLS_NUM_ITEMS`). It now returns the total too. <!-- dev #227 -->
+- **Stata: sync times in real UTC.** The metadata files Stata writes were
   stamped with local time marked as UTC. <!-- dev #228 -->
-- **One copy of each metadata file.** The repository holds stale and
-  duplicate copies, and test runs rewrite some of them. The three package
-  folders become the only source. <!-- dev #229 -->
-- **Stata: the country filter in the paged download.** It never applies,
-  so the request fetches every country and the filtering happens later.
-  Results are correct today. The fix either removes the dead code and
-  makes the verbose URL show what is actually sent, or makes the filter
-  work so one-country requests are smaller and faster. <!-- dev #209 -->
-- **No test is skipped without notice before a metadata update.** Ten
-  Python tests check, against the live API, that a request with no data in
-  its first dataflow comes back empty by default and finds the data in the
-  next dataflow with `cascade_on_empty=True`. They depend on each
-  indicator's dataflow list, but nothing runs them today. And R's
-  regression tests run only when their stored reference data has been
-  unpacked first, which CI does and a local run does not. One documented
-  local command will do both before any change to the shipped metadata,
-  and a missing reference file will fail the R tests instead of skipping
-  them. <!-- dev #223 -->
-- **Stata's metadata sync: both ways tested, and the same result in all
-  three languages.** Stata can build its metadata files with its own
-  code or with the Python helper scripts. Several steps ignore that
-  choice today, and no test compares the two. A test will run both and
-  compare the files. A new check will build the metadata in Python, R
-  and Stata and compare the content, not only the counts.
-  <!-- dev #225 -->
+- **One copy of each metadata file.** Stale and duplicate copies are gone;
+  the refreshes write the root `metadata/current` tree, and the package
+  trees change only at a freeze. <!-- dev #229 -->
+- **Stata: `countries()` filters after the fetch,** as in Python and R; the
+  paged download's country filter never applied. <!-- dev #209 -->
+- **No test is skipped without notice.** The local gate runs the live
+  cascade tests, unpacks R's regression fixtures and compares every skip
+  with a list of expected ones; `unicefdata_sync` exits with an error when
+  a step fails. <!-- dev #223 -->
+- **Stata's metadata sync: one result from either parser.** Every step
+  honours `forcestata` and `forcepython` or refuses them (r(198)), and both
+  parsers yield the same indicator list. <!-- dev #225 -->
 
-## 3.2.0: additions that break nothing
+## 3.2.0: released 14 December 2026
+
+A minor version, as 3.1.0 was: these changes alter what an unchanged call
+returns. The additions planned as 3.2.0 move to 3.3.0. What the release
+contains is in [CHANGELOG.md](../CHANGELOG.md):
+
+- **Subnational dataflows need `subnational`** in Python and R, as in
+  Stata; `ED_FLS_NUM_GAP_*` and `ED_FLS_READ_GAP_*` (first dataflow
+  `EDUCATION_FLS_SUBNATIONAL`) now need it.
+- **No wide format merges observations,** in all three languages; a new
+  `wide_dimensions` format pivots any dimension.
+- **Several indicators, some with no rows:** the others' rows and the
+  status `partial`, with each missing one's status.
+- **Warnings with a code** (`filter_not_served`, `circa_year_used`,
+  `no_total_served`, `source_priority_used`, ...) kept with the result.
+- **`latest`, `mrv` and `circa`** keep every row of the period they choose
+  and prefer the custodian's preferred source of a year.
+
+## 3.3.0: additions that break nothing
 
 - **The same name for the aggregate type.** R's `type=` and Python's
   `agg_type=` will both be accepted in both languages, and R will take a

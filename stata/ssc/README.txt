@@ -1,6 +1,6 @@
 unicefData: Stata module for accessing UNICEF SDMX indicators
 
-Version: 3.0.0 (03Dec2026)
+Version: 3.2.0 (14Dec2026)
 
 This package downloads indicator data from the UNICEF Data Warehouse using the
 SDMX REST API. It covers 748+ indicators on child health, nutrition,
@@ -26,7 +26,8 @@ MAIN FEATURES:
 
 REQUIREMENTS:
 - Stata 14.0+ (Stata 16+ recommended for frames support)
-- The yaml command (included)
+- The yaml package 3.0.1+ for faster search() on Stata 16+ (installed from
+  GitHub on first use; not part of this package)
 
 INSTALLATION:
 
@@ -63,7 +64,6 @@ DOCUMENTATION:
   help unicefdata_xmltoyaml
   help unicefdata_xmltoyaml_py
   help get_sdmx
-  help yaml
 
 AUTHOR:
   Joao Pedro Azevedo (UNICEF)

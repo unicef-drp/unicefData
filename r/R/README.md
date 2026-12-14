@@ -14,8 +14,12 @@ This is the R implementation of the **unicefData** package. For other implementa
 ## Installation
 
 ```r
-# Install from GitHub (recommended)
-devtools::install_github("unicef-drp/unicefData", subdir = "r")
+# Install from GitHub (recommended); the package is in the repository's r/ folder
+remotes::install_github(
+  "unicef-drp/unicefData",
+  subdir = "r",
+  upgrade = "never"
+)
 
 # Load the package
 library(unicefData)
@@ -27,11 +31,11 @@ library(unicefData)
 # Clone repository first
 # git clone https://github.com/unicef-drp/unicefData.git
 
-# Install from local source
-devtools::install("path/to/unicefData")
+# Install from local source (the package is in the r/ folder of the clone)
+devtools::install("path/to/unicefData/r")
 
 # Or load without installing (for development)
-devtools::load_all("path/to/unicefData")
+devtools::load_all("path/to/unicefData/r")
 ```
 
 ---
@@ -342,11 +346,16 @@ print(info$indicator_count)
 ### Package Not Found
 
 ```r
-# Ensure devtools is installed
-install.packages("devtools")
+# Ensure remotes is installed
+install.packages("remotes")
 
 # Reinstall from GitHub
-devtools::install_github("unicef-drp/unicefData", force = TRUE)
+remotes::install_github(
+  "unicef-drp/unicefData",
+  subdir = "r",
+  upgrade = "never",
+  force = TRUE
+)
 ```
 
 ### Connection Errors

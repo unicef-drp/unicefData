@@ -84,3 +84,30 @@ def resolve_dataflows(
     if not fallback:                                                 # 5. one only
         tried = tried[:1]
     return tried
+
+
+# Subnational dataflows (spec `resolver.subnational`): restricted by default,
+# for their size. A call needs subnational=True (R: subnational = TRUE; Stata:
+# subnational) to request one. Without it, a first dataflow that is
+# subnational is an InvalidRequestError (with several indicators, that
+# indicator is skipped with a warning), and the fallbacks leave them out.
+# The patterns are Stata's (`_unicef_drop_subnat`), matched in upper case.
+SUBNATIONAL_PATTERNS = ("*_SUBNAT", "*_SUB", "*_SUBNATIONAL", "*_SUBNAT_*")
+
+
+def is_subnational(dataflow: Optional[str]) -> bool:
+    """True when ``dataflow`` is a subnational dataflow (spec patterns)."""
+    import fnmatch
+    if not dataflow:
+        return False
+    d = str(dataflow).strip().upper()
+    return any(fnmatch.fnmatchcase(d, p) for p in SUBNATIONAL_PATTERNS)
+
+
+def drop_subnational(dataflows: Iterable[str]) -> "tuple[List[str], List[str]]":
+    """Split ``dataflows`` into (kept, dropped): dropped are the subnational ones."""
+    kept: List[str] = []
+    dropped: List[str] = []
+    for d in dataflows:
+        (dropped if is_subnational(d) else kept).append(d)
+    return kept, dropped

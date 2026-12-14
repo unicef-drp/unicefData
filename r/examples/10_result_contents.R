@@ -39,10 +39,12 @@ cat("metadata vintage:", card$provenance$metadata_vintage, "\n")
 
 #' ## Example 5: a dimension the indicator does not have
 #'
-#' CME_MRY0T4 has no residence dimension, so the selection is ignored, with a warning, and the rows are those of Example 1. R keeps an empty `residence` column.
+#' CME_MRY0T4 has no residence dimension, so the selection is ignored, with a warning, and the rows are those of Example 1. R keeps an empty `residence` column. The warning also comes back with the result, in `attr(df, "warnings")`: its code, message and a hint naming what the dataflow serves.
 
 df <- unicefData(indicator = "CME_MRY0T4", countries = "BRA", year = "2020:2023", residence = "U")
 cat(nrow(df), "rows\n")
+w <- attr(df, "warnings")
+cat("warning:", w$code[1], "-", w$hint[1], "\n")
 cat("residence values:", unique(stats::na.omit(df$residence)), "\n")
 save_csv(df, "10_ex5_no_residence")
 

@@ -356,26 +356,40 @@ def pivot_wide(
     columns_col: str = 'indicator_code',
 ) -> pd.DataFrame:
     """
-    Pivot DataFrame from long to wide format
-    
+    Pivot DataFrame from long to wide format, merging no observations
+
+    No wide format merges observations (docs/ARCHITECTURE.md section 5.1):
+    rows the same in index_cols, columns_col and values_col fill their cell
+    once, and two different values for one cell raise ValueError naming the
+    cells. Until 3.1.0 the first was kept without a word
+    (``pivot_table(aggfunc="first")``). Add the column that tells such rows
+    apart (``data_source``, a dimension) to ``index_cols``.
+
     Args:
         df: DataFrame in long format
         index_cols: Columns to use as index
         values_col: Column containing values to pivot
         columns_col: Column to pivot into column names
-    
+
     Returns:
         DataFrame in wide format
-        
+
     Example:
         >>> wide_df = pivot_wide(df, index_cols=['country_code', 'year'])
     """
-    return df.pivot_table(
-        index=index_cols,
-        columns=columns_col,
-        values=values_col,
-        aggfunc='first'  # Take first value if duplicates exist
-    ).reset_index()
+    key = list(index_cols) + [columns_col]
+    df = df.drop_duplicates(subset=key + [values_col])
+    clash = df[df.duplicated(subset=key, keep=False)]
+    if not clash.empty:
+        cells = clash[key].drop_duplicates()
+        shown = "; ".join(", ".join(f"{c}={v}" for c, v in zip(key, row))
+                          for row in cells.head(5).itertuples(index=False))
+        more = len(cells) - min(len(cells), 5)
+        raise ValueError(
+            f"pivot_wide: {len(cells)} cell(s) hold two different values: {shown}"
+            + (f"; and {more} more" if more else "")
+            + ". Add the column that tells them apart to index_cols.")
+    return df.set_index(key)[values_col].unstack(columns_col).reset_index().rename_axis(columns=None)
 
 
 # =============================================================================

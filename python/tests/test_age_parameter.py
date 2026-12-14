@@ -129,10 +129,8 @@ def test_unmatched_age_does_not_walk_the_dataflow_cascade():
 def test_pivot_age_auto_promotes_to_all():
     """pivot='age' with no explicit age= must not collapse before widening.
 
-    Asserted on the fetched frame (format='long') rather than the widened one:
-    _apply_format's pivot_table() drops rows whose other disaggregation dims are
-    NaN, which empties the wide_attributes output for this fixture. That is a
-    pre-existing _apply_format limitation, independent of the age parameter.
+    Asserted on the fetched frame (format='long'): what is checked is the
+    age selection, not the pivot (test_wide_shape.py covers wide_dimensions).
     """
     _reset(); _mock(BANDS_CSV)
     df = unicefData(

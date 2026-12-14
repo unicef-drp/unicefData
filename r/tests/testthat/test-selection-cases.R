@@ -39,7 +39,8 @@
 # status, error=not_found a call that must fail (class unicef_not_found),
 # error=invalid one refused before it is sent (class unicef_invalid_request),
 # warn= a phrase a warning must contain (underscores for spaces), cols=a+b
-# columns that must be present; the option "raw" is raw = TRUE, and
+# columns that must be present; the option "raw" is raw = TRUE,
+# "subnational" is subnational = TRUE, and
 # "nofallback" is dataflow = <request> with fallback_dataflows = FALSE. With
 # UNICEFDATA_PARITY_OUT set, each case's result is appended to that file for
 # scripts/parity.py.
@@ -68,6 +69,8 @@
       if (nzchar(request)) args$year <- request
     } else if (identical(options[k], "latest")) {
       args$latest <- TRUE
+    } else if (identical(options[k], "subnational")) {
+      args$subnational <- TRUE
     } else if (identical(options[k], "mrv")) {
       args$mrv <- as.integer(request)
     } else {

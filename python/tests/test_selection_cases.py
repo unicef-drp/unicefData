@@ -21,7 +21,8 @@ The error and edge paths use the same file (3.0.0): ``status=`` is the query
 status, ``error=not_found`` a call that must fail, ``warn=`` a phrase a
 warning must contain (underscores for spaces), ``error=invalid`` a request
 refused before it is sent (InvalidRequestError), ``cols=a+b`` columns that must
-be present; the option ``raw`` is ``raw=True``, and ``nofallback`` is
+be present; the option ``raw`` is ``raw=True``, ``subnational`` is
+``subnational=True``, and ``nofallback`` is
 ``dataflow=<request>`` with ``fallback_dataflows=False``. With UNICEFDATA_PARITY_OUT
 set, each case's result is appended to that file for scripts/parity.py.
 
@@ -102,6 +103,8 @@ def _check(case):
             kwargs["latest"] = True
         elif option == "mrv":
             kwargs["mrv"] = int(request)
+        elif option == "subnational":
+            kwargs["subnational"] = True
         else:
             kwargs[option] = request
     expect = dict(tok.split("=", 1) for tok in case["expect"].split())

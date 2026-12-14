@@ -1,8 +1,8 @@
 vintages:
-- vintage_date: '2026-12-10'
-  synced_at: '2026-12-10T18:03:19Z'
+- vintage_date: '2026-12-14'
+  synced_at: '2026-12-14T14:04:56Z'
 
   dataflows: 46
   indicators: 821
 
-  note: 'Frozen from metadata/vintages/2026-12-10 by scripts/freeze_metadata.py (D7, #234); this tree does not change until the next freeze'
+  note: 'Frozen from metadata/vintages/2026-12-14 by scripts/freeze_metadata.py (D7, #234); this tree does not change until the next freeze'

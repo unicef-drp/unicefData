@@ -114,8 +114,12 @@ Key features:
 Install from GitHub:
 
 ```{r install}
-# install.packages("devtools")
-devtools::install_github("unicef-drp/unicefData", subdir = "r")
+# install.packages("remotes")
+remotes::install_github(
+  "unicef-drp/unicefData",
+  subdir = "r",
+  upgrade = "never"
+)
 ```
 
 ## Quick start

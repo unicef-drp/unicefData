@@ -16,7 +16,7 @@ program define __unicef_get_indicator_filters, rclass
   
   syntax, DATAflow(string) [VERbose]
   
-  // Locate dataflow schema using multi-tier resolution. The 70 schemas are not
+  // Locate dataflow schema using multi-tier resolution. The schemas are not
   // in the package manifest (line limit): _unicefdata_setup installs them into
   // PLUS/_/_dataflows/. Without one the key's dimension order is unknown.
   _unicef_find_schema "`dataflow'"

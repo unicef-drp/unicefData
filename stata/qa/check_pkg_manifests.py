@@ -15,7 +15,11 @@ INVARIANTS (internal/METADATA_INTEGRITY_PLAN.md)
   ENV-03  parity     stata/unicefdata.pkg == stata/src/unicefdata.pkg up to the
                      "src/" path prefix (same directives, same order, same v);
                      every *.yaml directly under src/_/ listed with F;
+                     an f entry only for a program-file extension
+                     (F_INSTALLS); any other file (.txt, .dta, ...) is F.
                      every *.ado / *.sthlp under src/ listed.
+                     no file under src/y and no y/ or _/_yaml_ entry: yaml is a
+                     dependency, not bundled (#455).
   ENV-04  existence  every f/F entry in both manifests exists on disk, and
                      there are no more than MAX_PKG_FILES of them.
 
@@ -34,10 +38,21 @@ import sys
 # than this: `net install` and `net describe` stop with "package file too
 # long", r(640). Measured on Stata 17, 3 Dec 2026, with variants of
 # unicefdata.pkg: 100 entries install, 101 do not, whatever the byte size or
-# the number of comment and d lines. It is why the 70 dataflow schemas are
+# the number of comment and d lines. It is why the dataflow schemas are
 # installed by _unicefdata_setup instead of being listed, and why a new helper
 # program goes inside an existing .ado while the manifest is full.
 MAX_PKG_FILES = 100
+
+# Extensions `net install` copies into PLUS when listed with lowercase f.
+# Any other file listed with f is "ancillary": net install skips it with no
+# message (only `net get` copies it, into the working directory), so it must
+# be F. Measured on Stata 17, 12 Dec 2026: a test package with f a.txt and
+# F b.txt installed b.txt only; .ado, .sthlp and .py install with f. #455
+# found _dataflow_indicators_list.txt listed with f and never installed.
+# Only the extensions this package ships and that were measured are here;
+# Stata documents others (.mlib, .dlg, .class, ...). Add one after checking
+# it installs with f; until then the check fails safe and asks for F.
+F_INSTALLS = (".ado", ".sthlp", ".py")
 
 
 def read_lines(path):
@@ -118,7 +133,25 @@ def main():
             if rel not in f_upper:
                 env03.append("src/_/%s is a YAML store but not an F entry "
                              "(f = ancillary = never installed to PLUS)" % name)
-    for sub in ("_", "g", "u", "y"):
+    for d, p in src_ent:
+        if d == "f" and not p.lower().endswith(F_INSTALLS):
+            env03.append("src pkg lists '%s %s': f on this extension is "
+                         "ancillary, so net install skips it; use F" % (d, p))
+    # yaml is a dependency, not part of the package (#455): it ships from
+    # jpazvd/yaml. A bundled copy overwrote a newer standalone yaml, and the
+    # 17 files pushed the manifest to Stata's 100-entry limit.
+    # A folder holding no files is not a bundle: a branch switch on Windows
+    # can leave src/y behind empty when a file was locked.
+    y_dir = os.path.join(src_dir, "y")
+    if os.path.isdir(y_dir) and any(
+            os.path.isfile(os.path.join(dp, f))
+            for dp, _, fs in os.walk(y_dir) for f in fs):
+        env03.append("src/y holds files: yaml is a dependency, not bundled (#455)")
+    for _, p in src_ent:
+        if p.startswith("y/") or p.startswith("_/_yaml_"):
+            env03.append("src pkg lists %s: yaml is a dependency, not "
+                         "bundled (#455)" % p)
+    for sub in ("_", "g", "u"):
         d = os.path.join(src_dir, sub)
         if not os.path.isdir(d):
             env03.append("missing directory: src/%s" % sub)

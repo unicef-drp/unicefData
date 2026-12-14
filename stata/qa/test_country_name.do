@@ -129,7 +129,6 @@ sysdir set PLUS "`plusdir'/"
 adopath ++ "`srcdir'/u"
 adopath ++ "`srcdir'/_"
 capture adopath ++ "`srcdir'/g"
-capture adopath ++ "`srcdir'/y"
 
 * ----------------------------------------------------------------------------
 * TEST 1: happy path - names resolve, and the two historical regressions

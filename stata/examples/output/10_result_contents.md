@@ -2,7 +2,7 @@
 
 The columns of a result, the record of where it came from, and the indicator reference metadata attached to it.
 
-Rendered with unicefData 3.0.0, Stata 17 (MP)
+Rendered with unicefData 3.1.0, Stata 17 (MP)
 
 [All examples](../README.md) · [unicefData README](../../../README.md) · This page in [R](../../../r/examples/output/10_result_contents.md) · [Python](../../../python/examples/output/10_result_contents.md) · **Stata**
 
@@ -41,6 +41,8 @@ Tip: Use unicefdata, info(CME_MRY0T4) for full metadata, API query, and disaggre
     Probability of dying between birth and exactly 5 years of age, expressed per 1,000 live births
     Sector:    Child mortality
     SDG:       yes  (target 3.2.1)
+    Custodian: Inter-Governmental Mortality Estimates
+    Sources:   Census; CRVS; Other; WFS
     Why it matters
       Mortality rates among young children are a key output indicator for child health and well-being, and, more
       broadly, for social and economic development. This is a closely watched public health indicator because it
@@ -71,7 +73,7 @@ display _N " rows, " c(k) " variables"
 ```
 
 ```text
-4 rows, 13 variables
+4 rows, 14 variables
 ```
 
 ```stata
@@ -79,8 +81,8 @@ describe, simple
 ```
 
 ```text
-iso3          period        indicator     unit          wealth_qui~e  upper_bound   data_source
-country       geo_type      value         sex           lower_bound   obs_status
+iso3          period        indicator     value         sex           lower_bound   obs_status
+country       geo_type      indicator_~e  unit          wealth_qui~e  upper_bound   data_source
 ```
 
 ```stata
@@ -88,13 +90,13 @@ list in 1, noobs abbreviate(16)
 ```
 
 ```text
-  +------------------------------------------------------------------------------------------------------------------+
-  | iso3 | country | period | geo_type |  indicator |     value |         unit | sex | wealth_quintile | lower_bound |
-  |  BRA |  Brazil |   2020 |  country | CME_MRY0T4 | 14.873612 | D_PER_1000_B |  _T |              _T |   13.903759 |
-  |------------------------------------------------------------------------------------------------------------------|
-  |             upper_bound             |             obs_status              |             data_source              |
-  |               15.895706             |                      A              |                 UN_IGME              |
-  +------------------------------------------------------------------------------------------------------------------+
+  +--------------------------------------------------------------------------------------------------------------+
+  | iso3 | country | period | geo_type |  indicator |            indicator_name |     value |         unit | sex |
+  |  BRA |  Brazil |   2020 |  country | CME_MRY0T4 | Under-five mortality rate | 14.873612 | D_PER_1000_B |  _T |
+  |--------------------------------------------------------------------------------------------------------------|
+  |    wealth_quintile     |    lower_bound     |     upper_bound     |     obs_status     |     data_source     |
+  |                 _T     |      13.903759     |       15.895706     |              A     |         UN_IGME     |
+  +--------------------------------------------------------------------------------------------------------------+
 ```
 
 ```stata
@@ -117,9 +119,9 @@ foreach c in version retrieved_at dataflow syntax {
 
 ```text
 unicefdata_version: 3.0.0
-unicefdata_retrieved_at: 2026-12-06T11:43:33Z
+unicefdata_retrieved_at: 2026-12-12T19:00:22Z
 unicefdata_dataflow: CME
-unicefdata_syntax: unicefdata, , indicator(CME_MRY0T4) countries(BRA) year(2020:2023) clear
+unicefdata_syntax: unicefdata, indicator(CME_MRY0T4) countries(BRA) year(2020:2023) clear
 ```
 
 ## Example 3: the indicator's reference metadata
@@ -135,7 +137,7 @@ display "fields:`fields'"
 ```
 
 ```text
-fields: definition sector domain sdg_target flags rationale concepts method limitations
+fields: definition sector domain custodian sources sdg_target flags rationale concepts method limitations
 ```
 
 ```stata
@@ -164,12 +166,12 @@ display "metadata vintage: `r(metadata_vintage)'"
 ```
 
 ```text
-metadata vintage: 2026-08-19T00:38:45.025641+00:00
+metadata vintage: 2026-12-10T18:04:59.231038+00:00
 ```
 
 ## Example 5: a dimension the indicator does not have
 
-CME_MRY0T4 has no residence dimension, so the selection is ignored, with a warning, and the rows are those of Example 1. Stata has no `residence` variable.
+CME_MRY0T4 has no residence dimension, so the selection is ignored, with a warning, and the rows are those of Example 1. Stata has no `residence` variable. The warning also comes back in r(): `r(warning_codes)`, and the code, message and a hint naming what the dataflow serves in `r(warning_1_code)`, `r(warning_1_message)` and `r(warning_1_hint)`.
 
 ```stata
 unicefdata, `call' residence(U) clear
@@ -177,13 +179,8 @@ unicefdata, `call' residence(U) clear
 
 ```text
 Auto-detected dataflow 'CME'
-
-Warning: The following disaggregation(s) are NOT supported by CME_MRY0T4:
-         residence
-  This indicator's dataflow (CME) does not include these dimensions.
-  Your filter(s) will be ignored. Use unicefdata, info(CME_MRY0T4) for details.
-
 Fetching page 1...
+Note: CME_MRY0T4 has no residence dimension; the selection U is ignored
 Note: CME_MRY0T4 - defaults applied; other values are available:
   sex: _T (default); also F M
   wealth: _T (default); also Q1 Q2 Q3 Q4 Q5
@@ -204,6 +201,8 @@ Tip: Use unicefdata, info(CME_MRY0T4) for full metadata, API query, and disaggre
     Probability of dying between birth and exactly 5 years of age, expressed per 1,000 live births
     Sector:    Child mortality
     SDG:       yes  (target 3.2.1)
+    Custodian: Inter-Governmental Mortality Estimates
+    Sources:   Census; CRVS; Other; WFS
     Why it matters
       Mortality rates among young children are a key output indicator for child health and well-being, and, more
       broadly, for social and economic development. This is a closely watched public health indicator because it
@@ -235,6 +234,14 @@ display _N " rows"
 
 ```text
 4 rows
+```
+
+```stata
+display "warning: " r(warning_1_code) " - " r(warning_1_hint)
+```
+
+```text
+warning: dimension_absent - CME serves sex, wealth_quintile
 ```
 
 ```stata

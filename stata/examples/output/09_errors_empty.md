@@ -2,7 +2,7 @@
 
 What a call returns when it cannot answer: an error for an indicator that no dataflow serves, otherwise an empty result whose status says why.
 
-Rendered with unicefData 3.0.0, Stata 17 (MP)
+Rendered with unicefData 3.1.0, Stata 17 (MP)
 
 [All examples](../README.md) · [unicefData README](../../../README.md) · This page in [R](../../../r/examples/output/09_errors_empty.md) · [Python](../../../python/examples/output/09_errors_empty.md) · **Stata**
 
@@ -36,37 +36,14 @@ capture noisily unicefdata, indicator(CME_NOT_AN_INDICATOR) clear
 ```
 
 ```text
-Note: CME_NOT_AN_INDICATOR is not in the shipped indicator metadata; trying CME CME_DF_2021_WQ CME_COUNTRY_ESTIMATES CME
-> _SUBNATIONAL CME_ESTIMATE_2021 MORTALITY GLOBAL_DATAFLOW in turn.
+Note: CME_NOT_AN_INDICATOR is not in the shipped indicator metadata; trying CME CME_DF_2021_WQ CME_COUNTRY_PROFILES_DATA
+>  CME_RISK_FACTORS GLOBAL_DATAFLOW in turn.
 Auto-detected dataflow 'CME'
 Fetching page 1...
-Note: the schema for dataflow CME_COUNTRY_ESTIMATES is not installed; installing the dataflow schemas (_unicefdata_setup
-> )...
-
-RDM metadata not installed (5 of 6 file(s) unavailable).
-  The package works, but info() and describe will report
-  no RDM record for every indicator - because the store is absent,
-  not because the indicator is missing from the RDM.
-  Fetch them from a source that has them, e.g. a local checkout:
-    _unicefdata_setup, replace from("<path-to>/stata/src")
-Some files failed to install. Check network connection or use from() option.
-file not found
-Error: no schema for dataflow CME_COUNTRY_ESTIMATES is installed, so its dimension order is unknown.
-  Install the schemas with:  _unicefdata_setup, replace
-  Offline, from a copy of the package source:  _unicefdata_setup, replace from("<path>/stata/src")
-file not found
-Error: no schema for dataflow CME_ESTIMATE_2021 is installed, so its dimension order is unknown.
-  Install the schemas with:  _unicefdata_setup, replace
-  Offline, from a copy of the package source:  _unicefdata_setup, replace from("<path>/stata/src")
-file not found
-Error: no schema for dataflow MORTALITY is installed, so its dimension order is unknown.
-  Install the schemas with:  _unicefdata_setup, replace
-  Offline, from a copy of the package source:  _unicefdata_setup, replace from("<path>/stata/src")
-file not found
 
     Not Found (404): Indicator 'CME_NOT_AN_INDICATOR' not found in any dataflow.
-    Tried dataflows: CME,, CME_DF_2021_WQ,, CME_COUNTRY_ESTIMATES,, CME_SUBNATIONAL,, CME_ESTIMATE_2021,, MORTALITY,,
-    GLOBAL_DATAFLOW
+    Tried dataflows: CME, CME_DF_2021_WQ, CME_COUNTRY_PROFILES_DATA, CME_RISK_FACTORS, GLOBAL_DATAFLOW
+    Not tried without the subnational option: CME_SUBNATIONAL
     Browse available indicators at: https://data.unicef.org/, or unicefdata, search(keyword)
 ```
 
@@ -205,6 +182,29 @@ Note: NT_ANT_HAZ_NE2 - defaults applied; other values are available:
 
 Tip: Use unicefdata, info(NT_ANT_HAZ_NE2) for full metadata, API query, and disaggregation codes
 ----------------------------------------------------------------------
+
+  RDM Reference Metadata: NT_ANT_HAZ_NE2
+    Percentage of under-fives falling below minus 2 standard deviations (moderate and severe) from the median
+      height-for-age of the reference population
+    Sector:    Nutrition > Anthropometry > Child Anthropometry
+    SDG:       yes  (target 2.2.1)
+    Why it matters
+      Child stunting refers to a child who is too short for his or her age and is the result of chronic or recurrent
+      malnutrition. Stunting is a contributing risk factor to child mortality and is also a marker of inequalities in
+      human development. Stunted children fail to reach their physical and cognitive potential. Child stunting is also
+      one of the World Health Assembly 2025 global nutrition target indicators.
+    Concepts
+      NA.
+    Computation method
+      Survey estimates are based on standardized methodology using the WHO Child Growth Standards as described
+      elsewhere (1). Global and regional estimates are based on methodology outlined in UNICEF-WHO-The World Bank:
+      Joint child malnutrition estimates – Levels and trends (2,3)
+    Limitations
+      Survey estimates come with levels of uncertainty due to both sampling error and non-sampling error (e.g.
+      measurement technical error, recording error etc.,). None of the two sources of errors have been fully taken
+      into account for deriving estimates neither at country nor at regional and global levels.
+    Tip: unicefdata describe, indicator(NT_ANT_HAZ_NE2) for the full RDM record
+    RDM record: https://rdmapi.unicef.org/api/indicators/NT_ANT_HAZ_NE2
 ```
 
 ```stata

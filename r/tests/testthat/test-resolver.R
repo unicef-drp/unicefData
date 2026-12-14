@@ -50,9 +50,16 @@ test_that("RES-WALK: the data call walks the resolved dataflows, in order", {
     },
     .package = "unicefData"
   )
+  # Without subnational = TRUE the walk leaves out the subnational dataflows
+  # (spec resolver.subnational; test-subnational.R); with it, the resolver's.
+  no_subnat <- function(x) x[!.is_subnational(x)]
   expect_error(unicefData_raw(indicator = "NT_ANT_HAZ_NE2", verbose = FALSE))
-  expect_equal(tried, .resolve_dataflows("NT_ANT_HAZ_NE2"))
+  expect_equal(tried, no_subnat(.resolve_dataflows("NT_ANT_HAZ_NE2")))
   tried <- character(0)
   expect_error(unicefData_raw(indicator = "CME_MRY0T4", dataflow = "NUTRITION", verbose = FALSE))
+  expect_equal(tried, no_subnat(.resolve_dataflows("CME_MRY0T4", dataflow = "NUTRITION")))
+  tried <- character(0)
+  expect_error(unicefData_raw(indicator = "CME_MRY0T4", dataflow = "NUTRITION", verbose = FALSE,
+                              subnational = TRUE))
   expect_equal(tried, .resolve_dataflows("CME_MRY0T4", dataflow = "NUTRITION"))
 })

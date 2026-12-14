@@ -2,7 +2,7 @@
 
 The columns of a result, the record of where it came from, and the indicator reference metadata attached to it.
 
-Rendered with unicefData 3.0.0, R 4.6.1.
+Rendered with unicefData 3.1.0, R 4.6.1.
 
 [All examples](../README.md) · [unicefData README](../../../README.md) · This page in **R** · [Python](../../../python/examples/output/10_result_contents.md) · [Stata](../../../stata/examples/output/10_result_contents.md)
 
@@ -43,6 +43,8 @@ Applied filters: sex: _T; wealth_quintile: _T (Default).
       per 1,000 live births
     Sector:    Child mortality
     SDG:       yes  (target 3.2.1)
+    Custodian: Inter-Governmental Mortality Estimates
+    Sources:   Census; CRVS; Other; WFS
     Why it matters
       Mortality rates among young children are a key output indicator for
       child health and well-being, and, more broadly, for social and economic
@@ -109,7 +111,7 @@ List of 21
  $ period          : num 2020
  $ geo_type        : int 0
  $ indicator       : chr "CME_MRY0T4"
- $ indicator_name  : chr NA
+ $ indicator_name  : chr "Under-five mortality rate"
  $ value           : num 14.9
  $ unit            : chr "D_PER_1000_B"
  $ unit_name       : chr NA
@@ -144,7 +146,7 @@ cat("retrieved_at:", attr(df, "retrieved_at"), "\n")
 ```
 
 ```text
-retrieved_at: 2026-12-06T11:42:50Z 
+retrieved_at: 2026-12-12T18:59:28Z 
 ```
 
 ```r
@@ -152,7 +154,7 @@ cat("version:     ", getNamespaceVersion("unicefData"), "\n")
 ```
 
 ```text
-version:      3.0.0 
+version:      3.1.0 
 ```
 
 ## Example 3: the indicator's reference metadata
@@ -165,10 +167,11 @@ sort(names(rdm))
 ```
 
 ```text
- [1] "computation_method"  "concepts"            "definition"         
- [4] "domain"              "is_countdown2030"    "is_sdg"             
- [7] "is_unicef_custodian" "limitations"         "rationale"          
-[10] "sdg_target"          "sector"             
+ [1] "computation_method"  "concepts"            "custodian"          
+ [4] "data_sources"        "definition"          "domain"             
+ [7] "is_countdown2030"    "is_sdg"              "is_unicef_custodian"
+[10] "limitations"         "rationale"           "sdg_target"         
+[13] "sector"             
 ```
 
 ```r
@@ -197,12 +200,12 @@ cat("metadata vintage:", card$provenance$metadata_vintage, "\n")
 ```
 
 ```text
-metadata vintage: 2026-08-19T00:38:45.025641+00:00 
+metadata vintage: 2026-12-10T18:04:59.231038+00:00 
 ```
 
 ## Example 5: a dimension the indicator does not have
 
-CME_MRY0T4 has no residence dimension, so the selection is ignored, with a warning, and the rows are those of Example 1. R keeps an empty `residence` column.
+CME_MRY0T4 has no residence dimension, so the selection is ignored, with a warning, and the rows are those of Example 1. R keeps an empty `residence` column. The warning also comes back with the result, in `attr(df, "warnings")`: its code, message and a hint naming what the dataflow serves.
 
 ```r
 df <- unicefData(indicator = "CME_MRY0T4", countries = "BRA", year = "2020:2023", residence = "U")
@@ -234,6 +237,8 @@ Applied filters: sex: _T; wealth_quintile: _T (Default).
       per 1,000 live births
     Sector:    Child mortality
     SDG:       yes  (target 3.2.1)
+    Custodian: Inter-Governmental Mortality Estimates
+    Sources:   Census; CRVS; Other; WFS
     Why it matters
       Mortality rates among young children are a key output indicator for
       child health and well-being, and, more broadly, for social and economic
@@ -274,6 +279,15 @@ cat(nrow(df), "rows\n")
 
 ```text
 4 rows
+```
+
+```r
+w <- attr(df, "warnings")
+cat("warning:", w$code[1], "-", w$hint[1], "\n")
+```
+
+```text
+warning: dimension_absent - CME serves sex, wealth_quintile 
 ```
 
 ```r

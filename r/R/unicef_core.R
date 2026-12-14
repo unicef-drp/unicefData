@@ -444,6 +444,31 @@ detect_dataflow <- function(indicator) {
   tried
 }
 
+#' Is a dataflow subnational? (spec resolver.subnational)
+#'
+#' The subnational dataflows are restricted by default for their size: a data
+#' call needs \code{subnational = TRUE} (Python \code{subnational=True}, Stata
+#' \code{subnational}) to request one. The patterns are Stata's
+#' (\code{_unicef_drop_subnat}), matched in upper case: ids ending
+#' \code{_SUBNAT}, \code{_SUB} or \code{_SUBNATIONAL}, or containing
+#' \code{_SUBNAT_}.
+#' @param dataflow Character vector of dataflow ids.
+#' @return Logical vector, one per id.
+#' @keywords internal
+.is_subnational <- function(dataflow) {
+  d <- toupper(trimws(as.character(dataflow)))
+  !is.na(d) & grepl("(_SUBNAT|_SUB|_SUBNATIONAL)$|_SUBNAT_", d)
+}
+
+# Said when subnational = TRUE reaches a subnational dataflow first (Python:
+# printed; Stata: a note).
+.subnational_note <- function(dataflow, indicator = NULL) {
+  sprintf(paste0(
+    "Subnational data: dataflow '%s'%s contains subnational data. These datasets ",
+    "can be very large and may take considerable time to download."),
+    dataflow, if (length(indicator) && !is.na(indicator[1])) sprintf(" (%s)", indicator[1]) else "")
+}
+
 # =============================================================================
 # #### 5. Data Fetching ####
 # =============================================================================
@@ -712,6 +737,149 @@ detect_dataflow <- function(indicator) {
   out
 }
 
+# Several indicators, some with no rows (#467). The same words in Python
+# (_not_served_message, _no_data_message, _partial_message) and Stata.
+
+# The message of status no_data: an empty result whose cause only the
+# diagnose probe could tell (spec query_status_rule).
+.no_data_message <- function(indicator) {
+  sprintf("%s: the request returned no data; diagnose tells why", indicator)
+}
+
+# The indicator_not_served warning's message, and its failed_indicators
+# entry's: one of several indicators that no dataflow serves, while others
+# have rows.
+.not_served_message <- function(indicator, tried) {
+  sprintf("%s: served by no dataflow (tried: %s); the other indicators are returned",
+          indicator, paste(tried, collapse = ", "))
+}
+
+# The message of status partial.
+.partial_message <- function(failed) {
+  sprintf("no rows for %s (failed_indicators gives each one's status)",
+          paste(failed, collapse = ", "))
+}
+
+# One indicator's envelope, for attr "failed_indicators": its status and the
+# fields that go with it.
+.envelope_of <- function(frame, indicator) {
+  keep <- c("query_status", "message", "query_year", "available_years",
+            "nearest_year", "available_countries")
+  env <- list(query_indicator = indicator)
+  for (k in keep) if (!is.null(attr(frame, k))) env[[k]] <- attr(frame, k)
+  env[c("query_status", setdiff(names(env), "query_status"))]
+}
+
+# The indicator_not_served warning, with a class (unicef_indicator_not_served)
+# so that a caller can hold it back: the several-dataflow loop of
+# unicefData() judges "not served" after all its dataflows.
+.warn_not_served <- function(msg) {
+  warning(structure(
+    class = c("unicef_indicator_not_served", "warning", "condition"),
+    list(message = msg, call = NULL)))
+}
+
+# No rows from any of several indicators, and one or more no dataflow
+# serves: the not-found error naming each of them (e$indicator: their
+# codes), as Python raises SDMXNotFoundError and Stata exits with r(677).
+.stop_not_served <- function(not_served) {
+  stop(structure(
+    class = c("unicef_not_found", "error", "condition"),
+    list(
+      message = paste0(
+        sprintf("Not Found (404): no dataflow serves %s.\n",
+                paste(names(not_served), collapse = ", ")),
+        paste(vapply(not_served, conditionMessage, character(1)), collapse = "\n")),
+      call = NULL,
+      indicator = names(not_served),
+      tried_dataflows = unique(unlist(lapply(not_served, function(e) e$tried_dataflows))),
+      not_tried = unique(unlist(lapply(not_served, function(e) e$not_tried)))
+    )
+  ))
+}
+
+# The runs of unicefData()'s several-dataflow loop, one per dataflow, bound
+# together (#467). With several indicators, one is served by no dataflow
+# only when every run says so (indicator_not_served, or that run's
+# unicef_not_found); it is warned about once, here. Another with no rows
+# keeps the envelope a run gave it. Then the rules of one run: rows give
+# "ok" or "partial"; none, with one or more not served, the not-found error;
+# none, every one served, the last one's status.
+.combine_dataflow_runs <- function(runs, indicator) {
+  is_err <- vapply(runs, function(r) inherits(r, "condition"), logical(1))
+  if (all(is_err)) stop(runs[[1]])
+  frames <- runs[!is_err]
+  out <- dplyr::bind_rows(frames)
+  if (length(indicator) <= 1) return(out)
+  got <- if ("INDICATOR" %in% names(out)) unique(as.character(out$INDICATOR)) else character(0)
+  run_warnings <- do.call(rbind, lapply(frames, function(f) attr(f, "warnings")))
+  failed <- list()
+  missing_w <- NULL
+  not_served <- character(0)
+  for (ind in unique(indicator)) {
+    if (ind %in% got) next
+    entries <- lapply(runs, function(r) {
+      if (inherits(r, "condition")) {
+        if (ind %in% r$indicator) list(query_status = "indicator_not_served",
+                                       tried_dataflows = r$tried_dataflows)
+      } else attr(r, "failed_indicators")[[ind]]
+    })
+    entries <- Filter(Negate(is.null), entries)
+    if (length(entries) == 0) next
+    statuses <- vapply(entries, function(e) e$query_status %||% "", character(1))
+    if (all(statuses == "indicator_not_served")) {
+      tried <- unique(unlist(lapply(entries, function(e) e$tried_dataflows)))
+      msg <- .not_served_message(ind, tried)
+      failed[[ind]] <- list(query_status = "indicator_not_served", query_indicator = ind,
+                            message = msg, tried_dataflows = tried)
+      missing_w <- rbind(missing_w, data.frame(code = "indicator_not_served", message = msg,
+                                               hint = "", stringsAsFactors = FALSE))
+      not_served <- c(not_served, ind)
+      next
+    }
+    entry <- entries[[which(statuses != "indicator_not_served")[1]]]
+    failed[[ind]] <- entry
+    if (identical(entry$query_status, "subnational_required") && !is.null(run_warnings)) {
+      row <- run_warnings[run_warnings$code == "subnational_required" &
+                            run_warnings$message == entry$message, , drop = FALSE]
+      if (nrow(row) > 0) missing_w <- rbind(missing_w, row[1, , drop = FALSE])
+    }
+  }
+  if (nrow(out) == 0) {
+    if (length(not_served) > 0) {
+      stop(structure(
+        class = c("unicef_not_found", "error", "condition"),
+        list(message = sprintf("Not Found (404): no dataflow serves %s.",
+                               paste(not_served, collapse = ", ")),
+             call = NULL, indicator = not_served,
+             tried_dataflows = unique(unlist(lapply(failed[not_served],
+                                                    function(e) e$tried_dataflows))))
+      ))
+    }
+    if (length(failed) > 0) {
+      served <- Filter(function(e) !identical(e$query_status, "subnational_required"), failed)
+      last <- if (length(served) > 0) served[[length(served)]] else failed[[length(failed)]]
+      for (k in setdiff(names(last), "query_indicator")) attr(out, k) <- last[[k]]
+      attr(out, "failed_indicators") <- failed
+    }
+    if (!is.null(missing_w)) attr(out, "warnings") <- missing_w
+    return(out)
+  }
+  for (msg in missing_w$message[missing_w$code == "indicator_not_served"]) .warn_not_served(msg)
+  if (!is.null(missing_w)) {
+    rownames(missing_w) <- NULL
+    attr(out, "warnings") <- missing_w
+  }
+  if (length(failed) > 0) {
+    attr(out, "query_status") <- "partial"
+    attr(out, "message") <- .partial_message(names(failed))
+    attr(out, "failed_indicators") <- failed
+  } else {
+    attr(out, "query_status") <- "ok"
+  }
+  out
+}
+
 
 #' @title Fetch Raw UNICEF Data
 #' @description Low-level fetcher for UNICEF SDMX API.
@@ -728,6 +896,10 @@ detect_dataflow <- function(indicator) {
 #' @param fallback_dataflows Logical; if TRUE (default), a dataflow that does
 #'   not serve the indicator is followed by the other dataflows that may; if
 #'   FALSE, only \code{dataflow} (or the one detected) is requested.
+#' @param subnational Logical; if FALSE (default), the subnational dataflows
+#'   are restricted (see \code{\link{unicefData}}): one requested first is an
+#'   error of class \code{unicef_invalid_request}, and the fallbacks leave
+#'   them out. TRUE allows them.
 #' @return A tibble of raw SDMX data, or an empty tibble if no data found.
 #' @export
 unicefData_raw <- function(
@@ -741,7 +913,8 @@ unicefData_raw <- function(
     verbose = TRUE,
     totals = FALSE,
     labels = "id",
-    fallback_dataflows = TRUE
+    fallback_dataflows = TRUE,
+    subnational = FALSE
 ) {
   # Validate inputs
   if (is.null(dataflow) && is.null(indicator)) {
@@ -768,8 +941,15 @@ unicefData_raw <- function(
   # warning said neither had data. Each one with no rows is warned about
   # (its year status inside the call, its country status here), and when
   # none has rows the last one's empty frame is returned, as in Python.
-  # One not served by any dataflow is skipped; when none is served, the
-  # error stands. (#204 parity cases C15-C18.)
+  # (#204 parity cases C15-C18.)
+  #
+  # Each one with no rows has an entry in attr "failed_indicators" (its own
+  # query_status, message, ...), and with rows the status is "partial", on
+  # every call, as in Python and Stata (#467). One no dataflow serves is
+  # named in a warning with code indicator_not_served (attr "warnings") and
+  # the others' rows are returned; it was skipped without a word. When no
+  # indicator has rows and one or more is not served, the not-found error
+  # names each of them; with every one served, the last one's empty frame.
   if (!is.null(indicator) && length(indicator) > 1) {
     unknown <- .unknown_area_codes(countries)
     all_unknown <- length(unknown) > 0 &&
@@ -780,7 +960,18 @@ unicefData_raw <- function(
     # indicator (#336).
     flow_by_ind <- character(0)
     last_empty <- NULL
-    not_found <- NULL
+    # Those no dataflow serves (their unicef_not_found conditions)
+    not_served <- list()
+    # Each indicator with no rows: its own envelope (#467)
+    failed <- list()
+    # The warnings of the indicators with no rows (indicator_not_served,
+    # subnational_required), in indicator order, ahead of the others: the
+    # same order in Python and Stata (#467)
+    missing_w <- NULL
+    # One whose first dataflow is subnational, without subnational = TRUE,
+    # is skipped with a warning (Python: a warning; Stata: a note); one
+    # alone is the error. (Spec resolver.subnational.)
+    skipped_subnat <- character(0)
     for (ind in indicator) {
       one <- tryCatch(
         unicefData_raw(
@@ -788,9 +979,36 @@ unicefData_raw <- function(
           start_year = start_year, end_year = end_year,
           max_retries = max_retries, version = version, verbose = verbose,
           totals = totals, labels = labels,
-          fallback_dataflows = fallback_dataflows
+          fallback_dataflows = fallback_dataflows,
+          subnational = subnational
         ),
-        unicef_not_found = function(e) { not_found <<- e; NULL }
+        unicef_subnational_required = function(e) {
+          msg <- sprintf("Skipping %s: subnational dataflow %s requires subnational = TRUE",
+                         ind, e$dataflow)
+          warning(msg, call. = FALSE)
+          skipped_subnat <<- c(skipped_subnat, ind)
+          failed[[ind]] <<- list(query_status = "subnational_required",
+                                 query_indicator = ind, message = msg)
+          missing_w <<- rbind(missing_w, data.frame(
+            code = "subnational_required", message = msg,
+            hint = sprintf("add subnational = TRUE to fetch %s", e$dataflow),
+            stringsAsFactors = FALSE))
+          NULL
+        },
+        unicef_not_found = function(e) {
+          not_served[[ind]] <<- e
+          msg <- .not_served_message(ind, e$tried_dataflows)
+          failed[[ind]] <<- list(query_status = "indicator_not_served",
+                                 query_indicator = ind, message = msg,
+                                 tried_dataflows = e$tried_dataflows)
+          missing_w <<- rbind(missing_w, data.frame(
+            code = "indicator_not_served", message = msg,
+            hint = if (length(e$not_tried) > 0) sprintf(
+              "not tried without subnational = TRUE: %s",
+              paste(e$not_tried, collapse = ", ")) else "",
+            stringsAsFactors = FALSE))
+          NULL
+        }
       )
       if (is.null(one)) next
       if (nrow(one) > 0) {
@@ -805,6 +1023,12 @@ unicefData_raw <- function(
         warning(msg, call. = FALSE)
         attr(one, "warned") <- TRUE
       }
+      # Every empty frame says why: no_data when nothing else does
+      if (is.null(attr(one, "query_status"))) {
+        attr(one, "query_status") <- "no_data"
+        attr(one, "message") <- .no_data_message(ind)
+      }
+      failed[[ind]] <- .envelope_of(one, ind)
       last_empty <- one
     }
     if (length(frames) > 0) {
@@ -816,10 +1040,39 @@ unicefData_raw <- function(
       out <- suppressMessages(readr::type_convert(out))
       attr(out, "dataflow") <- unique(flows_used)
       attr(out, "dataflow_by_indicator") <- flow_by_ind
+      # Each indicator no dataflow serves, said now that the others have
+      # rows, with a class so that a caller (the several-dataflow loop of
+      # unicefData()) can hold them back (#467)
+      for (i in seq_len(NROW(missing_w))) {
+        if (missing_w$code[i] == "indicator_not_served") .warn_not_served(missing_w$message[i])
+      }
+      if (!is.null(missing_w)) attr(out, "warnings") <- missing_w
+      if (length(failed) > 0) {
+        attr(out, "query_status") <- "partial"
+        attr(out, "message") <- .partial_message(names(failed))
+        attr(out, "failed_indicators") <- failed
+      } else {
+        attr(out, "query_status") <- "ok"
+      }
       return(out)
     }
-    if (!is.null(last_empty)) return(last_empty)
-    if (!is.null(not_found)) stop(not_found)
+    if (length(skipped_subnat) == length(indicator)) {
+      # Every indicator was skipped: none was requested.
+      .stop_invalid_request(sprintf(paste0(
+        "Every indicator requested uses a subnational dataflow first (%s). ",
+        "Subnational dataflows are restricted by default due to large data volumes. ",
+        "To access them, add subnational = TRUE."),
+        paste(skipped_subnat, collapse = ", ")))
+    }
+    # No rows from any indicator, and one or more no dataflow serves: the
+    # not-found error, naming each of them, as in Python and Stata (r(677)).
+    # It returned the served one's empty frame without a word (#467).
+    if (length(not_served) > 0) .stop_not_served(not_served)
+    if (!is.null(last_empty)) {
+      attr(last_empty, "failed_indicators") <- failed
+      if (!is.null(missing_w)) attr(last_empty, "warnings") <- missing_w
+      return(last_empty)
+    }
     return(dplyr::tibble())
   }
 
@@ -839,6 +1092,41 @@ unicefData_raw <- function(
     dataflow <- flows[1]
   }
   if (is.null(explicit) && verbose) message(sprintf("Auto-detected dataflow '%s'", dataflow))
+
+  # Subnational dataflows (spec resolver.subnational), restricted by default
+  # for their size, as in Python and Stata: without subnational = TRUE, a
+  # first dataflow that is subnational is an error of class
+  # unicef_invalid_request (also unicef_subnational_required, which the
+  # several-indicator loop above turns into a skip), and the fallbacks leave
+  # them out. With it, a message says the download may be large. Through
+  # 3.1.0 only Stata had the option.
+  dropped <- character(0)
+  if (length(flows) > 0 && .is_subnational(flows[1])) {
+    if (!isTRUE(subnational)) {
+      stop(structure(
+        class = c("unicef_subnational_required", "unicef_invalid_request",
+                  "error", "condition"),
+        list(
+          message = sprintf(paste0(
+            "Dataflow '%s' contains subnational data. Subnational dataflows are ",
+            "restricted by default due to large data volumes. To access this ",
+            "dataflow, add subnational = TRUE: unicefData(\"%s\", dataflow = \"%s\", ",
+            "subnational = TRUE)"),
+            flows[1], indicator[1] %||% "", flows[1]),
+          call = NULL,
+          dataflow = flows[1],
+          indicator = indicator[1]
+        )
+      ))
+    }
+    if (verbose) message(.subnational_note(flows[1], indicator[1]))
+  } else if (!isTRUE(subnational) && length(flows) > 1) {
+    # Named only in the not-found error below, as in Python and Stata. Until
+    # #462 a message named them on every call for a CME indicator, data or
+    # not; Python logged them and Stata showed them with verbose.
+    dropped <- flows[.is_subnational(flows)]
+    flows <- flows[!.is_subnational(flows)]
+  }
 
   last_not_found <- FALSE
   # A dataflow that has the indicator but no rows in the years: kept, and
@@ -961,15 +1249,21 @@ unicefData_raw <- function(
   # tibble. tryCatch(..., unicef_not_found = function(e) ...) catches it;
   # e$indicator and e$tried_dataflows say what was looked for.
   if (last_not_found) {
+    not_tried <- if (length(dropped) > 0) sprintf(
+      "  Not tried without subnational = TRUE: %s\n",
+      paste(dropped, collapse = ", ")) else ""
     stop(structure(
       class = c("unicef_not_found", "error", "condition"),
       list(
         message = sprintf(
-          "Not Found (404): Indicator '%s' not found in any dataflow.\n  Tried dataflows: %s\n  Browse available indicators at: https://data.unicef.org/",
-          indicator[1], paste(flows, collapse = ", ")),
+          "Not Found (404): Indicator '%s' not found in any dataflow.\n  Tried dataflows: %s\n%s  Browse available indicators at: https://data.unicef.org/",
+          indicator[1], paste(flows, collapse = ", "), not_tried),
         call = NULL,
         indicator = indicator[1],
-        tried_dataflows = flows
+        tried_dataflows = flows,
+        # the subnational dataflows left out, for the hint of the
+        # indicator_not_served warning when other indicators have rows (#467)
+        not_tried = dropped
       )
     ))
   }
@@ -1009,6 +1303,9 @@ clean_unicef_data <- function(df) {
     "lower_bound" = "LOWER_BOUND",
     "upper_bound" = "UPPER_BOUND", "obs_status" = "OBS_STATUS",
     "obs_status_name" = "Observation Status", "data_source" = "DATA_SOURCE",
+    # The custodian's preferred source of a year (MNCH, NUTRITION,
+    # CAUSE_OF_DEATH; #480): returned, as in Python and Stata.
+    "data_source_priority" = "DATA_SOURCE_PRIORITY",
     "ref_period" = "REF_PERIOD", "country_notes" = "COUNTRY_NOTES"
   )
 
@@ -1021,6 +1318,11 @@ clean_unicef_data <- function(df) {
 
   existing_renames <- rename_map[rename_map %in% names(df)]
   df_clean <- df %>% dplyr::rename(!!!existing_renames)
+  # Text, as in Python and Stata and as the spec has attributes: readr reads
+  # "1"/"0" as numbers (review of #481)
+  if ("data_source_priority" %in% names(df_clean)) {
+    df_clean$data_source_priority <- as.character(df_clean$data_source_priority)
+  }
 
   # Convert period
   convert_period <- function(val) {
@@ -1085,7 +1387,32 @@ clean_unicef_data <- function(df) {
       )
   }
 
+  # indicator_name from the shipped metadata, as in Python (#241). The data
+  # request serves no label column, so it was empty unless add_metadata
+  # asked for it.
+  if ("indicator" %in% names(df_clean)) {
+    df_clean$indicator_name <- .fill_indicator_names(df_clean$indicator, df_clean$indicator_name)
+  }
+
   return(df_clean)
+}
+
+#' Indicator names from the shipped metadata
+#'
+#' Looks each code up in the shipped `_unicefdata_indicators.yaml` (no
+#' request), as Python does. A code the file does not name keeps its current
+#' value (a served label, or NA) (#241).
+#' @param codes Indicator codes, one per row.
+#' @param current The current indicator_name values, one per row.
+#' @return Character vector, one name per row.
+#' @keywords internal
+.fill_indicator_names <- function(codes, current) {
+  codes <- as.character(codes)
+  current <- as.character(current)
+  known <- unique(codes[!is.na(codes)])
+  shipped <- vapply(known, function(code) .rdm_txt(.get_rdm_record(code)$name), "")
+  out <- unname(shipped[codes])
+  ifelse(!is.na(out) & nzchar(out), out, current)
 }
 # =============================================================================
 # #### 7. Data Filtering ####
@@ -1172,34 +1499,75 @@ clean_unicef_data <- function(df) {
   unique(codes)
 }
 
-# Apply a selection to column `col` of `df`. Returns list(df, handled, note);
-# handled is FALSE when the caller should apply the dimension's default.
-.select_codes <- function(df, col, requested, label = tolower(col)) {
+# The filter_not_served warning: requested codes of `col` that are not served
+# (spec warning_codes). Issued with warning() and returned as a one-row data
+# frame (code, message, hint), the spec's form for attr(x, "warnings"). The
+# same words in Python (_filter_not_served) and Stata (_unicef_select_dim)
+# (#468).
+.filter_not_served <- function(indicator_code, label, missing, served, none_kept) {
+  served_txt <- if (length(served)) paste(sort(served, method = "radix"), collapse = " ") else "(none)"
+  prefix <- if (length(indicator_code) == 1 && !is.na(indicator_code) && nzchar(indicator_code)) {
+    paste0(indicator_code, ": ")
+  } else ""
+  message_text <- sprintf("%s%s %s not in the data%s; values served: %s", prefix, label,
+                          paste(missing, collapse = "+"),
+                          if (none_kept) " - returning 0 rows" else "", served_txt)
+  hint <- if (length(served)) {
+    sprintf("select from %s, or ALL for every value", served_txt)
+  } else "nothing is served for this dimension"
+  warning(message_text, call. = FALSE)
+  data.frame(code = "filter_not_served", message = message_text, hint = hint,
+             stringsAsFactors = FALSE)
+}
+
+# The rows with no value in `col` from an indicator that has no value there:
+# rows bound to another indicator's, which has the dimension (several
+# indicators). A selection or a default is not about them, so they are kept.
+# A row with no value from an indicator that has the dimension is not one of
+# the values selected, and goes, as in Python (isin) and Stata (#479); R
+# kept it. Without an indicator column, the rows count as one indicator.
+.lacks_dim <- function(df, col) {
+  na <- is.na(df[[col]])
+  if (!any(na)) return(na)
+  ind <- intersect(c("INDICATOR", "indicator"), names(df))
+  if (!length(ind)) return(na & all(na))
+  key <- as.character(df[[ind[1]]])
+  key[is.na(key)] <- "\x1f"
+  na & !(key %in% unique(key[!na]))
+}
+
+# Apply a selection to column `col` of `df`. Returns list(df, handled, note,
+# warning); handled is FALSE when the caller should apply the dimension's
+# default; warning is the filter_not_served row, or NULL (#468).
+.select_codes <- function(df, col, requested, label = tolower(col), indicator_code = NULL) {
   codes <- .words_to_codes(col, .parse_selection(requested))
   if (is.null(codes)) return(list(df = df, handled = FALSE, note = NULL))
   if (identical(codes, "ALL")) {
     return(list(df = df, handled = TRUE, note = paste0(label, ": ALL")))
   }
+  # An earlier selection (or the countries) left no rows: nothing is served to
+  # compare with, so no filter_not_served, as Python and Stata
+  # (_unicef_select_dim stops at _N == 0). Review of #471.
+  if (nrow(df) == 0) return(list(df = df, handled = TRUE, note = NULL))
   served <- unique(stats::na.omit(as.character(df[[col]])))
   keep <- served[toupper(served) %in% toupper(codes)]
-  missing <- codes[!toupper(codes) %in% toupper(served)]
+  # Said in upper case, as served and as Stata says them: "q9" is Q9 (#479).
+  missing <- toupper(codes[!toupper(codes) %in% toupper(served)])
   if (length(keep) == 0 && all(toupper(codes) == "_T")) {
     return(list(df = df, handled = FALSE, note = NULL))
   }
-  if (length(missing) > 0) {
-    warning(sprintf("%s: %s not in the data%s; values served: %s", label,
-                    paste(missing, collapse = "+"),
-                    if (length(keep) == 0) " - returning 0 rows" else "",
-                    if (length(served)) paste(sort(served, method = "radix"), collapse = " ") else "(none)"),
-            call. = FALSE)
+  not_served <- if (length(missing) > 0) {
+    .filter_not_served(indicator_code, label, missing, served, length(keep) == 0)
   }
-  # A row with NA here is from an indicator without this dimension, bound to
-  # one with it (several indicators): the selection is not about it, so it is
-  # kept. NT_ANT_HAZ_NE2 with CME_MRY0T4 kept only NT's rows - CME has no age.
-  # One indicator's data has every dimension filled. (Parity case C19.)
-  df <- df[is.na(df[[col]]) | as.character(df[[col]]) %in% keep, , drop = FALSE]
+  # A row with NA here from an indicator without this dimension, bound to one
+  # with it (several indicators), is kept: the selection is not about it.
+  # NT_ANT_HAZ_NE2 with CME_MRY0T4 kept only NT's rows - CME has no age.
+  # (Parity case C19.) A row with NA from an indicator that has the dimension
+  # goes (#479): see .lacks_dim.
+  df <- df[.lacks_dim(df, col) | as.character(df[[col]]) %in% keep, , drop = FALSE]
   list(df = df, handled = TRUE,
-       note = if (length(keep)) paste0(label, ": ", paste(keep, collapse = "+")) else NULL)
+       note = if (length(keep)) paste0(label, ": ", paste(keep, collapse = "+")) else NULL,
+       warning = not_served)
 }
 
 #' @title Filter UNICEF Data (Sex, Age, Wealth, etc.)
@@ -1248,6 +1616,19 @@ filter_unicef_data <- function(df, sex = NULL, age = NULL, wealth = NULL, reside
   if (nrow(df) == 0) return(df)
   rows_before_selection <- nrow(df)
 
+  # A selectable dimension with no value in these rows is one this indicator
+  # does not have: the column is there only because its rows were bound to
+  # another indicator's (several indicators from different dataflows). It is
+  # taken out for the selection, so a selection on it is dimension_absent, as
+  # in Python and Stata, not filter_not_served "returning 0 rows" while every
+  # row is kept; and put back, empty, in its place at the end (#479).
+  col_order <- names(df)
+  empty_cols <- Filter(function(col) col %in% col_order && all(is.na(df[[col]])),
+                       c("SEX", "AGE", "WEALTH_QUINTILE", "RESIDENCE", "MATERNAL_EDU_LVL",
+                         "EDUCATION_LEVEL", "DISABILITY_STATUS"))
+  empty_vals <- df[empty_cols]
+  if (length(empty_cols)) df <- df[, setdiff(col_order, empty_cols), drop = FALSE]
+
   available_disaggregations <- c()
   applied_filters <- c()
   skipped_filters <- c()
@@ -1281,10 +1662,18 @@ filter_unicef_data <- function(df, sex = NULL, age = NULL, wealth = NULL, reside
   # _select_codes and Stata's _unicef_select_dim - see .select_codes. sel()
   # applies it to the frame in this function and reports whether the caller's
   # selection took over from the dimension's default.
+  # Requested codes not served, for attr(x, "warnings") (#468), each with
+  # its column, to put them in dimension order (#477)
+  not_served <- NULL
+  not_served_cols <- character(0)
   sel <- function(col, requested) {
-    r <- .select_codes(df, col, requested, tolower(col))
+    r <- .select_codes(df, col, requested, tolower(col), indicator_code)
     df <<- r$df
     if (!is.null(r$note)) applied_filters <<- c(applied_filters, r$note)
+    if (!is.null(r$warning)) {
+      not_served <<- rbind(not_served, r$warning)
+      not_served_cols <<- c(not_served_cols, rep(col, nrow(r$warning)))
+    }
     r$handled
   }
   # Default to the total wherever it is served, whatever the metadata says (a
@@ -1296,7 +1685,7 @@ filter_unicef_data <- function(df, sex = NULL, age = NULL, wealth = NULL, reside
     if (!defaults) return(invisible())
     vals <- unique(stats::na.omit(df[[col]]))
     if ("_T" %in% vals) {
-      df <<- df[is.na(df[[col]]) | df[[col]] == "_T", , drop = FALSE]  # NA: see .select_codes
+      df <<- df[.lacks_dim(df, col) | df[[col]] %in% "_T", , drop = FALSE]  # NA: see .lacks_dim
       applied_filters <<- c(applied_filters, paste0(tolower(col), ": _T (Default)"))
       note_default(col, vals, "_T")
     }
@@ -1332,7 +1721,7 @@ filter_unicef_data <- function(df, sex = NULL, age = NULL, wealth = NULL, reside
       age_totals <- intersect(.AGE_DEFAULTS, age_values)
       if (length(age_totals) > 0) {
         preferred_age <- age_totals[1]
-        df <- df[is.na(df$AGE) | df$AGE == preferred_age, , drop = FALSE]  # NA: see .select_codes
+        df <- df[.lacks_dim(df, "AGE") | df$AGE %in% preferred_age, , drop = FALSE]  # NA: see .lacks_dim
         note_default("AGE", age_values, preferred_age)
         applied_filters <- c(applied_filters, paste0("age: ", preferred_age,
           if (preferred_age == "_T") " (Default)" else " (Default - _T not served)"))
@@ -1358,11 +1747,11 @@ filter_unicef_data <- function(df, sex = NULL, age = NULL, wealth = NULL, reside
     if (!sel("DISABILITY_STATUS", disability) && defaults) {
       dis_values <- unique(stats::na.omit(df$DISABILITY_STATUS))
       if ("_T" %in% dis_values) {
-        df <- df %>% dplyr::filter(is.na(.data$DISABILITY_STATUS) | .data$DISABILITY_STATUS == "_T")
+        df <- df[.lacks_dim(df, "DISABILITY_STATUS") | df$DISABILITY_STATUS %in% "_T", , drop = FALSE]
         applied_filters <- c(applied_filters, "disability_status: _T (Default)")
         note_default("DISABILITY_STATUS", dis_values, "_T")
       } else if ("PD" %in% dis_values) {
-        df <- df %>% dplyr::filter(is.na(.data$DISABILITY_STATUS) | .data$DISABILITY_STATUS == "PD")
+        df <- df[.lacks_dim(df, "DISABILITY_STATUS") | df$DISABILITY_STATUS %in% "PD", , drop = FALSE]
         applied_filters <- c(applied_filters, "disability_status: PD (_T not served)")
         note_default("DISABILITY_STATUS", dis_values, "PD")
       }
@@ -1370,18 +1759,27 @@ filter_unicef_data <- function(df, sex = NULL, age = NULL, wealth = NULL, reside
   }
 
   # A selection on a dimension this indicator does not have is ignored, as in
-  # Stata and Python - but said, not dropped in silence.
+  # Stata and Python - but said, not dropped in silence: a warning(), and the
+  # dimension_absent warning in attr(x, "warnings") (#463).
   requested <- list(SEX = sex, AGE = age, WEALTH_QUINTILE = wealth, RESIDENCE = residence,
                     MATERNAL_EDU_LVL = maternal_edu, EDUCATION_LEVEL = education_level,
                     DISABILITY_STATUS = disability)
+  # Both kinds in dimension order (the order of `requested`, the spec's
+  # selection table), as in Python and Stata (#477): a dimension is either in
+  # the data (filter_not_served) or not (dimension_absent), never both.
+  absent <- not_served
+  absent_cols <- not_served_cols
   for (col in names(requested)) {
-    codes <- .words_to_codes(col, .parse_selection(requested[[col]]))
-    if (!is.null(codes) && !identical(codes, "ALL") && !identical(toupper(codes), "_T") &&
-        !(col %in% names(df))) {
-      warning(sprintf("%s has no %s dimension; the selection %s is ignored",
-                      if (is.null(indicator_code)) "this indicator" else indicator_code,
-                      tolower(col), paste(codes, collapse = "+")), call. = FALSE)
+    if (col %in% names(df)) next
+    w <- .dimension_absent(indicator_code, tolower(col), requested[[col]], dataflow)
+    if (!is.null(w)) {
+      absent <- rbind(absent, w)
+      absent_cols <- c(absent_cols, col)
     }
+  }
+  if (!is.null(absent) && nrow(absent) > 1) {
+    absent <- absent[order(match(absent_cols, names(requested))), , drop = FALSE]
+    rownames(absent) <- NULL
   }
 
   # Filter by ethnic group (use metadata to check if totals exist)
@@ -1392,7 +1790,7 @@ filter_unicef_data <- function(df, sex = NULL, age = NULL, wealth = NULL, reside
                                      paste0("ethnic_group: ", paste(eth_values, collapse = ", ")))
     }
     if (defaults && "_T" %in% eth_values) {
-      df <- df %>% dplyr::filter(.data$ETHNIC_GROUP == "_T")
+      df <- df[.lacks_dim(df, "ETHNIC_GROUP") | df$ETHNIC_GROUP %in% "_T", , drop = FALSE]  # see .lacks_dim
       applied_filters <- c(applied_filters, "ethnic_group: _T (Default)")
       note_default("ETHNIC_GROUP", eth_values, "_T")
     }
@@ -1419,7 +1817,7 @@ filter_unicef_data <- function(df, sex = NULL, age = NULL, wealth = NULL, reside
                                      paste0(tolower(dim), ": ", paste(dim_values, collapse = ", ")))
     }
     if (defaults && "_T" %in% dim_values) {
-      df <- df[!is.na(df[[dim]]) & df[[dim]] == "_T", , drop = FALSE]
+      df <- df[.lacks_dim(df, dim) | df[[dim]] %in% "_T", , drop = FALSE]  # see .lacks_dim
       applied_filters <- c(applied_filters, paste0(tolower(dim), ": _T (Default)"))
       note_default(dim, dim_values, "_T")
     }
@@ -1444,13 +1842,59 @@ filter_unicef_data <- function(df, sex = NULL, age = NULL, wealth = NULL, reside
     }
   }
 
+  # The empty columns taken out above, back in their place (#479)
+  if (length(empty_cols)) {
+    for (col in empty_cols) df[[col]] <- empty_vals[[col]][rep(1L, nrow(df))]
+    df <- df[, c(intersect(col_order, names(df)), setdiff(names(df), col_order)), drop = FALSE]
+  }
+
   # Defaults keep only values that are served, so an empty frame here means a
   # selection the caller made matched nothing (Python and Stata: the same
   # status).
   if (rows_before_selection > 0 && nrow(df) == 0) {
     attr(df, "query_status") <- "filtered_to_empty"
   }
+  if (!is.null(absent)) attr(df, "warnings") <- absent
   return(df)
+}
+
+# The warning for a selection on a dimension the data does not have. The
+# selection is ignored; its text is issued with warning(), and the warning is
+# returned as a one-row data frame (code, message, hint; code
+# dimension_absent), the spec's form for attr(x, "warnings"). NULL when there
+# is nothing to say: no selection, ALL, or _T alone. The same rule and words
+# in Python (_dimension_absent) and Stata (_unicef_dim_absent) (#463).
+.dimension_absent <- function(indicator_code, dim, value, dataflow = NULL) {
+  codes <- .words_to_codes(toupper(dim), .parse_selection(value))
+  if (is.null(codes) || length(codes) == 0 || identical(codes, "ALL") ||
+      identical(toupper(codes), "_T")) {
+    return(NULL)
+  }
+  message_text <- sprintf("%s has no %s dimension; the selection %s is ignored",
+                          if (is.null(indicator_code)) "this indicator" else indicator_code,
+                          dim, paste(codes, collapse = "+"))
+  # The hint names what the dataflow does serve, from its shipped schema; no
+  # hint when the schema is not shipped (dataflow_schema()'s fallback has no
+  # dimensions, which would read as "none").
+  hint <- ""
+  schema <- if (!is.null(dataflow) && length(dataflow) == 1 && nzchar(dataflow)) {
+    tryCatch({
+      path <- file.path(.find_metadata_dir(), "dataflows", paste0(toupper(dataflow), ".yaml"))
+      if (file.exists(path)) yaml::read_yaml(path) else NULL
+    }, error = function(e) NULL)
+  }
+  if (!is.null(schema)) {
+    dims <- vapply(schema$dimensions %||% list(), function(d) as.character(d$id %||% ""), "")
+    dims <- tolower(setdiff(dims, c("", "REF_AREA", "COUNTRY", "INDICATOR", "TIME_PERIOD")))
+    hint <- if (length(dims) > 0) {
+      sprintf("%s serves %s", dataflow, paste(dims, collapse = ", "))
+    } else {
+      sprintf("%s has no disaggregation dimension", dataflow)
+    }
+  }
+  warning(message_text, call. = FALSE)
+  data.frame(code = "dimension_absent", message = message_text, hint = hint,
+             stringsAsFactors = FALSE)
 }
 
 # =============================================================================
