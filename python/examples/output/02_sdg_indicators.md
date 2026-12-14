@@ -2,7 +2,7 @@
 
 Fetch indicators for five Sustainable Development Goals.
 
-Rendered with unicefData 3.0.0, Python 3.11.9
+Rendered with unicefData 3.1.0, Python 3.11.9
 
 [All examples](../README.md) · [unicefData README](../../../README.md) · This page in [R](../../../r/examples/output/02_sdg_indicators.md) · **Python** · [Stata](../../../stata/examples/output/02_sdg_indicators.md)
 
@@ -55,6 +55,8 @@ Retrieved 2 indicators from dataflow CME
       per 1,000 live births
     Sector:    Child mortality
     SDG:       yes  (target 3.2.1)
+    Custodian: Inter-Governmental Mortality Estimates
+    Sources:   Census; CRVS; Other; WFS
     Why it matters
       Mortality rates among young children are a key output indicator for
       child health and well-being, and, more broadly, for social and economic
@@ -94,6 +96,8 @@ Retrieved 2 indicators from dataflow CME
       life if subject ...
     Sector:    Child mortality
     SDG:       yes  (target 3.2.2)
+    Custodian: Inter-Governmental Mortality Estimates
+    Sources:   Census; CRVS; WFS; DHS; MICS; Other
     Why it matters
       Mortality rates among young children are a key output indicator for
       child health and well-being, and, more broadly, for social and economic
@@ -370,8 +374,6 @@ save_csv(df, "02_ex5_wash")
 ```text
 Auto-detected dataflow 'WASH_HOUSEHOLDS'
 
-Filter key 'SEX' is not a valid dimension in WASH_HOUSEHOLDS
-Filter key 'SEX' is not a valid dimension in WASH_HOUSEHOLDS
 
 02_sdg_indicators.py:89: DefaultsAppliedWarning: Note: WS_PPL_W-SM - defaults applied; other values are available:
   residence: _T (default); also R U

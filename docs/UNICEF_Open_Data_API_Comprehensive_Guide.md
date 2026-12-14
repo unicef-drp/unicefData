@@ -2,7 +2,7 @@
 *SDMX Data Warehouse · Reference Data Manager (RDM) · Open Data Portal*
 
 **Last Updated:** December 2026  
-**Package Version:** unicefData 3.1.0 (R, Python and Stata)
+**Package Version:** unicefData 3.2.0 (R, Python and Stata)
 
 ---
 

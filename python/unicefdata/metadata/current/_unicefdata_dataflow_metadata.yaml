@@ -1,7 +1,7 @@
 _metadata:
   platform: Stata
   version: '2.0.0'
-  synced_at: '2026-12-10T18:03:19Z'
+  synced_at: '2026-12-14T14:04:56Z'
   source: SDMX API /data/ endpoint (serieskeysonly)
   agency: UNICEF
   content_type: dataflow_schemas
@@ -10,6 +10,7 @@ _metadata:
   failed_dataflows: [HAZARD_EXPOSURE, HAZARD_INTENSITY, HAZARD_POPULATION, PT_CONFLICT]
   nodata_dataflows: [HAZARD_EXPOSURE, HAZARD_INTENSITY, HAZARD_POPULATION, PT_CONFLICT]
   draft_dataflows: [HAZARD_EXPOSURE, HAZARD_INTENSITY, HAZARD_POPULATION]
+  version_fallback_dataflows: [UNICEF_REGIONS_CLASSIFICATION]
   unique_indicators_in_dataflows: 776
 
 dataflows:
@@ -674,6 +675,7 @@ dataflows:
   UNICEF_REGIONS_CLASSIFICATION:
     name: 'UNICEF Regions classification'
     version: '1.0'
+    listed_version: '2.0'
     indicator_count: 0
     series_count: 16240
     dimensions:

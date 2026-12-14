@@ -2,8 +2,8 @@
 
 [![Stata 14+](https://img.shields.io/badge/Stata-14%2B-blue)](https://www.stata.com/)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/licenses/MIT)
-[![Version](https://img.shields.io/badge/version-2.6.0-green)](https://github.com/unicef-drp/unicefData)
-[![Tests](https://img.shields.io/badge/QA-5%20suites%20green-brightgreen)](qa/)
+[![Version](https://img.shields.io/badge/version-3.2.0-green)](https://github.com/unicef-drp/unicefData)
+[![Tests](https://img.shields.io/badge/QA-7%20suites%20green-brightgreen)](qa/)
 
 **Stata component of the trilingual unicefData library for downloading UNICEF SDG indicators via SDMX API**
 
@@ -38,23 +38,30 @@ net install unicefdata, from("C:/path/to/unicefData/stata") replace
 discard
 ```
 
-> As of 2.6.0 the package manifests carry every YAML metadata store as an
-> installation (`F`) entry, so `net install ..., replace` refreshes the RDM
-> registry and the other stores in `PLUS/_/` along with the code. Before that
-> fix an upgrade silently kept whatever metadata vintage was already
-> installed - the cause of "No RDM metadata" cards on up-to-date code.
+> As of 2.6.0 the package manifests carry every YAML metadata store in `src/_/`
+> as an installation (`F`) entry, so `net install ..., replace` refreshes the
+> RDM registry and the other stores in `PLUS/_/` along with the code. Before
+> that fix an upgrade silently kept whatever metadata vintage was already
+> installed - the cause of "No RDM metadata" cards on up-to-date code. The
+> dataflow schemas in `src/_/_dataflows/` are not in the manifest: the first
+> run installs them when they are missing (a network setup).
 
 ### Manual Installation
 
 1. Copy the ado/sthlp/helper files from `src/` into your ado path
    (the authoritative file list is the `f`/`F` entries in `src/unicefdata.pkg`)
-2. Copy every `src/_/*.yaml` store to `ado/plus/_/`. `src/_/` is Stata's
+2. Copy every `src/_/*.yaml` store, `src/_/_dataflow_indicators_list.txt` and
+   the `src/_/_dataflows/` folder (the dataflow schemas) to `ado/plus/_/`.
+   Without the schemas, the first run installs them over the network.
+   `src/_/` is Stata's
    only metadata tree. It is built from one vintage of the repository's root
    `metadata/`, which `src/_/_frozen.yaml` names, and does not change between
    releases. Do not copy from the root `metadata/current/` instead: that is
    the live tree, in Python's format and names (`dataflow_index.yaml`, not
    `_dataflow_index.yaml`; schemas in `dataflows/`, not `_dataflows/`, and
    with their code values)
+3. Install the yaml package, which is not part of unicefdata (see
+   [Dependencies](#dependencies))
 
 **Verify Installation:**
 
@@ -106,7 +113,7 @@ unicefdata, info(CME_MRY0T4)
 Indicator reference metadata from UNICEF's [Reference Data Manager](https://rdmapi.unicef.org)
 (definitions, numerator/denominator, sector taxonomy, custodians, SDG/SOWC
 classifications) ships with the package and is resolved offline — no extra
-API calls at query time. Coverage is best-effort (about 75% of the registry);
+API calls at query time. Coverage is best-effort (about two thirds of the registry);
 indicators without an RDM record are handled gracefully.
 
 ### `describe` — full RDM record for one indicator
@@ -436,8 +443,9 @@ stale or pre-RDM installed registry needs the shipped stores re-fetched:
 unicefdata, sync(rdm)          // or: unicefdata_sync, rdm
 ```
 
-Re-installs the five RDM reference stores (registry, long-form details,
-vocabulary, reference-only records, retired dataflows) into `PLUS/_/`.
+Re-installs the six RDM reference stores (registry, long-form details,
+vocabulary, reference-only records, retired dataflows, country aggregates)
+into `PLUS/_/`.
 Fetching them is this target's entire job, so zero stores fetched is an
 error (r 601) rather than a silent success; `path()`/`suffix()` are refused
 (the target always writes to the installed tree).
@@ -495,18 +503,38 @@ tab region_code region if geo_type == 0
 * Long format (default)
 unicefdata, indicator(CME_MRY0T4) clear
 
-* Wide format - years as columns
-unicefdata, indicator(CME_MRY0T4) format(wide) clear
+* Wide format - years as columns (yr2015, yr2016, ...)
+unicefdata, indicator(CME_MRY0T4) wide clear
 
 * Wide indicators - indicators as columns
-unicefdata, indicator(CME_MRY0T4 NT_ANT_HAZ_NE2_MOD) format(wide_indicators) clear
+unicefdata, indicator(CME_MRY0T4 NT_ANT_HAZ_NE2_MOD) wide_indicators clear
+
+* Wide dimensions - the values of a dimension as columns
+* (value_F, value_M, value__T)
+unicefdata, indicator(CME_MRY0T4) sex(ALL) wide_dimensions(sex) clear
 ```
 
-### Latest Value Per Country
+No wide format merges observations. Every wide format has `geo_type` right
+after `country`, and a dimension with more than one value in the result stays
+an id column. Two rows for one cell that are not the same observation are
+r(198), naming the cells (the long format returns them); two sources in one
+cell split the row by `data_source`. A row with no period (`wide`), or with no
+code in a pivot dimension, is left out with a note. A monthly period becomes
+`yr2015_917` (three decimals, the point an underscore). With `raw`, a wide
+format returns the rows as served, not reshaped. Two formats together, or an
+option that reads as a format and is none (`wide_sex`), are r(198) before any
+download. `wide_attributes()` is the deprecated alias of `wide_dimensions()`.
+
+### Latest Value Per Series
 
 ```stata
 unicefdata, indicator(CME_MRY0T4) latest clear
 ```
+
+The most recent value of each series: a country, an indicator and its
+dimension values (`sex(ALL)` keeps one row per sex), so the year may differ by
+series. Two sources in the latest year are both kept, with the
+`no_total_served` note. `latest` with `mrv()` is r(198) before any request.
 
 ### Most Recent Values (MRV)
 
@@ -514,13 +542,20 @@ unicefdata, indicator(CME_MRY0T4) latest clear
 unicefdata, indicator(CME_MRY0T4) mrv(3) clear
 ```
 
+The N most recent values of each series, every row of those years.
+
 ### Circa (Nearest Year)
 
-For each series (a country and its sex, age, wealth, ... values) the observation nearest the year; every year is requested, a tie goes to the earlier year, and rows with no value are skipped. The same rule in Python, R and Stata: see [circa: the nearest year](../README.md#circa-the-nearest-year).
+For each series (a country and its sex, age, wealth, ... values) the observation nearest the year; every year is requested, a tie goes to the earlier year, and rows with no value are skipped. The same rule in Python, R and Stata: see [circa: the nearest year](../README.md#circa-the-nearest-year). When some countries get another year, the `circa_year_used` note names them.
 
 ```stata
 unicefdata, indicator(NT_ANT_HAZ_NE2) year(2015) circa clear
 ```
+
+Where the dataflow serves `data_source_priority` (MNCH, NUTRITION,
+CAUSE_OF_DEATH), `latest`, `mrv()` and `circa` take the source marked `"1"`
+over another survey of the same calendar year, with the `source_priority_used`
+note where the other would otherwise have been returned.
 
 ### Disaggregation Filters
 
@@ -563,6 +598,16 @@ unicefdata, indicator(NT_ANT_HAZ_NE2) sex(_T M F) wealth(Q1 Q5) clear
   other dimension keeps every value. Under `nofilter` no default is applied.
 - Codes that are not served are dropped with a note listing the values that
   are; if none is served the result has 0 observations.
+- A selection on a dimension the indicator does not have is ignored, with a
+  note ("CME_MRY0T4 has no residence dimension; the selection U is
+  ignored"), judged for each indicator.
+- Each note with a code is also returned: `r(n_warnings)`, `r(warning_codes)`
+  and `r(warning_k_code)`, `r(warning_k_message)`, `r(warning_k_hint)` (k = 1
+  to 20), and `char _dta[unicefdata_warnings]`. The codes:
+  `filter_not_served`, `dimension_absent`, `circa_year_used`,
+  `no_total_served`, `source_priority_used`, `indicator_not_served` and
+  `subnational_required`; Python returns the same in `attrs["warnings"]`, R in
+  `attr(df, "warnings")`.
 - When a default leaves out values the data serve, a note says which:
 
 ```
@@ -572,10 +617,10 @@ Note: CME_MRY0T4 - defaults applied; other values are available:
   Select them with the option, e.g. sex(F), or ALL for every value.
 ```
 
-- `attributes()` (with `wide_attributes` or `wide_indicators`) takes codes
-  the same way, with the leading underscore optional (`_Q1` = `Q1`), and
-  filters the rows the options above selected: compare quintiles with
-  `wealth(ALL) attributes(_T _Q1 _Q5) wide_attributes`.
+- `attributes()` (deprecated; with `wide_dimensions()` or `wide_indicators`)
+  takes codes the same way, with the leading underscore optional (`_Q1` =
+  `Q1`), and filters the rows the options above selected: compare quintiles
+  with `wealth(ALL) attributes(_T _Q1 _Q5) wide_dimensions(wealth)`.
 
 The same cases are tested in all three languages (QA DL-15):
 `tests/fixtures/selection_cases.txt` at the repository root;
@@ -603,10 +648,13 @@ return list
 * r(nearest_year)    = 1989
 ```
 
-Without `diagnose`, an empty result still says why in two cases (3.0.0, as
-in Python and R): `r(query_status)` is `country_not_found` when the indicator
-is served but not for the requested countries, and `filtered_to_empty` when a
-selection matched nothing, with `r(message)`. A code that is not in the
+Without `diagnose`, `r(query_status)` is still set on every call, as in Python
+and R: `ok` with observations; `partial` when some of several indicators
+returned observations and others none (each of those in `r(n_failed)` and
+`r(failed_k_indicator)`, `r(failed_k_status)`, `r(failed_k_message)`);
+`country_not_found` when the indicator is served but not for the requested
+countries, `filtered_to_empty` when a selection matched nothing, with
+`r(message)`; else `no_data`. A code that is not in the
 shipped country or region list is still requested and named in a note; when none of the
 codes is known, the status is `country_unknown`. The same value is stored in
 `char _dta[unicefdata_query_status]`, and `char _dta[unicefdata_retrieved_at]`
@@ -630,7 +678,7 @@ unicefdata, indicator(code) [options]
 |--------|-------------|
 | `indicator(code)` | Indicator code(s), e.g., `CME_MRY0T4` |
 | `dataflow(name)` | SDMX dataflow (auto-detected if omitted) |
-| `countries(list)` | ISO3 codes, e.g., `ALB USA BRA` or `all` |
+| `countries(list)` | ISO3 or aggregate codes, e.g., `ALB USA BRA`; omit for every country |
 | `year(range)` | Years: single `2020`, range `2015:2023`, or list |
 
 ### Disaggregation Options
@@ -647,11 +695,13 @@ unicefdata, indicator(code) [options]
 
 | Option | Description |
 |--------|-------------|
-| `format(type)` | `long`, `wide`, `wide_indicators` |
-| `latest` | Keep only most recent value per country |
-| `mrv(n)` | Keep N most recent values |
+| `wide` | Years as columns (`yr2015`; a monthly period is `yr2015_917`); long is the default |
+| `wide_indicators` | Indicators as columns, also for one indicator |
+| `wide_dimensions(dims)` | One column per value of the named dimension(s), `value_<code>`; `wide_attributes()` is a deprecated alias |
+| `latest` | Keep only the most recent value of each series; not with `mrv()` |
+| `mrv(n)` | Keep the N most recent values of each series |
 | `circa` | Find closest available year |
-| `addmeta(keys)` | Country-level columns from the shipped country-aggregates store: `region` (UNICEF reporting region, top level), `programme_region`, `income_group`, `continent`, `wb_region`, `who_region`, `sids`, `ldc`, `lldc`; each classification key also creates its `_code` companion (`region_code`, ...) |
+| `addmeta(keys)` | `indicator_name` is filled by default from the shipped registry (not with `raw`); `addmeta(indicator_name)` fills it from the indicator card. Country-level columns from the shipped country-aggregates store: `region` (UNICEF reporting region, top level), `programme_region`, `income_group`, `continent`, `wb_region`, `who_region`, `sids`, `ldc`, `lldc`; each classification key also creates its `_code` companion (`region_code`, ...) |
 
 ### Discovery Options
 
@@ -659,7 +709,7 @@ unicefdata, indicator(code) [options]
 |--------|-------------|
 | `search(term)` | Search indicators by keyword (code / name / dataflow) |
 | `flows` | List all dataflows |
-| `categories` | List indicator categories |
+| `sectors` | List the sectors that have indicators, with counts |
 | `dataflow(name)` | Show dataflow schema |
 | `info(code)` | Show indicator info |
 
@@ -677,8 +727,9 @@ unicefdata, indicator(code) [options]
 | Option | Description |
 |--------|-------------|
 | `clear` | Replace data in memory |
-| `clearcache` | Drop cached frames and reload metadata |
-| `noerror` | Return empty dataset instead of error on failure |
+| `clearcache` | Drop the cached frames and exit (they are rebuilt on next use) |
+| `noerror` | Suppress printed error messages (programmatic use); the failure is in `r(success)` and `r(successcode)` |
+| `subnational` | Allow the subnational dataflows (ids ending `_SUBNAT`, `_SUB` or `_SUBNATIONAL`, or containing `_SUBNAT_`); without it such a first dataflow is r(198), and among several indicators that one is skipped with the `subnational_required` note |
 | `raw` | Served column names and codes; no default; `countries()`, years and the selections you give still apply |
 | `keepduplicates` | Keep exact duplicate observations (dropped with a note by default) |
 | `fromfile(path)` | Load data from CSV fixture instead of API |
@@ -716,18 +767,18 @@ Measured from the shipped `_unicefdata_indicators_metadata.yaml`:
 
 | Tier | `tier_reason` | Count | Meaning |
 |------|---------------|------:|---------|
-| **Tier 1** | `metadata_and_data` | 479 | in the codelist AND has a dataflow mapping |
-| **Tier 2** | `metadata_only_no_data` / `metadata_no_data` | 317 | in the codelist, no dataflow mapping (6 of them had one that UNICEF retired or unpublished) |
+| **Tier 1** | `metadata_and_data` | 500 | in the codelist AND has a dataflow mapping |
+| **Tier 2** | `metadata_only_no_data` / `metadata_no_data` | 321 (315 + 6) | in the codelist, no dataflow mapping (the 6 `metadata_no_data` had one that UNICEF retired or unpublished) |
 | **Tier 3** | `data_only_no_metadata` | **0** | in a dataflow but NOT in the codelist |
 
-Total 796. The earlier four-tier table here (480 / 0 / 0 / 258, with Tier 4 as
+Total 821. The earlier four-tier table here (480 / 0 / 0 / 258, with Tier 4 as
 "orphans") described a scheme replaced on 2026-01-25 and has not matched the
 data since.
 
 **Tier 2 and "orphan" are the same set.** Tier is assigned purely on whether a
-dataflow mapping exists (`stata/src/py/enrich_stata_metadata_complete.py:70-95`,
-assignment at `:155-161`). All 311 tier-2 indicators carry **no `dataflows` key at
-all** - the generator writes that key only when a mapping exists (`:140-142`), so
+dataflow mapping exists (`stata/src/py/enrich_stata_metadata_complete.py:79-104`,
+assignment at `:187-197`). All 321 tier-2 indicators carry **no `dataflows` key at
+all** - the generator writes that key only when a mapping exists (`:167-175`), so
 it is an absent field rather than an empty list - and every indicator lacking it is
 tier 2. That matters for
 the search flags — see the `showtier2` / `showtier3` / `showorphans` notes in
@@ -735,7 +786,7 @@ the search flags — see the `showtier2` / `showtier3` / `showorphans` notes in
 
 **Tier 3 is empty by construction, not by coincidence.** The generator hardcodes
 `has_metadata = True` before classifying
-(`stata/src/py/enrich_stata_metadata_complete.py:155-161`), so the tier-3 branch
+(`stata/src/py/enrich_stata_metadata_complete.py:187-197`), so the tier-3 branch
 (`not has_metadata and has_data`) is unreachable, and nothing scans dataflow
 contents for codes missing from the codelist — the only way a tier-3 candidate
 could be found. A populated tier 3 did ship once (280 records, commit
@@ -784,7 +835,7 @@ stata/
 │   │   ├── _unicef_*.ado       # YAML processing, metadata
 │   │   └── __unicef_*.ado      # Private utilities
 │   └── py/                     # Python metadata generators
-├── qa/                         # Quality assurance (38/38 tests)
+├── qa/                         # Quality assurance (run_tests.do and the live suites)
 ├── examples/                   # Usage examples
 └── ssc/                        # SSC distribution package
 ```
@@ -799,7 +850,7 @@ stata/
 * Full metadata refresh (recommended)
 unicefdata_refresh_all, verbose
 
-* Check metadata age
+* Sync all metadata (verbose prints the metadata age; a warning when it is over 30 days old)
 unicefdata_sync, verbose
 
 * Force manual sync
@@ -820,9 +871,9 @@ If metadata is >30 days old, you'll see a warning:
 
 The Stata package includes a comprehensive test suite:
 
-- **63 tests** across 16 families
-- **100% pass rate** as of v2.3.0
-- Test families: ENV, DL, DATA, DISC, TIER, SYNC, TRANS, META, MULTI, EDGE, PERF, REGR, XPLAT, ERR, EXT, DET
+- `run_tests.do`: about 140 test ids across 17 families, some of them live
+- Test families: CIRCA, DATA, DET, DISC, DL, EDGE, ENV, ERR, EXT, META, MULTI, PERF, REGR, SYNC, TIER, TRANS, XPLAT
+- Results come from a gate run (`scripts/gate.py`, its `stata` step)
 
 ### Run Tests
 
@@ -881,7 +932,13 @@ unicefdata_refresh_all, verbose
 
 - **Stata:** Version 14+
 - **Internet:** Required for API access
-- **yaml package:** Auto-installed if missing
+- **yaml package (3.0.1 or later):** a separate package, not part of
+  unicefdata. On Stata 16+, `search()` uses it to load the indicator
+  metadata into a cached frame, and installs it from GitHub, without output,
+  the first time it is missing. If that fails, `search()` reads the metadata
+  line by line instead (slower; no yaml needed).
+  To install it yourself:
+  `net install yaml, from("https://raw.githubusercontent.com/jpazvd/yaml/v3.0.2/src") replace force`
 
 Check dependencies:
 
@@ -892,6 +949,37 @@ which yaml
 ---
 
 ## Version History
+
+### v3.2.0 (2026-12-14)
+
+- Breaking: an unchanged command can return other observations, variables, values or warnings; see [CHANGELOG.md](CHANGELOG.md)
+- `yaml` is a dependency, no longer part of the package; on Stata 16+ it is installed from GitHub the first time it is needed
+- The wide formats follow Python's and R's rules; `wide_dimensions()` pivots any dimension; `wide_attributes()` variables are now `value_<code>`; an unknown `wide*` option is r(198)
+- `latest`, `mrv()` and `circa` keep every row of the period they choose and prefer `data_source_priority` 1 in a calendar year; a row with no period is never chosen; `dropna` applies before `mrv()`; `latest` with `mrv()` is r(198)
+- In an indicator that has a dimension, a selection or a default keeps only the codes it names: the observations with no value in it are dropped
+- `raw`: an explicit `_T` that an indicator does not serve keeps its observations
+- `indicator_name` is filled by default; `data_source_priority` is returned where the dataflow serves it
+- Several indicators, one served by no dataflow: the others' observations and `r(query_status)` `partial`; when every one is skipped for a subnational dataflow, r(198) (it was r(601))
+- Warnings are returned in `r(warning_codes)` and `char _dta[unicefdata_warnings]`
+
+### v3.1.0 (2026-12-10)
+
+- `latest` and `mrv()` keep each series (a country, an indicator and its dimension values), as `circa` does, in Python and R too
+- `raw` refuses a list of years, `circa`, `latest` and `mrv()`: r(198) before any request
+- The dataflow order follows the spec's resolver, as in Python and R
+
+### v3.0.0 (2026-12-03)
+
+- One selection rule for every disaggregation option, the same in R and Python: `_T` is the default wherever it is served, several codes in one option are split, `ALL` selects every value
+- `raw` applies `countries()` and your selections, and no default; exact duplicate observations are dropped with a note (`keepduplicates` keeps them)
+
+### v2.7.0 (ships in 3.0.0)
+
+- Country aggregates, offline: `unicefdata aggregates`, `sync(aggregates)`; `addmeta()` reads the shipped store
+
+### v2.6.0 (2026-09-02)
+
+- The package manifests install every YAML metadata store (`F` entries); `sync(rdm)` and the RDM self-heal
 
 ### v2.3.0 (2026-02-18)
 
@@ -987,7 +1075,7 @@ Official statistics are subject to revisions as new information becomes availabl
 
 **Example citation for data used in research:**
 
-> Under-5 mortality data (indicator: CME_MRY0T4) accessed from UNICEF Data Warehouse via unicefData Stata package (v2.3.0) on 2026-02-18. Data available at: https://sdmx.data.unicef.org/
+> Under-5 mortality data (indicator: CME_MRY0T4) accessed from UNICEF Data Warehouse via unicefData Stata package (v3.2.0) on 2026-12-14. Data available at: https://sdmx.data.unicef.org/
 
 This practice ensures that others can verify your results and understand any differences that may arise from data updates. For official UNICEF statistics in publications, always cross-reference with the current version at [data.unicef.org](https://data.unicef.org/).
 

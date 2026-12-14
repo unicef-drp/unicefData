@@ -2,6 +2,11 @@
 # (test_circa.py) and Stata (_unicef_circa_key); the live cases Y01-Y08 in
 # tests/fixtures/selection_cases.txt hold the three clients to it on real data.
 
+# These cases pick other years than the target on purpose; the
+# circa_year_used warning that says so (#469) is tested in
+# test-circa-year-used.R, so it is muffled here.
+apply_circa <- function(...) suppressWarnings(unicefData:::apply_circa(...))
+
 .circa_frame <- function(iso3, indicator, sex, period, value) {
   tibble::tibble(iso3 = iso3, indicator = indicator, sex = sex,
                  period = period, value = value)

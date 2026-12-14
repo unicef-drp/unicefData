@@ -64,7 +64,7 @@ def check_one(cs, spec, case, verb="unicef_indicators", prefix="IND-", ids=None)
 def test_the_shipped_spec_and_cases_pass(cs, capsys):
     assert cs.main([]) == 0
     out = capsys.readouterr().out
-    assert "62 of 62 selection rows mapped" in out
+    assert "63 of 63 selection rows mapped" in out
     assert "W01  -> GET-W01" in out and "Y08  -> GET-Y08" in out
 
 
@@ -75,11 +75,11 @@ def test_the_shipped_spec_has_no_problems(cs, real_spec):
 def test_the_case_counts_follow_the_plan(cs, real_spec):
     problems, summary = cs.check_cases(real_spec, cs.CASES_DIR, cs.SELECTION_FILE, out=lambda *a: None)
     assert problems == []
-    assert summary["unicefData"]["cases"] == 95            # 62 converted + 10 new + 8 wide + 15 relation (L4)
+    assert summary["unicefData"]["cases"] == 99            # 63 converted (K03, resolver.subnational) + 13 new (K04, #462; K05, #467; N11, #479) + 8 wide + 15 relation (L4)
     assert summary["unicef_dataflows"]["cases"] == 4
     assert summary["unicef_coverage"]["live"] == 3
     assert summary["unicef_plan:resolver"]["cases"] == 9    # the resolver, through unicef_plan
-    assert summary["_selection"] == {**summary["_selection"], "rows": 62, "mapped": 62}
+    assert summary["_selection"] == {**summary["_selection"], "rows": 63, "mapped": 63}
 
 
 # --------------------------------------------------------------------------

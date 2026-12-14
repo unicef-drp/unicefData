@@ -50,6 +50,11 @@ MAX_RETRY_AFTER = 60.0  # seconds: the longest Retry-After a 429 is allowed to a
 MAX_RATE_LIMIT_WAIT = 120.0
 _rate_limit_waited = 0.0
 _rate_limit_spent = False  # a 429 was raised because the budget could not cover its wait
+# The version every package requests when none is given: sdmx_client.py and
+# unicef_core.R default to it, and unicefdata.ado asks for it. When the
+# dataflow list names another version and that version has no data, the
+# generator reads this one instead (#492).
+DEFAULT_DATAFLOW_VERSION = '1.0'
 
 
 def yaml_escape(value):
@@ -118,6 +123,34 @@ def fetch_url_with_retry(url, timeout=60, max_retries=MAX_RETRIES, verbose=False
     raise last_error
 
 
+def _parse_dataflows(xml_data):
+    """[{id, name, version}] for every Dataflow in an SDMX structure message:
+    the dataflow list, or the definition of one dataflow version."""
+    root = ET.fromstring(xml_data)
+    dataflows = []
+    ns = {
+        'str': 'http://www.sdmx.org/resources/sdmxml/schemas/v2_1/structure',
+        'com': 'http://www.sdmx.org/resources/sdmxml/schemas/v2_1/common',
+        'xml': 'http://www.w3.org/XML/1998/namespace'
+    }
+    for df in root.findall('.//str:Dataflow', ns):
+        df_id = df.get('id')
+        df_version = df.get('version', '1.0')
+
+        # Try to find English name, fallback to any name
+        name_elem = df.find('.//com:Name[@xml:lang="en"]', ns)
+        if name_elem is None:
+            name_elem = df.find('.//com:Name', ns)
+        df_name = name_elem.text if name_elem is not None else df_id
+
+        dataflows.append({
+            'id': df_id,
+            'name': df_name,
+            'version': df_version
+        })
+    return dataflows
+
+
 def fetch_dataflow_list(agency="UNICEF", verbose=False):
     """Fetch list of all dataflows from SDMX API"""
     url = f"https://sdmx.data.unicef.org/ws/public/sdmxapi/rest/dataflow/{agency}?references=none&detail=full"
@@ -127,32 +160,7 @@ def fetch_dataflow_list(agency="UNICEF", verbose=False):
     
     try:
         xml_data = fetch_url_with_retry(url, timeout=30, verbose=verbose)
-        
-        root = ET.fromstring(xml_data)
-        
-        # Parse dataflows
-        dataflows = []
-        ns = {
-            'str': 'http://www.sdmx.org/resources/sdmxml/schemas/v2_1/structure',
-            'com': 'http://www.sdmx.org/resources/sdmxml/schemas/v2_1/common',
-            'xml': 'http://www.w3.org/XML/1998/namespace'
-        }
-        
-        for df in root.findall('.//str:Dataflow', ns):
-            df_id = df.get('id')
-            df_version = df.get('version', '1.0')
-            
-            # Try to find English name, fallback to any name
-            name_elem = df.find('.//com:Name[@xml:lang="en"]', ns)
-            if name_elem is None:
-                name_elem = df.find('.//com:Name', ns)
-            df_name = name_elem.text if name_elem is not None else df_id
-            
-            dataflows.append({
-                'id': df_id,
-                'name': df_name,
-                'version': df_version
-            })
+        dataflows = _parse_dataflows(xml_data)
         
         if verbose:
             print(f"Found {len(dataflows)} dataflows")
@@ -162,6 +170,23 @@ def fetch_dataflow_list(agency="UNICEF", verbose=False):
     except Exception as e:
         print(f"Error fetching dataflow list: {e}", file=sys.stderr)
         return []
+
+def fetch_dataflow_name(dataflow_id, version, agency="UNICEF", verbose=False):
+    """The name of one version of a dataflow, from its definition, or None when
+    the definition cannot be read. The dataflow list gives each dataflow's name
+    at the listed version only, and a version-1.0 fallback (#492) needs 1.0's:
+    UNICEF_REGIONS_CLASSIFICATION is "UNICEF Regions classification 2027" at
+    2.0 and "UNICEF Regions classification" at 1.0."""
+    url = f"https://sdmx.data.unicef.org/ws/public/sdmxapi/rest/dataflow/{agency}/{dataflow_id}/{version}?references=none&detail=full"
+    try:
+        for df in _parse_dataflows(fetch_url_with_retry(url, timeout=30, verbose=verbose)):
+            if df['id'] == dataflow_id and df['version'] == version:
+                return df['name']
+    except Exception as e:
+        if verbose:
+            print(f"    [!] Could not read the name of {dataflow_id} {version}: {e}")
+    return None
+
 
 def fetch_dataflow_dimensions(dataflow_id, dataflow_version, agency="UNICEF", verbose=False):
     """
@@ -227,6 +252,36 @@ def fetch_dataflow_dimensions(dataflow_id, dataflow_version, agency="UNICEF", ve
             print(f"    [!] Error: {e}")
         return {}, None
 
+
+def fetch_dimensions_with_fallback(dataflow_id, listed_version, agency="UNICEF", verbose=False):
+    """fetch_dataflow_dimensions at the version the dataflow list gives, and at
+    DEFAULT_DATAFLOW_VERSION when that version answers a clean HTTP 404 (#492).
+
+    UNICEF can list a dataflow only at a new version that has no data yet while
+    the default version still serves it (UNICEF_REGIONS_CLASSIFICATION on
+    2026-12-14: 2.0 listed, data 404; 1.0 data 200). The packages request the
+    default version, so a dataflow that answers there is one users can fetch,
+    and it must not be recorded as a failure.
+
+    Returns:
+        tuple: (dimensions, http_status, version). version is the one whose
+        data was read: the listed one, or DEFAULT_DATAFLOW_VERSION when the
+        fallback answered. When the fallback returns no data, the listed
+        version's result stands, so a clean 404 there is still the evidence
+        the partial-fetch guard reads.
+    """
+    dimensions, http_status = fetch_dataflow_dimensions(dataflow_id, listed_version, agency, verbose)
+    if dimensions or http_status != 404 or listed_version == DEFAULT_DATAFLOW_VERSION:
+        return dimensions, http_status, listed_version
+    if verbose:
+        print(f"    [i] Version {listed_version} has no data; trying version {DEFAULT_DATAFLOW_VERSION}")
+    time.sleep(REQUEST_DELAY)
+    fallback, _ = fetch_dataflow_dimensions(dataflow_id, DEFAULT_DATAFLOW_VERSION, agency, verbose)
+    if fallback:
+        return fallback, None, DEFAULT_DATAFLOW_VERSION
+    return dimensions, http_status, listed_version
+
+
 def build_consolidated_metadata(outdir, agency="UNICEF", verbose=False):
     """Build consolidated dataflow metadata YAML file"""
     
@@ -267,6 +322,10 @@ def build_consolidated_metadata(outdir, agency="UNICEF", verbose=False):
     #                      UNICEF's own marker for an unfinished dataflow.
     nodata_dataflows = []
     draft_dataflows = []
+    # Dataflows whose listed version answered a clean 404 while
+    # DEFAULT_DATAFLOW_VERSION returned data, so the latter was recorded
+    # (#492). Successes, not failures: the guard only reports them.
+    version_fallback_dataflows = []
     all_indicators = set()  # Collect ALL unique indicators across all dataflows
     
     for i, df in enumerate(dataflows, 1):
@@ -277,7 +336,8 @@ def build_consolidated_metadata(outdir, agency="UNICEF", verbose=False):
         if verbose:
             print(f"\n[{i}/{len(dataflows)}] {df_id}")
         
-        dimensions, http_status = fetch_dataflow_dimensions(df_id, df_version, agency, verbose)
+        dimensions, http_status, read_version = fetch_dimensions_with_fallback(
+            df_id, df_version, agency, verbose)
         
         if dimensions:
             consecutive_failures = 0  # Reset on success
@@ -295,11 +355,24 @@ def build_consolidated_metadata(outdir, agency="UNICEF", verbose=False):
             
             all_metadata[df_id] = {
                 'name': df_name,
-                'version': df_version,
+                'version': read_version,
                 'indicator_count': indicator_count,
                 'series_count': series_count,
                 'dimensions': dimensions
             }
+            if read_version != df_version:
+                all_metadata[df_id]['listed_version'] = df_version
+                version_fallback_dataflows.append(df_id)
+                # The list's name belongs to the listed version; the block
+                # describes read_version, so it takes that version's name.
+                time.sleep(REQUEST_DELAY)
+                read_name = fetch_dataflow_name(df_id, read_version, agency, verbose)
+                if read_name is None:
+                    print(f"Warning: {df_id} was read at version {read_version}, but that "
+                          f"version's name could not be read; keeping the name of version "
+                          f"{df_version}: {df_name}", file=sys.stderr)
+                else:
+                    all_metadata[df_id]['name'] = read_name
             success_count += 1
         else:
             failed_dataflows.append(df_id)
@@ -379,6 +452,11 @@ def build_consolidated_metadata(outdir, agency="UNICEF", verbose=False):
                     % ", ".join(sorted(nodata_dataflows)))
             f.write("  draft_dataflows: [%s]\n"
                     % ", ".join(sorted(draft_dataflows)))
+            # Not a subset of failed_dataflows: these succeeded, at
+            # DEFAULT_DATAFLOW_VERSION, because the version the list gives
+            # has no data (#492). Each one's block carries listed_version.
+            f.write("  version_fallback_dataflows: [%s]\n"
+                    % ", ".join(sorted(version_fallback_dataflows)))
             f.write(f"  unique_indicators_in_dataflows: {len(all_indicators)}\n")
             f.write("\n")
             f.write("dataflows:\n")
@@ -389,6 +467,9 @@ def build_consolidated_metadata(outdir, agency="UNICEF", verbose=False):
                 f.write(f"  {df_id}:\n")
                 f.write(f"    name: {yaml_escape(metadata['name'])}\n")
                 f.write(f"    version: '{metadata['version']}'\n")
+                if 'listed_version' in metadata:
+                    # The version the dataflow list gives; it had no data.
+                    f.write(f"    listed_version: '{metadata['listed_version']}'\n")
                 f.write(f"    indicator_count: {metadata['indicator_count']}\n")
                 f.write(f"    series_count: {metadata['series_count']}\n")
                 f.write(f"    dimensions:\n")

@@ -1,8 +1,8 @@
 # unicefData Quality Assurance (QA) Test Suite
 
-**Last Updated:** August 19, 2026
+**Last Updated:** 14 December 2026
 **Branch:** develop
-**Package version:** 2.5.0
+**Package version:** 3.2.0
 
 ---
 
@@ -66,8 +66,8 @@ This is not hypothetical - staging a scratch copy with `tar` carried a
 
 | Metric | Value |
 |--------|-------|
-| **Live suites** | 7 (`test_country_name`, `test_rdm_card`, `test_rdm_describe`, `test_pass3d`, `test_sync_xml_entities`, `test_sync_failure`, `test_check_yaml`) |
-| **Flagship suite** | `run_tests.do` - 92 test ids across 17 families |
+| **Core suites** | 7, run by `python run_qa.py` (`test_country_name`, `test_rdm_card`, `test_rdm_describe`, `test_pass3d`, `test_sync_xml_entities`, `test_sync_failure`, `test_check_yaml`); offline, apart from TEST 9 of `test_pass3d`, which is skipped without a network |
+| **Flagship suite** | `run_tests.do` - 140 test ids across 17 families; `python run_qa.py --full` adds it |
 | **`run_tests.do` results** | from a gate run (`scripts/gate.py`): its `stata` step and `stata/qa/_results/` |
 | **Test Families** | 17 (CIRCA, DATA, DET, DISC, DL, EDGE, ENV, ERR, EXT, META, MULTI, PERF, REGR, SYNC, TIER, TRANS, XPLAT) |
 | **Regression Baselines** | 2 (mortality, vaccination) |
@@ -103,8 +103,10 @@ code on 5 Dec 2026.
   disaggregation variable, or on more than five observations.
 - `EDGE-03` reports a missing `country` column as a skip that blames the API,
   not as a failure.
-- No test covers the `dataflow()` search filter on indicators whose `dataflows`
-  is a single string rather than a list (109 indicators).
+- No test covers the `dataflow()` search filter on an indicator whose
+  `dataflows` is a single string rather than a list. The shipped metadata has
+  none today (all 500 indicators with `dataflows` hold a list; 14 Dec 2026), so
+  only older or hand-edited metadata reaches that case.
 - The repository path used by `META-02` and the summary is derived with
   `subinstr(..., "/qa", "", .)`, which strips every `/qa` in the path, so a
   checkout under a folder whose name starts with `qa` gets the wrong path.
@@ -132,142 +134,34 @@ do run_tests.do
 
 ---
 
-## Test Family Architecture
+## Test families (140 test ids)
 
-The QA suite follows a **progressive validation strategy**, building from simple to complex:
+`run_tests.do` runs the families in this order. `do run_tests.do list` prints
+every id with its description, and `do run_tests.do DL-01` runs one test.
 
-```
-ENV (Foundation)    → Verify basic environment
-   ↓
-DL (Core)          → Test basic data retrieval  
-   ↓
-DIS (Demographics) → Validate subpopulation filtering
-   ↓
-FILT (Subsetting)  → Test data limiting/targeting
-   ↓
-META (Discovery)   → Validate search and metadata
-   ↓
-EDGE (Resilience)  → Handle edge cases
-   ↓
-REGR (Stability)   → Monitor API consistency
-```
+| Family | Ids | Tests | What it covers |
+|--------|-----|-------|----------------|
+| **ENV** | ENV-01 to ENV-05 | 5 | The version, the dependencies, `unicefdata.pkg` against `src/`, and that `net install` installs `_frozen.yaml` |
+| **DL** | DL-01 to DL-26 | 26 | Downloads: countries, years, the schema, disaggregation filters and defaults, duplicates, API errors, the selection rules shared with R and Python, `raw`, `query_status`, years with no data, several indicators |
+| **DATA** | DATA-01 | 1 | Variable types |
+| **DISC** | DISC-01, DISC-02, DISC-03, DISC-06 | 4 | Discovery: the dataflow list, search, the schema display, the sector view |
+| **TIER** | TIER-01 to TIER-03 | 3 | Tier return values in search and listings; orphan indicators (tier 999) |
+| **SYNC** | SYNC-01 to SYNC-05, SYNC-07 | 6 | Metadata sync: the dataflow index, indicator metadata, a full sync, schema validation, `sync(aggregates)`, and the same metadata from the Stata and Python writers |
+| **TRANS** | TRANS-01, TRANS-02 | 2 | The year columns of `wide`; `latest` and `mrv` |
+| **META** | META-01 to META-06 | 6 | `addmeta()`, the metadata files, the installed registry, the `aggregates` subcommand |
+| **MULTI** | MULTI-01, MULTI-02 | 2 | Several indicators as columns; `get_sdmx`'s wide option |
+| **EDGE** | EDGE-01 to EDGE-03 | 3 | An invalid query, N = 1, accented country names |
+| **PERF** | PERF-01 | 1 | A medium batch in under 60 seconds |
+| **CIRCA** | CIRCA-01 to CIRCA-04 | 4 | `circa`: disaggregated series, one year per series, a wider window, a query with no data |
+| **REGR** | REGR-01 | 1 | Values against the two baselines below |
+| **XPLAT** | XPLAT-01 to XPLAT-05 | 5 | The country metadata in the root, R and Stata copies (XPLAT-01, XPLAT-04); Stata's own output against the shared conventions: lower-case names, numeric types, core columns (XPLAT-02, XPLAT-03, XPLAT-05) |
+| **ERR** | ERR-01 to ERR-10 | 10 | Errors and return codes for invalid requests; a failed request is not "not found"; ERR-02 now checks that `wide_indicators` with one indicator pivots |
+| **EXT** | EXT-01 to EXT-06 | 6 | Large and unusual queries: all countries, `wide` over 1990-2023, a bulk dataflow, zero observations |
+| **DET** | DET-01 to DET-55 | 55 | Offline tests, most on fixtures read with `fromfile()`: the rules the spec shares with R and Python (selection, defaults, formats, warnings, statuses), and the parsers and writers |
 
-### Why 7 Families?
+DET needs no network; most other families do.
 
-Each family addresses a distinct **failure mode**:
-
-| Family | Failure Mode | Example Impact |
-|--------|--------------|----------------|
-| **ENV** | Installation/setup issues | User can't run command |
-| **DL** | API connectivity/parsing | Primary use case broken |
-| **DIS** | Disaggregation logic errors | Wrong population subsets |
-| **FILT** | Filter implementation bugs | Too much/too little data |
-| **META** | Metadata cache corruption | Can't discover indicators |
-| **EDGE** | Unhandled edge cases | Crashes on unusual inputs |
-| **REGR** | Silent API data changes | Analyses use stale values |
-
----
-
-## Test Categories (30 Tests)
-
-### 1. 🔧 Environment Tests (ENV-01 to ENV-03)
-**Purpose:** Verify testing environment is properly configured
-
-| Test | Validates |
-|------|-----------|
-| **ENV-01** | `unicefdata` command is installed and callable |
-| **ENV-02** | Help documentation is available via `help unicefdata` |
-| **ENV-03** | Package version matches expected format (X.Y.Z) |
-
-**Why These Matter:** Ensures test failures are due to code issues, not setup problems.
-
----
-
-### 2. 📥 Download Tests (DL-01 to DL-10)
-**Purpose:** Validate core data retrieval from UNICEF SDMX API
-
-| Test | Validates |
-|------|-----------|
-| **DL-01** | Basic indicator download (CME_MRY0T4) |
-| **DL-02** | `countries()` option filters properly |
-| **DL-03** | `year()` option restricts periods |
-| **DL-04** | Response contains expected variables (iso3, period, value, unit) |
-| **DL-05** | Multi-indicator download works |
-| **DL-06** | Wide format reshaping (wide_indicators) |
-| **DL-07** | `latest` option returns most recent value |
-| **DL-08** | Results contain expected observation counts |
-| **DL-09** | `clear` option replaces data in memory |
-| **DL-10** | Invalid inputs produce appropriate errors |
-
-**Why These Matter:** Ensures primary use case (fetching data) works across parameter combinations.
-
----
-
-### 3. 🔍 Disaggregation Tests (DIS-01 to DIS-09)
-**Purpose:** Verify filtering by demographic and socioeconomic dimensions
-
-| Test | Validates |
-|------|-----------|
-| **DIS-01** | Sex filter (_T, M, F) |
-| **DIS-02** | Wealth quintile filter (Q1-Q5, _T) |
-| **DIS-03** | Residence filter (U, R, _T) |
-| **DIS-04** | Age group filter (e.g., Y0T4, Y5T9) |
-| **DIS-05** | Maternal education filter (ISCED levels) |
-| **DIS-06** | Combined disaggregations (sex + wealth) |
-| **DIS-07** | Default behavior returns totals only |
-| **DIS-08** | Response includes disaggregation variables |
-| **DIS-09** | Warning displayed when filters applied |
-
-**Why These Matter:** Critical for equity analysis and targeting interventions by subpopulations.
-
----
-
-### 4. 🎯 Filter Tests (FILT-01 to FILT-04)
-**Purpose:** Validate data subsetting and limiting options
-
-| Test | Validates |
-|------|-----------|
-| **FILT-01** | `maxobs()` option limits result size |
-| **FILT-02** | Year range filtering (e.g., 2015:2023) |
-| **FILT-03** | Multiple countries specification |
-| **FILT-04** | Combined filters (year + country + disagg) |
-
-**Why These Matter:** Ensures users can retrieve targeted subsets efficiently.
-
----
-
-### 5. 📊 Metadata Tests (META-01 to META-02)
-**Purpose:** Validate metadata retrieval and documentation queries
-
-| Test | Validates |
-|------|-----------|
-| **META-01** | `addmeta(region income_group)` adds metadata columns |
-| **META-02** | Local YAML metadata cache files are valid |
-
-**Why These Matter:** Ensures discovery features work for finding indicators.
-
----
-
-### 6. ⚠️ Edge Case Tests (EDGE-01 to EDGE-02)
-**Purpose:** Validate handling of unusual or problematic scenarios
-
-| Test | Validates |
-|------|-----------|
-| **EDGE-01** | Graceful handling of queries with no data |
-| **EDGE-02** | Network timeout resilience without crashes |
-
-**Why These Matter:** Ensures graceful degradation under adverse conditions.
-
----
-
-### 7. 🔄 Regression Tests (REGR-01)
-**Purpose:** Detect silent regressions in UNICEF API responses
-
-| Test | Validates |
-|------|-----------|
-| **REGR-01** | Current API data matches historical baselines (±0.01 tolerance) |
-
-**Baselines Tested:**
+### REGR-01 baselines
 
 1. **Mortality Snapshot** (`fixtures/snap_mortality_baseline.csv`)
    - Indicator: CME_MRY0T4 (Under-5 mortality rate, deaths per 1,000 live births)
@@ -301,9 +195,10 @@ not failed.
 
 ### How to Regenerate Baselines
 
-Only `fixtures/fixtures.zip` is tracked; the loose files in `fixtures/`,
-including `regenerate_baselines.do` and the baseline CSVs, are gitignored and
-come out of the archive. `run_tests.do` extracts it at the start of every run;
+In `fixtures/`, git tracks `fixtures.zip`, `README.md`, `card_dims_parity.yaml`
+and `python_card_CME_MRY0T4.yaml`. The other files, including
+`regenerate_baselines.do` and the baseline CSVs, are gitignored and come out
+of the archive. `run_tests.do` extracts it at the start of every run;
 on a fresh checkout, run the suite once (or unzip the archive into `fixtures/`)
 first.
 
@@ -326,10 +221,11 @@ do fixtures/regenerate_baselines.do
 
 | User Workflow | Tests Validating It | Families |
 |---------------|---------------------|----------|
-| "Find mortality indicators" | META-01, DIS-01 | META, DIS |
-| "Get under-5 mortality for Brazil" | DL-01, DL-02, DL-03 | DL |
-| "Show urban vs rural stunting" | DIS-03, DIS-06 | DIS |
-| "Give me latest vaccination data" | DL-07 | DL |
+| "Find mortality indicators" | DISC-02 | DISC |
+| "Under-5 mortality for chosen countries and years" | DL-01, DL-02, DL-03 | DL |
+| "Under-5 mortality for girls, or by wealth quintile" | DL-05, DL-08 | DL |
+| "Show urban vs rural stunting" | none: no test fetches urban and rural values (DET-42 and DET-44 pass `residence()` only to test the warning on data without that dimension) | - |
+| "Give me the latest values" | TRANS-02 | TRANS |
 | "What if API changes silently?" | REGR-01 | REGR |
 
 ---
@@ -338,17 +234,16 @@ do fixtures/regenerate_baselines.do
 
 ### Adding New Tests
 
-1. Choose appropriate category (ENV/DL/DIS/FILT/META/EDGE/REGR)
-2. Assign next available test ID
-3. Add test implementation to `run_tests.do`
-4. Document in this README
-5. Update test count in summary
+1. Choose one of the 17 families above
+2. Assign the next unused id in that family
+3. Add the test to `run_tests.do`, and to its `list` output
+4. Update the family table and the counts in this README
 
 ### Test Naming Convention
 
-- **Format:** `CATEGORY-##` (e.g., `DL-05`, `EDGE-01`)
-- **Categories:** ENV, DL, DIS, FILT, META, EDGE, REGR
-- **IDs:** Sequential within category, zero-padded
+- **Format:** `FAMILY-##` (e.g., `DL-05`, `EDGE-01`)
+- **Families:** the 17 in the table above
+- **IDs:** zero-padded, numbered within the family
 
 ---
 
@@ -357,14 +252,16 @@ do fixtures/regenerate_baselines.do
 | File | Purpose |
 |------|---------|
 | `run_tests.do` | Main test suite runner |
+| `run_qa.py` | Runs the core suites (`--full` adds `run_tests.do`) and gates on their verdicts |
+| `check_qa_results.py` | Reads the verdicts in `_results/` |
+| `_qa_verdict.do` | Writes a suite's verdict file |
 | `run_tests.log` | Latest test run (detailed trace; not tracked) |
 | `test_history.txt` | Cumulative test run log (not tracked) |
-| `fixtures/snap_mortality_baseline.csv` | Mortality regression baseline |
-| `fixtures/snap_vaccination_baseline.csv` | Vaccination regression baseline |
-| `fixtures/regenerate_baselines.do` | Baseline regeneration script |
+| `fixtures/snap_mortality_baseline.csv` | Mortality regression baseline (from `fixtures.zip`; not tracked) |
+| `fixtures/snap_vaccination_baseline.csv` | Vaccination regression baseline (from `fixtures.zip`; not tracked) |
+| `fixtures/regenerate_baselines.do` | Baseline regeneration script (from `fixtures.zip`; not tracked) |
 | `fixtures/README.md` | Fixture documentation |
 | `fixtures/python_card_CME_MRY0T4.yaml` | Real PyYAML output of `card_to_yaml()` — the cross-language parity fixture read by `test_rdm_card.do` TEST 26 (YAML literal block scalars). Tracked in git by an explicit `.gitignore` exception so a change in Python's output shows up in a diff; regenerate it after a metadata resync (command in the TEST 26 header) |
-| `COMPLETION_SUMMARY.md` | Project completion summary |
 
 ---
 
@@ -423,7 +320,7 @@ Put braces on their own lines, in Stata code *and* in Mata code:
 
 - Check internet connectivity
 - Verify UNICEF SDMX API is accessible: https://sdmx.data.unicef.org
-- Review EDGE-02 (timeout resilience) test
+- Review DL-07 (API error handling) and ERR-09 (a failed request is not "not found")
 
 ### Schema Failures
 
@@ -447,6 +344,10 @@ Put braces on their own lines, in Stata code *and* in Mata code:
 | 1.10.0 | Jan 19, 2026 | 30/30 | ✅ 100% | REGR-01 complete, full cleanup |
 | 1.9.0 | Jan 18, 2026 | 29/30 | ⚠️ 97% | META-02 fixed |
 | 1.8.0 | Jan 2026 | 28/30 | ⚠️ 93% | Initial test suite |
+
+The table stops at 2.0.0. `run_tests.do` had 122 test ids at v3.1.0 and has
+140 on develop (14 December 2026). Results now come from gate runs (the
+verdicts in `_results/`), not from this table.
 
 ---
 

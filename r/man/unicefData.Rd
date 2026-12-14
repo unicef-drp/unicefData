@@ -23,13 +23,14 @@ unicefData(
   country_names = TRUE,
   max_retries = 3,
   fallback_dataflows = TRUE,
+  subnational = FALSE,
   cache = FALSE,
   detail = c("data", "structure"),
   version = NULL,
   labels = "id",
   metadata = "light",
-  format = c("long", "wide", "wide_indicators", "wide_attributes", "wide_sex",
-    "wide_age", "wide_wealth", "wide_residence", "wide_maternal_edu"),
+  format = c("long", "wide", "wide_indicators", "wide_dimensions", "wide_attributes",
+    "wide_sex", "wide_age", "wide_wealth", "wide_residence", "wide_maternal_edu"),
   pivot = NULL,
   latest = FALSE,
   circa = FALSE,
@@ -66,13 +67,14 @@ unicefdata(
   country_names = TRUE,
   max_retries = 3,
   fallback_dataflows = TRUE,
+  subnational = FALSE,
   cache = FALSE,
   detail = c("data", "structure"),
   version = NULL,
   labels = "id",
   metadata = "light",
-  format = c("long", "wide", "wide_indicators", "wide_attributes", "wide_sex",
-    "wide_age", "wide_wealth", "wide_residence", "wide_maternal_edu"),
+  format = c("long", "wide", "wide_indicators", "wide_dimensions", "wide_attributes",
+    "wide_sex", "wide_age", "wide_wealth", "wide_residence", "wide_maternal_edu"),
   pivot = NULL,
   latest = FALSE,
   circa = FALSE,
@@ -172,6 +174,17 @@ that does not serve the indicator is an error of class
 \code{unicef_not_found}. Python's \code{fallback_dataflows}, Stata's
 \code{nofallback}.}
 
+\item{subnational}{Logical; if TRUE, allow the subnational dataflows (ids
+ending \code{_SUBNAT}, \code{_SUB} or \code{_SUBNATIONAL}, or containing
+\code{_SUBNAT_}, such as \code{EDUCATION_FLS_SUBNATIONAL} or
+\code{CME_SUBNATIONAL}); a message says the download may be large.
+Default FALSE: they are restricted for their size. A subnational dataflow
+named in \code{dataflow}, or resolved first for the indicator, is an error
+of class \code{unicef_invalid_request} (with several indicators, that
+indicator is skipped with a warning), and the fallbacks leave them out.
+Through 3.1.0 only Stata had it. Python's \code{subnational=True},
+Stata's \code{subnational}.}
+
 \item{cache}{Logical; if TRUE, memoises results.}
 
 \item{detail}{"data" (default) or "structure" for metadata.}
@@ -183,22 +196,59 @@ that does not serve the indicator is an error of class
 
 \item{metadata}{Metadata detail level: "light" (default) or "full".}
 
-\item{format}{Output format: "long" (default), "wide" (years as columns),
-"wide_indicators" (indicators as columns), or wide by dimension:
-"wide_sex", "wide_age", "wide_wealth", "wide_residence", "wide_maternal_edu".}
+\item{format}{Output format (spec returns.modes). No wide format merges
+observations: every wide format carries \code{geo_type} right after
+\code{country}, and a disaggregation dimension with more than one value
+in the result stays an id column (plan step W2).
+\itemize{
+\item \code{"long"} (default): one row per observation.
+\item \code{"wide"}: years as columns (\code{y2015}, \code{y2016}, ...).
+Id columns: iso3, country, geo_type, the country columns, indicator
+when several are requested, and each dimension with more than one
+value.
+\item \code{"wide_indicators"}: indicators as columns, also for one
+indicator. Id columns: iso3, country, geo_type, period, the country
+columns, and each dimension with more than one value.
+\item \code{"wide_dimensions"}: the dimensions in \code{pivot} as
+columns (\code{value_<code>}; the codes joined by \code{_} for
+several). Id columns: iso3, country, geo_type, period, indicator, the
+country columns, and every other dimension present.
+}
+Two rows for one cell that are not the same observation are an error of
+class \code{unicef_invalid_request} naming the cells; \code{format =
+"long"} returns them. Rows the same in every column the layout keeps fill
+their cell once; a row with no period (wide) or no code in a pivot
+dimension is left out with a warning. An unknown format is
+\code{unicef_invalid_request}, before any request. The former names are
+kept as aliases: \code{"wide_attributes"} is \code{"wide_dimensions"},
+and \code{"wide_sex"}, \code{"wide_age"}, \code{"wide_wealth"},
+\code{"wide_residence"} and \code{"wide_maternal_edu"} are
+\code{"wide_dimensions"} with that dimension as the pivot (and every
+value of it selected).}
 
-\item{pivot}{Character vector of column(s) to pivot to wide format.
-Alternative to format parameter for custom pivoting.}
+\item{pivot}{For \code{format = "wide_dimensions"}, the dimension(s) to
+pivot: any dimension of the result, by its canonical name, e.g.
+\code{pivot = "sex"} or \code{pivot = c("sex", "wealth_quintile")}.
+\code{format = "wide_dimensions"} with no pivot, an attribute
+(\code{obs_status}, \code{unit}, \code{data_source}, ...) in it, or a
+dimension the result does not hold, is an error of class
+\code{unicef_invalid_request}.}
 
 \item{latest}{Logical; if TRUE, keep only the most recent non-missing value
-of each series: a country, an indicator and its dimension values
-(\code{sex = "ALL"} keeps one row per sex). The year may differ by
-series. Useful for cross-sectional analysis.}
+of each series: a country, an indicator and its dimension values but
+\code{data_source} (\code{sex = "ALL"} keeps one row per sex). The year
+may differ by series. Two sources in the latest year are both kept, with
+the \code{no_total_served} warning: choose one after the download (#473).
+A row with no period is never taken. Not with \code{mrv}: the two
+together stop with an error of class \code{unicef_invalid_request}, in
+all three languages (#479). Useful for cross-sectional analysis.}
 
 \item{circa}{Logical; if TRUE, for each specified year find the closest available
 data point. When exact years aren't available, returns observations with periods
 closest to the requested year(s). Different countries may have different actual
-years. Only applies when specific years are requested.}
+years. Only applies when specific years are requested. A row with no
+period is never taken. \code{keep_duplicates} applies as without circa:
+a row nearest two years is returned once (#479).}
 
 \item{add_metadata}{Character vector of metadata to add. Country-level
 options come offline from the shipped country-aggregates store
@@ -209,7 +259,7 @@ Bank income level), "continent" (six continents from UNSD M49),
 "wb_region", "who_region", and the logical flags "sids", "ldc", "lldc".
 Each classification key adds its label column and a \verb{<key>_code}
 companion (\code{region_code} = "UNICEF_SSA", \code{income_group_code} = "WB_LMI").
-Indicator-level options: "indicator_name", "indicator_category". Also accepts RDM
+Indicator-level options: "indicator_name" (filled by default from the shipped metadata), "indicator_category". Also accepts RDM
 (UNICEF Reference Data Management) enrichment keywords joined from the
 shipped indicator registry by indicator code: "definition", "sector",
 "domain", "custodian", "data_sources", "unit" (each adds a character
@@ -257,7 +307,8 @@ sections after the download, not only the first.}
 \item{simplify}{Logical; if TRUE, keep only essential columns.}
 
 \item{mrv}{Integer; keep only the N most recent values of each series, as
-for \code{latest} (Most Recent Values).}
+for \code{latest}, every row of those years (Most Recent Values). A row
+with no period is never taken. Not with \code{latest = TRUE} (#479).}
 
 \item{raw}{Logical; if TRUE, return the data with the columns the API
 serves (\code{REF_AREA}, \code{INDICATOR}, \code{TIME_PERIOD},
@@ -306,9 +357,15 @@ Default FALSE.}
 \value{
 Tibble with indicator data, or xml_document if detail="structure".
 The 'period' column contains decimal years (see Time Period Handling section).
+\code{data_source_priority}, where the dataflow serves it (MNCH, NUTRITION,
+CAUSE_OF_DEATH), is \code{"1"} for the custodian's preferred source of a
+year and \code{"0"} for another survey in the same calendar year (#480);
+\code{latest}, \code{mrv} and \code{circa} take the \code{"1"} of a year over
+a \code{"0"} (\code{source_priority_used} says so).
 An indicator that no dataflow serves is an error of class
 \code{unicef_not_found} (Python: \code{SDMXNotFoundError}; Stata:
-r(677)). An indicator that is served, but not for the requested
+r(677)); with several indicators, only when none has rows (the error
+names each one not served). An indicator that is served, but not for the requested
 countries or disaggregation values, gives 0 rows with
 \code{attr(x, "query_status")} \code{"country_not_found"} or
 \code{"filtered_to_empty"}, and a warning; \code{"country_unknown"}
@@ -317,6 +374,39 @@ unknown code among known ones is named in a warning and still
 requested). Country codes match in any case.
 Attribute \code{retrieved_at} holds the UTC time the data came back
 (ISO 8601, e.g. \code{"2026-12-02T21:48:13Z"}).
+Attribute \code{warnings}, when there is one, is a data frame of the
+warnings with a code (columns \code{code}, \code{message}, \code{hint};
+Python: \code{attrs["warnings"]}; Stata: \code{r(warning_codes)} and
+\code{r(warning_k_*)}). So far \code{dimension_absent}: a selection on a
+dimension the indicator does not have, which is ignored with a warning;
+the hint names what the dataflow serves. And \code{filter_not_served}:
+requested codes that are not served, which are dropped with a warning
+(none kept: 0 rows, \code{filtered_to_empty}); the hint names the values
+served. And \code{circa_year_used}: \code{circa} returned another year
+than requested (\code{floor(period) != target}) for some countries, one
+row per indicator with a warning; the hint lists country, target and the
+periods returned, at most 20. And \code{no_total_served}: two rows share
+country, period, indicator and every other dimension and differ only in
+a dimension with no \code{_T} that no argument selects
+(\code{data_source}, ...), one row per indicator and dimension with a
+warning; the hint lists the values and country-years and says to filter
+after the download. Not with \code{raw}. And \code{source_priority_used}:
+\code{latest}, \code{mrv} or \code{circa} took the source with
+\code{data_source_priority} \code{"1"} over another in the same calendar year
+(\code{"0"}), said where that year is chosen and the \code{"0"} would
+otherwise have been returned, one row per indicator with a warning; the
+hint lists country, year, the sources set aside and the ones
+used, at most 20. And \code{indicator_not_served}: one of several
+indicators that no dataflow serves, while others have rows (they are
+returned); \code{subnational_required}: one of several skipped because
+its first dataflow is subnational (#467).
+Attribute \code{query_status} is set on every call: \code{"ok"} with
+rows; \code{"partial"} when some of several indicators have rows and
+others none, with attribute \code{failed_indicators} (a named list:
+each one's own \code{query_status}, \code{message}, ...); a year,
+country or selection status for 0 rows, else \code{"no_data"}. Until
+3.1.0 \code{"ok"} was set only with \code{diagnose}, and
+\code{"partial"} never (#467).
 }
 \description{
 Download UNICEF indicator data from the SDMX data warehouse.

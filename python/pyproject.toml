@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "unicefdata"
-version = "3.1.0"
+version = "3.2.0"
 description = "Python library for downloading UNICEF indicators via SDMX API"
 readme = "README.md"
 license = {text = "MIT"}

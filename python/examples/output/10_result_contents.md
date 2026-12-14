@@ -2,7 +2,7 @@
 
 The columns of a result, the record of where it came from, and the indicator reference metadata attached to it.
 
-Rendered with unicefData 3.0.0, Python 3.11.9
+Rendered with unicefData 3.1.0, Python 3.11.9
 
 [All examples](../README.md) · [unicefData README](../../../README.md) · This page in [R](../../../r/examples/output/10_result_contents.md) · **Python** · [Stata](../../../stata/examples/output/10_result_contents.md)
 
@@ -54,6 +54,8 @@ Auto-detected dataflow 'CME'
       per 1,000 live births
     Sector:    Child mortality
     SDG:       yes  (target 3.2.1)
+    Custodian: Inter-Governmental Mortality Estimates
+    Sources:   Census; CRVS; Other; WFS
     Why it matters
       Mortality rates among young children are a key output indicator for
       child health and well-being, and, more broadly, for social and economic
@@ -123,9 +125,9 @@ print("version:     ", unicefdata.__version__)
 ```
 
 ```text
-retrieved_at: 2026-12-06T11:42:30Z
+retrieved_at: 2026-12-12T18:59:18Z
 dataflow:     CME
-version:      3.0.0
+version:      3.1.0
 ```
 
 ## Example 3: the indicator's reference metadata
@@ -140,7 +142,7 @@ print("domain:", rdm.get("domain"))
 ```
 
 ```text
-['computation_method', 'concepts', 'definition', 'domain', 'is_countdown2030', 'is_sdg', 'is_unicef_custodian', 'limitations', 'rationale', 'sdg_target', 'sector']
+['computation_method', 'concepts', 'custodian', 'data_sources', 'definition', 'domain', 'is_countdown2030', 'is_sdg', 'is_unicef_custodian', 'limitations', 'rationale', 'sdg_target', 'sector']
 sector: Child mortality
 domain: Child mortality
 ```
@@ -155,16 +157,18 @@ print("metadata vintage:", card["provenance"]["metadata_vintage"])
 ```
 
 ```text
-metadata vintage: 2026-08-19T00:38:45.025641+00:00
+metadata vintage: 2026-12-10T18:04:59.231038+00:00
 ```
 
 ## Example 5: a dimension the indicator does not have
 
-CME_MRY0T4 has no residence dimension, so the selection is ignored, with a warning, and the rows are those of Example 1. Python keeps an empty `residence` column.
+CME_MRY0T4 has no residence dimension, so the selection is ignored, with a warning, and the rows are those of Example 1. Python keeps an empty `residence` column. The warning also comes back with the result, in `df.attrs["warnings"]`: its code, message and a hint naming what the dataflow serves.
 
 ```python
 df = unicefData(indicator="CME_MRY0T4", countries=["BRA"], year="2020:2023", residence="U")
 print(f"{len(df)} rows")
+w = df.attrs["warnings"][0]
+print("warning:", w["code"], "-", w["hint"])
 print("residence values:", df["residence"].dropna().unique().tolist())
 save_csv(df, "10_ex5_no_residence")
 ```
@@ -172,8 +176,8 @@ save_csv(df, "10_ex5_no_residence")
 ```text
 Auto-detected dataflow 'CME'
 
-<repo>\python\unicefdata\sdmx_client.py:1014: UserWarning: CME_MRY0T4 has no residence dimension; the selection U is ignored
-  df = self._clean_dataframe(
+<repo>\python\unicefdata\unicefdata.py:1272: UserWarning: CME_MRY0T4 has no residence dimension; the selection U is ignored
+  df = client.fetch_indicator(
 
 10_result_contents.py:64: DefaultsAppliedWarning: Note: CME_MRY0T4 - defaults applied; other values are available:
   sex: _T (default); also F M
@@ -196,6 +200,8 @@ Auto-detected dataflow 'CME'
       per 1,000 live births
     Sector:    Child mortality
     SDG:       yes  (target 3.2.1)
+    Custodian: Inter-Governmental Mortality Estimates
+    Sources:   Census; CRVS; Other; WFS
     Why it matters
       Mortality rates among young children are a key output indicator for
       child health and well-being, and, more broadly, for social and economic
@@ -229,6 +235,7 @@ Auto-detected dataflow 'CME'
     Tip: describe_indicator("CME_MRY0T4") for the full RDM record
     RDM record: https://rdmapi.unicef.org/api/indicators/CME_MRY0T4
 4 rows
+warning: dimension_absent - CME serves sex, wealth_quintile
 residence values: []
 Saved 4 rows to validation/data/python/10_ex5_no_residence.csv
 ```
@@ -246,7 +253,7 @@ print("record attached:", "CME_MRY0T4" in df.attrs.get("rdm_metadata", {}))
 Auto-detected dataflow 'CME'
 
 
-10_result_contents.py:75: DefaultsAppliedWarning: Note: CME_MRY0T4 - defaults applied; other values are available:
+10_result_contents.py:77: DefaultsAppliedWarning: Note: CME_MRY0T4 - defaults applied; other values are available:
   sex: _T (default); also F M
   wealth: _T (default); also Q1 Q2 Q3 Q4 Q5
   Select them with the option, e.g. sex="F", or "ALL" for every value.
@@ -273,7 +280,7 @@ print("record attached:", "CME_MRY0T4" in df.attrs.get("rdm_metadata", {}))
 Auto-detected dataflow 'CME'
 
 
-10_result_contents.py:84: DefaultsAppliedWarning: Note: CME_MRY0T4 - defaults applied; other values are available:
+10_result_contents.py:86: DefaultsAppliedWarning: Note: CME_MRY0T4 - defaults applied; other values are available:
   sex: _T (default); also F M
   wealth: _T (default); also Q1 Q2 Q3 Q4 Q5
   Select them with the option, e.g. sex="F", or "ALL" for every value.

@@ -1,8 +1,10 @@
 {smcl}
-{* *! version 3.0.0  03Dec2026}{...}
+{* *! version 3.2.0  14Dec2026}{...}
 {vieweralsosee "unicefdata" "help unicefdata"}{...}
 {vieweralsosee "unicefdata_sync" "help unicefdata_sync"}{...}
 {vieweralsosee "unicefdata_examples" "help unicefdata_examples"}{...}
+{viewerjumpto "v3.2.0" "unicefdata_whatsnew##v320"}{...}
+{viewerjumpto "v3.1.0" "unicefdata_whatsnew##v310"}{...}
 {viewerjumpto "v3.0.0" "unicefdata_whatsnew##v300"}{...}
 {viewerjumpto "v2.7.0" "unicefdata_whatsnew##v270"}{...}
 {viewerjumpto "v2.6.0" "unicefdata_whatsnew##v260"}{...}
@@ -30,6 +32,112 @@
 {pstd}
 {it:Return to {help unicefdata:main help file}}
 {p_end}
+
+
+{marker v320}{...}
+{title:What's New in v3.2.0 (14Dec2026)}
+
+{pstd}
+{bf:Several changes alter what an unchanged command returns or installs.}
+R and Python also move to 3.2.0, each with its own changelog. The full
+list is in the
+{browse "https://github.com/unicef-drp/unicefData/blob/main/stata/CHANGELOG.md":changelog}.
+
+{pstd}
+{bf:yaml is a dependency, no longer part of the package.} On Stata 16+,
+{cmd:search()} installs it from GitHub the first time it needs it; without
+yaml the metadata is read line by line, which is slower. The package lists
+75 files.
+
+{pstd}
+{bf:The wide formats follow R's and Python's rules.} {cmd:geo_type} comes
+after {cmd:country}; a dimension with more than one value stays an id
+variable; two different observations for one cell are r(198), naming the
+cells; two sources in one cell split the row by {cmd:data_source}. The new
+{cmd:wide_dimensions()} reshapes any dimension; {cmd:wide_attributes()} is
+its alias, and its variables are now {cmd:value_}{it:code}. An unknown
+{cmd:wide*} option is r(198) before any download; it was ignored.
+
+{pstd}
+{bf:{cmd:latest}, {cmd:mrv()} and {cmd:circa} keep every row of the period
+they choose}: {cmd:data_source} is not part of a series. In a calendar year
+with a survey the custodian marks {cmd:data_source_priority} 1, the others
+are set aside (the warning {cmd:source_priority_used} says where this
+changed the rows). A row with no period is never chosen, {cmd:circa} with
+{cmd:keepduplicates} keeps exact duplicates, {cmd:dropna} applies before
+{cmd:mrv()}, and {cmd:latest} with {cmd:mrv()} is r(198).
+
+{pstd}
+{bf:A selection or a default keeps only the codes it names} in an indicator
+that has the dimension; the observations with no value in it were kept.
+With {cmd:raw}, an explicit {cmd:_T} that an indicator does not serve keeps
+its observations.
+
+{pstd}
+{bf:New variables.} {cmd:indicator_name} is filled by default, and
+{cmd:data_source_priority} is returned where the dataflow serves it.
+
+{pstd}
+{bf:Several indicators, one served by no dataflow:} the others'
+observations, {cmd:r(query_status)} {cmd:partial}, and the warning
+{cmd:indicator_not_served}. A failed request (not a 404) for one of them
+ends the command with its return code. When every one is skipped for a
+subnational dataflow, the code is r(198); it was r(601).
+
+{pstd}
+{bf:Warnings are returned} in {cmd:r(n_warnings)}, {cmd:r(warning_codes)},
+{cmd:r(warning_}{it:k}{cmd:_code)} (also {cmd:_message} and {cmd:_hint}) and
+{cmd:char _dta[unicefdata_warnings]}: {cmd:dimension_absent},
+{cmd:filter_not_served}, {cmd:circa_year_used}, {cmd:no_total_served},
+{cmd:source_priority_used}, {cmd:indicator_not_served} and
+{cmd:subnational_required}.
+
+{pstd}
+{bf:The shipped metadata is frozen from vintage 2026-12-14.}
+
+
+{marker v310}{...}
+{title:What's New in v3.1.0 (10Dec2026)}
+
+{pstd}
+{bf:Some fixes change what an unchanged command returns.} R and Python also
+move to 3.1.0; each has its own changelog.
+
+{pstd}
+{bf:{cmd:raw} refuses a list of years, {cmd:circa}, {cmd:latest} and
+{cmd:mrv()}}: r(198) before any request, naming each option refused. A
+year or a range still applies.
+
+{pstd}
+{bf:{cmd:latest} and {cmd:mrv()} keep each series} (a country, an
+indicator and its value of every dimension present), as {cmd:circa} does:
+{cmd:disability(ALL) latest} returns the latest year for each value.
+
+{pstd}
+{bf:A dimension without its own option defaults to {cmd:_T}} from the
+dataflow that served the data, and an explicit {cmd:_T} that is not served
+means the default, as in R and Python.
+
+{pstd}
+{bf:An empty result has the core variables} ({cmd:iso3 country period
+geo_type indicator indicator_name value unit}), and {cmd:r(success)} is 1.
+
+{pstd}
+{bf:Several indicators keep every digit of their values}, and
+{cmd:simplify} applies to long results only.
+
+{pstd}
+{bf:{cmd:unicefdata_sync} refuses a parser that a step does not have}
+(r(198)): name the targets, as in
+{cmd:unicefdata_sync, codelists countries regions forcestata}.
+
+{pstd}
+{bf:First use installs this release's metadata} from the release's tag on
+GitHub, an upgrade replaces the previous release's metadata, and a setup
+that cannot reach its source no longer deletes the installed files.
+
+{pstd}
+{bf:The shipped metadata is frozen from vintage 2026-12-10.}
 
 
 {marker v300}{...}
@@ -636,7 +744,7 @@ analysis.
 {title:Earlier Versions}
 
 {pstd}
-{bf:v1.0.0:} Initial internal  release with basic download functionality, country and year filtering, disaggregation options. (2024)}
+{bf:v1.0.0:} Initial internal  release with basic download functionality, country and year filtering, disaggregation options. (2024)
 {p_end}
 
 {title:Author}

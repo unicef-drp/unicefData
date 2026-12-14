@@ -1,4 +1,4 @@
-*! v 3.1.0  10Dec2026               by Joao Pedro Azevedo (UNICEF)
+*! v 3.2.0  14Dec2026               by Joao Pedro Azevedo (UNICEF)
 * =============================================================================
 * unicefdata.ado - Stata interface to UNICEF SDMX Data API
 * =============================================================================
@@ -23,7 +23,7 @@
 *  12. Output & Return Values - Display results and set r()
 *  13. Helper Programs - _linewrap, etc.
 *
-* Version: 3.0.0 (2026-12-03)
+* Version: 3.2.0 (2026-12-14)
 * Author: João Pedro Azevedo (UNICEF)
 * License: MIT
 * =============================================================================
@@ -59,7 +59,7 @@ version 14
     * #### 1. Auto-setup ####
     * =========================================================================
     * Check that the metadata AND the dataflow schemas are there; install if not.
-    * The 70 schemas (one YAML file each in _/_dataflows) are not in the package manifest
+    * The schemas (one YAML file per dataflow in _/_dataflows) are not in the package manifest
     * (Stata's pkg line limit), and net install does ship the indicators
     * metadata, so a check on that file alone never ran setup on a new install:
     * every query then went out with a guessed key and requested breakdowns
@@ -736,7 +736,8 @@ version 14
                         LONG                        /// Long format (default)
                         WIDE                        /// Wide format - years as columns (Stata reshape, #278)
                         WIDE_indicators             /// Wide format with indicators as columns
-                        WIDE_attributes(string)     /// Wide format pivoting on dimension(s): sex, age, wealth, residence, maternal_edu
+                        WIDE_dimensions(string)     /// Wide format pivoting the named dimension(s) of the result (#476)
+                        WIDE_attributes(string)     /// Deprecated alias of wide_dimensions()
                         ATTRIBUTES(string)          /// Attributes to keep for wide_indicators (_T _M _F _Q1 etc., or ALL)
                         LATEST                      /// Most recent value only
                         MRV(integer 0)              /// N most recent values
@@ -815,24 +816,69 @@ version 14
         * Conflicting output formats: refuse before downloading anything. The
         * same checks in section 11 ran only after the fetch, so `wide
         * wide_indicators' downloaded a whole dataflow (67,210 rows for CME)
-        * before saying the options cannot be combined. Kept there too.
+        * before saying the options cannot be combined. Only here since plan
+        * step W3: section 11 keeps the attributes() check alone.
         *-----------------------------------------------------------------------
-        * wide_attributes without a dimension pivots every disaggregation the
-        * data carry (the help's examples write it so, and section 11 has
-        * that branch). The option is wide_attributes(string), so the bare
-        * form arrived empty and section 11 skipped the reshape: the data
-        * came back long, with no word. Read it from the command line.
-        if ("`wide_attributes'" == "" & ustrregexm(lower(`"`0'"'), "(^|[ ,])wide_a[a-z]*(?!\s*\()(\s|,|$)")) {
+        * wide_attributes without a dimension pivots every dimension with more
+        * than one value (the help's examples write it so). The option is
+        * wide_attributes(string): the bare form reaches the legacy options
+        * (*), not wide_attributes, and the data came back long, with no
+        * word. Read it from the command line: a word wide_a ...
+        * wide_attributes with no "(" after it.
+        local _wbare "(^|[ ,])wide_a(t(t(r(i(b(u(t(e(s)?)?)?)?)?)?)?)?)?(?![a-z0-9_]|\s*\()"
+        if ("`wide_attributes'" == "" & ustrregexm(lower(`"`0'"'), "`_wbare'")) {
             local wide_attributes "all"
         }
-        if ("`wide'" != "" & ("`wide_indicators'" != "" | "`wide_attributes'" != "")) {
-            noi di as error "Error: wide cannot be combined with wide_indicators or wide_attributes."
-            noi di as error "Choose one of wide, wide_indicators, wide_attributes."
+        * The wide formats (plan step W3; #476). _wfmt: the one asked for
+        * (wide, wide_indicators, wide_dimensions); _wpivot: the dimensions
+        * wide_dimensions() pivots, by their canonical names. wide_attributes()
+        * is its deprecated alias; bare wide_attributes pivots every dimension
+        * with more than one value (its documented use: sex(ALL)
+        * wide_attributes). wide_dimensions with no dimension cannot pivot.
+        * All refused here, before any request, as Python and R refuse them.
+        if ("`wide_dimensions'" == "" & ustrregexm(lower(`"`0'"'), "(^|[ ,])wide_d[a-z]*\s*(\(\s*\))?(\s|,|$)")) {
+            noi di as error "wide_dimensions() needs the dimension(s) to turn into columns, e.g. wide_dimensions(sex) or wide_dimensions(sex wealth)."
             error 198
         }
-        if ("`wide_attributes'" != "" & "`wide_indicators'" != "") {
-            noi di as error "Error: wide_attributes and wide_indicators cannot be used together."
+        * wide_attributes() with nothing in it: the option is empty, as when
+        * it is not given, and the data came back long with no word
+        if ("`wide_attributes'" == "" & ustrregexm(lower(`"`0'"'), "(^|[ ,])wide_a[a-z]*\s*\(\s*\)")) {
+            noi di as error "wide_attributes() needs the dimension(s) to turn into columns, e.g. wide_attributes(sex); bare wide_attributes pivots every dimension with more than one value."
             error 198
+        }
+        if ("`wide_dimensions'" != "" & "`wide_attributes'" != "") {
+            noi di as error "wide_attributes() is an alias of wide_dimensions(): give one of them."
+            error 198
+        }
+        if ("`wide_attributes'" != "") local wide_dimensions "`wide_attributes'"
+        local _wfmt ""
+        local _wn 0
+        foreach _wo in wide wide_indicators wide_dimensions {
+            if ("``_wo''" != "") {
+                local ++_wn
+                local _wfmt "`_wo'"
+            }
+        }
+        if (`_wn' > 1) {
+            noi di as error "Error: wide, wide_indicators and wide_dimensions() cannot be combined."
+            noi di as error "Choose one of wide, wide_indicators, wide_dimensions()."
+            error 198
+        }
+        * An option that reads as a format and is none (wide_sex, wide_dims(),
+        * ...): Python and R refuse an unknown format; here it fell into the
+        * legacy options (*) and was ignored. The formats and the alias are
+        * options of their own, so what reaches `options' is none of them,
+        * but for the bare wide_attributes, read above.
+        local _wopts = ustrregexra(lower(`"`options'"'), "`_wbare'", " ")
+        if (ustrregexm(`"`_wopts'"', "(^|[ ,])(wide[a-z0-9_]*)")) {
+            local _wbad = ustrregexs(2)
+            noi di as error "`_wbad' is not a format: use wide, wide_indicators or wide_dimensions()."
+            error 198
+        }
+        local _wpivot ""
+        if ("`_wfmt'" == "wide_dimensions") {
+            _unicef_pivot_wide, format(wide_dimensions) pivot(`wide_dimensions') checkonly
+            local _wpivot "`r(pivot)'"
         }
         *-----------------------------------------------------------------------
         * Validate inputs
@@ -1088,6 +1134,16 @@ version 14
         local user_spec_matedu = ("`maternal_edu'" != "")
         local user_spec_edulvl = ("`education_level'" != "")
         local user_spec_disability = ("`disability'" != "")
+        * Warning codes for r() (_dw_<k>_code/_msg/_hint; dimension_absent,
+        * #463; filter_not_served, #468; circa_year_used, #469;
+        * no_total_served, #470), returned with the data at the end
+        local _dw_n 0
+        * Several indicators: each one with no rows, as _mf_<k>_ind/_status/
+        * _msg/_hint (its own status: a year or country miss, no_data,
+        * indicator_not_served or subnational_required), for r(n_failed) and
+        * r(failed_<k>_*), and r(query_status) partial when others have rows
+        * (spec envelope_storage.failed_indicators; #467)
+        local multi_nf 0
 
         *-----------------------------------------------------------------------
         * Normalize filter values early (ALL -> empty, _T/T -> _T, etc.)
@@ -1353,6 +1409,13 @@ version 14
                 error 198
             }
         }
+        * latest is mrv(1) on the rows with a value, so the two together have
+        * no clear meaning: Stata applied latest then mrv, Python and R mrv
+        * then latest. Refused in all three, before any request (#479).
+        if ("`latest'" != "" & `mrv' > 0) {
+            noi di as error "latest and mrv() cannot be combined: latest is mrv(1) on the rows with a value (with dropna). Use one of them."
+            error 198
+        }
 
         *-----------------------------------------------------------------------
         * Locate metadata directory (YAML files in src/_/ alongside helper ado)
@@ -1409,17 +1472,25 @@ version 14
             * Whether any request was sent: none when every dataflow tried
             * lacked a schema (r(601) below, not r(677)).
             local any_ind_request 0
+            * Indicators skipped for a subnational first dataflow without
+            * the subnational option (all of them: r(198) below).
+            local multi_subnat_skip ""
+            * Subnational dataflows the fallback walks left out, over all
+            * the indicators: named if nothing is found (#462)
+            local multi_notried ""
             * The last indicator's reason for no rows (years or countries).
             local multi_status ""
             local multi_msg ""
             local multi_avail ""
             local multi_nearest ""
-            * The indicators skipped with no reason found (not served, or a
-            * request failed), and the first failed request's code: the
-            * 0-observation answer above stands only when there is none.
-            * (#204 review.)
+            * The indicators skipped with no reason found (not served by any
+            * dataflow tried): the 0-observation answer below stands only
+            * when there is none (#204 review). A failed request (not a 404)
+            * stops the command with its own code, whatever the others
+            * returned (#467): multi_err, and the indicator, multi_err_ind.
             local multi_unclassified ""
             local multi_err 0
+            local multi_err_ind ""
             * The dataflows that served the data, for the summary, r(dataflow)
             * and the dataflow char when dataflow() is not given: they were
             * blank ("Retrieved 2 indicators from dataflow ").
@@ -1468,6 +1539,14 @@ version 14
                     if ("`subnational'" == "") {
                         * Block: skip this indicator
                         noi di as text "  {bf:⚠} Skipping `ind': subnational dataflow `ind_dataflow' requires {bf:subnational} option"
+                        local multi_subnat_skip "`multi_subnat_skip' `ind'"
+                        * Its own entry and warning, subnational_required, as
+                        * in Python and R (#467)
+                        local ++multi_nf
+                        local _mf_`multi_nf'_ind "`ind'"
+                        local _mf_`multi_nf'_status "subnational_required"
+                        local _mf_`multi_nf'_msg "Skipping `ind': subnational dataflow `ind_dataflow' requires the subnational option"
+                        local _mf_`multi_nf'_hint "add the subnational option to fetch `ind_dataflow'"
                         continue
                     }
                     else {
@@ -1576,6 +1655,8 @@ version 14
                     if ("`subnational'" == "") {
                         _unicef_drop_subnat `ind_fallback_dataflows'
                         local ind_fallback_dataflows "`s(kept)'"
+                        local _ind_dropped "`s(dropped)'"
+                        local multi_notried : list multi_notried | _ind_dropped
                         if ("`verbose'" != "" & "`s(dropped)'" != "") {
                             noi di as text "  Not tried for `ind' without the subnational option: `s(dropped)'"
                         }
@@ -1702,10 +1783,22 @@ version 14
                 * circa the years are left to the nearest-year matching. A
                 * failed request (not a 404) leaves the indicator without a
                 * reason: that dataflow might have had the data. Python and R
-                * do not yet note each indicator. (4 Dec 2026; #204 review.)
+                * give each indicator its own reason too, in failed_indicators,
+                * unless none has rows and one is not served: then the
+                * not-found error names those (#467). (4 Dec 2026; #204 review.)
                 if (`ind_success' == 0) {
                     * the dataflows walked (one with nofallback)
                     local _ry_flows "`ind_all_dataflows'"
+                    * Without subnational, this walk skips the subnational
+                    * dataflows too, as the first dataflow and the fallbacks
+                    * do: it walked them, so a year with no data could fetch
+                    * CME_SUBNATIONAL and the like without the option.
+                    local _ry_dropped ""
+                    if ("`subnational'" == "") {
+                        _unicef_drop_subnat `_ry_flows'
+                        local _ry_flows "`s(kept)'"
+                        local _ry_dropped "`s(dropped)'"
+                    }
                     local _ry_status ""
                     local _ry_msg ""
                     local _ry_avail ""
@@ -1793,9 +1886,15 @@ version 14
                         }
                     }
                     if (`ind_success' == 0 & `_ry_err' != 0) {
-                        if (`noerror_flag' == 0) noi di as text "Note: `ind': a request failed (r(`_ry_err')), so its data may be missing."
-                        local multi_unclassified "`multi_unclassified' `ind'"
-                        if (`multi_err' == 0) local multi_err = `_ry_err'
+                        * A failed request (not a 404): the command stops
+                        * with its code, after this loop, whatever the others
+                        * returned, as Python and R stop (spec
+                        * errors.api_failure: never a status). It noted the
+                        * failure and returned the others' rows, which an
+                        * outage then made look complete (#467).
+                        local multi_err = `_ry_err'
+                        local multi_err_ind "`ind'"
+                        continue, break
                     }
                     else if (`ind_success' == 0 & "`_ry_status'" != "") {
                         if (`noerror_flag' == 0) noi di as text "Note: `_ry_msg'"
@@ -1803,10 +1902,26 @@ version 14
                         local multi_msg `"`_ry_msg'"'
                         local multi_avail "`_ry_avail'"
                         local multi_nearest "`_ry_nearest'"
+                        local ++multi_nf
+                        local _mf_`multi_nf'_ind "`ind'"
+                        local _mf_`multi_nf'_status "`_ry_status'"
+                        local _mf_`multi_nf'_msg `"`_ry_msg'"'
+                        local _mf_`multi_nf'_hint ""
                     }
                     else if (`ind_success' == 0) {
-                        * Not served by any dataflow tried.
+                        * Not served by any dataflow tried: named after the
+                        * loop, in a note and the warning indicator_not_served,
+                        * when the others have rows; in the not-found error
+                        * when none has (#467). It was named only with verbose.
                         local multi_unclassified "`multi_unclassified' `ind'"
+                        local _mf_tried = subinstr(strtrim(itrim("`_ry_flows'")), " ", ", ", .)
+                        local ++multi_nf
+                        local _mf_`multi_nf'_ind "`ind'"
+                        local _mf_`multi_nf'_status "indicator_not_served"
+                        local _mf_`multi_nf'_msg "`ind': served by no dataflow (tried: `_mf_tried'); the other indicators are returned"
+                        local _mf_`multi_nf'_hint ""
+                        local _ry_dropped = strtrim("`_ry_dropped'")
+                        if ("`_ry_dropped'" != "") local _mf_`multi_nf'_hint "not tried without the subnational option: `=subinstr("`_ry_dropped'", " ", ", ", .)'"
                     }
                 }
 
@@ -1860,6 +1975,37 @@ version 14
                 }
             }
             
+            * A failed request (not a 404): an error with its own code (r(631),
+            * no connection), whatever the others returned, as in Python and
+            * R. **Behaviour change** (#467): the others' rows were returned
+            * with a note.
+            if (`multi_err' != 0) {
+                if (`noerror_flag' == 0) {
+                    noi di as err "A request for `multi_err_ind' failed (r(`multi_err')): nothing is returned, as the data would be incomplete."
+                    noi di as err "This is not a 'not found'; check the connection and try again."
+                }
+                return scalar success = 0
+                return scalar successcode = `multi_err'
+                return local fail_message "A request for `multi_err_ind' failed (r(`multi_err'))"
+                if (`noerror_flag' == 0) exit `multi_err'
+                exit
+            }
+            * The warnings of the indicators with no rows that carry a code
+            * (indicator_not_served, subnational_required), first, in
+            * indicator order, as in Python and R; a note for each one not
+            * served when the others have rows (#467)
+            forvalues _mf_k = 1/`multi_nf' {
+                if inlist("`_mf_`_mf_k'_status'", "indicator_not_served", "subnational_required") {
+                    local ++_dw_n
+                    local _dw_`_dw_n'_code "`_mf_`_mf_k'_status'"
+                    local _dw_`_dw_n'_msg `"`_mf_`_mf_k'_msg'"'
+                    local _dw_`_dw_n'_hint `"`_mf_`_mf_k'_hint'"'
+                    if ("`_mf_`_mf_k'_status'" == "indicator_not_served" & `first_indicator' == 0 & `noerror_flag' == 0) {
+                        noi di as text "Note: `_mf_`_mf_k'_msg'"
+                    }
+                }
+            }
+
             * Load combined data
             if (`first_indicator' == 0) {
                 use "`combined_data'", clear
@@ -1874,22 +2020,58 @@ version 14
                 * was noted above), as Python returns the last indicator's
                 * status. It ended with r(677). Not when one is not served or
                 * its request failed: that is an error, as below. (4 Dec 2026;
-                * #204 review.) In long format, the core columns with no rows
-                * (#335); Python and R add them only in long format.
-                if ("`wide'" == "" & "`wide_indicators'" == "" & "`wide_attributes'" == "") {
-                    _unicef_empty_long, `raw' `simplify' `char' status("`multi_status'") indicator("`indicator'") dataflow("`dataflow'") countries("`countries'") start("`start_year'") end("`end_year'")
-                }
-                else clear
+                * #204 review.) The core columns with no rows (#335); in a
+                * wide format, its id columns (GET-F05; plan step W3).
+                _unicef_empty_long, `raw' `simplify' `char' status("`multi_status'") indicator("`indicator'") dataflow("`dataflow'") countries("`countries'") start("`start_year'") end("`end_year'")
+                if ("`_wfmt'" != "" & "`raw'" == "") _unicef_pivot_wide, format(`_wfmt') pivot(`_wpivot') indicators(`indicator_requested')
                 return local query_status "`multi_status'"
                 return local message `"`multi_msg'"'
                 if ("`multi_avail'" != "") return local available_years "`multi_avail'"
                 if ("`multi_nearest'" != "" & "`multi_nearest'" != ".") return scalar nearest_year = `multi_nearest'
+                * Each indicator's own status, and the warnings with a code
+                * (#467), as in the ending with rows
+                return scalar n_failed = `multi_nf'
+                forvalues _mf_k = 1/`=min(`multi_nf', 20)' {
+                    return local failed_`_mf_k'_indicator "`_mf_`_mf_k'_ind'"
+                    return local failed_`_mf_k'_status "`_mf_`_mf_k'_status'"
+                    return local failed_`_mf_k'_message `"`_mf_`_mf_k'_msg'"'
+                }
+                if (`_dw_n' > 0) {
+                    local _dw_codes ""
+                    forvalues _dw_k = 1/`_dw_n' {
+                        local _dw_codes "`_dw_codes' `_dw_`_dw_k'_code'"
+                        if (`_dw_k' <= 20) {
+                            return local warning_`_dw_k'_code "`_dw_`_dw_k'_code'"
+                            return local warning_`_dw_k'_message `"`_dw_`_dw_k'_msg'"'
+                            return local warning_`_dw_k'_hint `"`_dw_`_dw_k'_hint'"'
+                        }
+                    }
+                    return scalar n_warnings = `_dw_n'
+                    return local warning_codes = strtrim("`_dw_codes'")
+                }
                 return local indicator "`indicator'"
                 return local dataflow "`dataflow'"
                 return local countries "`countries'"
                 return scalar success = 1
                 return scalar successcode = 0
                 return local obs_count = "0"
+                exit
+            }
+            else if (`: word count `multi_subnat_skip'' == `n_indicators') {
+                * Every indicator was skipped for a subnational first
+                * dataflow: none was requested. An invalid request, as in
+                * Python and R (resolver.subnational); it was r(601), "no
+                * dataflow tried has a schema".
+                local multi_subnat_skip = strtrim("`multi_subnat_skip'")
+                if (`noerror_flag' == 0) {
+                    noi di as err ""
+                    noi di as err "{p 4 4 2}Every indicator requested uses a subnational dataflow first (`multi_subnat_skip').{p_end}"
+                    noi di as err "{p 4 4 2}Subnational dataflows are restricted by default due to large data volumes. To access them, add the {bf:subnational} option.{p_end}"
+                }
+                return scalar success = 0
+                return scalar successcode = 198
+                return local fail_message "Subnational dataflow requires subnational option"
+                if (`noerror_flag' == 0) exit 198
                 exit
             }
             else if (`any_ind_request' == 0) {
@@ -1904,13 +2086,24 @@ version 14
                 exit
             }
             else {
-                * A failed request's own code (r(631), no connection), else
-                * r(677). (#204 review.)
+                * No rows, and one or more served by no dataflow: r(677),
+                * naming each of them, as Python and R name them in the
+                * not-found error (#467). (A failed request ended above.)
                 local _multi_rc = cond(`multi_err' != 0, `multi_err', 677)
-                if (`noerror_flag' == 0) noi di as err "Could not fetch data for any of the specified indicators."
+                local multi_unclassified = strtrim(itrim("`multi_unclassified'"))
+                local _multi_fm ""
+                if ("`multi_unclassified'" != "") local _multi_fm ". Served by no dataflow: `multi_unclassified'"
+                * Not found: name the subnational dataflows left out, as for
+                * one indicator and as Python and R do (#462)
+                if (`_multi_rc' == 677 & "`multi_notried'" != "") local _multi_fm "`_multi_fm'. Not tried without the subnational option: `multi_notried'"
+                if (`noerror_flag' == 0) {
+                    noi di as err "Could not fetch data for any of the specified indicators."
+                    if ("`multi_unclassified'" != "") noi di as text "{p 4 4 2}Served by no dataflow: `multi_unclassified'{p_end}"
+                    if ("`multi_notried'" != "") noi di as text "{p 4 4 2}Not tried without the subnational option: `multi_notried'{p_end}"
+                }
                 return scalar success = 0
                 return scalar successcode = `_multi_rc'
-                return local fail_message "Could not fetch data for any of the specified indicators"
+                return local fail_message "Could not fetch data for any of the specified indicators`_multi_fm'"
                 if (`noerror_flag' == 0) exit `_multi_rc'
                 exit
             }
@@ -1953,7 +2146,37 @@ version 14
                     capture _unicef_indicator_info, indicator("`_detect_ind'") brief
                     if (_rc == 0) local indicator_name "`r(name)'"
                     if ("`_rd_source'" != "metadata") {
-                        noi di as text "Note: " as result "`_detect_ind'" as text " is not in the shipped indicator metadata; trying " as result "`all_dataflows'" as text " in turn."
+                        * Name only the dataflows the walk will try: without
+                        * subnational, the first dataflow's check and the
+                        * fallbacks (_unicef_drop_subnat) skip the subnational
+                        * ones, so the note must not list them (it named
+                        * CME_SUBNATIONAL, which the tried list then lacked).
+                        * The s() results above are already in locals.
+                        local _note_dfs "`all_dataflows'"
+                        local _note_skip ""
+                        if ("`subnational'" == "") {
+                            _unicef_drop_subnat `all_dataflows'
+                            local _note_dfs "`s(kept)'"
+                            local _note_skip "`s(dropped)'"
+                        }
+                        * A subnational first dataflow without the option
+                        * stops below with r(198), which says why; the walk
+                        * the note would describe never runs.
+                        local _note_stop 0
+                        if ("`dataflow'" != "" & "`_note_skip'" != "") {
+                            local _note_stop : list dataflow in _note_skip
+                        }
+                        * The rerun for a year with no data (diagnose
+                        * yearretry) runs this section again; the outer call
+                        * has already printed the note.
+                        if (`_note_stop' == 0 & "`yearretry'" == "") {
+                            noi di as text "Note: " as result "`_detect_ind'" as text " is not in the shipped indicator metadata; trying " as result "`_note_dfs'" as text " in turn."
+                            * The subnational dataflows it skips are named in
+                            * the not-found message, as in Python and R, and
+                            * with verbose (#462); not here, on a call that
+                            * may well find the data.
+                        }
+                        else local _note_skip ""
                     }
                     * Always show auto-detected dataflow (matches R/Python behavior)
                     noi di as text "Auto-detected dataflow '" as result "`dataflow'" as text "'"
@@ -2056,37 +2279,12 @@ version 14
                 }
             }
             
-            * Warn if user specified a filter that's not supported
-            local unsupported_filters ""
-            
-            if ("`age'" != "" & "`age'" != "_T" & `has_age' == 0) {
-                local unsupported_filters "`unsupported_filters' age"
-            }
-            if ("`wealth'" != "" & "`wealth'" != "_T" & `has_wealth' == 0) {
-                local unsupported_filters "`unsupported_filters' wealth"
-            }
-            if ("`residence'" != "" & "`residence'" != "_T" & `has_residence' == 0) {
-                local unsupported_filters "`unsupported_filters' residence"
-            }
-            if ("`maternal_edu'" != "" & "`maternal_edu'" != "_T" & `has_maternal_edu' == 0) {
-                local unsupported_filters "`unsupported_filters' maternal_edu"
-            }
-            if ("`education_level'" != "" & "`education_level'" != "_T" & `has_education_level' == 0) {
-                local unsupported_filters "`unsupported_filters' education_level"
-            }
-            if ("`disability'" != "" & "`disability'" != "_T" & `has_disability' == 0) {
-                local unsupported_filters "`unsupported_filters' disability"
-            }
-            
-            if ("`unsupported_filters'" != "") {
-                noi di ""
-                noi di as error "Warning: The following disaggregation(s) are NOT supported by `indicator':"
-                noi di as error "        `unsupported_filters'"
-                noi di as text "  This indicator's dataflow (`dataflow') does not include these dimensions."
-                noi di as text "  Your filter(s) will be ignored. Use {stata unicefdata, info(`indicator')} for details."
-                noi di ""
-            }
-            
+            * A selection on a dimension the dataflow lacks is said after the
+            * fetch, from the data (_unicef_dim_absent, in section 9), with the
+            * dimension_absent warning in r(), as in Python and R (#463). It was
+            * said here, before the fetch, from the schema, in other words and
+            * in error colour.
+
             * Show brief info about what IS supported (in verbose mode)
             if ("`verbose'" != "") {
                 noi di as text "Supported disaggregations: " _continue
@@ -2143,13 +2341,16 @@ version 14
                 * R, with the core columns (#335, #259; JP, D4, 7 Dec 2026).
                 * With raw, the file's own columns stay, as served.
                 noi di as text "No data in file."
-                if ("`raw'" == "") _unicef_empty_long, `raw' `simplify' `char' status("") indicator("`indicator'") dataflow("`dataflow'") countries("`countries'") start("`start_year'") end("`end_year'")
+                if ("`raw'" == "") _unicef_empty_long, `raw' `simplify' `char' status("no_data") indicator("`indicator'") dataflow("`dataflow'") countries("`countries'") start("`start_year'") end("`end_year'")
+                if ("`_wfmt'" != "" & "`raw'" == "") _unicef_pivot_wide, format(`_wfmt') pivot(`_wpivot') indicators(`indicator_requested')
                 return local indicator "`indicator'"
                 return local dataflow "`dataflow'"
                 return local countries "`countries'"
                 return scalar success = 1
                 return scalar successcode = 0
                 return local obs_count = "0"
+                * The status on every call (#467)
+                return local query_status "no_data"
                 return local message "No data in file"
                 exit
             }
@@ -2296,6 +2497,8 @@ version 14
             if ("`subnational'" == "") {
                 _unicef_drop_subnat `fallback_dataflows'
                 local fallback_dataflows "`s(kept)'"
+                * Named in the not-found message below if nothing is found
+                local _subnat_skipped "`s(dropped)'"
                 if ("`verbose'" != "" & "`s(dropped)'" != "") {
                     noi di as text "  Not tried without the subnational option: `s(dropped)'"
                 }
@@ -2433,12 +2636,18 @@ version 14
                 noi di ""
                 noi di as err "{p 4 4 2}Not Found (404): Indicator '`indicator'' not found in any dataflow.{p_end}"
                 noi di as text "{p 4 4 2}Tried dataflows: `tried_dataflows'{p_end}"
+                * As Python's and R's message (#462)
+                if ("`_subnat_skipped'" != "") {
+                    noi di as text "{p 4 4 2}Not tried without the subnational option: `_subnat_skipped'{p_end}"
+                }
                 noi di as text `"{p 4 4 2}Browse available indicators at: {browse "https://data.unicef.org/"}, or {stata unicefdata, search(keyword)}{p_end}"'
             }
             * Return structured failure info for callers that capture this program
             return scalar success = 0
             return scalar successcode = 677
-            return local fail_message "Not Found (404): Indicator '`indicator'' not found. Tried: `tried_dataflows'"
+            local _fm_skip ""
+            if ("`_subnat_skipped'" != "") local _fm_skip ". Not tried without the subnational option: `_subnat_skipped'"
+            return local fail_message "Not Found (404): Indicator '`indicator'' not found. Tried: `tried_dataflows'`_fm_skip'"
             return local tried_dataflows "`tried_dataflows'"
             if (`noerror_flag' == 0) exit 677
             exit
@@ -2494,14 +2703,21 @@ version 14
             * returned success 0 and successcode 0 here, and success 1 on the
             * other empty exits.
             noi di as text "No data found for the specified query."
-            _unicef_empty_long, `raw' `simplify' `char' status("") indicator("`indicator'") dataflow("`dataflow'") countries("`countries'") start("`start_year'") end("`end_year'")
+            * no_data, or with diagnose indicator_not_found: the status is
+            * set on every call (spec query_status_rule; #467)
+            local _nd_status "`query_status'"
+            if inlist("`_nd_status'", "", "ok", "partial") local _nd_status = cond("`diagnose'" != "", "indicator_not_found", "no_data")
+            _unicef_empty_long, `raw' `simplify' `char' status("`_nd_status'") indicator("`indicator'") dataflow("`dataflow'") countries("`countries'") start("`start_year'") end("`end_year'")
+            if ("`_wfmt'" != "" & "`raw'" == "") _unicef_pivot_wide, format(`_wfmt') pivot(`_wpivot') indicators(`indicator_requested')
             return local indicator "`indicator'"
             return local dataflow "`dataflow'"
             return local countries "`countries'"
             return scalar success = 1
             return scalar successcode = 0
             return local obs_count = "0"
-            return local message "No data found for the specified query"
+            return local query_status "`_nd_status'"
+            if ("`_nd_status'" == "no_data") return local message "`indicator': the request returned no data; diagnose tells why"
+            else return local message "No data found for the specified query"
             exit
         }
         
@@ -2699,6 +2915,7 @@ version 14
                         noi di as text "Note: `query_msg'"
                     }
                     _unicef_empty_long, `raw' `simplify' `char' status("`query_status'") indicator("`indicator'") dataflow("`dataflow'") countries("`countries'") start("`start_year'") end("`end_year'")
+                    if ("`_wfmt'" != "" & "`raw'" == "") _unicef_pivot_wide, format(`_wfmt') pivot(`_wpivot') indicators(`indicator_requested')
                     exit
                 }
 
@@ -2737,6 +2954,7 @@ version 14
                         }
 
                         _unicef_empty_long, `raw' `simplify' `char' status("`_ym_status'") indicator("`indicator'") dataflow("`dataflow'") countries("`countries'") start("`start_year'") end("`end_year'")
+                        if ("`_wfmt'" != "" & "`raw'" == "") _unicef_pivot_wide, format(`_wfmt') pivot(`_wpivot') indicators(`indicator_requested')
                         exit
                     }
                 }
@@ -2864,14 +3082,54 @@ version 14
                     }
                     if ("`_sd'" == "education_level") local _sd_us `user_spec_edulvl'
                     if ("`_sd'" == "disability") local _sd_var "disability_status"
+                    * A variable with no value in this indicator's rows is a
+                    * dimension it does not have: the variable is there for
+                    * another indicator's rows (several indicators from
+                    * different dataflows). As when it is missing, and as in
+                    * Python and R; it said filter_not_served "returning 0
+                    * rows" and kept every row (#479).
                     capture confirm variable `_sd_var'
-                    if (_rc) continue
+                    local _sd_none = (_rc != 0)
+                    if (!`_sd_none' & _N > 0) {
+                        quietly count if !missing(`_sd_var')
+                        local _sd_none = (r(N) == 0)
+                    }
+                    if (`_sd_none') {
+                        * A selection on a dimension this indicator does not
+                        * have: ignored, said, and kept for r() (#463)
+                        if (`_sd_us') {
+                            local _da_dim "`_sd'"
+                            if ("`_sd'" == "wealth") local _da_dim "wealth_quintile"
+                            if ("`_sd'" == "maternal_edu") local _da_dim "maternal_edu_lvl"
+                            if ("`_sd'" == "disability") local _da_dim "disability_status"
+                            noisily _unicef_dim_absent, dim(`_da_dim') values("``_sd''") indicator("`_sel_label'") dataflow("`_sel_flow'") metadatapath("`metadata_path'")
+                            if ("`r(absent)'" == "1") {
+                                local ++_dw_n
+                                local _dw_`_dw_n'_code "dimension_absent"
+                                local _dw_`_dw_n'_msg `"`r(message)'"'
+                                local _dw_`_dw_n'_hint `"`r(hint)'"'
+                            }
+                        }
+                        continue
+                    }
                     * noisily: this section runs under -quietly-, and a program
                     * called there cannot show "as text" output with noi di
                     * (only "as error" gets through) - which is why the old
                     * blocks' "values present" line was never seen.
                     if (`_sd_us') {
-                        noisily _unicef_select_dim `_sd_var', values("``_sd''") name(`_sd') userspec `verbose'
+                        * Codes not served: said and kept for r() (#468); the
+                        * label is the output column, as in Python and R
+                        local _fns_lab "`_sd_var'"
+                        if ("`_sd'" == "wealth") local _fns_lab "wealth_quintile"
+                        if ("`_sd'" == "maternal_edu") local _fns_lab "maternal_edu_lvl"
+                        local _fns_n 0
+                        noisily _unicef_select_dim `_sd_var', values("``_sd''") name(`_sd') label(`_fns_lab') indicator("`_sel_label'") userspec `verbose'
+                        forvalues _fns_j = 1/`_fns_n' {
+                            local ++_dw_n
+                            local _dw_`_dw_n'_code "filter_not_served"
+                            local _dw_`_dw_n'_msg `"`_fns_`_fns_j'_msg'"'
+                            local _dw_`_dw_n'_hint `"`_fns_`_fns_j'_hint'"'
+                        }
                     }
                     else if ("`nofilter_option'" == "") {
                         * nofilter: no defaults - every value served is kept (only
@@ -3043,6 +3301,9 @@ version 14
                 }
             }
             local _sel_n0 = _N
+            * Where this section's warnings start: they are put in indicator
+            * order below (#477)
+            local _dwr0 = `_dw_n'
             foreach _sd in sex age wealth residence maternal_edu education_level disability {
                 local _rv "`_sd'"
                 local _sd_us `user_spec_`_sd''
@@ -3054,11 +3315,119 @@ version 14
                 if ("`_sd'" == "education_level") local _sd_us `user_spec_edulvl'
                 if ("`_sd'" == "disability") local _rv "disability_status"
                 if (!`_sd_us') continue
+                * The indicators without this dimension: ignored, said for
+                * each, and kept for r(), as without raw and as in Python and
+                * R (#463). Every one when the variable is not in the data;
+                * else each whose rows have no value in it: the variable is
+                * there for another indicator's rows (several indicators from
+                * different dataflows), and nothing was said (#479).
+                local _da_inds ""
+                capture confirm variable `_rv', exact
+                if (_rc) local _da_inds "`indicator'"
+                else {
+                    local _da_req : list uniq indicator
+                    capture confirm string variable indicator, exact
+                    local _da_byind = (_rc == 0)
+                    foreach _da_ind of local _da_req {
+                        local _da_ind = upper("`_da_ind'")
+                        if (`_da_byind') quietly count if indicator == "`_da_ind'"
+                        else quietly count
+                        local _da_rows = r(N)
+                        if (`_da_byind') quietly count if indicator == "`_da_ind'" & !missing(`_rv')
+                        else quietly count if !missing(`_rv')
+                        if (`_da_rows' > 0 & r(N) == 0) local _da_inds "`_da_inds' `_da_ind'"
+                    }
+                }
+                foreach _da_ind of local _da_inds {
+                    local _da_ind = upper("`_da_ind'")
+                    local _da_flow "`dataflow'"
+                    foreach _da_p of local multi_ind_flows {
+                        local _da_eq = strpos("`_da_p'", "=")
+                        if (upper(substr("`_da_p'", 1, `_da_eq' - 1)) == "`_da_ind'") local _da_flow = substr("`_da_p'", `_da_eq' + 1, .)
+                    }
+                    noisily _unicef_dim_absent, dim(`_rv') values("``_sd''") indicator("`_da_ind'") dataflow("`_da_flow'") metadatapath("`metadata_path'")
+                    if ("`r(absent)'" == "1") {
+                        local ++_dw_n
+                        local _dw_`_dw_n'_code "dimension_absent"
+                        local _dw_`_dw_n'_msg `"`r(message)'"'
+                        local _dw_`_dw_n'_hint `"`r(hint)'"'
+                        local _dw_`_dw_n'_ind "`_da_ind'"
+                    }
+                }
+                * Nothing to select: no string variable, or no value in it
                 capture confirm string variable `_rv', exact
                 if (_rc) continue
-                noisily _unicef_select_dim `_rv', values("``_sd''") name(`_sd') userspec `verbose'
+                quietly count if !missing(`_rv')
+                if (r(N) == 0) continue
+                * Codes not served: said per indicator and kept for r() (#468)
+                local _fns_n 0
+                noisily _unicef_select_dim `_rv', values("``_sd''") name(`_sd') label(`_rv') indicator("`=upper("`indicator'")'") userspec raw `verbose'
+                forvalues _fns_j = 1/`_fns_n' {
+                    local ++_dw_n
+                    local _dw_`_dw_n'_code "filter_not_served"
+                    local _dw_`_dw_n'_msg `"`_fns_`_fns_j'_msg'"'
+                    local _dw_`_dw_n'_hint `"`_fns_`_fns_j'_hint'"'
+                    local _dw_`_dw_n'_ind "`_fns_`_fns_j'_ind'"
+                }
+            }
+            * Several indicators: the warnings above are in dimension order,
+            * then indicator. Put them in indicator order (as requested), each
+            * indicator's in dimension order, as without raw and as Python and
+            * R, which select each indicator on its own (#477).
+            if (`: word count `indicator'' > 1 & `_dw_n' > `_dwr0' + 1) {
+                local _dwr_ord ""
+                * Each indicator once: one requested twice would list its
+                * slots twice and push another's out (review of #483)
+                local _dwr_inds = upper("`indicator'")
+                local _dwr_inds : list uniq _dwr_inds
+                foreach _dwr_i of local _dwr_inds {
+                    forvalues _dwr_s = `=`_dwr0' + 1'/`_dw_n' {
+                        if (upper("`_dw_`_dwr_s'_ind'") == upper("`_dwr_i'")) local _dwr_ord "`_dwr_ord' `_dwr_s'"
+                    }
+                }
+                forvalues _dwr_s = `=`_dwr0' + 1'/`_dw_n' {
+                    if (!`: list _dwr_s in _dwr_ord') local _dwr_ord "`_dwr_ord' `_dwr_s'"
+                }
+                local _dwr_k 0
+                foreach _dwr_s of local _dwr_ord {
+                    local ++_dwr_k
+                    local _dwr_`_dwr_k'_code "`_dw_`_dwr_s'_code'"
+                    local _dwr_`_dwr_k'_msg `"`_dw_`_dwr_s'_msg'"'
+                    local _dwr_`_dwr_k'_hint `"`_dw_`_dwr_s'_hint'"'
+                }
+                forvalues _dwr_k = 1/`=`_dw_n' - `_dwr0'' {
+                    local _dwr_s = `_dwr0' + `_dwr_k'
+                    local _dw_`_dwr_s'_code "`_dwr_`_dwr_k'_code'"
+                    local _dw_`_dwr_s'_msg `"`_dwr_`_dwr_k'_msg'"'
+                    local _dw_`_dwr_s'_hint `"`_dwr_`_dwr_k'_hint'"'
+                }
             }
             if (_N == 0 & `_sel_n0' > 0) local query_status "filtered_to_empty"
+        }
+
+        *-----------------------------------------------------------------------
+        * circa, latest and mrv: the preferred source in a calendar year (#480)
+        *-----------------------------------------------------------------------
+        * In a calendar year, the source the data marks as preferred
+        * (data_source_priority 1) over another (0); said after latest and
+        * mrv as source_priority_used where that year is chosen and the plain
+        * choice would have returned a row set aside. raw does not take these
+        * options. As in Python and R, before the exact duplicates are
+        * dropped (review of #484).
+        local _sp_aside 0
+        if (("`circa'" != "" | "`latest'" != "" | `mrv' > 0) & _N > 0) {
+            * The plain choice, as below: circa's targets or the year list
+            local _sp_t ""
+            local _sp_y ""
+            if ("`circa'" != "" & `has_year_list' == 1) local _sp_t "`year_list'"
+            else if ("`circa'" != "" & `start_year' > 0) {
+                local _sp_t "`start_year'"
+                if (`end_year' != `start_year') local _sp_t "`start_year' `end_year'"
+            }
+            else if (`has_year_list' == 1) local _sp_y "`year_list'"
+            tempfile _sp_file
+            _unicef_prefer_priority, extra(`_series_od') saving("`_sp_file'") ///
+                targets(`_sp_t') years(`_sp_y') `latest' mrv(`mrv') `dropna'
         }
 
         *-----------------------------------------------------------------------
@@ -3094,6 +3463,8 @@ version 14
                         noi di as text "Applying circa matching for years: " as result "`year_list'"
                     }
                     
+                    * Each source row's id: a row nearest two targets is one row (#479)
+                    gen long _circa_rid = _n
                     tempfile orig_data
                     save "`orig_data'", replace
                     
@@ -3112,6 +3483,10 @@ version 14
                         if (_rc == 0) {
                             drop if missing(value)
                         }
+                        * A row with no period is never a candidate, as in
+                        * Python and R: a series whose every period was missing
+                        * kept its rows (missing == missing) (#479)
+                        drop if missing(period)
                         
                         * Calculate distance from target
                         gen double _dist = abs(period - `target')
@@ -3120,8 +3495,9 @@ version 14
                         * _unicef_circa_key at the foot of this file for why it is
                         * built from a list of dimensions rather than by exclusion.
                         _unicef_circa_key, extra(`_series_od')
-                        * (_dist period): on a tie the earlier year, as in Python and R
-                        bysort iso3 `_circa_by' (_dist period): keep if _n == 1
+                        * (_dist period): on a tie the earlier year, as in Python and R;
+                        * every row of that period stays (two sources: #473)
+                        bysort iso3 `_circa_by' (_dist period): keep if _dist == _dist[1] & period == period[1]
                         
                         gen _target_year = `target'
                         drop _dist
@@ -3138,12 +3514,24 @@ version 14
                     
                     * Remove duplicates (same obs closest to multiple targets)
                     use "`closest_results'", clear
-                    * Sets `_circa_by' to the full series key; see
-                    * _unicef_circa_key at the foot of this file for why it is
-                    * built from a list of dimensions rather than by exclusion.
-                    _unicef_circa_key, extra(`_series_od')
-                    duplicates drop iso3 `_circa_by' period, force
-                    drop _target_year
+                    * circa_year_used: said, and kept for r(), before the duplicates go (a
+                    * row nearest two targets substitutes for both) (#469)
+                    local _cu_n 0
+                    noisily _unicef_circa_used
+                    forvalues _cu_j = 1/`_cu_n' {
+                        local ++_dw_n
+                        local _dw_`_dw_n'_code "circa_year_used"
+                        local _dw_`_dw_n'_msg `"`_cu_`_cu_j'_msg'"'
+                        local _dw_`_dw_n'_hint `"`_cu_`_cu_j'_hint'"'
+                    }
+                    * The same source row nearest two targets: once. Only that: two
+                    * rows alike in every column are exact duplicates, which the
+                    * duplicates step above dropped or, with keepduplicates, kept,
+                    * as without circa; circa dropped them whatever keepduplicates
+                    * said (#479). It dropped every row sharing the series and
+                    * period before, a second source among them (#473).
+                    bysort _circa_rid: keep if _n == 1
+                    drop _circa_rid _target_year
                 }
                 else if ("`circa'" == "") {
                     * Strict filter: keep only exact matches
@@ -3178,6 +3566,8 @@ version 14
                     noi di as text "Applying circa matching for: " as result "`target_years'"
                 }
                 
+                * Each source row's id: a row nearest two targets is one row (#479)
+                gen long _circa_rid = _n
                 tempfile orig_data
                 save "`orig_data'", replace
                 
@@ -3195,6 +3585,8 @@ version 14
                     if (_rc == 0) {
                         drop if missing(value)
                     }
+                    * A row with no period is never a candidate (#479): see above
+                    drop if missing(period)
                     
                     gen double _dist = abs(period - `target')
                     
@@ -3202,8 +3594,9 @@ version 14
                     * _unicef_circa_key at the foot of this file for why it is
                     * built from a list of dimensions rather than by exclusion.
                     _unicef_circa_key, extra(`_series_od')
-                    * (_dist period): on a tie the earlier year, as in Python and R
-                    bysort iso3 `_circa_by' (_dist period): keep if _n == 1
+                    * (_dist period): on a tie the earlier year, as in Python and R;
+                    * every row of that period stays (two sources: #473)
+                    bysort iso3 `_circa_by' (_dist period): keep if _dist == _dist[1] & period == period[1]
                     
                     gen _target_year = `target'
                     drop _dist
@@ -3219,19 +3612,39 @@ version 14
                 }
                 
                 use "`closest_results'", clear
-                * Sets `_circa_by' to the full series key; see
-                * _unicef_circa_key at the foot of this file for why it is
-                * built from a list of dimensions rather than by exclusion.
-                _unicef_circa_key, extra(`_series_od')
-                duplicates drop iso3 `_circa_by' period, force
-                drop _target_year
+                * circa_year_used: said, and kept for r(), before the duplicates go (a
+                * row nearest two targets substitutes for both) (#469)
+                local _cu_n 0
+                noisily _unicef_circa_used
+                forvalues _cu_j = 1/`_cu_n' {
+                    local ++_dw_n
+                    local _dw_`_dw_n'_code "circa_year_used"
+                    local _dw_`_dw_n'_msg `"`_cu_`_cu_j'_msg'"'
+                    local _dw_`_dw_n'_hint `"`_cu_`_cu_j'_hint'"'
+                }
+                * The same source row nearest two targets: once; exact duplicates
+                * are the duplicates step's, as above (#479)
+                bysort _circa_rid: keep if _n == 1
+                drop _circa_rid _target_year
             }
         }
         
         * =====================================================================
         * #### 10. Latest & MRV Filters ####
         * =====================================================================
-        * Most recent value selection (latest, mrv, dropna)
+        * Most recent value selection (dropna, then latest or mrv)
+
+        *-----------------------------------------------------------------------
+        * dropna first, as in Python and R: mrv(2) dropna is the two most
+        * recent values, where it took the two most recent periods and then
+        * dropped those with no value (#479)
+        *-----------------------------------------------------------------------
+        if ("`dropna'" != "") {
+            capture confirm variable value
+            if (_rc == 0) {
+                drop if missing(value)
+            }
+        }
 
         if ("`latest'" != "") {
             local _latest_ok 1
@@ -3242,8 +3655,11 @@ version 14
             capture confirm variable value
             if (_rc != 0) local _latest_ok 0
             if (`_latest_ok' == 1) {
-                * Keep only non-missing values
+                * Keep only non-missing values. A row with no period is never
+                * a candidate, as in Python and R: it sorted last, so latest
+                * returned it ("2015-Q1") (#479)
                 drop if missing(value)
+                drop if missing(period)
 
                 * One row per series: the country, the indicator and every
                 * dimension present, as for circa and in Python and R (#274).
@@ -3252,8 +3668,10 @@ version 14
                 _unicef_circa_key, extra(`_series_od') nonote
                 local group_vars "iso3 `_circa_by'"
 
-                * Get latest period for each group
-                bysort `group_vars' (period): keep if _n == _N
+                * Every row of the latest period of each series: two sources
+                * in that year are both kept, and _unicef_no_total says so; it
+                * kept one by sort order (#473)
+                bysort `group_vars' (period): keep if period == period[_N]
             }
         }
         
@@ -3269,13 +3687,23 @@ version 14
             capture confirm variable period
             if (_rc != 0) local _mrv_ok 0
             if (`_mrv_ok' == 1) {
+                * A row with no period is never a candidate (#479): gsort
+                * -period ranked it after the years, inside the n kept
+                drop if missing(period)
+                * No row left (every period missing): by makes no _rank on 0
+                * observations, and keep if _rank failed with r(111)
+                if (_N == 0) local _mrv_ok 0
+            }
+            if (`_mrv_ok' == 1) {
                 * One series per group, as for latest (#274)
                 _unicef_circa_key, extra(`_series_od') nonote
                 local mrv_group_vars "iso3 `_circa_by'"
 
                 * Sort by group and descending period, then rank within group
+                * The n most recent periods, every row of each (#473); it kept
+                * the first n rows
                 gsort `mrv_group_vars' -period
-                by `mrv_group_vars': gen _rank = _n
+                by `mrv_group_vars': gen _rank = sum(period != period[_n-1])
                 keep if _rank <= `mrv'
                 drop _rank
                 sort `mrv_group_vars' period
@@ -3283,16 +3711,52 @@ version 14
         }
         
         *-----------------------------------------------------------------------
-        * Apply dropna filter (aligned with R/Python)
+        * The set-aside rows of the years chosen (#480), on the rows returned
         *-----------------------------------------------------------------------
-        
-        if ("`dropna'" != "") {
-            capture confirm variable value
-            if (_rc == 0) {
-                drop if missing(value)
+        if (`_sp_aside' == 1) {
+            local _sp_n 0
+            noisily _unicef_prefer_priority, extra(`_series_od') used("`_sp_file'")
+            forvalues _sp_j = 1/`_sp_n' {
+                local ++_dw_n
+                local _dw_`_dw_n'_code "source_priority_used"
+                local _dw_`_dw_n'_msg `"`_sp_`_sp_j'_msg'"'
+                local _dw_`_dw_n'_hint `"`_sp_`_sp_j'_hint'"'
             }
         }
-        
+
+        *-----------------------------------------------------------------------
+        * A dimension with no total that splits a country-year (#470)
+        *-----------------------------------------------------------------------
+        * On the rows returned, after latest, mrv and circa and before a wide
+        * layout, as in Python and R. Not with raw (no defaults: the rows as
+        * served) nor nofilter (every value asked for). _series_od: the served
+        * dataflow's dimensions; none (no schema): only data_source. In a wide
+        * format the data_source hint says the layout splits those rows (#476).
+        if ("`raw'" == "" & "`nofilter_option'" == "") {
+            local _nt_n 0
+            noisily _unicef_no_total, dims(`_series_od') `=cond("`_wfmt'" != "", "wide", "")'
+            forvalues _nt_j = 1/`_nt_n' {
+                local ++_dw_n
+                local _dw_`_dw_n'_code "no_total_served"
+                local _dw_`_dw_n'_msg `"`_nt_`_nt_j'_msg'"'
+                local _dw_`_dw_n'_hint `"`_nt_`_nt_j'_hint'"'
+            }
+        }
+
+        *-----------------------------------------------------------------------
+        * indicator_name from the shipped metadata, by default (#241)
+        *-----------------------------------------------------------------------
+        * As Python and R. The data request serves no label column, so the
+        * name was missing unless addmeta(indicator_name) asked for it. Not
+        * with raw (Python and R add no column there); the wide layouts keep
+        * only their own id columns, so it does not reach them.
+
+        if ("`raw'" == "") {
+            local _ind_yaml "`metadata_path'_unicefdata_indicators.yaml"
+            if (!fileexists("`_ind_yaml'")) local _ind_yaml "`c(sysdir_plus)'_/_unicefdata_indicators.yaml"
+            _unicef_fill_indicator_names, yaml("`_ind_yaml'")
+        }
+
         *-----------------------------------------------------------------------
         * Add metadata columns (region, income_group) - NEW in v1.3.0
         *-----------------------------------------------------------------------
@@ -3357,9 +3821,10 @@ version 14
                             typename("Land Locked") flag varlabel("Land Locked Developing Country (UNSD)")
                     }
                     else if ("`_am'" == "indicator_name") {
-                        * The name from the shipped indicator metadata, as
-                        * Python and R add it. Without the API's label
-                        * columns (the default) the data has no name. Not
+                        * Filled by default since #241 (above), except with
+                        * raw. This fills what is still empty: a raw result,
+                        * and a code the registry does not name, from the
+                        * card (which falls back to the codelist name). Not
                         * with brief: it reads the codelist line, which is
                         * folded for long names, and keeps only the first
                         * line ("... DTP-containing" without "vaccine"); the
@@ -3507,63 +3972,31 @@ version 14
             label define geo_type_lbl 0 "country" 1 "aggregate"
             label values geo_type geo_type_lbl
             label variable geo_type "Geographic type (1=aggregate, 0=country)"
-            
-            * Reorder geo_type before year columns (for wide format)
-            * Find all yr#### variables and move geo_type before them
-            capture {
-                quietly ds yr*
-                if "`r(varlist)'" != "" {
-                    local first_yr : word 1 of `r(varlist)'
-                    order geo_type, before(`first_yr')
-                }
-            }
         }
         
         * =====================================================================
         * #### 11. Wide Format Transform ####
         * =====================================================================
-        * Pivot by year, indicator, or attribute (aligned with R/Python)
+        * The wide formats reshape on the client, as in Python and R (#278):
+        * _unicef_pivot_wide, after the names are made the ones
+        * returned (below), so that its rules are Python's _pivot_wide and R's
+        * (plan step W3; #476). Here only the checks and filter of the
+        * deprecated attributes(), which work on the long rows.
 
-        * Check for conflicting wide format options
-        * All three reshape on the client: wide fetches long data and puts the
-        * years in columns (yr2015, yr2016, ...); it does not ask the API for
-        * csv-ts (#278 item 3).
-        if ("`wide'" != "" & ("`wide_indicators'" != "" | "`wide_attributes'" != "")) {
-            noi di as error "Error: wide cannot be combined with wide_indicators or wide_attributes."
-            noi di as error "Choose one of wide, wide_indicators, wide_attributes."
-            error 198
-        }
-
-        * Check for conflicting options: cannot use wide_attributes and wide_indicators together
-        if ("`wide_attributes'" != "" & "`wide_indicators'" != "") {
-            noi di as error "Error: wide_attributes and wide_indicators cannot be used together."
-            noi di as error "Choose one: wide_attributes (pivots disaggregation suffixes) OR wide_indicators (pivots indicators as columns)"
-            error 198
-        }
-
-        * Display informational message when wide format is used
-        if ("`wide'" != "") {
-            noi di as text ""
-            noi di as text "Note: {bf:wide} returns years as columns (time-series format)."
-            noi di as text "      Other options: {bf:wide_indicators} (indicators as columns),"
-            noi di as text "                     {bf:wide_attributes(var)} (disaggregation dimension as columns)"
-            noi di as text "      Valid dimensions for wide_attributes(): sex, age, wealth, residence, maternal_edu"
-            noi di as text ""
-        }
-        
-        * Validate: attributes() requires wide_attributes or wide_indicators
-        if ("`attributes'" != "" & "`wide_attributes'" == "" & "`wide_indicators'" == "") {
+        * attributes() applies with wide_dimensions() or wide_indicators
+        if ("`attributes'" != "" & !inlist("`_wfmt'", "wide_dimensions", "wide_indicators")) {
             noi di ""
-            noi di as error "Error: attributes() requires wide_attributes or wide_indicators."
+            noi di as error "Error: attributes() requires wide_dimensions() or wide_indicators."
             noi di as text "  The attributes() option specifies which attribute values to keep"
-            noi di as text "  when reshaping data, and only applies with wide_attributes or wide_indicators."
+            noi di as text "  when reshaping data, and only applies with wide_dimensions() or wide_indicators."
             noi di as text ""
-            noi di as text "  Example: unicefdata, indicator(CME_MRY0T4 CME_MRY0) wide_attributes attributes(_T _M) clear"
+            noi di as text "  Example: unicefdata, indicator(CME_MRY0T4 CME_MRY0) wide_dimensions(sex) attributes(_T _M) clear"
             noi di ""
             error 198
         }
 
-        * Apply attribute filtering FIRST (if specified with wide_attributes or wide_indicators)
+        * The attributes() filter (deprecated: the selection options say which
+        * values are kept), with wide_dimensions() or wide_indicators.
         * attributes() applies its codes to every dimension that serves any
         * of them: attributes(_T _Q1 _Q5) keeps wealth _T, Q1 and Q5 (and sex
         * _T); a dimension serving none of the codes is left as selected. The
@@ -3575,7 +4008,7 @@ version 14
         * and matched nothing, a filter matching nothing kept every row, and a
         * row was kept when ANY dimension matched - with _T listed, every row.
         local pre_filter_n = _N
-        if (("`wide_attributes'" != "" | "`wide_indicators'" != "") & "`attributes'" != "") {
+        if (inlist("`_wfmt'", "wide_dimensions", "wide_indicators") & "`attributes'" != "") {
             local _attr = upper(trim(itrim(subinstr(subinstr("`attributes'", ",", " ", .), "+", " ", .))))
             local _attr_all : list posof "ALL" in _attr
             if (`_attr_all' > 0) {
@@ -3630,368 +4063,8 @@ version 14
             }
         }
         
-        if ("`wide_indicators'" != "") {
-            * Reshape with indicators as columns (like Python wide_indicators)
-            
-            * Reject if only one indicator
-            if (`n_indicators' <= 1) {
-                noi di ""
-                noi di as error "Error: 'wide_indicators' format requires multiple indicators."
-                noi di as text "  You specified only `n_indicators' indicator(s)."
-                noi di as text "  Use 'wide' format instead for a single indicator."
-                noi di ""
-                error 198
-            }
-            
-            capture confirm variable iso3
-            capture confirm variable period
-            capture confirm variable indicator
-            capture confirm variable value
-            if (_rc == 0) {
-                local drop_disag = 0
-                if ("`verbose'" != "") {
-                    noi di as text "wide_indicators: Starting with `pre_filter_n' observations"
-                }
-                
-                * If attributes() not specified with wide_indicators: each
-                * dimension that still has several values keeps its default
-                * (_unicef_default_code: _T, else age Y0T4 ..., disability PD),
-                * so one row per country, year and indicator remains. Before,
-                * every dimension had to equal _T exactly, which dropped the
-                * age default Y0T4 and then kept an arbitrary row.
-                if ("`attributes'" == "") {
-                    local attributes "_T"
-                    local pre_filter_n = _N
-                    foreach _wv in sex age wealth residence matedu education_level disability_status {
-                        capture confirm string variable `_wv'
-                        if (_rc) continue
-                        quietly levelsof `_wv', local(_wv_vals)
-                        if (`: word count `_wv_vals'' < 2) continue
-                        local _wv_name = cond("`_wv'" == "disability_status", "disability", "`_wv'")
-                        _unicef_default_code `_wv', name(`_wv_name')
-                        if ("`r(code)'" != "") {
-                            quietly keep if upper(`_wv') == "`r(code)'"
-                        }
-                    }
-                    if ("`verbose'" != "") {
-                        noi di as text "  default attributes filter: kept `=_N' of `pre_filter_n' obs"
-                    }
-                }
-                
-                * Keep columns needed for reshape
-                local keep_vars "iso3 country period indicator value"
-                if ("`addmeta'" != "") {
-                    foreach v in region region_code reporting_region reporting_region_code programme_region programme_region_code income_group income_group_code continent wb_region wb_region_code who_region who_region_code sids ldc lldc geo_type {
-                        capture confirm variable `v'
-                        if (_rc == 0) local keep_vars "`keep_vars' `v'"
-                    }
-                }
-                keep `keep_vars'
-
-                if (`drop_disag') {
-                    foreach v in sex age wealth wealth_quintile residence matedu maternal_edu_level sex_name age_name wealth_name residence_name maternal_edu_name {
-                        capture drop `v'
-                    }
-                    if ("`debug'" != "") {
-                        noi di as text "wide_indicators drop_disag applied: removed disaggregation columns"
-                    }
-                }
-                else if ("`debug'" != "") {
-                    noi di as text "wide_indicators drop_disag=0; keeping disaggregation columns"
-                }
-                
-                * Drop duplicates to ensure unique combinations
-                duplicates drop iso3 country period indicator, force
-                
-                if (_N > 0) {
-                    * Reshape: indicators become columns
-                    capture reshape wide value, i(iso3 country period) j(indicator) string
-                    if (_rc == 0) {
-                        if ("`debug'" != "") {
-                            noi di as text "wide_indicators reshape rc=0, obs=" as result `=_N'
-                        }
-                        * Clean up column names (remove "value" prefix)
-                        foreach v of varlist value* {
-                            local newname = subinstr("`v'", "value", "", 1)
-                            rename `v' `newname'
-                        }
-
-                        * Ensure columns exist for all requested indicators
-                        * (create empty numeric columns when an indicator has no data)
-                        local req_list "`indicator_requested'"
-                        if ("`req_list'" == "") local req_list "`indicator'"
-                        if ("`debug'" != "") {
-                            noi di as text "wide_indicators req_list: " as result "`req_list'"
-                        }
-                        local n_req : word count `req_list'
-                        if (`n_req' > 0) {
-                            foreach ind of local req_list {
-                                if ("`debug'" != "") {
-                                    noi di as text "wide_indicators ensure column: " as result "`ind'"
-                                }
-                                capture confirm variable `ind'
-                                if (_rc != 0) {
-                                    gen double `ind' = .
-                                }
-                            }
-                        }
-
-                        sort iso3 period
-                        
-                        if ("`verbose'" != "") {
-                            noi di as text "Reshaped to wide_indicators format."
-                        }
-                    }
-                    else {
-                        noi di as text "Note: Could not reshape to wide_indicators format (may have duplicate observations)."
-                    }
-                }
-                else {
-                    noi di as error "Warning: No data remaining after applying attribute filters for wide_indicators."
-                    noi di as text "Try without wide_indicators option or check the attributes() option."
-                }
-            }
-        }
-        if ("`wide_attributes'" != "") {
-            * Reshape to wide format (disaggregation attributes as suffixes)
-            * Syntax: wide_attributes(var) where var = sex, age, wealth, residence, maternal_edu
-            * If no var specified (empty string), uses all available disaggregation dimensions (backward compatible)
-            * Result: iso3, country, period, and columns like value_T, value_M, value_F, etc.
-
-            * Display informational message about wide_attributes
-            if ("`wide_attributes'" != "") {
-                noi di as text ""
-                noi di as text "Note: {bf:wide_attributes(`wide_attributes')} pivots the specified dimension(s) into columns."
-                noi di as text "      Valid dimensions: sex, age, wealth, residence, maternal_edu"
-                noi di as text ""
-            }
-
-            capture confirm variable iso3
-            capture confirm variable period
-            capture confirm variable indicator
-            capture confirm variable value
-            if (_rc == 0) {
-                * Determine which dimensions to pivot
-                local pivot_dims "`wide_attributes'"
-
-                * Map dimension names to variable names
-                * sex -> sex, age -> age, wealth -> wealth, residence -> residence, maternal_edu -> matedu
-                local pivot_vars ""
-                foreach dim of local pivot_dims {
-                    local dim = lower("`dim'")
-                    if ("`dim'" == "sex") {
-                        capture confirm variable sex
-                        if (_rc == 0) local pivot_vars "`pivot_vars' sex"
-                    }
-                    else if ("`dim'" == "age") {
-                        capture confirm variable age
-                        if (_rc == 0) local pivot_vars "`pivot_vars' age"
-                    }
-                    else if ("`dim'" == "wealth") {
-                        capture confirm variable wealth
-                        if (_rc == 0) local pivot_vars "`pivot_vars' wealth"
-                    }
-                    else if ("`dim'" == "residence") {
-                        capture confirm variable residence
-                        if (_rc == 0) local pivot_vars "`pivot_vars' residence"
-                    }
-                    else if ("`dim'" == "maternal_edu") {
-                        capture confirm variable matedu
-                        if (_rc == 0) local pivot_vars "`pivot_vars' matedu"
-                    }
-                    else if ("`dim'" == "all") {
-                        * every available dimension, below
-                    }
-                    else {
-                        noi di as error "Warning: Unknown dimension '`dim''. Valid: sex, age, wealth, residence, maternal_edu"
-                    }
-                }
-                local pivot_vars = strtrim("`pivot_vars'")
-
-                * If no valid pivot dimensions, check if we should use all (backward compatible)
-                if ("`pivot_vars'" == "") {
-                    * No specific dimensions requested - use all available (backward compatible behavior)
-                    noi di as text "  Using all available disaggregation dimensions..."
-                    capture confirm variable sex
-                    if (_rc == 0) local pivot_vars "`pivot_vars' sex"
-                    capture confirm variable wealth
-                    if (_rc == 0) local pivot_vars "`pivot_vars' wealth"
-                    capture confirm variable age
-                    if (_rc == 0) local pivot_vars "`pivot_vars' age"
-                    capture confirm variable residence
-                    if (_rc == 0) local pivot_vars "`pivot_vars' residence"
-                    capture confirm variable matedu
-                    if (_rc == 0) local pivot_vars "`pivot_vars' matedu"
-                    local pivot_vars = strtrim("`pivot_vars'")
-                }
-
-                if ("`pivot_vars'" != "") {
-                    * Build composite suffix from specified pivot variables
-                    tempvar disag_suffix
-                    gen `disag_suffix' = ""
-
-                    foreach pvar of local pivot_vars {
-                        replace `disag_suffix' = `disag_suffix' + "_" + `pvar'
-                    }
-
-                    * Create composite variable name: indicator + suffix (or just suffix if single indicator)
-                    tempvar ind_disag
-                    gen `ind_disag' = indicator + `disag_suffix'
-
-                    * Determine which columns to keep as identifiers (non-pivot dimensions)
-                    local keep_cols "iso3 country period indicator"
-                    local all_disag "sex wealth age residence matedu"
-                    foreach dim of local all_disag {
-                        capture confirm variable `dim'
-                        if (_rc == 0) {
-                            local is_pivot 0
-                            foreach pvar of local pivot_vars {
-                                if ("`dim'" == "`pvar'") local is_pivot 1
-                            }
-                            if (!`is_pivot') local keep_cols "`keep_cols' `dim'"
-                        }
-                    }
-
-                    * Keep only essential columns for reshape
-                    keep `keep_cols' `ind_disag' value
-
-                    * Reshape: each indicator+disaggregation combination becomes a column
-                    capture reshape wide value, i(`keep_cols') j(`ind_disag') string
-                    if (_rc == 0) {
-                        * Rename value* variables to remove the "value" prefix
-                        quietly ds value*
-                        foreach var in `r(varlist)' {
-                            local newname = subinstr("`var'", "value", "", 1)
-                            rename `var' `newname'
-                        }
-                        sort iso3 period
-                        noi di as text "Reshaped to wide_attributes format (pivot: `pivot_vars')."
-                    }
-                    else {
-                        noi di as text "Note: Could not reshape to wide_attributes format (may have duplicate observations)."
-                    }
-                }
-                else {
-                    noi di as error "Warning: No disaggregation variables found for wide_attributes."
-                }
-            }
-        }
-        else if ("`wide'" != "") {
-            * Reshape to wide format (years as columns with yr prefix)
-            * Result: iso3, country, indicator, sex, wealth, age, residence, etc., and columns like yr2019, yr2020, yr2021
-            capture confirm variable iso3
-            local rc_iso3 = _rc
-            capture confirm variable period
-            local rc_period = _rc
-            capture confirm variable indicator
-            local rc_indicator = _rc
-            capture confirm variable value
-            local rc_value = _rc
-            if (`rc_iso3' == 0 & `rc_period' == 0 & `rc_indicator' == 0 & `rc_value' == 0) {
-                * Build alias_id from iso3, indicator, and any non-missing disaggregations
-                capture confirm variable alias_id
-                if (_rc != 0) {
-                    gen str200 alias_id = iso3 + "_" + indicator
-                    foreach v in sex age wealth residence matedu {
-                        capture confirm variable `v'
-                        if (_rc == 0) {
-                            replace alias_id = alias_id + "_" + `v' if length(`v') > 0
-                        }
-                    }
-                }
-
-                * Preserve identifier metadata to merge back after reshape
-                preserve
-                local meta_vars "alias_id iso3 country indicator"
-                foreach v in sex age wealth residence matedu geo_type {
-                    capture confirm variable `v'
-                    if (_rc == 0) local meta_vars "`meta_vars' `v'"
-                }
-                keep `meta_vars'
-                duplicates drop alias_id, force
-                tempfile alias_meta
-                save `alias_meta', replace
-                restore
-
-                * Ensure period is numeric for reshape j()
-                capture confirm numeric variable period
-                if (_rc != 0) {
-                    cap destring period, replace
-                }
-
-                * Keep only alias_id, period and value for pivot
-                local __wide_ready 1
-                capture keep alias_id period value
-                if (_rc != 0) {
-                    noi di as text "Note: Required variables missing for wide reshape; leaving data in long format."
-                    local __wide_ready 0
-                }
-
-                if "`__wide_ready'" == "1" {
-                    * Ensure uniqueness on alias_id × period
-                    capture duplicates drop alias_id period, force
-                    sort alias_id period
-                    by alias_id period: gen byte __first_key = _n==1
-                    keep if __first_key
-                    drop __first_key
-                }
-
-                if "`__wide_ready'" == "1" {
-                    * Reshape: years become columns (period is numeric)
-                    capture reshape wide value, i(alias_id) j(period)
-                    if (_rc == 0) {
-                    * Rename value* variables to have yr prefix
-                    quietly ds value*
-                    foreach var in `r(varlist)' {
-                        local year = subinstr("`var'", "value", "", 1)
-                        rename `var' yr`year'
-                    }
-                    * Merge back metadata
-                        capture merge 1:1 alias_id using `alias_meta'
-                        if (_rc == 0) {
-                            drop _merge
-                            * Drop alias_id - it was only needed for reshape
-                            capture drop alias_id
-                            
-                            * Reorder variables: context/dimension columns before year columns
-                            * Build list of non-year columns to place first
-                            quietly ds yr*
-                            local yr_vars `r(varlist)'
-                            quietly ds
-                            local all_vars `r(varlist)'
-                            local context_vars ""
-                            foreach v of local all_vars {
-                                local is_yr = 0
-                                foreach yr of local yr_vars {
-                                    if ("`v'" == "`yr'") local is_yr = 1
-                                }
-                                if (`is_yr' == 0) local context_vars "`context_vars' `v'"
-                            }
-                            * Reorder: context variables first, then year columns
-                            if ("`context_vars'" != "" & "`yr_vars'" != "") {
-                                order `context_vars'
-                                * Now move geo_type before year columns if it exists
-                                capture confirm variable geo_type
-                                if (_rc == 0) {
-                                    local first_yr : word 1 of `yr_vars'
-                                    order geo_type, before(`first_yr')
-                                }
-                            }
-                            sort iso3 indicator
-                        }
-                        else {
-                            noi di as text "Note: Metadata merge failed; proceeding without merged identifiers."
-                        }
-                    }
-                    else {
-                        noi di as text "Note: Could not reshape to wide format (years as columns)."
-                    }
-                }
-            }
-        }
-        else {
-            * Data is already in long format from SDMX CSV (default)
-            * Sort by available key variables
+        if ("`_wfmt'" == "") {
+            * Long rows: sorted by the key variables available
             capture confirm variable iso3
             local has_iso3 = (_rc == 0)
             capture confirm variable period
@@ -4098,10 +4171,10 @@ version 14
         }
 
         * Apply light filtering: keep only critical columns
-        * Skip this filtering for wide_indicators (indicator columns must be preserved)
-        if ("`metadata'" == "light" & "`wide_indicators'" == "" & "`wide'" == "" & "`wide_attributes'" == "") {
+        * Long results only: the wide formats keep their id columns and cells
+        if ("`metadata'" == "light" & "`_wfmt'" == "") {
             * Critical columns for cross-platform consistency (~23 columns)
-            local critical_cols "iso3 country period geo_type indicator indicator_name value unit unit_name sex age wealth_quintile residence maternal_edu_lvl lower_bound upper_bound obs_status obs_status_name data_source ref_period country_notes time_detail current_age"
+            local critical_cols "iso3 country period geo_type indicator indicator_name value unit unit_name sex age wealth_quintile residence maternal_edu_lvl lower_bound upper_bound obs_status obs_status_name data_source data_source_priority ref_period country_notes time_detail current_age"
 
             * Get list of existing columns
             quietly ds
@@ -4128,7 +4201,7 @@ version 14
             * Exclusion list: label columns and metadata annotation columns (not critical)
             * ref_area_parent is kept: in a subnational dataflow it is the
             * region's country, which countries() filters (#226), as in Python.
-            local exclude_cols "sex_name age_name wealth_quintile_name residence_name maternal_edu_lvl_name unit_multiplier series_footnote rank coverage_time source_link obs_conf obs_footnote time_period_method data_source_priority custodian wgtd_sampl_size cause_group ethnic_group_name disability_status_name education_level_name admin_level_name sowc_flag_a sowc_flag_b sowc_flag_c"
+            local exclude_cols "sex_name age_name wealth_quintile_name residence_name maternal_edu_lvl_name unit_multiplier series_footnote rank coverage_time source_link obs_conf obs_footnote time_period_method custodian wgtd_sampl_size cause_group ethnic_group_name disability_status_name education_level_name admin_level_name sowc_flag_a sowc_flag_b sowc_flag_c"
 
             foreach col of local all_cols {
                 * Check if column is lowercase with underscores only (dimension pattern)
@@ -4175,7 +4248,7 @@ version 14
         * metadata=full: include all columns
         if ("`metadata'" == "light") {
             * Standard columns without label columns (for metadata=light mode)
-            local standard_cols "indicator indicator_name iso3 country geo_type period value unit unit_name sex age wealth_quintile residence maternal_edu_lvl lower_bound upper_bound obs_status obs_status_name data_source ref_period country_notes time_detail current_age"
+            local standard_cols "indicator indicator_name iso3 country geo_type period value unit unit_name sex age wealth_quintile residence maternal_edu_lvl lower_bound upper_bound obs_status obs_status_name data_source data_source_priority ref_period country_notes time_detail current_age"
         }
         else {
             * Full standard columns (for metadata=full mode)
@@ -4200,7 +4273,11 @@ version 14
             * Not on an empty result: every column is "empty" there, so all were
             * dropped and the next `varlist *' failed with r(111) "variable *
             * not found" - a query with no rows ended in an error, not 0 rows.
+            * A wide format keeps value: with every value missing the pivot
+            * needs it (it fills no cell and ends with the id columns, as R
+            * does); dropped, the pivot stopped with r(111).
             foreach v of varlist * {
+                if ("`v'" == "value" & "`_wfmt'" != "") continue
                 capture confirm string variable `v'
                 if (_rc == 0) {
                     * String variable - check if all empty
@@ -4219,10 +4296,26 @@ version 14
             }
         }
         
-        * Long results only, as in Python and R (#278): after wide, wide_indicators
-        * or wide_attributes() the values are in the reshaped columns (yr2019,
-        * CME_MRY0T4, ...), which this list would drop.
-        if ("`simplify'" != "" & "`wide'" == "" & "`wide_indicators'" == "" & "`wide_attributes'" == "") {
+        * The wide formats (wide, wide_indicators, wide_dimensions()): the long
+        * rows reshaped on the client by _unicef_pivot_wide, as Python's
+        * _pivot_wide and R's .pivot_wide (plan step W3; #476): id columns
+        * iso3 country geo_type first, a dimension with more than one value
+        * kept as an id column, data_source an id column only where two
+        * sources give one cell, and r(198) naming the cells when two rows
+        * that are not the same observation fall in one cell. After the
+        * no-total check above (its hint names the wide layout) and on the
+        * names returned. Not with raw: the rows as served.
+        if ("`_wfmt'" != "" & "`raw'" == "") {
+            _unicef_pivot_wide, format(`_wfmt') pivot(`_wpivot') indicators(`indicator_requested') dims(`_series_od')
+            * Its note on the rows left out: a program called inside this
+            * quietly block cannot print text itself (errors it can)
+            if (`"`r(note)'"' != "") noi di as text `"`r(note)'"'
+        }
+
+        * Long results only, as in Python and R (#278): after a wide format the
+        * values are in the reshaped columns (yr2019, CME_MRY0T4, ...), which
+        * this list would drop.
+        if ("`simplify'" != "" & "`_wfmt'" == "") {
             * Keep only essential columns like R's simplify option
             local keepvars ""
             foreach v in iso3 country indicator period value lower_bound upper_bound {
@@ -4249,7 +4342,7 @@ version 14
         * countries, a selection that matched nothing, an exact year list,
         * latest/mrv/dropna, attributes(). The characteristics are written
         * below, as for a result with rows.
-        if (_N == 0 & "`raw'" == "" & "`wide'" == "" & "`wide_indicators'" == "" & "`wide_attributes'" == "") {
+        if (_N == 0 & "`raw'" == "" & "`_wfmt'" == "") {
             _unicef_empty_long, `simplify' nochar
         }
 
@@ -4269,21 +4362,59 @@ version 14
         return scalar successcode = 0
         return local wide "`wide'"
         return local wide_indicators "`wide_indicators'"
+        return local wide_dimensions "`_wpivot'"
         return local addmeta "`addmeta'"
         return local obs_count = _N
         return local url "`full_url'"
-        * Query status: always with diagnose; otherwise when the result is
-        * empty for a known reason (country_not_found, filtered_to_empty), as
-        * Python's attrs["query_status"] and R's attr(x, "query_status").
-        if ("`diagnose'" != "") {
-            if ("`query_status'" == "") {
-                if (_N > 0) local query_status "ok"
-                else         local query_status "indicator_not_found"
-            }
-            return local query_status "`query_status'"
+        * Query status, on every call, as Python's attrs["query_status"] and
+        * R's attr(x, "query_status") (spec query_status_rule; #467): with
+        * rows, ok, or partial when some of several indicators have none
+        * (r(n_failed), r(failed_<k>_*) say which and why); with none, the
+        * reason found (country_not_found, filtered_to_empty, ...), else
+        * no_data (with diagnose, indicator_not_found). ok was set only with
+        * diagnose, partial never.
+        if (_N > 0) {
+            local query_status = cond(`multi_nf' > 0, "partial", "ok")
         }
-        else if ("`query_status'" != "" & "`query_status'" != "ok") {
-            return local query_status "`query_status'"
+        else if (inlist("`query_status'", "", "ok", "partial")) {
+            local query_status = cond("`diagnose'" != "", "indicator_not_found", "no_data")
+        }
+        return local query_status "`query_status'"
+        if (`multi_nf' > 0) {
+            return scalar n_failed = `multi_nf'
+            local _mf_list ""
+            forvalues _mf_k = 1/`multi_nf' {
+                local _mf_list "`_mf_list', `_mf_`_mf_k'_ind'"
+                if (`_mf_k' <= 20) {
+                    return local failed_`_mf_k'_indicator "`_mf_`_mf_k'_ind'"
+                    return local failed_`_mf_k'_status "`_mf_`_mf_k'_status'"
+                    return local failed_`_mf_k'_message `"`_mf_`_mf_k'_msg'"'
+                }
+            }
+            if ("`query_status'" == "partial") return local message "no rows for `=substr("`_mf_list'", 3, .)' (failed_indicators gives each one's status)"
+        }
+        if ("`query_status'" == "no_data") return local message "`=subinstr(strtrim(itrim("`indicator'")), " ", ", ", .)': the request returned no data; diagnose tells why"
+        * The warning codes, in the spec's form (envelope_storage.warnings):
+        * r(n_warnings), r(warning_codes) with every code, and
+        * r(warning_<k>_code/_message/_hint) for k = 1 to 20. Python
+        * attrs["warnings"], R attr(x, "warnings"). Only when there is one
+        * (dimension_absent, #463; filter_not_served, #468; circa_year_used,
+        * #469; no_total_served, #470): r(n_warnings) = 0 would say that none
+        * applies.
+        local _dw_codes ""
+        if (`_dw_n' > 0) {
+            forvalues _dw_k = 1/`_dw_n' {
+                local _dw_codes "`_dw_codes' `_dw_`_dw_k'_code'"
+                if (`_dw_k' <= 20) {
+                    return local warning_`_dw_k'_code "`_dw_`_dw_k'_code'"
+                    return local warning_`_dw_k'_message `"`_dw_`_dw_k'_msg'"'
+                    return local warning_`_dw_k'_hint `"`_dw_`_dw_k'_hint'"'
+                }
+            }
+            local _dw_codes = strtrim("`_dw_codes'")
+            return scalar n_warnings = `_dw_n'
+            return local warning_codes "`_dw_codes'"
+            if (`_dw_n' > 20) return scalar warnings_truncated = 1
         }
         * Why the countries gave nothing, in words; with diagnose, also the
         * first 20 codes that have data (Python attrs["available_countries"],
@@ -4387,8 +4518,10 @@ version 14
 
         * Standardize column order for cross-platform consistency (match Python/R)
         * Standard order: iso3, country, period, geo_type, indicator, indicator_name, value, ...
-        quietly {
-            local standard_vars "iso3 country period geo_type indicator indicator_name value unit unit_name sex sex_name age wealth_quintile wealth_quintile_name residence maternal_edu_lvl lower_bound upper_bound obs_status obs_status_name data_source ref_period country_notes"
+        * Long results only, as in Python: a wide result keeps the order of
+        * its id columns (iso3 country geo_type ...) set by the pivot.
+        if ("`_wfmt'" == "") {
+            local standard_vars "iso3 country period geo_type indicator indicator_name value unit unit_name sex sex_name age wealth_quintile wealth_quintile_name residence maternal_edu_lvl lower_bound upper_bound obs_status obs_status_name data_source data_source_priority ref_period country_notes"
             local present_standard ""
             foreach v of local standard_vars {
                 capture confirm variable `v'
@@ -4424,7 +4557,7 @@ version 14
 
             * --- Dataset-level characteristics (_dta) ---
             * Session provenance: version, timestamp, exact syntax
-            char _dta[unicefdata_version]   "3.0.0"
+            char _dta[unicefdata_version]   "3.2.0"
             char _dta[unicefdata_timestamp] "`c(current_date)' `c(current_time)'"
             char _dta[unicefdata_retrieved_at] "`_retrieved_at'"
             * The call as typed: `0' already begins with the comma typed after
@@ -4438,6 +4571,10 @@ version 14
             if ("`query_status'" != "" & "`query_status'" != "ok") {
                 char _dta[unicefdata_query_status] "`query_status'"
             }
+            * The warning codes, as r(warning_codes) (#463)
+            if ("`_dw_codes'" != "") {
+                char _dta[unicefdata_warnings] "`_dw_codes'"
+            }
 if ("`countries'" != "") {
                 char _dta[unicefdata_countries] "`countries'"
             }
@@ -4448,7 +4585,7 @@ if ("`countries'" != "") {
             * --- Variable-level characteristics ---
             * Attach indicator code, dataflow, and name to the value column
             * For single-indicator queries, also attach description if available
-            capture confirm variable value
+            capture confirm variable value, exact
             if (_rc == 0 & `n_indicators' == 1) {
                 char value[indicator]   "`indicator'"
                 char value[dataflow]    "`dataflow'"
@@ -4698,6 +4835,467 @@ end
 * Helper program: Auto-detect dataflow from indicator code using YAML metadata
 *******************************************************************************
 
+*******************************************************************************
+* _unicef_circa_used: the circa_year_used warnings (spec warning_codes; #469)
+*******************************************************************************
+* On the circa rows in memory (iso3, period, _target_year; indicator when
+* present), before the duplicates are dropped. One warning per indicator, in
+* code order, whose rows include another year than the one requested:
+* floor(period) != target, so 2016.5 for 2016 is the year asked for. Message
+* "<indicator>: circa used another year than requested for <n> of <m>
+* countries"; hint the substitutions per country and target ("BGD 2016 ->
+* 2015.917/2014.5"; three decimals at most), at most cap() items, then "and N
+* more". Each is printed as a note and handed back in the caller's locals
+* _cu_n and _cu_<j>_msg/_hint (c_local); the data are not changed. The same
+* rule and words as Python (_circa_year_used) and R (.circa_year_used).
+* Call it with -noisily- from inside a -quietly- block.
+program define _unicef_circa_used
+  version 14
+  syntax [, CAP(integer 20)]
+  capture confirm variable _target_year period iso3
+  if (_rc | _N == 0) exit
+  local _j 0
+  preserve
+  tempfile _all
+  quietly save "`_all'"
+  local _inds "."
+  capture confirm string variable indicator, exact
+  if (_rc == 0) quietly levelsof indicator, local(_inds) clean
+  foreach _ind of local _inds {
+    quietly use "`_all'", clear
+    if ("`_ind'" != ".") quietly keep if indicator == "`_ind'"
+    quietly {
+      tempvar _first _sub
+      bysort iso3: gen byte `_first' = (_n == 1)
+      count if `_first'
+      local _ncty = r(N)
+      gen byte `_sub' = (floor(period) != _target_year) & !missing(period)
+      keep if `_sub'
+    }
+    if (_N == 0) continue
+    quietly {
+      bysort iso3: replace `_first' = (_n == 1)
+      count if `_first'
+      local _nsub = r(N)
+      keep iso3 _target_year period
+      duplicates drop
+      sort iso3 _target_year period
+    }
+    local _items 0
+    local _hint ""
+    local _cur ""
+    local _txt ""
+    forvalues _i = 1/`=_N' {
+      local _key = iso3[`_i'] + " " + strofreal(_target_year[`_i'], "%9.0f")
+      local _p = strtrim(strofreal(period[`_i'], "%14.3f"))
+      while (substr("`_p'", -1, 1) == "0") {
+        local _p = substr("`_p'", 1, length("`_p'") - 1)
+      }
+      if (substr("`_p'", -1, 1) == ".") local _p = substr("`_p'", 1, length("`_p'") - 1)
+      if ("`_key'" == "`_cur'") {
+        if (strpos("/`_txt'/", "/`_p'/") == 0) local _txt "`_txt'/`_p'"
+      }
+      else {
+        if ("`_cur'" != "") {
+          local ++_items
+          if (`_items' <= `cap') local _hint = cond("`_hint'" == "", "`_cur' -> `_txt'", "`_hint'; `_cur' -> `_txt'")
+        }
+        local _cur "`_key'"
+        local _txt "`_p'"
+      }
+    }
+    local ++_items
+    if (`_items' <= `cap') local _hint = cond("`_hint'" == "", "`_cur' -> `_txt'", "`_hint'; `_cur' -> `_txt'")
+    if (`_items' > `cap') local _hint "`_hint'; and `=`_items' - `cap'' more"
+    local _pre = cond("`_ind'" == ".", "", "`_ind': ")
+    local _msg "`_pre'circa used another year than requested for `_nsub' of `_ncty' countries"
+    di as text "Note: `_msg'"
+    local ++_j
+    c_local _cu_`_j'_msg "`_msg'"
+    c_local _cu_`_j'_hint "`_hint'"
+  }
+  c_local _cu_n `_j'
+  restore
+end
+
+*******************************************************************************
+* _unicef_prefer_priority: circa, latest and mrv prefer the source with
+* data_source_priority 1 in a calendar year (#480)
+*******************************************************************************
+* NUTRITION marks with 0 a second survey in the same calendar year that the
+* custodian does not prefer; each such year has exactly one 1. Without this,
+* latest took the later month: PAK NT_BF_CBF_12_15 gave NNS 2018-09 (68.4,
+* priority 0), not DHS 2018-02 (69.6, priority 1).
+*
+* saving(file): on the data in memory, in a series (_unicef_circa_key; the
+* source is not part of it) and calendar year (floor(period)) where a row
+* with priority 1 has a value, the rows with priority 0 are dropped. Saved
+* to file are those of them the plain choice would have returned: the steps
+* of unicefdata (circa on targets() or the year list years(), latest, mrv(),
+* dropna, in that order) on the rows kept and set aside together; the
+* caller's local _sp_aside is 1 when there were any. So source_priority_used
+* is said only where the preference changed the rows returned; where the
+* preferred source was already the one chosen (the later survey of that
+* year) nothing is said: in NUTRITION 26 of 28 warnings were of that kind.
+* A year with no 1 is left as it is; a row with no priority is never set
+* aside.
+*
+* used(file): the source_priority_used warnings (spec warning_codes), for the
+* rows in file whose series and calendar year are among the rows in memory
+* with priority 1 (the year chosen). One per indicator, in code order:
+* "<indicator>: a source with data_source_priority 1 was used over another in
+* the same year for <k> of <n> countries" (n: the countries in memory). Hint:
+* per country and year, the sources set aside and the ones used ("PAK 2018:
+* Pakistan NNS 2018 -> Pakistan DHS 2017-18"; periods where there is no
+* source), at most cap() items, then "and N more". Each is printed as a note
+* and handed back in the caller's locals _sp_n and _sp_<j>_msg/_hint
+* (c_local); the data are not changed. The same rule and words as Python
+* (_prefer_priority_source, _source_priority_used) and R
+* (.prefer_priority_source, .source_priority_used). Call it with -noisily-
+* from inside a -quietly- block.
+program define _unicef_prefer_priority
+  version 14
+  syntax , [EXTra(string) SAVing(string) USEd(string) CAP(integer 20) ///
+    TARGets(string) YEARs(string) LATEST MRV(integer 0) DROPNA]
+  if ("`saving'" != "") {
+    c_local _sp_aside 0
+    capture confirm variable data_source_priority iso3 period, exact
+    if (_rc | _N == 0) exit
+    tempvar _pr _yr _ok _has1 _aside
+    quietly {
+      capture confirm string variable data_source_priority, exact
+      if (_rc == 0) gen double `_pr' = real(data_source_priority)
+      else gen double `_pr' = data_source_priority
+      gen double `_yr' = floor(period)
+      capture confirm variable value, exact
+      if (_rc == 0) gen byte `_ok' = (`_pr' == 1) & !missing(value)
+      else gen byte `_ok' = (`_pr' == 1)
+      _unicef_circa_key, extra(`extra') nonote
+      bysort iso3 `_circa_by' `_yr': egen byte `_has1' = max(`_ok')
+      gen byte `_aside' = (`_pr' == 0) & (`_has1' == 1) & !missing(`_yr')
+      count if `_aside'
+    }
+    if (r(N) == 0) exit
+    * The plain choice on every row, the same steps as unicefdata's; the
+    * rows set aside it returns are saved (circa, latest and mrv's own
+    * notes were given on the rows kept)
+    tempvar _id _d _rk
+    tempfile _sp_all _sp_pick
+    local _sp_k 0
+    preserve
+    quietly {
+      gen long `_id' = cond(`_aside', _n, 0)
+      drop `_pr' `_yr' `_ok' `_has1'
+      capture confirm variable value, exact
+      local _hasv = (_rc == 0)
+      * No period: never a candidate of circa, latest or mrv (#479)
+      drop if missing(period)
+      * dropna first, as below (#479)
+      if ("`dropna'" != "" & `_hasv') drop if missing(value)
+      if ("`targets'" != "") {
+        if (`_hasv') drop if missing(value)
+        save "`_sp_all'"
+        local _first 1
+        foreach _t of local targets {
+          use "`_sp_all'", clear
+          gen double `_d' = abs(period - `_t')
+          _unicef_circa_key, extra(`extra') nonote
+          bysort iso3 `_circa_by' (`_d' period): keep if `_d' == `_d'[1] & period == period[1]
+          drop `_d'
+          if (`_first') save "`_sp_pick'"
+          else {
+            append using "`_sp_pick'"
+            save "`_sp_pick'", replace
+          }
+          local _first 0
+        }
+        use "`_sp_pick'", clear
+      }
+      else if ("`years'" != "") {
+        gen byte `_d' = 0
+        foreach _t of local years {
+          replace `_d' = 1 if period == `_t'
+        }
+        keep if `_d' == 1
+        drop `_d'
+      }
+      if ("`latest'" != "" & `_hasv') {
+        drop if missing(value)
+        _unicef_circa_key, extra(`extra') nonote
+        bysort iso3 `_circa_by' (period): keep if period == period[_N]
+      }
+      * _N: by makes no variable on 0 observations
+      if (`mrv' > 0 & _N > 0) {
+        _unicef_circa_key, extra(`extra') nonote
+        gsort iso3 `_circa_by' -period
+        by iso3 `_circa_by': gen long `_rk' = sum(period != period[_n-1])
+        keep if `_rk' <= `mrv'
+        drop `_rk'
+      }
+      keep if `_id' > 0
+      * A row nearest two targets: once
+      bysort `_id': keep if _n == 1
+      drop `_id' `_aside'
+      local _sp_k = _N
+      if (`_sp_k' > 0) save "`saving'", replace
+    }
+    restore
+    quietly drop if `_aside'
+    if (`_sp_k' > 0) c_local _sp_aside 1
+    exit
+  }
+  c_local _sp_n 0
+  if ("`used'" == "" | _N == 0) exit
+  capture confirm variable data_source_priority iso3 period, exact
+  if (_rc) exit
+  local _lab ""
+  foreach _v in source data_source {
+    capture confirm variable `_v', exact
+    if (_rc == 0 & "`_lab'" == "") local _lab "`_v'"
+  }
+  local _j 0
+  preserve
+  quietly {
+    tempfile _res _usedf
+    save "`_res'"
+    _unicef_circa_key, extra(`extra') nonote
+    local _key "iso3 `_circa_by'"
+    capture confirm string variable data_source_priority, exact
+    if (_rc == 0) keep if real(data_source_priority) == 1
+    else keep if data_source_priority == 1
+    gen double _sp_yr = floor(period)
+    if ("`_lab'" != "") gen _sp_used = `_lab'
+    else gen _sp_used = strofreal(period, "%14.3f")
+    keep `_key' _sp_yr _sp_used
+    save "`_usedf'"
+    use "`used'", clear
+    gen double _sp_yr = floor(period)
+    if ("`_lab'" != "") gen _sp_aside = `_lab'
+    else gen _sp_aside = strofreal(period, "%14.3f")
+    keep `_key' _sp_yr _sp_aside
+    joinby `_key' _sp_yr using "`_usedf'"
+  }
+  if (_N == 0) {
+    restore
+    exit
+  }
+  tempfile _hits
+  quietly save "`_hits'"
+  local _inds "."
+  capture confirm string variable indicator, exact
+  if (_rc == 0) quietly levelsof indicator, local(_inds) clean
+  foreach _ind of local _inds {
+    * n: the countries returned for this indicator
+    quietly use "`_res'", clear
+    if ("`_ind'" != ".") quietly keep if indicator == "`_ind'"
+    quietly {
+      tempvar _f
+      bysort iso3: gen byte `_f' = (_n == 1)
+      count if `_f'
+      local _ncty = r(N)
+    }
+    quietly use "`_hits'", clear
+    if ("`_ind'" != ".") quietly keep if indicator == "`_ind'"
+    if (_N == 0) continue
+    quietly {
+      tempvar _f
+      bysort iso3: gen byte `_f' = (_n == 1)
+      count if `_f'
+      local _nsub = r(N)
+    }
+    * Per country and year, the labels set aside and used, each sorted and
+    * once, joined by "/"; the items in country and year order
+    local _items 0
+    local _hint ""
+    tempfile _one
+    quietly save "`_one'"
+    quietly {
+      keep iso3 _sp_yr
+      duplicates drop
+      sort iso3 _sp_yr
+    }
+    local _nk = _N
+    forvalues _k = 1/`_nk' {
+      local _iso`_k' = iso3[`_k']
+      local _yr`_k' = _sp_yr[`_k']
+    }
+    forvalues _k = 1/`_nk' {
+      foreach _side in aside used {
+        quietly use "`_one'", clear
+        quietly keep if iso3 == "`_iso`_k''" & _sp_yr == `_yr`_k''
+        quietly keep _sp_`_side'
+        quietly duplicates drop
+        sort _sp_`_side'
+        local _t ""
+        forvalues _i = 1/`=_N' {
+          local _l = _sp_`_side'[`_i']
+          if ("`_lab'" == "") {
+            while (substr("`_l'", -1, 1) == "0") {
+              local _l = substr("`_l'", 1, length("`_l'") - 1)
+            }
+            if (substr("`_l'", -1, 1) == ".") local _l = substr("`_l'", 1, length("`_l'") - 1)
+          }
+          local _t = cond("`_t'" == "", "`_l'", "`_t'/`_l'")
+        }
+        local _t_`_side' "`_t'"
+      }
+      local ++_items
+      local _it = "`_iso`_k''" + " " + strofreal(`_yr`_k'', "%9.0f") + ": `_t_aside' -> `_t_used'"
+      if (`_items' <= `cap') local _hint = cond("`_hint'" == "", "`_it'", "`_hint'; `_it'")
+    }
+    if (`_items' > `cap') local _hint "`_hint'; and `=`_items' - `cap'' more"
+    local _pre = cond("`_ind'" == ".", "", "`_ind': ")
+    local _msg "`_pre'a source with data_source_priority 1 was used over another in the same year for `_nsub' of `_ncty' countries"
+    di as text "Note: `_msg'"
+    local ++_j
+    c_local _sp_`_j'_msg "`_msg'"
+    c_local _sp_`_j'_hint "`_hint'"
+  }
+  c_local _sp_n `_j'
+  restore
+end
+
+*-------------------------------------------------------------------------------
+* _unicef_no_total - a dimension with no total splits a country-year (#470)
+*-------------------------------------------------------------------------------
+* The no_total_served warnings (spec warning_codes): one per indicator and
+* dimension D when two rows share country, period, indicator and every other
+* dimension and differ only in D, a dimension of the served dataflow (dims())
+* that holds no _T and that no option selects (data_source, service_type,
+* vaccine, ...); data_source also where it is an attribute, as two sources in
+* one country-year always need a choice, after circa, latest and mrv too
+* (#473). A D with one value per country-year (one survey a year, the usual
+* case) raises nothing. The selectable dimensions are not candidates:
+* with no _T they keep every value by design, and sex F and M would warn on
+* every such indicator (JP's D1 on #470).
+*
+* Prints "Note: HVA_PREV_KNOW: data_source has no total; 1 country-year has 2
+* values" and hands each entry back in the CALLER's _nt_n and
+* _nt_<j>_msg/_hint; the hint lists the values in the split rows and the
+* country-years, at most valcap() and cycap() ("and N more"), and how to keep
+* one. The data are left as they are. The same rule and words in Python
+* (_no_total_served) and R (.no_total_served).
+program define _unicef_no_total
+  version 14
+  syntax [, DIMS(string) CYCAP(integer 5) VALCAP(integer 10) WIDE]
+  c_local _nt_n 0
+  if (_N == 0) exit
+  capture confirm variable iso3 period
+  if (_rc) exit
+  * _cands: the dimension names, as the message says them; _cvars: their
+  * variables. data_source is still the working name source here (renamed
+  * back at the end), the only candidate renamed.
+  local _cands ""
+  local _cvars ""
+  foreach _d of local dims {
+    if inlist("`_d'", "sex", "age", "wealth_quintile", "residence", "maternal_edu_lvl", "disability_status", "education_level") continue
+    if inlist("`_d'", "ref_area", "indicator", "time_period", "unit_measure") continue
+    if (`: list _d in _cands') continue
+    local _v "`_d'"
+    if ("`_d'" == "data_source") {
+      capture confirm variable data_source, exact
+      if (_rc) local _v "source"
+    }
+    capture confirm variable `_v', exact
+    if (_rc == 0) {
+      local _cands "`_cands' `_d'"
+      local _cvars "`_cvars' `_v'"
+    }
+  }
+  * data_source, a dimension in three dataflows and an attribute in the
+  * rest (and so not in dims): two sources in one country-year always need
+  * a choice (#473)
+  local _dsv ""
+  foreach _v in data_source source {
+    capture confirm variable `_v', exact
+    if (_rc == 0 & "`_dsv'" == "") local _dsv "`_v'"
+  }
+  if ("`_dsv'" != "" & !`: list posof "data_source" in _cands') {
+    local _cands "`_cands' data_source"
+    local _cvars "`_cvars' `_dsv'"
+  }
+  if ("`_cands'" == "") exit
+  * Every dimension present, as circa, latest and mrv key a series, and
+  * data_source, which they leave out
+  _unicef_circa_key, extra(`dims') nonote
+  local _key "`_circa_by' `_dsv'"
+  local _j 0
+  preserve
+  tempfile _all
+  quietly save "`_all'"
+  local _inds "."
+  capture confirm string variable indicator, exact
+  if (_rc == 0) quietly levelsof indicator, local(_inds) clean
+  foreach _ind of local _inds {
+    forvalues _c = 1/`: word count `_cands'' {
+      local _d : word `_c' of `_cands'
+      local _dv : word `_c' of `_cvars'
+      quietly use "`_all'", clear
+      if ("`_ind'" != ".") quietly keep if indicator == "`_ind'"
+      tempvar _sv _tag _first _nv _cy
+      capture confirm string variable `_dv', exact
+      if (_rc == 0) quietly gen str `_sv' = `_dv'
+      else quietly gen str `_sv' = cond(missing(`_dv'), "", strofreal(`_dv', "%18.0g"))
+      quietly drop if `_sv' == ""
+      if (_N < 2) continue
+      quietly count if `_sv' == "_T"
+      if (r(N) > 0) continue
+      quietly bysort `_sv': gen byte `_tag' = (_n == 1)
+      quietly count if `_tag'
+      if (r(N) < 2) continue
+      * Every other dimension and the period
+      local _by : list _key - _dv
+      quietly {
+        bysort iso3 `_by' period `_sv': gen byte `_first' = (_n == 1)
+        by iso3 `_by' period: egen long `_nv' = total(`_first')
+        keep if `_nv' >= 2
+      }
+      if (_N == 0) continue
+      quietly summarize `_nv'
+      local _kmin = r(min)
+      local _kmax = r(max)
+      * The values in the split rows, in byte order as Python and R
+      quietly levelsof `_sv', local(_vals)
+      local _nv_items 0
+      local _vt ""
+      foreach _v of local _vals {
+        local ++_nv_items
+        if (`_nv_items' <= `valcap') local _vt = cond(`"`_vt'"' == "", `"`_v'"', `"`_vt', `_v'"')
+      }
+      if (`_nv_items' > `valcap') local _vt `"`_vt', and `=`_nv_items' - `valcap'' more"'
+      * The country-years
+      quietly bysort iso3 period: gen byte `_cy' = (_n == 1)
+      quietly keep if `_cy'
+      sort iso3 period
+      local _ncy = _N
+      local _ct ""
+      forvalues _i = 1/`=min(_N, `cycap')' {
+        local _p = strtrim(strofreal(period[`_i'], "%14.3f"))
+        while (substr("`_p'", -1, 1) == "0") {
+          local _p = substr("`_p'", 1, length("`_p'") - 1)
+        }
+        if (substr("`_p'", -1, 1) == ".") local _p = substr("`_p'", 1, length("`_p'") - 1)
+        local _it = iso3[`_i'] + " `_p'"
+        local _ct = cond("`_ct'" == "", "`_it'", "`_ct', `_it'")
+      }
+      if (`_ncy' > `cycap') local _ct "`_ct', and `=`_ncy' - `cycap'' more"
+      local _pre = cond("`_ind'" == ".", "", "`_ind': ")
+      local _kt = cond(`_kmin' == `_kmax', "`_kmax'", "`_kmin' to `_kmax'")
+      local _s = cond(`_ncy' == 1, "", "s")
+      local _hv = cond(`_ncy' == 1, "has", "have")
+      local _msg "`_pre'`_d' has no total; `_ncy' country-year`_s' `_hv' `_kt' values"
+      di as text "Note: `_msg'"
+      local ++_j
+      c_local _nt_`_j'_msg "`_msg'"
+      local _wh ""
+      if ("`wide'" != "" & "`_d'" == "data_source") local _wh "; the wide layout keeps one row per source for these country-years"
+      c_local _nt_`_j'_hint `"`_d': `_vt' (`_ct'); keep one by filtering `_d' after the download`_wh'"'
+    }
+  }
+  c_local _nt_n `_j'
+  restore
+end
+
 *-------------------------------------------------------------------------------
 * _unicef_circa_key - the series key that circa must not collapse across
 *-------------------------------------------------------------------------------
@@ -4714,8 +5312,9 @@ end
 * tracking every attribute UNICEF ever publishes, and each miss breaks circa.
 *
 * The include-list has the opposite failure: a dimension nobody listed lets two
-* series share a key, and the collapse keeps whichever sorts first. That one is
-* detectable, so it is detected below and reported rather than left silent.
+* series share a key. circa, latest and mrv then keep both rows of the period
+* chosen rather than whichever sorts first (#473), so nothing is lost; a split
+* by data_source, the usual cause, is said by _unicef_no_total.
 *
 * The names are the RAW short ones - this runs before the rename at :3327, so
 * the dataset carries `wealth', `matedu', `lb', `status'. Both spellings are
@@ -4735,8 +5334,12 @@ program define _unicef_circa_key
     * from the dataset is skipped, so listing both costs nothing. ethnic_group
     * as in Python and R. extra(): the served dataflow's other dimensions
     * (sub_domain, sch_type, ...), lower case, from the selection step (#274).
+    * data_source (still the working name source here) is where a number
+    * comes from, not what is measured: never part of a series (#473). Its
+    * values are survey rounds, so with it in the key nearly every series had
+    * one observation; Python and R had it, and returned every survey.
     local key ""
-    local _skip "ref_area time_period unit_measure obs_value"
+    local _skip "ref_area time_period unit_measure obs_value data_source source"
     foreach d in indicator sex age wealth wealth_quintile residence      ///
                  matedu maternal_edu_lvl disability_status               ///
                  education_level ethnic_group head_of_house              ///
@@ -4747,41 +5350,11 @@ program define _unicef_circa_key
         if (_rc == 0) local key "`key' `d'"
     }
 
-    * Two rows agreeing on country, key and period mean the collapse is about to
-    * discard one of them. Measured cause, for NT_ANT_HAZ_NE2 / BGD / 2012: two
-    * different surveys reporting the same series in the same year, 44.88 and
-    * 41.24, identical on every dimension and differing only by data_source. A
-    * dimension missing from the list above produces the same signature. Either
-    * way something real is being dropped on sort order, so say so.
-    * _N > 1 is not just an optimisation: `by ...: generate' does not create its
-    * variable on an empty dataset, so without this guard the count below hit a
-    * variable that was never made and every circa query with no results died
-    * with r(111) instead of the clean r(2000) it used to return. The capture is
-    * the same reasoning taken one step further - a diagnostic that reports a
-    * narrowing must never be able to fail the query it reports on.
-    local _namb = 0
-    capture confirm variable period
-    local _pok = (_rc == 0)
-    capture confirm variable iso3
-    if (`_pok' & _rc == 0 & "`key'" != "" & _N > 1) {
-        capture {
-            tempvar _ndup
-            quietly bysort iso3 `key' period: gen long `_ndup' = _N
-            quietly count if `_ndup' > 1
-            local _namb = r(N)
-            quietly drop `_ndup'
-        }
-    }
-    if (`_namb' > 0 & "`nonote'" == "") {
-        noi di as text ///
-          "  Note: `_namb' row(s) share a country, series and period. Usually this is"
-        noi di as text ///
-          "        the same estimate from more than one source; it can also mean a"
-        noi di as text ///
-          "        disaggregation this command does not know about. circa keeps one"
-        noi di as text ///
-          "        row per series, so the others are dropped here."
-    }
+    * Two rows agreeing on country, key and period are both kept by circa,
+    * latest and mrv (#473): before, the collapse kept one by sort order and a
+    * note said the others were dropped. Two sources in one year (NT_ANT_HAZ_NE2
+    * / BGD / 2012: 44.88 and 41.24) now come back together and
+    * _unicef_no_total says so. nonote is still accepted.
 
     c_local _circa_by "`key'"
 end
@@ -5015,6 +5588,45 @@ program define _unicef_year_miss, rclass
 end
 
 
+*******************************************************************************
+* _unicef_fill_indicator_names: indicator_name from the shipped metadata (#241)
+*******************************************************************************
+* The name of each code in indicator, from the shipped registry
+* _unicefdata_indicators.yaml: the file and field Python
+* (_load_indicators_metadata_for_enrichment) and R (.fill_indicator_names)
+* read, with no request. A code the registry does not name keeps its value
+* (empty, or the label the API served). Creates indicator_name when absent;
+* does nothing without a string indicator variable. When the file is
+* missing, the column is created and left as it is.
+* Syntax: _unicef_fill_indicator_names, yaml(path)
+program define _unicef_fill_indicator_names
+    version 14
+    syntax , YAML(string)
+    capture confirm string variable indicator
+    if (_rc != 0) exit
+    quietly {
+        capture confirm variable indicator_name
+        if (_rc == 0) {
+            * an all-empty served label column can be imported as numeric
+            capture confirm string variable indicator_name
+            if (_rc != 0) drop indicator_name
+        }
+        capture confirm variable indicator_name
+        if (_rc != 0) generate str1 indicator_name = ""
+        label variable indicator_name "Indicator name"
+        if (_N == 0 | !fileexists(`"`yaml'"')) exit
+        levelsof indicator, local(_codes) clean
+        foreach _code of local _codes {
+            capture __unicef_rdm_lookup, yamlfile(`"`yaml'"') indicator("`_code'")
+            if (_rc != 0) continue
+            if (r(found) != 1) continue
+            local _nm `"`r(f_name)'"'
+            if (`"`_nm'"' != "") replace indicator_name = `"`_nm'"' if indicator == "`_code'"
+        }
+    }
+end
+
+
 program define _unicef_multi_rows
 * The rows of one indicator's fetch that a several-indicator request asked
 * for: the requested countries (ref_area) and, unless circa (which wants the
@@ -5173,6 +5785,67 @@ program define _unicef_keep_countries, rclass
 end
 
 
+program define _unicef_dim_absent, rclass
+* A selection on a dimension the data does not have (#463): the selection is
+* ignored, said in one line, and returned for r() as the dimension_absent
+* warning. The same rule and words as Python (sdmx_client._dimension_absent)
+* and R (unicef_core.R .dimension_absent):
+*
+*   "<indicator> has no <dim> dimension; the selection <codes> is ignored"
+*
+* Nothing to say (r(absent) empty) for no selection, ALL (which unicefdata.ado
+* has already made empty) or _T alone. The hint names what the dataflow does
+* serve, from its shipped schema ("CME serves sex, wealth_quintile"); none
+* when the schema is not shipped. Before #463 Stata said it before the fetch,
+* from the schema, as "NOT supported", in error colour.
+  syntax , dim(string) indicator(string) [values(string) dataflow(string) metadatapath(string)]
+  local codes = upper(strtrim(subinstr(subinstr(`"`values'"', ",", " ", .), "+", " ", .)))
+  if (`"`codes'"' == "" | `"`codes'"' == "_T") exit
+  if (strpos(" `codes' ", " ALL ") > 0) exit
+  local codes : list uniq codes
+  local codes : subinstr local codes " " "+", all
+  local indicator = upper(strtrim(`"`indicator'"'))
+  local msg "`indicator' has no `dim' dimension; the selection `codes' is ignored"
+
+  local hint ""
+  local dataflow = strtrim("`dataflow'")
+  if ("`dataflow'" != "" & `"`metadatapath'"' != "") {
+    local schema_file `"`metadatapath'_dataflows/`dataflow'.yaml"'
+    capture confirm file `"`schema_file'"'
+    if (_rc == 0) {
+      local served ""
+      local in_dims 0
+      tempname fh
+      file open `fh' using `"`schema_file'"', read text
+      file read `fh' line
+      while (r(eof) == 0) {
+        local t = strtrim(`"`macval(line)'"')
+        if (`"`t'"' == "dimensions:") local in_dims 1
+        else if (`in_dims' & regexm(`"`macval(line)'"', "^[a-z_]+:")) local in_dims 0
+        else if (`in_dims' & regexm(`"`t'"', "^- id: *([A-Za-z0-9_]+)")) {
+          local d = regexs(1)
+          if (!inlist("`d'", "REF_AREA", "COUNTRY", "INDICATOR", "TIME_PERIOD")) {
+            local served "`served' `=lower("`d'")'"
+          }
+        }
+        file read `fh' line
+      }
+      file close `fh'
+      local served = strtrim("`served'")
+      if ("`served'" != "") {
+        local served : subinstr local served " " ", ", all
+        local hint "`dataflow' serves `served'"
+      }
+      else local hint "`dataflow' has no disaggregation dimension"
+    }
+  }
+  di as text "Note: `msg'"
+  return local absent "1"
+  return local message "`msg'"
+  return local hint "`hint'"
+end
+
+
 program define _unicef_select_dim
 * Apply a disaggregation selection to one variable. One rule for every
 * dimension, shared with Python (sdmx_client._select_codes) and R
@@ -5193,6 +5866,7 @@ program define _unicef_select_dim
 *     empties a result;
 *   - a request for the total _T alone means the default (#276): PD for
 *     disability, the age list's first served code for age; else everything.
+*     Under raw (no defaults) it keeps everything, judged per indicator (#478).
 *
 * Replaces seven copies of the same block in unicefdata.ado (3 Dec 2026),
 * which also missed codes partly unserved (wealth(Q1 Q9) dropped Q9 without a
@@ -5200,22 +5874,39 @@ program define _unicef_select_dim
 * not served. It lives here, not in its own .ado, because the package
 * manifest is at Stata's limit of 100 files (see qa/check_pkg_manifests.py).
 *
-* Syntax: _unicef_select_dim varname, values(string) [userspec name(string) verbose]
+* Syntax: _unicef_select_dim varname, values(string) [userspec name(string)
+*         label(string) indicator(string) verbose raw]
+* raw: no defaults, as Python and R with raw. An explicit _T alone that is
+* not served keeps every value (no PD or age default), judged per indicator
+* when the data hold several (#478).
 * Call it with -noisily- from inside a -quietly- block, or its notes are lost.
+*
+* Requested codes not served (userspec only) are the filter_not_served
+* warning (#468): one line per indicator, "<indicator>: <label> <codes> not in
+* the data[ - returning 0 rows]; values served: <values>", the words of
+* Python and R; label() is the output column (wealth_quintile, not wealth).
+* Each is handed back to the caller in its locals _fns_n and
+* _fns_<j>_msg/_hint (c_local); the caller sets _fns_n to 0 first. With a
+* variable indicator (several indicators, raw) each indicator's own served
+* values decide, as Python and R select each indicator on its own; else
+* indicator() names it.
 
   version 14
-  syntax varname, [VALues(string) USERspec NAME(string) VERbose]
+  syntax varname, [VALues(string) USERspec NAME(string) LABel(string) ///
+      INDicator(string) VERbose RAW]
 
   local values = upper("`values'")
   if ("`values'" == "" | "`values'" == "ALL" | _N == 0) exit
   if ("`name'" == "") local name "`varlist'"
+  if ("`label'" == "") local label "`varlist'"
 
-  * A row with no value here is from an indicator without this dimension,
-  * appended to one with it (several indicators): the selection is not about
-  * it, so it is kept. NT_ANT_HAZ_NE2 with CME_MRY0T4 kept only NT's rows: the
-  * default age _T dropped every CME row, which has no age. Data for one
-  * indicator has every dimension filled, so nothing changes there. Python
-  * and R select each indicator's rows on their own. (Parity case C19.)
+  * A row with no value here from an indicator without this dimension,
+  * appended to one with it (several indicators), is kept: the selection is
+  * not about it. NT_ANT_HAZ_NE2 with CME_MRY0T4 kept only NT's rows: the
+  * default age _T dropped every CME row, which has no age. (Parity case
+  * C19.) A row with no value from an indicator that has the dimension is not
+  * one of the codes selected, and goes, as in Python (isin) and R; it was
+  * kept (#479). See the end of this program.
   tempvar keep na
   quietly gen byte `na' = missing(`varlist')
   quietly gen byte `keep' = strpos("+`values'+", "+" + upper(`varlist') + "+") > 0
@@ -5231,36 +5922,111 @@ program define _unicef_select_dim
   }
   local missing = trim("`missing'")
 
-  if (`nkeep' > 0) {
-    if ("`missing'" != "" & "`userspec'" != "") {
-      di as text "  `name': `missing' not in the data; values served: `served'"
+  if (`nkeep' == 0) {
+    * Nothing served. An explicit _T alone means the default, as in Python
+    * (_select_codes hands the dimension back) and R (#276): PD for
+    * disability, the first served of the age list for age. With no other
+    * default served, every value is kept, as below.
+    if ("`userspec'" != "" & "`values'" == "_T" & "`raw'" == "") {
+      _unicef_default_code `varlist', name(`name')
+      local _def "`r(code)'"
+      if ("`_def'" != "" & "`_def'" != "_T") {
+        if ("`verbose'" != "") di as text "  `name': _T not in the data; the default `_def' is used"
+        _unicef_select_dim `varlist', values("`_def'") name(`name') `verbose'
+        exit
+      }
     }
-    quietly keep if `keep' | `na'
-    exit
-  }
-
-  * Nothing served. An explicit _T alone means the default, as in Python
-  * (_select_codes hands the dimension back) and R (#276): PD for disability,
-  * the first served of the age list for age. With no other default served,
-  * every value is kept, as below.
-  if ("`userspec'" != "" & "`values'" == "_T") {
-    _unicef_default_code `varlist', name(`name')
-    local _def "`r(code)'"
-    if ("`_def'" != "" & "`_def'" != "_T") {
-      if ("`verbose'" != "") di as text "  `name': _T not in the data; the default `_def' is used"
-      _unicef_select_dim `varlist', values("`_def'") name(`name') `verbose'
+    if ("`userspec'" == "" | "`values'" == "_T") {
+      if ("`verbose'" != "") {
+        di as text "  `name' default `values' not present in this data; keeping all"
+      }
       exit
     }
   }
-  if ("`userspec'" == "" | "`values'" == "_T") {
-    if ("`verbose'" != "") {
-      di as text "  `name' default `values' not present in this data; keeping all"
+
+  * The caller's codes that are not served: said, and handed back for r(),
+  * once per indicator (filter_not_served, #468). A default is never said.
+  * Judged per indicator: a code one indicator serves can be missing from
+  * another's rows (several indicators in raw), so `missing', over every
+  * row, is not the test.
+  if ("`userspec'" != "") {
+    local _fns_inds ""
+    capture confirm string variable indicator, exact
+    if (_rc == 0) {
+      quietly levelsof indicator if !`na', local(_fns_inds) clean
     }
-    exit
+    if (`"`_fns_inds'"' == "") local _fns_inds "`indicator'"
+    if (`"`_fns_inds'"' == "") local _fns_inds "."
+    local _fns_j 0
+    foreach _fi of local _fns_inds {
+      if ("`_fi'" == ".") {
+        local _fs "`served'"
+        local _fkeep = `nkeep'
+        local _fpre ""
+      }
+      else {
+        capture confirm string variable indicator, exact
+        if (_rc == 0) {
+          capture quietly levelsof `varlist' if indicator == "`_fi'", local(_fs) clean
+          quietly count if `keep' & indicator == "`_fi'"
+          local _fkeep = r(N)
+        }
+        else {
+          local _fs "`served'"
+          local _fkeep = `nkeep'
+        }
+        local _fpre "`_fi': "
+      }
+      local _fs_up = upper(`"`_fs'"')
+      local _fmiss ""
+      foreach c in `=subinstr("`values'", "+", " ", .)' {
+        local hit : list c in _fs_up
+        if (!`hit') local _fmiss "`_fmiss' `c'"
+      }
+      local _fmiss = trim("`_fmiss'")
+      if ("`_fmiss'" == "") continue
+      * An explicit _T alone that this indicator does not serve means its
+      * default, not a code to warn about (Python and R hand it back).
+      if (`_fkeep' == 0 & "`values'" == "_T") continue
+      local _fs_txt = cond(`"`_fs'"' == "", "(none)", `"`_fs'"')
+      local _fz = cond(`_fkeep' == 0, " - returning 0 rows", "")
+      local _fmsg `"`_fpre'`label' `=subinstr("`_fmiss'", " ", "+", .)' not in the data`_fz'; values served: `_fs_txt'"'
+      if (`"`_fs'"' == "") local _fhint "nothing is served for this dimension"
+      else local _fhint `"select from `_fs', or ALL for every value"'
+      di as text `"Note: `_fmsg'"'
+      local ++_fns_j
+      c_local _fns_`_fns_j'_msg `"`_fmsg'"'
+      c_local _fns_`_fns_j'_hint `"`_fhint'"'
+      c_local _fns_`_fns_j'_ind "`_fi'"
+    }
+    c_local _fns_n `_fns_j'
   }
-  * The words of R's and Python's warning.
-  di as error "  `varlist': `=subinstr("`values'", " ", "+", .)' not in the data - returning 0 rows; values served: `served'"
-  quietly keep if `keep' | `na'
+  * raw, several indicators: an explicit _T alone that an indicator does not
+  * serve keeps that indicator's rows, as Python (_filter_raw hands the
+  * dimension back and raw applies no default) and R. `keep' was judged over
+  * every row, so a _T served by one indicator dropped all the rows of
+  * another without a word (#478). Without raw each indicator is selected on
+  * its own, so this cannot arise.
+  if ("`raw'" != "" & "`values'" == "_T") {
+    capture confirm string variable indicator, exact
+    if (_rc == 0) {
+      tempvar _ik
+      quietly egen byte `_ik' = max(`keep' & !`na'), by(indicator)
+      quietly replace `keep' = 1 if `_ik' == 0
+    }
+  }
+  * The rows with no value of an indicator that has no value here are kept;
+  * an indicator's own rows with no value go (#479). Judged per indicator
+  * when there is an indicator variable (several indicators, raw); else over
+  * every row.
+  tempvar _hv
+  capture confirm string variable indicator, exact
+  if (_rc == 0) quietly egen byte `_hv' = max(!`na'), by(indicator)
+  else {
+    quietly count if !`na'
+    quietly gen byte `_hv' = (r(N) > 0)
+  }
+  quietly keep if `keep' | (`na' & !`_hv')
 end
 
 

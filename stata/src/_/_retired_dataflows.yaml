@@ -73,6 +73,12 @@
 #   retired      404 / any / 0                unpublished  200 / 404 / 1
 #   delisted     not probed / not probed / 0  control CME  200 / 200 / 1
 #
+# The probes ask for version 1.0, the version the packages request. The list
+# can give another version (version="2.0" in its entry). The generator queries
+# that version first and, when its data query answers 404, version 1.0
+# (#492). A dataflow whose 1.0 data answers 200 is therefore not a loss,
+# whatever its listed version returns: declare nothing.
+#
 # A transient 500 or a rate-limited run is not a loss. If in doubt, re-run the
 # workflow rather than adding an entry.
 #

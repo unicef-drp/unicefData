@@ -21,8 +21,10 @@
 *             the install into PLUS does not help, so r(601), and the error
 *             names the PERSONAL file
 *   unread    a source that cannot be read: skipped, r(601), no crash
-*   pin       the pin in _unicefdata_check_yaml is the version of the yaml
-*             shipped in src/y, and the indicator parser asks for 3.0.1
+*   pin       unicefdata ships no yaml (#455): src/y is gone, the pin in
+*             _unicefdata_check_yaml (the release it installs) is at least
+*             the 3.0.1 the indicator parser asks for, and the parser asks
+*             for 3.0.1
 *
 * Offline. Writes only into qa/_synctmp/ (gitignored); never the package tree.
 *
@@ -170,7 +172,7 @@ capture mkdir "`tmpdir'"
 di as result "=== ENV-06: _unicefdata_check_yaml (#422) ==="
 
 * The checkout's check, not an installed copy. Only src/_ goes on the
-* adopath: src/y holds the shipped yaml.ado, which would be found first.
+* adopath, as the rest of the package is not needed here.
 adopath ++ "`srcdir'/_"
 capture findfile _unicefdata_check_yaml.ado
 local fn = subinstr(`"`r(fn)'"', "\", "/", .)
@@ -258,12 +260,25 @@ capture findfile yaml.ado
 _qa_eq "`=_rc'" "601" "unread: nothing installed"
 
 * ----------------------------------------------------------------------------
-* pin: the GitHub tag the check pins is the yaml shipped in src/y, and the
-* indicator parser asks for 3.0.1
+* pin: unicefdata ships no yaml (#455), the release the check installs is at
+* least the 3.0.1 the indicator parser asks for, and the parser asks for it
 * ----------------------------------------------------------------------------
-_cy_ver "`srcdir'/y/yaml.ado"
-local shipped "`r(version)'"
-_qa_has "`srcdir'/_/_unicefdata_check_yaml.ado" `"local pin "`shipped'""' "pin: the pin is the shipped yaml (v`shipped')"
+capture confirm file "`srcdir'/y/yaml.ado"
+_qa_eq "`=_rc'" "601" "pin: src/y/yaml.ado is gone (yaml is a dependency, #455)"
+local pin ""
+tempname pfh
+file open `pfh' using "`srcdir'/_/_unicefdata_check_yaml.ado", read text
+file read `pfh' line
+while (r(eof) == 0 & "`pin'" == "") {
+    if regexm(`"`line'"', `"^[ ]*local pin "([0-9]+)\.([0-9]+)\.([0-9]+)""') {
+        local pin = regexs(1) + "." + regexs(2) + "." + regexs(3)
+        local pin_n = 1e6*real(regexs(1)) + 1e3*real(regexs(2)) + real(regexs(3))
+    }
+    file read `pfh' line
+}
+file close `pfh'
+_qa_eq "`=("`pin'" != "")'" "1" "pin: the check has a pin (v`pin')"
+_qa_eq "`=(0`pin_n' >= 3000001)'" "1" "pin: the pin v`pin' is at least 3.0.1"
 _qa_has "`srcdir'/_/__unicef_parse_ind_yaml_v2.ado" "_unicefdata_check_yaml, minversion(3.0.1)" "pin: the indicator parser asks for yaml 3.0.1"
 
 * The fake packages go: scripts/check_versions.py --check-consistency reads

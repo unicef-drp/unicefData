@@ -32,7 +32,7 @@ WHAT IT GUARANTEES
 
 USAGE
 -----
-    python run_qa.py                 # the five offline suites (~3 min)
+    python run_qa.py                 # the seven core suites + the Python checks (~3 min)
     python run_qa.py --full          # adds run_tests.do (network, ~4 min more)
     python run_qa.py --full --release  # the pre-version-bump gate
     python run_qa.py --stata <path>  # explicit Stata executable

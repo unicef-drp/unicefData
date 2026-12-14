@@ -99,53 +99,62 @@ variable for it. The optional columns below follow the same conventions.
 `simplify` drops the RDM columns (section 6) even when `add_metadata` asked
 for them.
 
-In Python and R, `simplify` applies to the long format only; the wide formats
-are returned as they are. **In Stata, do not combine `simplify` with a wide
-format:** `simplify` runs after the reshape and keeps the fixed list above,
-which drops the `yr*` and pivoted value columns.
+In all three languages `simplify` applies to the long format only; the wide
+formats are returned as they are (in Stata since #278: it kept the fixed list
+above and dropped the `yr*` and pivoted value columns).
 
 ## 5. Formats
 
 | Format | Python, R | Stata | Rows | Columns |
 |--------|-----------|-------|------|---------|
 | long (default) | `format="long"` | (default) | one per observation | as in section 2 |
-| wide | `format="wide"` | `wide` | Python, R: one per country (and indicator, if several). Stata: one per country, indicator and disaggregation | one per period |
-| wide by indicator | `format="wide_indicators"` | `wide_indicators` | one per country and period | one per indicator |
-| wide by dimension | `format="wide_attributes", pivot=...` | `wide_attributes(...)` | one per country, period and the other dimensions | one per value of the pivoted dimension(s) |
+| wide | `format="wide"` | `wide` | one per country (and indicator, if several), each disaggregation with more than one value, and source where two sources give one cell | one per period |
+| wide by indicator | `format="wide_indicators"` | `wide_indicators` | one per country and period, each disaggregation with more than one value, and source where two sources give one cell | one per indicator, also for one |
+| wide by dimension | `format="wide_dimensions", pivot=...` | `wide_dimensions(...)` | one per country, period, indicator and the other disaggregations, and source where two sources give one cell | one per value of the pivoted dimension(s) |
 
 How the new columns are named:
 
 | Format | Python | R | Stata |
 |--------|--------|---|-------|
-| wide | the period values (`2019`, `2020`, ...) | `y2019`, `y2020`, ... | `yr2019`, `yr2020`, ... |
+| wide | the period values (`2019`, `2020`, ...) | `y2019`, `y2020`, ... | `yr2019`, `yr2020`, ...; a monthly period `yr2015_917` |
 | wide by indicator | the indicator codes (`CME_MRY0T4`, `CME_MRM0`) | the same | the same |
-| wide by dimension, one dimension (`sex`) | `value__T`, `value_M`, `value_F` | the same | `CME_MRY0T4__T`, `CME_MRY0T4_M`, `CME_MRY0T4_F` |
-| wide by dimension, two (`sex`, `wealth_quintile`) | `M_Q1`, `M__T`, ... | `value_M_Q1`, `value_M__T`, ... | `CME_MRY0T4_M_Q1`, `CME_MRY0T4_M__T`, ... |
+| wide by dimension, one dimension (`sex`) | `value__T`, `value_M`, `value_F` | the same | the same |
+| wide by dimension, two (`sex`, `wealth_quintile`) | `M_Q1`, `M__T`, ... | the same | the same |
 
 The total code `_T` keeps its underscore, so its columns have two (`value__T`,
-`CME_MRY0T4__T`).
+`M__T`). A Stata name cannot hold a dot, so a monthly period (2015 + 11/12) is
+`yr2015_917` in Stata: three decimals, the point an underscore; a whole year
+stays `yr2015`. A code with a character a Stata name cannot hold has it made
+`_` (`strtoname()`), and each column is labelled with its code.
 
 Notes:
 
-- All three languages fetch the long data and reshape it on the client.
+- All three languages fetch the long data and reshape it on the client, with
+  the same rules (`docs/ARCHITECTURE.md` section 5.1; plan steps W1, W2, W3).
+- The id columns come first: `iso3`, `country`, `geo_type`, then `period`
+  (not in `wide`), `indicator` (in `wide` when several are requested; always
+  in wide by dimension), the country columns `add_metadata` added, each
+  disaggregation with more than one value in the result, and `data_source`
+  where two sources give one cell. An id column with no value is dropped.
 - Only `value` is spread across the new columns; `lower_bound` and
   `upper_bound` are not carried into the wide formats.
-- Python's and R's `wide` expect one value per country, indicator and period:
-  keep the default totals, or select one value per dimension. With several
-  values of a dimension (say `sex` = `M`, `F` and `_T`), Python keeps the first
-  value and R returns list-columns with a warning; use `wide_attributes`
-  instead. Stata's `wide` keeps one row per combination.
-- `wide_attributes` dimensions: Python and R take the column names `sex`,
-  `age`, `wealth_quintile`, `residence` and `maternal_edu_lvl`, and require
-  `pivot=` (one name, or a list for a compound pivot). Stata takes `sex`,
-  `age`, `wealth`, `residence`, `maternal_edu` (or `all`); an unknown name is
-  warned about, and if no name is valid it pivots every disaggregation, as
-  `wide_attributes` with no argument does.
-- In Stata, `wide` cannot be combined with `wide_indicators` or
-  `wide_attributes()`.
+- No wide format merges observations. Rows the same in every column the
+  layout keeps fill their cell once and a row with no value fills none; two
+  other rows for one cell are an error naming the cells (Python
+  `InvalidRequestError`, R `unicef_invalid_request`, Stata r(198)); the long
+  format returns them. Two sources in one cell (an AIS and a DHS value for
+  one country-year) split that row by source, `data_source` an id column.
+- Wide by dimension pivots any disaggregation of the result: Python and R by
+  its column name (`pivot=`, one name or a list), Stata by its option or its
+  column name (`wide_dimensions(sex wealth)`). SDMX attributes and
+  `data_source` cannot be pivoted. `wide_attributes` is a deprecated alias
+  in all three; in Stata, bare `wide_attributes` pivots every disaggregation
+  with more than one value.
+- One format at a time: in Stata, two of `wide`, `wide_indicators` and
+  `wide_dimensions()` are refused before the download.
 - R still accepts `format = "wide_sex"`, `"wide_age"`, `"wide_wealth"`,
-  `"wide_residence"` and `"wide_maternal_edu"`; they are deprecated in favour
-  of `wide_attributes` with `pivot`.
+  `"wide_residence"` and `"wide_maternal_edu"`; they are deprecated aliases
+  of `wide_dimensions` with that pivot.
 
 ## 6. Optional RDM enrichment columns (Python and R, opt-in via `add_metadata`)
 

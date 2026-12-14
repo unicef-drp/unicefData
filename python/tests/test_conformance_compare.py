@@ -82,6 +82,34 @@ def test_to_long_on_l1_fixtures(cf, spec_doc, which):
     assert cf.compare_obs(wide_obs, long_obs, "same", 1e-9) == []
 
 
+def test_an_empty_data_source_matches_any(cf):
+    """#476: a wide row group with no tie has no source; the long twin has one."""
+    long_obs = [{"iso3": "BGD", "period": "2018", "data_source": "DHS", "value": "38"},
+                {"iso3": "BGD", "period": "2019", "data_source": "DHS", "value": "37"},
+                {"iso3": "BGD", "period": "2019", "data_source": "AIS", "value": "36"}]
+    wide_obs = [{"iso3": "BGD", "period": "2018", "data_source": "DHS", "value": "38"},
+                {"iso3": "BGD", "period": "2019", "data_source": "DHS", "value": "37"},
+                {"iso3": "BGD", "period": "2019", "data_source": "AIS", "value": "36"}]
+    assert cf.compare_obs(wide_obs, long_obs, "same", 1e-9) == []
+    no_tie = [{"iso3": "BGD", "period": "2018", "data_source": "", "value": "38"}]
+    assert cf.compare_obs(no_tie, long_obs[:1], "same", 1e-9) == []
+    plain = [{"iso3": "BGD", "period": "2018", "value": "38"}]
+    assert cf.compare_obs(plain, long_obs[:1], "same", 1e-9) == []
+
+
+def test_data_source_tells_values_apart(cf):
+    long_obs = [{"iso3": "BGD", "period": "2019", "data_source": "DHS", "value": "37"},
+                {"iso3": "BGD", "period": "2019", "data_source": "AIS", "value": "36"}]
+    swapped = [{"iso3": "BGD", "period": "2019", "data_source": "DHS", "value": "36"},
+               {"iso3": "BGD", "period": "2019", "data_source": "AIS", "value": "37"}]
+    assert "2 value(s) differ" in cf.compare_obs(swapped, long_obs, "same", 1e-9)[0]
+    one = long_obs[:1]
+    assert "1 observation(s) of the other side missing" in cf.compare_obs(one, long_obs, "same", 1e-9)[0]
+    unlabelled = [{"iso3": "BGD", "period": "2019", "data_source": "", "value": "37"},
+                  {"iso3": "BGD", "period": "2019", "data_source": "", "value": "36"}]
+    assert "two observations for" in cf.compare_obs(unlabelled, long_obs, "same", 1e-9)[0]
+
+
 def test_to_long_wide_dimensions_needs_value_columns(cf):
     t = table(cf, "iso3,period,indicator,CME_MRY0T4_F\nBGD,2020,CME_MRY0T4,30\n")
     with pytest.raises(cf.RunnerError, match="value_"):
@@ -94,6 +122,39 @@ def test_to_long_strips_year_prefixes(cf):
         obs = cf.to_long(t, {"indicator": "CME_MRY0T4", "format": "wide"})
         assert obs == [{"iso3": "BGD", "country": "Bangladesh", "geo_type": "0",
                         "indicator": "CME_MRY0T4", "period": "2020", "value": "31.5"}]
+
+
+def test_a_monthly_year_column_in_every_language(cf):
+    """W3: Stata names a monthly period yr2015_917 (a Stata name cannot hold a dot)."""
+    for name in ("2015.9166666666667", "y2015.91666666667", "yr2015_917"):
+        assert cf.year_of(name) == "2015.917"
+        t = table(cf, f"iso3,country,geo_type,{name},yr2016\nBGD,Bangladesh,0,31,30\n")
+        obs = cf.to_long(t, {"indicator": "CME_MRY0T4", "format": "wide"})
+        assert [o["period"] for o in obs] == ["2015.917", "2016"]
+    assert cf.canonical_table(table(cf, "iso3,yr2015_917,yr2016\nBGD,31,30\n"), "wide", False).columns \
+        == ["iso3", "2015.917", "2016"]
+    # the long twin's period, 2015 + 11/12, pairs with the name's three decimals
+    stata = [{"iso3": "BGD", "indicator": "X", "period": "2015.917", "value": "31"}]
+    python = [{"iso3": "BGD", "indicator": "X", "period": "2015.9166666666667", "value": "31"}]
+    assert cf.compare_obs(stata, python, "same", 1e-9) == []
+    later = [{"iso3": "BGD", "indicator": "X", "period": "2016", "value": "31"}]
+    assert cf.compare_obs(later, python, "same", 1e-9) != []
+
+
+def test_stata_column_names_are_read_back(cf):
+    """W3: Stata's wide_indicators and wide_dimensions columns are strtoname() of the codes."""
+    assert cf.stata_name("ED-ANAR.L2") == "ED_ANAR_L2" and cf.stata_name("1X") == "_1X"
+    t = table(cf, "iso3,country,geo_type,period,ED_ANAR_L2\nBGD,Bangladesh,0,2020,7\n")
+    obs = cf.to_long(t, {"indicator": ["ED-ANAR.L2"], "format": "wide_indicators"})
+    assert [(o["indicator"], o["value"]) for o in obs] == [("ED-ANAR.L2", "7")]
+    t = table(cf, "iso3,period,indicator,value_Y15_49,value__T\nBGD,2020,X,4,5\n")
+    obs = cf.to_long(t, {"indicator": "X", "format": "wide_dimensions", "pivot": "age"},
+                     {"age": ["Y15-49", "_T"]})
+    assert sorted((o["age"], o["value"]) for o in obs) == [("Y15-49", "4"), ("_T", "5")]
+    t = table(cf, "iso3,period,indicator,F_Y15_49,M__T\nBGD,2020,X,4,5\n")
+    obs = cf.to_long(t, {"indicator": "X", "format": "wide_dimensions", "pivot": ["sex", "age"]},
+                     {"sex": ["F", "M"], "age": ["Y15-49", "_T"]})
+    assert sorted((o["sex"], o["age"], o["value"]) for o in obs) == [("F", "Y15-49", "4"), ("M", "_T", "5")]
 
 
 # --------------------------------------------------------------------------
@@ -175,23 +236,29 @@ def test_plan_brings_relation_partners(cf):
 def test_spellings(cf):
     args = {"indicator": "CME_MRY0T4", "countries": ["BGD"], "wealth": "Q1 Q5",
             "format": "wide_dimensions", "pivot": "wealth_quintile", "fallback_dataflows": False}
-    assert cf.spell_python(args)["format"] == "wide_attributes"
+    assert cf.spell_python(args)["format"] == "wide_dimensions"      # since plan step W1
     assert cf.spell_r(args) == ('list(indicator = c("CME_MRY0T4"), countries = c("BGD"), wealth = "Q1 Q5", '
-                                'format = "wide_attributes", pivot = c("wealth_quintile"), fallback_dataflows = FALSE)')
-    assert cf.spell_stata(args) == "indicator(CME_MRY0T4) countries(BGD) wealth(Q1 Q5) wide_attributes(wealth) nofallback"
+                                'format = "wide_dimensions", pivot = c("wealth_quintile"), fallback_dataflows = FALSE)')  # since plan step W2
+    assert cf.spell_stata(args) == ("indicator(CME_MRY0T4) countries(BGD) wealth(Q1 Q5) "
+                                    "wide_dimensions(wealth_quintile) nofallback")  # since plan step W3
     with pytest.raises(cf.NotBuilt):
         cf.spell_python({"indicator": "X", "verbose": True})
     assert cf.not_built({"not_built": "why"}) and not cf.not_built({"indicator": "X"})
 
 
-def test_stata_spells_a_subnational_dataflow_with_subnational(cf):
-    """Stata refuses a subnational dataflow without subnational; Python and R have no gate (GET-K02)."""
-    fls = {"indicator": "ED_FLS_NUM_GAP_SEX", "countries": ["BGD"], "dataflow": "EDUCATION_FLS_SUBNATIONAL"}
+def test_subnational_is_spelled_in_each_language(cf):
+    """subnational: true is each language's argument (GET-K02, resolver.subnational)."""
+    fls = {"indicator": "ED_FLS_NUM_GAP_SEX", "countries": ["BGD"],
+           "dataflow": "EDUCATION_FLS_SUBNATIONAL", "subnational": True}
     assert cf.spell_stata(fls) == ("indicator(ED_FLS_NUM_GAP_SEX) countries(BGD) "
                                    "dataflow(EDUCATION_FLS_SUBNATIONAL) subnational")
+    assert cf.spell_python(fls)["subnational"] is True
+    assert "subnational = TRUE" in cf.spell_r(fls)
+    # Without it, no language adds it: the case expects invalid_request (GET-K03).
+    del fls["subnational"]
+    assert "subnational" not in cf.spell_stata(fls)
+    assert "subnational" not in cf.spell_python(fls)
     assert "subnational" not in cf.spell_r(fls)
-    assert cf.is_subnational("WASH_HOUSEHOLD_SUBNAT") and cf.is_subnational("cme_subnational")
-    assert not cf.is_subnational("NUTRITION") and not cf.is_subnational("CME")
 
 
 def test_every_live_data_call_case_can_be_spelled(cf, spec_doc):
@@ -254,6 +321,61 @@ def test_error_cases(tmp_path, cf):
     assert ck.check_case("r", "GET-E") == [("error", "pass", "")]
     assert ck.check_case("stata", "GET-E")[0][1] == "fail"
     assert ck.cross("GET-E", ["r", "stata"])         # the two disagree on the kind
+
+
+def test_error_cases_check_the_message_text(tmp_path, cf):
+    """With error, warning_text is a phrase of the error's message: Python's
+    and R's recorded message, or Stata's log (GET-K04, #462)."""
+    cases = [_case("GET-E", {"indicator": "NOPE"},
+                   {"error": "not_found", "warning_text": "not tried without"})]
+    msg = "Not Found (404): ...\n  Not tried without subnational=True: CME_SUBNATIONAL"
+    ck = _results(tmp_path, cf, cases, {
+        "python": {"GET-E": ({"outcome": "error", "error_kind": "not_found", "message": msg}, None)},
+        "r": {"GET-E": ({"outcome": "error", "error_kind": "not_found", "message": "Not Found (404): ..."}, None)},
+        "stata": {"GET-E": ({"outcome": "error", "error_kind": "not_found", "message": ""}, None)},
+    })
+    cid = ck.plan["cases"]["GET-E"]["call"]
+    (tmp_path / "stata" / f"{cid}.log").write_text(
+        "    Not tried without the subnational option: CME_SUBNATIONAL\n", encoding="utf-8")
+    ck = cf.Checker(cf.load_spec(), cases, ck.plan, cf.load_results(tmp_path, ck.plan))
+    assert ck.check_case("python", "GET-E") == [("error", "pass", ""), ("warning_text", "pass", "")]
+    assert ck.check_case("stata", "GET-E") == [("error", "pass", ""), ("warning_text", "pass", "")]
+    assert [v for _, v, _ in ck.check_case("r", "GET-E")] == ["pass", "fail"]
+
+
+def test_warning_codes_are_read_in_each_language_s_form(tmp_path, cf):
+    """The codes are what is checked and compared, whatever form each language
+    stores them in: Python's list of dicts, R's data frame (written as rows),
+    Stata's r(warning_codes) (GET-X01, #463). The messages are each
+    language's own and are not compared."""
+    py = [{"code": "dimension_absent", "message": "X has no residence dimension", "hint": "CME serves sex"}]
+    r_rows = [{"code": "dimension_absent", "message": "other words", "hint": ""}]
+    st = {"n_warnings": 1, "warning_codes": "dimension_absent", "warning_1_code": "dimension_absent",
+          "warning_1_message": "X has no residence dimension", "warning_1_hint": "CME serves sex"}
+    assert cf.warning_codes({"warnings": py}) == ["dimension_absent"]
+    assert cf.warning_codes(st) == ["dimension_absent"]
+    assert cf.warning_codes({"query_status": "ok"}) is None
+
+    cases = [_case("GET-X", {"indicator": "X", "residence": "U"},
+                   {"status": "ok", "warnings": ["dimension_absent"]})]
+    ck = _results(tmp_path, cf, cases, {
+        "python": {"GET-X": ({"query_status": "ok", "envelope": {"warnings": py}}, LONG)},
+        "r": {"GET-X": ({"query_status": "ok", "envelope": {"warnings": r_rows}}, LONG)},
+        "stata": {"GET-X": ({"query_status": "ok", "envelope": st}, LONG)},
+    })
+    for lang in ("python", "r", "stata"):
+        assert dict((k, v) for k, v, _ in ck.check_case(lang, "GET-X"))["warnings"] == "pass", lang
+    assert ck.cross("GET-X", ["python", "r", "stata"]) == []
+
+    # a different code is a cross-language difference; no field is not built
+    st2 = dict(st, warning_codes="filter_not_served")
+    ck = _results(tmp_path / "b", cf, cases, {
+        "python": {"GET-X": ({"query_status": "ok", "envelope": {"warnings": py}}, LONG)},
+        "stata": {"GET-X": ({"query_status": "ok", "envelope": st2}, LONG)},
+        "r": {"GET-X": ({"query_status": "ok", "envelope": {}}, LONG)},
+    })
+    assert any("warnings differs" in p for p in ck.cross("GET-X", ["python", "r", "stata"]))
+    assert dict((k, v) for k, v, _ in ck.check_case("r", "GET-X"))["warnings"] == cf.NOT_BUILT
 
 
 def test_cross_language_finds_a_value_difference(tmp_path, cf):

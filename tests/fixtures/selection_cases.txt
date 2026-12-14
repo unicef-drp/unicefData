@@ -60,4 +60,5 @@ Y06|NT_ANT_HAZ_NE2|BGD FRA|circa|2016|iso3=BGD years=2015|circa, one country wit
 Y07|NT_ANT_HAZ_NE2 CME_MRY0T4|BGD|circa|2016|indicator=CME_MRY0T4+NT_ANT_HAZ_NE2 years=2015+2016|circa, several indicators: each its own nearest year
 Y08|CME_MRY0T4|BGD|circa||error=invalid|circa with no year: refused before any request
 K01|MG_INTNL_ORIG_DEST|BGD|||iso3=BGD sex=_T age=_T cols=iso3+ref_area_dest|indicator third in the key (MG_FLOW, #226): countries filters the country of origin, and iso3 is it
-K02|ED_FLS_NUM_GAP_SEX|BGD|dataflow|EDUCATION_FLS_SUBNATIONAL|sex=_T age=Y7T14 wealth=_T residence=_T|subnational, indicator third in the key (#226): countries matches the region's country, REF_AREA_PARENT (Stata: subnational)
+K02|ED_FLS_NUM_GAP_SEX|BGD|dataflow;subnational|EDUCATION_FLS_SUBNATIONAL;1|sex=_T age=Y7T14 wealth=_T residence=_T|subnational, indicator third in the key (#226): countries matches the region's country, REF_AREA_PARENT
+K03|ED_FLS_NUM_GAP_SEX|BGD|dataflow|EDUCATION_FLS_SUBNATIONAL|error=invalid|a subnational dataflow without the subnational option: refused before any request, in all three (resolver.subnational)

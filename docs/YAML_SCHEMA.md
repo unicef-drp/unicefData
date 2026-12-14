@@ -529,13 +529,16 @@ sample:                      # how values were drawn (#305); absent in older fil
 The dimension values each dataflow actually carries, read from its series keys
 (`serieskeysonly`). 42 of the 46 dataflows; the header lists the ones that
 failed, returned no data or are drafts (`failed_dataflows`, `nodata_dataflows`,
-`draft_dataflows`) and `unique_indicators_in_dataflows`.
+`draft_dataflows`), the ones read at version 1.0 because the version the
+dataflow list gives returned no data (`version_fallback_dataflows`, #492), and
+`unique_indicators_in_dataflows`.
 
 ```yaml
 dataflows:
   <DATAFLOW_ID>:
-    name: string
-    version: string
+    name: string               # the name of `version` below, not of listed_version
+    version: string            # the version whose data was read
+    listed_version: string     # only when it differs: the list's version, whose data query answered 404
     indicator_count: integer
     series_count: integer
     dimensions:

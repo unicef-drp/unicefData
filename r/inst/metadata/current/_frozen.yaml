@@ -1,20 +1,20 @@
 # Written by scripts/freeze_metadata.py; do not edit (D7, #234).
-# This tree is a copy of metadata/vintages/2026-12-10/ and does not change
+# This tree is a copy of metadata/vintages/2026-12-14/ and does not change
 # until the next freeze.
-frozen_from: '2026-12-10'
-vintage: metadata/vintages/2026-12-10
+frozen_from: '2026-12-14'
+vintage: metadata/vintages/2026-12-14
 files:
   _dataflow_fallback_sequences.yaml: a35ec1b6254b8da93880fc6c3aaa5b413b52dae3d0d371ddfa1f2d9804f839f1
   _unicefdata_codelists.yaml: 5d09bfe34ac56a55b96cf3a4638caf9729acdf432a403e198fb1830012425383
   _unicefdata_countries.yaml: 5a5d1f6a570886efc9f1f774c7f6395aa96cdb6ea7864d895c08c5b9081afc5a
   _unicefdata_country_aggregates.yaml: 5a8064e522a1eb81c15cf975d80439ca4b8994f1a095ed26609bcb87cb4c80b9
-  _unicefdata_dataflow_metadata.yaml: 4ccfb5cb2242d76c992dda6e79e61e8511c17eff94d50b74cb4c17ee1ad479dc
+  _unicefdata_dataflow_metadata.yaml: bc6053e55a27bd00fcbed4950123444e85696cbdbdb481f3ff715df368dd812d
   _unicefdata_dataflows.yaml: 0102a9e140e7c99773142173fc5c472d34e8f535b20b94ca596302e2f99bf529
-  _unicefdata_indicator_details.yaml: 6411cfb21f51391faca29092b6d777c1745099bfeeb66eccd7dd338d3258fced
-  _unicefdata_indicators.yaml: 77aeb2e6597293791503261b7a1b2cfec8798936ae36c88ac125cc269d28670e
+  _unicefdata_indicator_details.yaml: f954a691dec71e5079a4ea4fc2361be04d1eafd4bc32da85c63709cdc777a654
+  _unicefdata_indicators.yaml: 838cf6f9f9ce381620ed517ef49e1bb6d9c702f5d6320ef3372d05e804460008
   _unicefdata_indicators_metadata.yaml: f551dad4b883e5113d0fc2ffcb64471976e5a75a12948f739defedd834b493cd
-  _unicefdata_rdm_reference_only.yaml: 04439016d597c3e02d3b7b8c41cb19ad89a403cc04ecc028af1a1eda7c411c73
-  _unicefdata_rdm_vocabulary.yaml: 43f1354d87ae1e3e573b034df19d92d9cfe593782c9528a4236b22c7b6e96eee
+  _unicefdata_rdm_reference_only.yaml: 7133f22ad033765d4a32da55e4210dd53bb12df1f5f73d8d24b8eb050884534b
+  _unicefdata_rdm_vocabulary.yaml: 9f85ea5b311ceea07008d8d2f86859650c8fedfe7ec872116bb9aa50ab6bbc9d
   _unicefdata_regions.yaml: be7750c273e10bd38de514875b7f89ef7dce4fa49581f51622428d3d002e0d20
   dataflow_index.yaml: 53ea3508786e043b2e35c8cbef8a96315ea2423b5f2a6051538975ea3ac35185
   dataflows/CAUSE_OF_DEATH.yaml: c73026a9fd1592254ab0053fd96988cfad54d211d4b7e23429e47903c7b58f63

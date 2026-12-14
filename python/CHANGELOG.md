@@ -2,6 +2,247 @@
 
 All notable changes to the unicefdata Python library will be documented in this file.
 
+## [3.2.0] - 2026-12-14
+
+### Breaking changes
+
+- **`subnational=True` is needed for the subnational dataflows**, as Stata's
+  `subnational` option and R's `subnational = TRUE` (spec
+  `resolver.subnational`). Without it, a subnational first dataflow
+  (`dataflow=` or the one resolved) raises `InvalidRequestError` before any
+  request; among several indicators that indicator is skipped with a
+  `UserWarning`, and `InvalidRequestError` is raised when every one is
+  skipped; the fallbacks leave them out, so a not-found error no longer
+  lists them as tried. With it, a note says the download may be large. A
+  dataflow is subnational when its id ends in `_SUBNAT`, `_SUB` or
+  `_SUBNATIONAL`, or contains `_SUBNAT_` (`resolver.is_subnational`).
+  ED_FLS_NUM_GAP_* and ED_FLS_READ_GAP_* (first dataflow
+  EDUCATION_FLS_SUBNATIONAL) now need it. Tests in
+  `tests/test_subnational.py`.
+
+- **`dropna=False`, the default, is honoured** (spec `args.dropna`). The
+  fetch (`fetch_indicator`, whose own default is `dropna=True`) dropped
+  every row with no value or no period on every call, whatever
+  `unicefData(dropna=...)` said. Now `unicefData()` keeps them unless
+  `dropna=True`, which drops the rows with no value only, as in R and Stata.
+  So by default:
+  - a result can hold rows with a missing `value`, and rows whose period
+    does not convert (`2015-Q1`), which `circa`, `latest` and `mrv` never
+    take (#479);
+  - a series whose every row lacks a value is returned, with status `ok`,
+    where the result looked empty, the next dataflow was tried and the call
+    ended in `SDMXNotFoundError`;
+  - `mrv` counts the most recent periods with or without a value, as in R
+    and Stata; with `dropna=True`, the most recent values. `latest` is still
+    the most recent value.
+
+  `raw=True` is unchanged: it already returned the rows as served.
+  `fetch_indicator`'s own default is unchanged. Tests in
+  `tests/test_dropna.py`.
+
+- **`latest=True` with `mrv` is refused** (#479): `InvalidRequestError`
+  before any request, as in R and Stata. `latest` is `mrv=1` on the rows
+  with a value, and the two together were `mrv` then `latest` here and in
+  R, `latest` then `mrv` in Stata. Use one of them. Tests in
+  `tests/test_selection_rules.py`.
+
+- **Other changes under "Changed" alter what an unchanged call returns:**
+  the wide formats (shape changes, plan step W1 and #476); `latest`, `mrv`
+  and `circa`, where `data_source` is not part of a series, a
+  `data_source_priority` of 1 is preferred (values change) and
+  `keep_duplicates` applies with `circa`; the new `data_source_priority`
+  column; several indicators with one not served (the others' rows and
+  status `partial`, where `SDMXNotFoundError` was raised); and the
+  warnings returned in `attrs["warnings"]`.
+
+### Changed
+
+- **The shipped metadata is frozen from vintage 2026-12-14** (D7, #234).
+  Compared with 2026-12-10 it adds the weekly refresh of 14 Dec 2026: the
+  RDM record of SP_IOIMSS, and UNICEF_REGIONS_CLASSIFICATION recorded at
+  version 1.0 with `listed_version` 2.0 (#492). No count changes.
+
+- **A not-found error names the subnational dataflows it skipped** (#462),
+  as R and Stata do: "Not tried without subnational=True: CME_SUBNATIONAL",
+  after "Tried dataflows" in the `SDMXNotFoundError` message. They were
+  named only in the log (INFO), where a default setup never shows them;
+  they still are, on every call.
+- **No "Filter key 'SEX' is not a valid dimension" warning on calls that
+  set no sex** (#462). `fetch_indicator` checked the default sex (`_T`, a
+  `_DefaultCode`) against each fallback dataflow's schema and warned when it
+  had no SEX (CME_COUNTRY_PROFILES_DATA in example 09); R and Stata say
+  nothing there. Only a sex the caller passes is checked now, through
+  `unicefData()`. `get_sdmx()` is unchanged: its `sex="_T"` is a filter it
+  always applies, and treating it as a default would change its raw
+  output (250 rows to 398 for CME_MRY0T4 in BGD). Tests in
+  `tests/test_sex_filter_warning.py` (since #463, `test_dimension_absent.py`).
+- **A selection on a dimension the indicator lacks is returned as the
+  `dimension_absent` warning** (#463): `attrs["warnings"]`, a list of dicts
+  {code, message, hint}, set only when there is one. The `UserWarning`
+  text is unchanged ("CME_MRY0T4 has no residence dimension; the selection
+  U is ignored"); the hint names what the dataflow serves ("CME serves sex,
+  wealth_quintile"). With `raw=True` it is now said and returned too; it
+  was not. R returns the same in `attr(x, "warnings")`, Stata in
+  `r(warning_codes)` and `r(warning_<k>_*)`.
+- **Sex is no longer checked before the fetch** (#463). An explicit sex on
+  a dataflow without SEX logged "Filter key 'SEX' is not a valid dimension
+  in <dataflow>" and then got the `UserWarning` above: the same thing
+  twice, in two wordings. Only the second remains, as in R and Stata.
+  Tests in `tests/test_dimension_absent.py`, which replaces
+  `tests/test_sex_filter_warning.py`.
+
+- **Requested codes that are not served are returned as the
+  `filter_not_served` warning** (#468): an entry {code, message, hint} in
+  `attrs["warnings"]`, one per indicator and dimension, besides the
+  UserWarning. The text now starts with the indicator (`CME_MRY0T4:
+  wealth_quintile Q9 not in the data; values served: Q1 _T`) and uses the
+  lower-case column with `raw`. With several indicators, the warnings of an
+  indicator that a selection empties are kept when the others have rows (only
+  frames with rows passed theirs on, the `dimension_absent` ones included).
+  Once a selection has emptied the data, no later selection warns (it said a
+  served code was not served), as R and Stata.
+  Tests in `tests/test_filter_not_served.py`.
+
+- **`circa` says when it returned another year: the `circa_year_used`
+  warning** (#469). One entry {code, message, hint} per indicator in
+  `attrs["warnings"]`, besides a `UserWarning`, when for some countries the
+  period returned is not in the year requested (`floor(period)` is not the
+  target): `NT_ANT_HAZ_NE2: circa used another year than requested for 1 of
+  1 countries`, hint `BGD 2016 -> 2015.917` (at most 20 items, then `; and N
+  more`). It said nothing. New helper `_circa_year_used()`, called by
+  `_apply_circa()`; tests in `tests/test_circa_year_used.py`.
+
+- **A dimension with no total that splits a country-year: the
+  `no_total_served` warning** (#470). One entry {code, message, hint} per
+  indicator and dimension in `attrs["warnings"]`, besides a `UserWarning`,
+  when two returned rows differ only in a dimension with no `_T` that no
+  option selects: `HVA_PREV_KNOW: data_source has no total; 1 country-year
+  has 2 values`. It said nothing. Not with `raw`. New helper
+  `_no_total_served()`; tests in `tests/test_no_total_served.py`.
+
+- **`circa`, `latest` and `mrv`: `data_source` is not part of a series;
+  ties are kept** (#473). `_series_key()` leaves `data_source` out: with it,
+  where the dataflow makes it a dimension (HIV_AIDS, MNCH,
+  FUNCTIONAL_DIFF), every survey round was its own series and `latest`
+  returned all of them. `_apply_latest()`, `_apply_mrv()` and
+  `_apply_circa()` keep every row of the periods they choose (it kept the
+  first rows); `no_total_served` takes `data_source` also where it is an
+  attribute, so a tie is always said. Tests in
+  `tests/test_data_source_series.py`.
+
+- **Selection warnings in dimension order** (#477). Without `raw`,
+  `filter_not_served` and `dimension_absent` now come in dimension order
+  (sex, age, wealth, residence, maternal_edu, education_level, disability,
+  then any other dimension), as with `raw` and in R and Stata; every
+  `filter_not_served` came first. New helper `_in_dimension_order()`. Tests
+  in `tests/test_filter_not_served.py`.
+
+- **Tests pin `raw` with a `_T` an indicator does not serve** (#478): its
+  rows are kept, with several indicators too, and an age `_T` that is not
+  served keeps every age. Python already did this; Stata now does.
+
+- **`data_source_priority` is returned where the dataflow serves it**
+  (#480): MNCH, NUTRITION and CAUSE_OF_DEATH, right after `data_source`, as
+  text (`"1"` the custodian's preferred source of a year, `"0"` another
+  survey in the same calendar year). It was left out of the light columns
+  (`CRITICAL_COLUMNS`). Tests in `tests/test_data_source_priority.py`.
+
+- **`latest`, `mrv` and `circa` prefer `data_source_priority` 1 in a
+  calendar year** (#480). Values change where a dataflow marks a second
+  survey of a year with 0 (NUTRITION): PAK NT_BF_CBF_12_15 latest is DHS
+  2018-02 (69.6), not NNS 2018-09 (68.4). New helpers
+  `_prefer_priority_source()` and `_source_priority_used()`; new warning
+  code `source_priority_used`. Tests in `tests/test_source_priority.py`.
+
+- **`source_priority_used` only where the preference changed the rows
+  returned** (follow-up to #480): not where the preferred survey was the one
+  chosen anyway (26 of 28 warnings in a live NUTRITION sweep). New helper
+  `_priority_aside_chosen()`: the plain choice on every row. Values
+  unchanged. Tests in `tests/test_source_priority.py`.
+
+- **Warning texts aligned with R and Stata** (#479). `filter_not_served`
+  names the requested codes in upper case (`wealth_quintile="q9"` says
+  `Q9`), and the `circa_year_used` hint drops a repeated period after
+  formatting, so two periods that round to the same three decimals are
+  listed once. A test of `raw` that could never be true, before
+  `no_total_served`, is removed. Values unchanged. Tests in
+  `tests/test_filter_not_served.py` and `tests/test_circa_year_used.py`.
+
+- **`keep_duplicates` applies with `circa`** (#479). **Values change** when
+  the data hold exact duplicates: `circa` dropped them whatever
+  `keep_duplicates` said; it now removes only the same row nearest two
+  targets, and the duplicates step drops exact duplicates, or keeps them
+  with `keep_duplicates=True`, as without `circa`. Two rules R and Stata
+  now follow were already Python's and are pinned by tests: a row with no
+  period is never taken by `latest`, `mrv` or `circa`, and a selection or
+  default drops the rows with no value in the dimension. Tests in
+  `tests/test_selection_rules.py`.
+
+- **Shape changes: no wide format merges observations** (plan step W1;
+  docs/ARCHITECTURE.md section 5.1). `_pivot_wide` was
+  `pivot_table(aggfunc="first")`, which kept one of two rows for a cell
+  without a word: with `sex="ALL"`, `format="wide"` returned the F value in
+  each year and lost M and _T. Now:
+  - every wide format carries `geo_type` right after `country`;
+  - a disaggregation dimension with more than one value in the result stays
+    an id column (`wide`, `wide_indicators`), so a call with the default
+    selections keeps its columns and only the requests that used to merge
+    rows gain one;
+  - two rows for one cell that are not the same observation (they differ in
+    `obs_status`, say) raise `InvalidRequestError` naming the cells, where
+    one was kept; the same observation twice (`keep_duplicates=True`) fills
+    its cell once, and a row with no value fills none;
+  - `wide_indicators` with one indicator pivots to one indicator column; it
+    returned the long table with a "designed for multiple indicators"
+    warning (GET-F07);
+  - an empty result keeps the format's id columns (GET-F05), and so does a
+    result with no row left to place: every value missing, or no row with a
+    period or a pivot code. That one had no columns at all.
+- **`format="wide_dimensions"`**, the spec's name, pivots any dimension of
+  the result (`disability_status`, `education_level`, ...), not only the
+  five `wide_attributes` allowed; `wide_attributes` stays as a silent alias.
+  The id columns are `iso3`, `country`, `geo_type`, `period`, `indicator`,
+  the country columns and every other dimension present.
+- **An unknown `format`, `wide_dimensions` with no `pivot`, and an attribute
+  or a dimension the result lacks in `pivot` raise `InvalidRequestError`.**
+  They printed a line and returned the long table. `data_source` is never a
+  wide dimension (#476), in the three dataflows where SDMX makes it one too.
+- **`utils.pivot_wide` raises `ValueError` on two values for one cell**,
+  instead of keeping the first; duplicates count once.
+- Tests in `tests/test_wide_shape.py`, including layer L1: the five outputs
+  of `spec/fixtures/wide` from its `long.csv`.
+- **Shape changes: two sources in one cell split the wide row by source**
+  (#476). Where `no_total_served` warns on `data_source` (HIV_AIDS: an AIS
+  and a DHS value for one country-year), the wide formats kept one of the
+  two; with the rule above they would raise. Now the row group, one row of
+  the layout, splits by source: `data_source` becomes an id column right
+  after the dimensions, every row of that group carries its source and the
+  other groups an empty one. Without such a cell there is no `data_source`
+  column. In `wide` a country with a tie becomes one row per survey. The
+  warning's hint adds "the wide layout keeps one row per source for these
+  country-years". Two rows for one cell with no source on either are still
+  an error. `spec/fixtures/wide` gains a `data_source` column and a tie
+  (IND_C, Nepal 2016); `scripts/conformance.py` pairs observations by
+  `data_source` where both have one. Tests in `tests/test_wide_shape.py` and
+  `tests/test_conformance_compare.py`.
+
+- **Several indicators, one served by no dataflow: the others' rows and
+  status `partial`** (#467). It raised `SDMXNotFoundError`, and the others'
+  rows were lost (R and Stata skipped it without a word). Now a
+  `UserWarning` and a warning `indicator_not_served` in `attrs["warnings"]`
+  name it, with the dataflows tried, and so does its entry in
+  `attrs["failed_indicators"]`, with that status. When
+  none has rows, `SDMXNotFoundError` names each one not served
+  (`err.not_served`); when every one is served, 0 rows and the last one's
+  status. One skipped for a subnational first dataflow has an entry and a
+  warning `subnational_required`. `attrs["query_status"]` is set on
+  every call, not only with `diagnose` (`ok`, `partial`, the statuses
+  found, else `no_data`), and `attrs["failed_indicators"]` whenever one
+  of several indicators has no rows; both are attached again after the
+  processing (`wide`, `wide_indicators`, `raw`). Dataflows that answer with no rows give `no_data`, not
+  `indicator_not_found` with a "Not Found (404)" message. Tests in
+  `tests/test_indicator_not_served.py`.
+
 ## [3.1.0] - 2026-12-10
 
 ### Breaking changes

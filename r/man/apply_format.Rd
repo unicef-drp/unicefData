@@ -2,11 +2,31 @@
 % Please edit documentation in R/unicefData.R
 \name{apply_format}
 \alias{apply_format}
-\title{Apply format transformation}
+\title{Apply a wide format to a long result}
 \usage{
-apply_format(df, format, pivot = NULL)
+apply_format(df, format, pivot = NULL, dims = character(0), indicators = NULL)
+}
+\arguments{
+\item{df}{The long result.}
+
+\item{format}{"long", "wide", "wide_indicators" or "wide_dimensions" (or
+one of its former names: "wide_attributes", "wide_sex", "wide_age",
+"wide_wealth", "wide_residence", "wide_maternal_edu").}
+
+\item{pivot}{For wide_dimensions, the dimension(s) to pivot.}
+
+\item{dims}{The served dataflows' dimensions (.dataflow_dimensions): which
+columns are dimensions, and their order; without them the spec's
+dimensions group.}
+
+\item{indicators}{The indicator codes requested.}
 }
 \description{
-Apply format transformation
+The wide layouts of spec returns.modes; no wide format merges observations
+(plan step W2). Every wide format carries geo_type right after country,
+and a disaggregation dimension with more than one value in the result
+stays an id column. Two rows for one cell that are not the same
+observation are an error of class \code{unicef_invalid_request} naming the
+cells. The same rule and words in Python (\code{_apply_format}).
 }
 \keyword{internal}

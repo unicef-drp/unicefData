@@ -1,14 +1,17 @@
 *******************************************************************************
-*! _unicefdata_check_yaml v1.1.0  09Dec2026
+*! _unicefdata_check_yaml v1.2.0  11Dec2026
 *! Check that the yaml.ado Stata finds is at least minversion; if not, try to
 *! install one that is
+*! v1.2.0: unicefdata no longer ships yaml (#455): it is a dependency, and
+*!   this check installs it when it is missing. The pin is now the yaml
+*!   release to install (3.0.2), not the copy in src/y, which is gone.
 *! v1.1.0: never installs a yaml older than minversion, and fails if none is
 *!   found (#422). Before, it ran -ssc install yaml, replace- first and called
 *!   any install a success: SSC serves yaml 1.9.2, so a user on 3.0.0 could be
 *!   moved to 1.9.2 with no error.
 *!   - each source's yaml.ado is read first; one older than minversion is
 *!     skipped, so nothing is installed from it
-*!   - sources: GitHub jpazvd/yaml at the tag unicefdata ships (pin below),
+*!   - sources: GitHub jpazvd/yaml at the pinned tag (pin below),
 *!     then GitHub main, then SSC
 *!   - after an install, the version Stata finds is checked again; a stale
 *!     copy earlier on the adopath is named in the error
@@ -22,9 +25,10 @@ program define _unicefdata_check_yaml, rclass
     * Default minimum version required for indicators preset
     if ("`minversion'" == "") local minversion "1.9.0"
 
-    * The yaml version unicefdata ships in src/y/ (QA checks the two agree).
-    * The GitHub source is pinned to this tag, not main.
-    local pin "3.0.1"
+    * The yaml release installed when none is found (#455: unicefdata no
+    * longer ships one). The GitHub source is pinned to this tag, not main.
+    * QA checks that it is at least the minversion the indicator parser asks for.
+    local pin "3.0.2"
     local pin_url "https://raw.githubusercontent.com/jpazvd/yaml/v`pin'/src"
     local main_url "https://raw.githubusercontent.com/jpazvd/yaml/main/src"
     if (`"`sources'"' == "") local sources `"`pin_url' `main_url' ssc"'

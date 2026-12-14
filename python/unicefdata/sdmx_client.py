@@ -117,6 +117,20 @@ SEX_DEFAULT = _DefaultCode("_T")
 _OPTION_NAMES = {"wealth_quintile": "wealth", "maternal_edu_lvl": "maternal_edu",
                  "disability_status": "disability"}
 _NOTE_ORDER = ["sex", "age", "wealth", "residence", "maternal_edu", "education_level", "disability"]
+# The order of the selection warnings (filter_not_served, dimension_absent)
+# for one indicator: the dimension order of the spec's selection table, by
+# output column; any other dimension after these, in the order handled. The
+# same order in R and Stata (#477).
+_WARNING_DIM_ORDER = ["sex", "age", "wealth_quintile", "residence", "maternal_edu_lvl",
+                      "education_level", "disability_status"]
+
+
+def _in_dimension_order(tagged):
+    """The warnings of ``tagged`` ((column, warning) pairs), sorted by the
+    column's place in _WARNING_DIM_ORDER; the sort is stable (#477)."""
+    rank = {c: i for i, c in enumerate(_WARNING_DIM_ORDER)}
+    ordered = sorted(tagged, key=lambda t: rank.get(t[0].lower(), len(rank)))
+    return [w for _, w in ordered]
 
 
 def _format_default_note(indicator: str, notes) -> str:
@@ -198,12 +212,57 @@ def _words_to_codes(col: str, codes: Optional[List[str]]) -> Optional[List[str]]
     return out
 
 
-def _select_codes(df: pd.DataFrame, col: str, requested, notes: List[str]):
+def _dimension_absent(indicator: str, dim: str, value, dataflow: Optional[str],
+                      served: Optional[List[str]]) -> Optional[Dict[str, str]]:
+    """The warning for a selection on a dimension the data does not have.
+
+    The selection is ignored. Its text is issued as a UserWarning, and the
+    warning is returned, in the spec's form ({code, message, hint}, code
+    dimension_absent), for the result's attrs["warnings"]. None when there is
+    nothing to say: no selection, ALL, or _T alone. The same rule and words
+    in R (.dimension_absent) and Stata (_unicef_dim_absent) (#463).
+    """
+    codes = _words_to_codes(dim, _parse_selection(value))
+    if not codes or codes == ["ALL"] or [c.upper() for c in codes] == ["_T"]:
+        return None
+    message = f"{indicator} has no {dim} dimension; the selection {'+'.join(codes)} is ignored"
+    if not dataflow or served is None:  # no schema shipped: no hint
+        hint = ""
+    elif served:
+        hint = f"{dataflow} serves {', '.join(served)}"
+    else:
+        hint = f"{dataflow} has no disaggregation dimension"
+    warnings.warn(message, UserWarning, stacklevel=4)
+    return {"code": "dimension_absent", "message": message, "hint": hint}
+
+
+def _filter_not_served(indicator: Optional[str], col: str, missing, served,
+                       none_kept: bool) -> Dict[str, str]:
+    """The filter_not_served warning: requested codes of ``col`` that are not
+    served (spec warning_codes). Said as a UserWarning and returned for the
+    result's attrs["warnings"]. The same words in R (.filter_not_served) and
+    Stata (_unicef_select_dim) (#468).
+    """
+    served_txt = " ".join(sorted(map(str, served))) or "(none)"
+    prefix = f"{indicator}: " if indicator else ""
+    message = "%s%s %s not in the data%s; values served: %s" % (
+        prefix, col.lower(), "+".join(map(str, missing)),
+        " - returning 0 rows" if none_kept else "", served_txt)
+    hint = (f"select from {served_txt}, or ALL for every value" if served
+            else "nothing is served for this dimension")
+    warnings.warn(message, UserWarning, stacklevel=3)
+    return {"code": "filter_not_served", "message": message, "hint": hint}
+
+
+def _select_codes(df: pd.DataFrame, col: str, requested, notes: List[str],
+                  indicator: Optional[str] = None,
+                  found: Optional[List[Dict[str, str]]] = None):
     """Apply a selection to column ``col``.
 
     Returns ``(df, handled)``. ``handled`` is False when the caller should
     apply the dimension's default instead (nothing requested, or only a "_T"
-    that is not served).
+    that is not served). Requested codes that are not served are said, and
+    their filter_not_served warning is appended to ``found`` (#468).
     """
     codes = _words_to_codes(col, _parse_selection(requested))
     if codes is None:
@@ -211,23 +270,24 @@ def _select_codes(df: pd.DataFrame, col: str, requested, notes: List[str]):
     if codes == ["ALL"]:
         notes.append(f"{col}=ALL")
         return df, True
+    if df.empty:
+        # An earlier selection (or the countries) left no rows: nothing is
+        # served to compare with, so no filter_not_served, as R and Stata
+        # (_unicef_select_dim stops at _N == 0). Review of #471.
+        return df, True
     served = df[col].dropna().unique().tolist()
     by_upper = {str(v).upper(): v for v in served}
     keep = [by_upper[c.upper()] for c in codes if c.upper() in by_upper]
-    missing = [c for c in codes if c.upper() not in by_upper]
+    # Said in upper case, as served and as Stata says them: "q9" is Q9 (#479).
+    missing = [c.upper() for c in codes if c.upper() not in by_upper]
     if not keep and all(c.upper() == "_T" for c in codes):
         return df, False
     if missing:
-        # A warning, as in R (Stata prints the same line). It was a log
-        # record, which warnings filters and catch_warnings did not see.
-        warnings.warn(
-            "%s: %s not in the data%s; values served: %s" % (
-                col, "+".join(missing),
-                "" if keep else " - returning 0 rows",
-                " ".join(sorted(map(str, served))) or "(none)",
-            ),
-            UserWarning, stacklevel=2,
-        )
+        # A warning, as in R and Stata, and the filter_not_served code (#468).
+        # It was a log record, which warnings filters did not see.
+        w = _filter_not_served(indicator, col, missing, served, not keep)
+        if found is not None:
+            found.append(w)
     if not keep:
         return df.iloc[0:0].copy(), True
     notes.append(f"{col}={'+'.join(map(str, keep))}")
@@ -443,7 +503,7 @@ class UNICEFSDMXClient:
         'education_level', 'disability_status',
         'lower_bound', 'upper_bound',
         'obs_status', 'obs_status_name',
-        'data_source', 'ref_period', 'country_notes',
+        'data_source', 'data_source_priority', 'ref_period', 'country_notes',
         'time_detail', 'current_age'
     ]
 
@@ -1025,11 +1085,12 @@ class UNICEFSDMXClient:
         filters_to_validate = {
             'INDICATOR': indicator_code,
         }
-        sex_codes = _parse_selection(sex_disaggregation)
-        if sex_codes and sex_codes != ["ALL"]:
-            filters_to_validate['SEX'] = sex_codes
-            
-        warnings = self.metadata_manager.validate_filters(filters_to_validate, current_dataflow)
+        # Sex is not checked here. A dataflow without SEX gets the
+        # dimension_absent warning after the fetch (_dimension_absent), as in
+        # R and Stata; checking it here as well said it twice, in other words,
+        # and on every fallback dataflow tried (#462, #463).
+
+        warnings =self.metadata_manager.validate_filters(filters_to_validate, current_dataflow)
         for w in warnings:
             logger.warning(w)
         
@@ -1107,7 +1168,7 @@ class UNICEFSDMXClient:
                     logger.info(f"Successfully fetched {len(df)} raw observations")
                     return self._filter_raw(
                         df, indicator_code, countries, sex_disaggregation,
-                        age_filter, dim_filters,
+                        age_filter, dim_filters, dataflow=current_dataflow,
                     )
                 
                 # Clean and filter data
@@ -1275,6 +1336,24 @@ class UNICEFSDMXClient:
         else:
             return results
     
+    def _flow_dimensions(self, dataflow: Optional[str]) -> Optional[List[str]]:
+        """The dimensions of ``dataflow`` other than area, indicator and time, lower case.
+
+        In schema order; for the hint of the dimension_absent warning ("CME
+        serves sex, wealth_quintile"). None when the schema is not shipped.
+        """
+        if not dataflow:
+            return None
+        try:
+            schema = self.metadata_manager.get_schema(dataflow)
+        except Exception:  # pragma: no cover - defensive
+            return None
+        if not schema:
+            return None
+        skip = {"REF_AREA", "COUNTRY", "INDICATOR", "TIME_PERIOD"}
+        return [d["id"].lower() for d in schema.get("dimensions", [])
+                if isinstance(d, dict) and d.get("id") and d["id"] not in skip]
+
     def _other_dimension_columns(self, dataflow: Optional[str], df: pd.DataFrame) -> List[str]:
         """Dimension columns of ``dataflow`` present in ``df``, other than area, indicator and time.
 
@@ -1604,6 +1683,7 @@ class UNICEFSDMXClient:
         sex_filter,
         age_filter,
         dim_filters: Optional[Dict[str, Union[str, List[str]]]],
+        dataflow: Optional[str] = None,
     ) -> pd.DataFrame:
         """raw=True: the columns as served, no defaults - but the countries
         and the selections the caller made still apply.
@@ -1625,15 +1705,25 @@ class UNICEFSDMXClient:
             requested[col] = (dim_filters or {}).get(opt)
         rows_before = len(df)
         applied: List[str] = []
+        absent = []
+        served_dims = self._flow_dimensions(dataflow)
         for col, val in requested.items():
             if col in df.columns:
-                df, _ = _select_codes(df, col, val, applied)
+                df, _ = _select_codes(df, col, val, applied, indicator_code, absent)
+            else:
+                # Said, as without raw and as R does with raw (#463)
+                w = _dimension_absent(indicator_code, col.lower(), val, dataflow, served_dims)
+                if w:
+                    absent.append(w)
         if status is None and rows_before > 0 and df.empty:
             status = "filtered_to_empty"
-        if status:
+        if status or absent:
             df = df.copy()
+        if status:
             df.attrs["query_status"] = status
             df.attrs["message"] = _empty_message(status, indicator_code, countries)
+        if absent:
+            df.attrs["warnings"] = absent
         return df
 
     def _clean_dataframe(
@@ -1822,6 +1912,16 @@ class UNICEFSDMXClient:
             # Defaults only ever keep values that are served, so if the frame is
             # empty after this section, a selection the caller made emptied it.
             rows_before_selection = len(df)
+            # Requested codes not served, for attrs["warnings"] (#468), each
+            # with its column, to put them in dimension order (#477)
+            not_served: List[Dict[str, str]] = []
+            not_served_cols: List[str] = []
+
+            def _sel(frame, col, requested):
+                n = len(not_served)
+                out = _select_codes(frame, col, requested, defaults_applied, indicator_code, not_served)
+                not_served_cols.extend([col] * (len(not_served) - n))
+                return out
 
             # Special handling for sex (user can override with sex_filter parameter)
             if "sex" in df.columns:
@@ -1832,7 +1932,7 @@ class UNICEFSDMXClient:
                 # None (or "") keeps every sex; the default "_T" is passed in
                 # by the caller and, like any total, never empties a result.
                 if sex_filter:
-                    df, _ = _select_codes(df, "sex", sex_filter, defaults_applied)
+                    df, _ = _sel(df, "sex", sex_filter)
                     if _parse_selection(sex_filter) == ["_T"] and "_T" in sex_values:
                         _note_default("sex", sex_values, "_T")
 
@@ -1851,7 +1951,7 @@ class UNICEFSDMXClient:
 
                 age_done = False
                 if age_filter is not None:
-                    df, age_done = _select_codes(df, "age", age_filter, defaults_applied)
+                    df, age_done = _sel(df, "age", age_filter)
                 if not age_done and len(age_values) > 1:
                     # Default: _T; where it is not served, the first of the
                     # age groups below (Y0T4 is the whole population of the
@@ -1874,7 +1974,7 @@ class UNICEFSDMXClient:
 
                     # First-class user selection (#C4): one code, several, or ALL
                     # (see _select_codes); otherwise collapse to the total.
-                    df, done = _select_codes(df, col, (dim_filters or {}).get(col), defaults_applied)
+                    df, done = _sel(df, col, (dim_filters or {}).get(col))
                     if done:
                         continue
 
@@ -1900,7 +2000,7 @@ class UNICEFSDMXClient:
                 col_values = df[col].dropna().unique().tolist()
                 if len(col_values) > 1 or (len(col_values) == 1 and col_values[0] != "_T"):
                     available_disaggregations.append(f"{col}: {col_values}")
-                df, done = _select_codes(df, col, (dim_filters or {}).get(col), defaults_applied)
+                df, done = _sel(df, col, (dim_filters or {}).get(col))
                 if done:
                     continue
                 if "_T" in col_values:
@@ -1915,9 +2015,7 @@ class UNICEFSDMXClient:
                 if len(dis_values) > 1 or (len(dis_values) == 1 and dis_values[0] not in ["_T", "PD"]):
                     available_disaggregations.append(f"disability_status: {dis_values}")
 
-                df, done = _select_codes(
-                    df, "disability_status", (dim_filters or {}).get("disability_status"), defaults_applied
-                )
+                df, done = _sel(df, "disability_status", (dim_filters or {}).get("disability_status"))
                 if not done:
                     # Default: _T where served; else PD (persons without
                     # disabilities), the baseline; else every value is kept.
@@ -1931,20 +2029,23 @@ class UNICEFSDMXClient:
                         _note_default("disability_status", dis_values, "PD")
 
             # A selection on a dimension this indicator does not have is ignored,
-            # as in Stata and R - but said, not dropped in silence.
+            # as in Stata and R - but said, not dropped in silence: a
+            # UserWarning, and the dimension_absent warning in
+            # attrs["warnings"] (#463). The default sex is not a selection.
             requested = {k: v for k, v in (dim_filters or {}).items()}
             requested["age"] = age_filter
-            requested["sex"] = sex_filter
+            requested["sex"] = None if isinstance(sex_filter, _DefaultCode) else sex_filter
+            served_dims = self._flow_dimensions(dataflow)
+            # Both kinds in dimension order, as in R and Stata (#477): a
+            # dimension is either in the data (filter_not_served) or not
+            # (dimension_absent), never both.
+            tagged = list(zip(not_served_cols, not_served))
             for col, val in requested.items():
-                codes = _words_to_codes(col, _parse_selection(val))
-                if codes and codes not in (["ALL"], ["_T"]) and col not in df.columns:
-                    # A UserWarning, as R's warning() and Stata's note: it was
-                    # a log line, which callers filtering warnings never saw.
-                    warnings.warn(
-                        f"{indicator_code} has no {col} dimension; the selection "
-                        f"{'+'.join(codes)} is ignored",
-                        UserWarning, stacklevel=2,
-                    )
+                if col not in df.columns:
+                    w = _dimension_absent(indicator_code, col, val, dataflow, served_dims)
+                    if w:
+                        tagged.append((col, w))
+            absent = _in_dimension_order(tagged)
 
             filtered_to_empty = rows_before_selection > 0 and df.empty
 
@@ -2035,6 +2136,8 @@ class UNICEFSDMXClient:
                 df.attrs["message"] = _empty_message("filtered_to_empty", indicator_code)
             if defaults_note:
                 df.attrs["defaults_note"] = defaults_note
+            if absent:
+                df.attrs["warnings"] = absent
 
             return df
 

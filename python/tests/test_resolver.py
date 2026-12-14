@@ -17,7 +17,7 @@ import pytest
 ROOT = Path(__file__).resolve().parents[2]
 FIXTURE = ROOT / "tests" / "fixtures" / "resolver_sequences.csv"
 
-from unicefdata.resolver import resolve_dataflows  # noqa: E402
+from unicefdata.resolver import is_subnational, resolve_dataflows  # noqa: E402
 from unicefdata.sdmx_client import SDMXNotFoundError  # noqa: E402
 
 U = importlib.import_module("unicefdata.unicefdata")
@@ -80,11 +80,19 @@ def _expected(code, flow=""):
 
 
 @pytest.mark.parametrize("code,flow", [("CME_MRY0T4", ""), ("CME_MRY0T4", "NUTRITION"), ("NT_ANT_HAZ_NE2", "")])
-def test_the_walk_follows_the_resolver(code, flow):
+@pytest.mark.parametrize("subnational", [False, True])
+def test_the_walk_follows_the_resolver(code, flow, subnational):
+    """With subnational=True the walk is the resolver's; without it, the
+    resolver's minus the subnational dataflows (spec resolver.subnational;
+    Stata QA DET-14 checks the same)."""
     rec = _Recorder()
     with pytest.raises(SDMXNotFoundError):
-        U._fetch_indicator_with_fallback(client=rec, indicator_code=code, dataflow=flow or None, max_retries=1)
-    assert [d for _, d in rec.tried] == _expected(code, flow)
+        U._fetch_indicator_with_fallback(client=rec, indicator_code=code, dataflow=flow or None,
+                                         max_retries=1, subnational=subnational)
+    want = _expected(code, flow)
+    if not subnational:
+        want = [d for d in want if not is_subnational(d)]
+    assert [d for _, d in rec.tried] == want
 
 
 def test_several_indicators_each_walk_their_own(monkeypatch):

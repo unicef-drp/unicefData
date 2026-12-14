@@ -26,7 +26,6 @@ adopath ++ "`statadir'/src"
 adopath ++ "`statadir'/src/u"
 adopath ++ "`statadir'/src/_"
 adopath ++ "`statadir'/src/g"
-adopath ++ "`statadir'/src/y"
 
 * Verify we're running the repo version
 which unicefdata

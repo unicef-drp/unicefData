@@ -58,11 +58,13 @@ print("metadata vintage:", card["provenance"]["metadata_vintage"])
 # %% [markdown]
 # ## Example 5: a dimension the indicator does not have
 #
-# CME_MRY0T4 has no residence dimension, so the selection is ignored, with a warning, and the rows are those of Example 1. Python keeps an empty `residence` column.
+# CME_MRY0T4 has no residence dimension, so the selection is ignored, with a warning, and the rows are those of Example 1. Python keeps an empty `residence` column. The warning also comes back with the result, in `df.attrs["warnings"]`: its code, message and a hint naming what the dataflow serves.
 
 # %%
 df = unicefData(indicator="CME_MRY0T4", countries=["BRA"], year="2020:2023", residence="U")
 print(f"{len(df)} rows")
+w = df.attrs["warnings"][0]
+print("warning:", w["code"], "-", w["hint"])
 print("residence values:", df["residence"].dropna().unique().tolist())
 save_csv(df, "10_ex5_no_residence")
 

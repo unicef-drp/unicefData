@@ -1,9 +1,9 @@
 # unicefData - R Package
 
-[![R >= 3.5](https://img.shields.io/badge/R-%E2%89%A5%203.5-blue)](https://www.r-project.org/)
+[![R >= 4.0](https://img.shields.io/badge/R-%E2%89%A5%204.0-blue)](https://www.r-project.org/)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/licenses/MIT)
-[![Version](https://img.shields.io/badge/version-2.3.0-green)](https://github.com/unicef-drp/unicefData)
-[![Tests](https://img.shields.io/badge/tests-328%2B%20passing-brightgreen)](tests/)
+[![Version](https://img.shields.io/badge/version-3.2.0-green)](https://github.com/unicef-drp/unicefData)
+[![Tests](https://img.shields.io/badge/tests-470%2B-brightgreen)](tests/)
 
 **R component of the trilingual unicefData library for downloading UNICEF SDG indicators via SDMX API**
 
@@ -32,8 +32,9 @@ remotes::install_github(
 ### From Source
 
 ```r
-# Clone the repo, then:
-install.packages("R/", repos = NULL, type = "source")
+# Clone the repo, then, from the repo's top folder
+# (the package is in the r/ folder):
+install.packages("r", repos = NULL, type = "source")
 ```
 
 **Verify Installation:**
@@ -109,17 +110,35 @@ get_indicator_info("CME_MRY0T4")
 df <- unicefData("CME_MRY0T4")
 
 # Wide format - years as columns
-df <- unicefData("CME_MRY0T4", output_format = "wide")
+df <- unicefData("CME_MRY0T4", format = "wide")
 
 # Wide indicators - indicators as columns
-df <- unicefData(c("CME_MRY0T4", "CME_MRM0"), output_format = "wide_indicators")
+df <- unicefData(c("CME_MRY0T4", "CME_MRM0"), format = "wide_indicators")
+
+# Wide dimensions - the values of a dimension as columns
+# (value_F, value_M, value__T)
+df <- unicefData("CME_MRY0T4", sex = "ALL", format = "wide_dimensions", pivot = "sex")
 ```
 
-### Latest Value Per Country
+No wide format merges observations. Every wide format has `geo_type` right
+after `country`, and a dimension with more than one value in the result stays
+an id column. Two rows for one cell that are not the same observation are an
+error of class `unicef_invalid_request` naming the cells (`format = "long"`
+returns them); two sources in one cell split the row by `data_source`. A row
+with no period (`wide`), or with no code in a pivot dimension, is left out
+with a warning.
+
+### Latest Value Per Series
 
 ```r
 df <- unicefData("CME_MRY0T4", latest = TRUE)
 ```
+
+The most recent value of each series: a country, an indicator and its
+dimension values (`sex = "ALL"` keeps one row per sex), so the year may differ
+by series. Two sources in the latest year are both kept, with the
+`no_total_served` warning. `latest` and `mrv` cannot be combined: the two
+together are an error of class `unicef_invalid_request`.
 
 ### Most Recent Values (MRV)
 
@@ -127,18 +146,26 @@ df <- unicefData("CME_MRY0T4", latest = TRUE)
 df <- unicefData("CME_MRY0T4", mrv = 3)
 ```
 
+The N most recent values of each series, every row of those years.
+
 ### Circa (Nearest Year)
 
-For each series (a country and its sex, age, wealth, ... values) the observation nearest the year; every year is requested, a tie goes to the earlier year, and rows with no value are skipped. The same rule in Python, R and Stata: see [circa: the nearest year](../README.md#circa-the-nearest-year).
+For each series (a country and its sex, age, wealth, ... values) the observation nearest the year; every year is requested, a tie goes to the earlier year, and rows with no value are skipped. The same rule in Python, R and Stata: see [circa: the nearest year](../README.md#circa-the-nearest-year). When some countries get another year, the `circa_year_used` warning names them.
 
 ```r
 df <- unicefData("NT_ANT_HAZ_NE2", year = 2015, circa = TRUE)
 ```
 
+Where the dataflow serves `data_source_priority` (MNCH, NUTRITION,
+CAUSE_OF_DEATH), `latest`, `mrv` and `circa` prefer the source marked `"1"`
+over another survey of the same calendar year, with the
+`source_priority_used` warning where that changed the rows returned.
+
 ### Disaggregation Filters
 
-> **3.0.0 changes results.** A selected code that is not served gives 0 rows
-> (it gave every row), and `_T` is the default for every dimension where it
+> **3.0.0 changes results.** A selected code that is not served is dropped
+> with a warning, and if none is served the result has 0 rows (it gave every
+> row); `_T` is the default for every dimension where it
 > is served. An indicator no dataflow serves is an error of class
 > `unicef_not_found`; `raw = TRUE` applies only the selections you make;
 > exact duplicate rows are dropped with a warning (`keep_duplicates = TRUE`
@@ -178,6 +205,12 @@ df <- unicefData("NT_ANT_HAZ_NE2", sex = c("_T", "M", "F"), wealth = c("Q1", "Q5
 - Codes that are not served are dropped with a warning listing the values
   that are; if none is served the result has 0 rows. A selection on a
   dimension the indicator does not have is ignored, with a warning.
+- Each warning with a code is also returned in `attr(df, "warnings")`, a data
+  frame with columns `code`, `message` and `hint`, set only when there is one:
+  `filter_not_served`, `dimension_absent`, `circa_year_used`,
+  `no_total_served`, `source_priority_used`, `indicator_not_served` and
+  `subnational_required`. Python returns the same in `attrs["warnings"]`,
+  Stata in `r(warning_codes)` and `r(warning_k_*)`.
 - When a default leaves out values the data serve, a message says which:
 
 ```
@@ -212,7 +245,12 @@ attr(df, "available_years")  # c(1989, 1996, 2007, ...)
 attr(df, "nearest_year")     # 1989
 ```
 
-Without `diagnose = TRUE`, empty results are returned with no metadata (faster).
+Without `diagnose = TRUE`, `attr(df, "query_status")` is still set on every
+call: `"ok"` with rows; `"partial"` when some of several indicators have rows
+and others none, with `attr(df, "failed_indicators")`; a year, country or
+selection status (`"country_not_found"`, `"country_unknown"`,
+`"filtered_to_empty"`, ...) for 0 rows; else `"no_data"`. `diagnose = TRUE`
+adds the year probe (`available_years`, `nearest_year`).
 
 ---
 
@@ -260,7 +298,7 @@ The store (`_unicefdata_country_aggregates.yaml`) is UNICEF DAPM's Country-and-R
 |----------|-------------|
 | `sync_metadata()` | Sync all metadata from UNICEF API |
 | `sync_all_metadata()` | Full metadata refresh |
-| `clear_unicef_cache()` | Clear all 6 cache layers |
+| `clear_unicef_cache()` | Clear all 8 cache layers |
 | `get_cache_info()` | Display cache status |
 | `load_indicators()` | Load indicator metadata |
 | `load_dataflows()` | Load dataflow metadata |
@@ -285,18 +323,20 @@ The store (`_unicefdata_country_aggregates.yaml`) is UNICEF DAPM's Country-and-R
 |-----------|-------------|
 | `indicator` | Indicator code(s), e.g., `"CME_MRY0T4"` or `c("CME_MRY0T4", "CME_MRM0")` |
 | `dataflow` | SDMX dataflow (auto-detected if omitted) |
-| `countries` | ISO3 codes, e.g., `c("ALB", "USA")` or `"all"`; aggregate codes such as `"UNICEF_SSA"` are accepted too |
+| `countries` | ISO3 codes, e.g., `c("ALB", "USA")`; `NULL` (default) for every country and aggregate; aggregate codes such as `"UNICEF_SSA"` are accepted too |
 | `year` | Years: single `2020`, range `"2015:2023"`, or list `c(2015, 2018, 2020)` |
 | `sex` | Sex: `"_T"` (total, default), `"F"`, `"M"`, several (`c("F", "M")`, `"F+M"`), or `"ALL"` |
 | `wealth` | Wealth quintiles: `"Q1"` to `"Q5"`, `"_T"`, several, or `"ALL"` |
 | `residence` | Urban/rural: `"U"`, `"R"`, `"_T"`, several, or `"ALL"` |
 | `age` | Age groups: one, several, or `"ALL"` |
 | `maternal_edu`, `education_level`, `disability` | Same rule; see [Disaggregation Filters](#disaggregation-filters) |
-| `output_format` | `"long"`, `"wide"`, `"wide_indicators"` |
-| `latest` | Keep only most recent value per country (`TRUE`/`FALSE`) |
-| `mrv` | Keep N most recent values |
+| `subnational` | `TRUE` allows the subnational dataflows (ids ending `_SUBNAT`, `_SUB` or `_SUBNATIONAL`, or containing `_SUBNAT_`); default `FALSE`, under which such a dataflow, named or resolved first, is an error of class `unicef_invalid_request` (among several indicators, that one is skipped with a warning) |
+| `format` | `"long"` (default), `"wide"`, `"wide_indicators"`, `"wide_dimensions"` (with `pivot`); `"wide_attributes"` and `"wide_sex"`, `"wide_age"`, ... are aliases; see [Output Formats](#output-formats) |
+| `pivot` | For `format = "wide_dimensions"`, the dimension(s) to turn into columns, e.g. `pivot = "sex"` |
+| `latest` | Keep only the most recent value of each series (`TRUE`/`FALSE`); not with `mrv` |
+| `mrv` | Keep the N most recent values of each series |
 | `circa` | Find closest available year (`TRUE`/`FALSE`) |
-| `add_metadata` | Country-level columns from the shipped country-aggregates store (`NA` on aggregate rows), each classification key with its `_code` companion: `"region"` (UNICEF reporting region, top level; alias `"reporting_region"`), `"programme_region"`, `"income_group"`, `"continent"`, `"wb_region"`, `"who_region"`, `"sids"`, `"ldc"`, `"lldc"`; or RDM enrichment: `"rdm"`, `"definition"`, `"sector"`, `"domain"`, `"custodian"`, `"data_sources"`, `"sdg"`, `"unit"` |
+| `add_metadata` | `indicator_name` is filled by default from the shipped metadata; `"indicator_category"` adds the category. Country-level columns from the shipped country-aggregates store (`NA` on aggregate rows), each classification key with its `_code` companion: `"region"` (UNICEF reporting region, top level; alias `"reporting_region"`), `"programme_region"`, `"income_group"`, `"continent"`, `"wb_region"`, `"who_region"`, `"sids"`, `"ldc"`, `"lldc"`; or RDM enrichment: `"rdm"`, `"definition"`, `"sector"`, `"domain"`, `"custodian"`, `"data_sources"`, `"sdg"`, `"unit"` |
 | `rdm_metadata` | Attach RDM reference metadata as `attr(df, "rdm_metadata")` and show it after the download (`TRUE` by default; `FALSE` disables all RDM attributes and the RDM part of the display) |
 | `nometadata` | `TRUE` shortens the display after a download to the indicator, dataflow and number of observations (default `FALSE`) |
 | `fullmetadata` | `TRUE` shows every paragraph of the long RDM sections in that display, not only the first (default `FALSE`) |
@@ -352,7 +392,7 @@ unicefDescribe("CME_MRY0T4")
 Single-field column keywords are also accepted (`"definition"`, `"sector"`,
 `"domain"`, `"custodian"`, `"data_sources"`, `"sdg"`, `"unit"`). The long-form
 details file ships with the package, so `unicefDescribe()` works fully
-offline. Indicators without an RDM record (about 25% of the registry) simply
+offline. Indicators without an RDM record (about a third of the registry) simply
 do not appear in `attr(df, "rdm_metadata")` and get `NA` in the enrichment
 columns — missing metadata never errors.
 
@@ -365,9 +405,9 @@ Python (`get_indicator_card()`) and Stata implementations:
 
 ```r
 card <- unicefCard("CME_MRY0T4")
-names(card)                        # identity, reference, long_form, taxonomy,
-                                   # classification, related, dims, links,
-                                   # provenance
+names(card)                        # code, found, identity, reference,
+                                   # long_form, taxonomy, classification,
+                                   # related, dims, links, provenance
 card$taxonomy$sector               # "Child mortality"
 card$dims[[1]]$dimension           # "SEX"
 card$provenance$citation           # custodian + name + vintage
@@ -504,7 +544,7 @@ languages (Python raises `KeyError`, Stata exits 111), because a
 A code known to *either* upstream source renders a card, and the card states in
 plain words which half is missing:
 
-* **in the registry, no RDM record** (about 25% of it, e.g. the `COD_*`
+* **in the registry, no RDM record** (about a third of it, e.g. the `COD_*`
   cause-of-death series) — the SDMX card plus "No RDM reference metadata for
   this indicator";
 * **in RDM only, no SDMX data** (`card$identity$has_sdmx` is `FALSE`; the
@@ -582,7 +622,7 @@ indicators that are **unpublished** in RDM, so reference-only codes work too.
 ## Library Structure
 
 ```
-R/
+r/
 ├── R/                          # Source code
 │   ├── unicefData.R            # Main function: unicefData()
 │   ├── unicef_core.R           # Raw fetch, fallback, filtering
@@ -590,6 +630,10 @@ R/
 │   ├── get_unicef.R            # High-level wrapper
 │   ├── flows.R                 # Dataflow schema loading
 │   ├── indicator_registry.R    # Indicator lookup and caching
+│   ├── indicator_card.R        # The indicator card: unicefCard(), unicefInfo(), unicefDescribe(), unicefSearch()
+│   ├── rdm_metadata.R          # RDM reference-metadata enrichment
+│   ├── rdm_record.R            # Raw RDM record download: unicefRdmRecord()
+│   ├── aggregates.R            # Country aggregates (offline)
 │   ├── metadata.R              # Metadata loading and versioning
 │   ├── metadata_sync.R         # Sync pipeline
 │   ├── schema_sync.R           # Schema synchronization
@@ -602,13 +646,13 @@ R/
 │   └── zzz_aliases.R           # Function aliases
 ├── man/                        # Roxygen2 documentation
 ├── tests/                      # Test suite
-│   ├── testthat/               # testthat tests (328+)
+│   ├── testthat/               # testthat tests (470+)
 │   └── run_tests.R             # Test runner
 ├── vignettes/                  # Package vignettes
 │   ├── unicefData-introduction.Rmd
 │   └── unicefData-advanced.Rmd
 ├── inst/                       # Installed files
-├── examples/                   # Usage examples (7 scripts)
+├── examples/                   # Usage examples (11 scripts, 00-10)
 ├── DESCRIPTION                 # Package metadata
 ├── NAMESPACE                   # Exported functions
 └── NEWS.md                     # Changelog
@@ -636,7 +680,7 @@ get_cache_info()
 ### Cache Management
 
 ```r
-# Clear all caches (6 layers)
+# Clear all caches (8 layers)
 clear_unicef_cache()
 
 # Clear specific caches
@@ -650,7 +694,7 @@ clear_schema_cache()
 
 The R package includes a comprehensive test suite:
 
-- **328+ tests** across 11 families
+- **470+ tests** in 47 files
 - **0 errors, 0 warnings** on R CMD check
 - Tested on R-hub: Windows, Linux, macOS
 - Test families include: unit tests, discovery, transformations, deterministic fixtures, sync pipeline, error conditions, cross-platform validation
@@ -715,14 +759,47 @@ clear_unicef_cache()
 
 ## Dependencies
 
-- **R:** >= 3.5.0
+- **R:** >= 4.0.0
 - **Required packages:** httr, readr, dplyr, tibble, xml2, memoise, countrycode, yaml, tools, jsonlite, magrittr, purrr, rlang, digest, tidyr
-- **Suggested packages:** testthat (>= 3.0.0), devtools, knitr, rmarkdown
+- **Suggested packages:** testthat (>= 3.0.0), knitr, rmarkdown, withr
 - **Internet:** Required for API access
 
 ---
 
 ## Version History
+
+### v3.2.0 (2026-12-14)
+
+- Breaking: an unchanged call can return other rows, columns, values or warnings; see [NEWS.md](NEWS.md)
+- `subnational = TRUE` is needed for the subnational dataflows, as in Python and Stata
+- No wide format merges observations; `format = "wide_dimensions"` pivots any dimension; `wide_sex`, `wide_age`, `wide_wealth`, `wide_residence` and `wide_maternal_edu` make `value_<code>` columns (they made `<indicator>_<code>`); an unknown format is an error of class `unicef_invalid_request`
+- `latest`, `mrv` and `circa` keep every row of the period they choose and prefer `data_source_priority` 1 in a calendar year; `latest` with `mrv` is refused
+- In an indicator that has a dimension, a selection or a default no longer keeps the rows with no value in it
+- `indicator_name` is filled by default; `data_source_priority` is returned where the dataflow serves it
+- Several indicators, one served by no dataflow: the others' rows and status `partial`; when none has rows, the not-found error names each one not served (0 rows were returned)
+- Warnings come with the result in `attr(x, "warnings")`
+
+### v3.1.0 (2026-12-10)
+
+- `latest` and `mrv` keep each series (a country, an indicator and its dimension values), as `circa` does, in Python and Stata too
+- `raw = TRUE` refuses a list of years, `circa`, `latest` and `mrv`: an error before any request
+- The dataflow order follows the spec's resolver, as in Python and Stata
+
+### v3.0.0 (2026-12-03)
+
+- One selection rule for every disaggregation, the same in Python and Stata: `_T` is the default wherever it is served, several codes in one string are split, `"ALL"` selects every value
+- An indicator no dataflow serves is an error of class `unicef_not_found`
+- `raw = TRUE` applies only the selections you make and returns the column names the API serves
+- The RDM metadata is shown after each download (`nometadata`, `fullmetadata`)
+
+### v2.7.0 (ships in 3.0.0)
+
+- Country aggregates, offline: `unicefListAggregates()`, `unicefAggregateMembers()`, `unicefCountryAggregates()` and `sync_country_aggregates()`; `add_metadata` reads the shipped store
+
+### v2.6.0 (2026-09-02)
+
+- `sync_rdm()` refreshes the RDM metadata stores
+- `education_level` and `disability` parameters
 
 ### v2.3.0 (2026-02-19)
 
@@ -768,7 +845,7 @@ Official statistics are subject to revisions. UNICEF indicators are regularly up
 
 **Example citation:**
 
-> Under-5 mortality data (indicator: CME_MRY0T4) accessed from UNICEF Data Warehouse via unicefData R package (v2.3.0) on 2026-02-19. Data available at: https://sdmx.data.unicef.org/
+> Under-5 mortality data (indicator: CME_MRY0T4) accessed from UNICEF Data Warehouse via unicefData R package (v3.2.0) on 2026-12-14. Data available at: https://sdmx.data.unicef.org/
 
 ## Citation
 

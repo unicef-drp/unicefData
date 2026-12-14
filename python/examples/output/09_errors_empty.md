@@ -2,7 +2,7 @@
 
 What a call returns when it cannot answer: an error for an indicator that no dataflow serves, otherwise an empty result whose status says why.
 
-Rendered with unicefData 3.0.0, Python 3.11.9
+Rendered with unicefData 3.1.0, Python 3.11.9
 
 [All examples](../README.md) · [unicefData README](../../../README.md) · This page in [R](../../../r/examples/output/09_errors_empty.md) · **Python** · [Stata](../../../stata/examples/output/09_errors_empty.md)
 
@@ -38,26 +38,16 @@ except SDMXNotFoundError as e:
 ```text
 Auto-detected dataflow 'CME'
 
-Dataflow CME_COUNTRY_ESTIMATES not found (404)
-Could not fetch schema for CME_COUNTRY_ESTIMATES
-Schema for CME_COUNTRY_ESTIMATES not found. Cannot validate filters.
-Could not fetch schema for CME_COUNTRY_ESTIMATES
-Dataflow CME_ESTIMATE_2021 not found (404)
-Could not fetch schema for CME_ESTIMATE_2021
-Schema for CME_ESTIMATE_2021 not found. Cannot validate filters.
-Could not fetch schema for CME_ESTIMATE_2021
-Dataflow MORTALITY not found (404)
-Could not fetch schema for MORTALITY
-Schema for MORTALITY not found. Cannot validate filters.
-Could not fetch schema for MORTALITY
 Not Found (404): Indicator 'CME_NOT_AN_INDICATOR' not found in any dataflow.
-  Tried dataflows: CME, CME_DF_2021_WQ, CME_COUNTRY_ESTIMATES, CME_SUBNATIONAL, CME_ESTIMATE_2021, MORTALITY, GLOBAL_DATAFLOW
+  Tried dataflows: CME, CME_DF_2021_WQ, CME_COUNTRY_PROFILES_DATA, CME_RISK_FACTORS, GLOBAL_DATAFLOW
+  Not tried without subnational=True: CME_SUBNATIONAL
   Browse available indicators at: https://data.unicef.org/
 SDMXNotFoundError
 Not Found (404): Indicator 'CME_NOT_AN_INDICATOR' not found in any dataflow.
-  Tried dataflows: CME, CME_DF_2021_WQ, CME_COUNTRY_ESTIMATES, CME_SUBNATIONAL, CME_ESTIMATE_2021, MORTALITY, GLOBAL_DATAFLOW
+  Tried dataflows: CME, CME_DF_2021_WQ, CME_COUNTRY_PROFILES_DATA, CME_RISK_FACTORS, GLOBAL_DATAFLOW
+  Not tried without subnational=True: CME_SUBNATIONAL
   Browse available indicators at: https://data.unicef.org/
-tried: ['CME', 'CME_DF_2021_WQ', 'CME_COUNTRY_ESTIMATES', 'CME_SUBNATIONAL', 'CME_ESTIMATE_2021', 'MORTALITY', 'GLOBAL_DATAFLOW']
+tried: ['CME', 'CME_DF_2021_WQ', 'CME_COUNTRY_PROFILES_DATA', 'CME_RISK_FACTORS', 'GLOBAL_DATAFLOW']
 ```
 
 ## Example 2: a country code that does not exist
@@ -72,8 +62,6 @@ show_status(df)
 ```text
 Auto-detected dataflow 'CME'
 
-<repo>\python\unicefdata\sdmx_client.py:1001: DtypeWarning: Columns (5: COUNTRY_NOTES) have mixed types. Specify dtype option on import or set low_memory=False.
-  df = pd.read_csv(StringIO(response.text))
 
 09_errors_empty.py:41: UserWarning: CME_MRY0T4: no data for ZZZ, which is not in the country list shipped with unicefdata (CL_COUNTRY). Check the code: ISO3, or an aggregate code (list_aggregates()).
   df = unicefData(indicator="CME_MRY0T4", countries=["ZZZ"], year="2020:2023")
@@ -94,22 +82,6 @@ show_status(df)
 ```text
 Auto-detected dataflow 'NUTRITION'
 
-Dataflow NUTRITION_STUNTING not found (404)
-Could not fetch schema for NUTRITION_STUNTING
-Schema for NUTRITION_STUNTING not found. Cannot validate filters.
-Could not fetch schema for NUTRITION_STUNTING
-Dataflow NUTRITION_WASTING not found (404)
-Could not fetch schema for NUTRITION_WASTING
-Schema for NUTRITION_WASTING not found. Cannot validate filters.
-Could not fetch schema for NUTRITION_WASTING
-Dataflow CHILD_NUTRITION not found (404)
-Could not fetch schema for CHILD_NUTRITION
-Schema for CHILD_NUTRITION not found. Cannot validate filters.
-Could not fetch schema for CHILD_NUTRITION
-Dataflow HEALTH not found (404)
-Could not fetch schema for HEALTH
-Schema for HEALTH not found. Cannot validate filters.
-Could not fetch schema for HEALTH
 
 09_errors_empty.py:50: UserWarning: NT_ANT_HAZ_NE2: no data for FRA in any year; other countries have data for this indicator.
   df = unicefData(indicator="NT_ANT_HAZ_NE2", countries=["FRA"])
@@ -218,8 +190,6 @@ show_status(df)
 ```text
 Auto-detected dataflow 'CME'
 
-<repo>\python\unicefdata\sdmx_client.py:1001: DtypeWarning: Columns (5: COUNTRY_NOTES) have mixed types. Specify dtype option on import or set low_memory=False.
-  df = pd.read_csv(StringIO(response.text))
 
 09_errors_empty.py:77: UserWarning: CME_MRY0T4: no data for BGD in 2035, which is outside the years with data for BGD (1950-2024); the nearest is 2024.
   df = unicefData(indicator="CME_MRY0T4", countries=["BGD"], year=2035, diagnose=True)
@@ -241,7 +211,7 @@ show_status(df)
 ```text
 Auto-detected dataflow 'NUTRITION'
 
-<repo>\python\unicefdata\sdmx_client.py:1769: UserWarning: wealth_quintile: Q1 not in the data - returning 0 rows; values served: _T
+<repo>\python\unicefdata\sdmx_client.py:1882: UserWarning: wealth_quintile: Q1 not in the data - returning 0 rows; values served: _T
   df, done = _select_codes(df, col, (dim_filters or {}).get(col), defaults_applied)
 
 0 rows
@@ -268,8 +238,6 @@ else:
 ```text
 Auto-detected dataflow 'CME'
 
-<repo>\python\unicefdata\sdmx_client.py:1001: DtypeWarning: Columns (5: COUNTRY_NOTES) have mixed types. Specify dtype option on import or set low_memory=False.
-  df = pd.read_csv(StringIO(response.text))
 
 09_errors_empty.py:96: UserWarning: CME_MRY0T4: no data for ZZZ, which is not in the country list shipped with unicefdata (CL_COUNTRY). Check the code: ISO3, or an aggregate code (list_aggregates()).
   df = unicefData(indicator="CME_MRY0T4", countries=["ZZZ"], year="2020:2023")

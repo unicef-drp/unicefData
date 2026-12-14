@@ -1,7 +1,7 @@
 # Documentation Index
 
-Technical documentation for the **unicefData** package (version 3.1.0 in all
-three languages, released 3 Dec 2026). See the [main README](../README.md) for
+Technical documentation for the **unicefData** package (version 3.2.0 in all
+three languages, released 14 Dec 2026). See the [main README](../README.md) for
 installation and quick start.
 
 ## Repository Structure
@@ -45,7 +45,7 @@ unicefData/
 
 | Document | Description |
 |----------|-------------|
-| [EXAMPLES.md](EXAMPLES.md) | The shared examples: the same nine tasks in R, Python and Stata, with rendered output |
+| [EXAMPLES.md](EXAMPLES.md) | The shared examples: the same eleven tasks in R, Python and Stata, with rendered output |
 | [SCHEMA_SPECIFICATION.md](SCHEMA_SPECIFICATION.md) | The columns a query returns, the formats, missing values, and the optional `add_metadata` columns |
 | [QUERY_STATUS_CODES.md](QUERY_STATUS_CODES.md) | The result statuses all three languages report (`ok`, `country_not_found`, ...) |
 

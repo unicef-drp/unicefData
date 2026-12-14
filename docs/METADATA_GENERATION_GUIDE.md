@@ -4,7 +4,7 @@ The three packages answer discovery questions (which indicators exist, which
 dataflow holds them, which dimensions and codes they take, which countries
 belong to which aggregates) from YAML files they ship. This guide says where
 those files live, what each holds, and how to regenerate them. It describes
-release 3.0.0 (3 December 2026).
+release 3.2.0 (14 December 2026; metadata vintage 2026-12-14).
 
 Every file opens with a `_metadata` (or `metadata`) block that records when it
 was synced, from which source, and how many records it holds. Read that block
@@ -21,7 +21,7 @@ rather than this guide for a file's current state.
 
 The three package trees hold the same files, with three exceptions: Stata
 names the schema folder and index `_dataflows/` and `_dataflow_index.yaml`
-(Python and R: `dataflows/` and `dataflow_index.yaml`), Stata ships three extra
+(Python and R: `dataflows/` and `dataflow_index.yaml`), Stata ships four extra
 files, and only Python and R ship the indicator registry's cache.
 
 This is decision D7 in [ARCHITECTURE.md](ARCHITECTURE.md): root
@@ -32,7 +32,7 @@ releases nothing writes the package trees; the gate step `frozen` checks it.
 
 ## The files
 
-Counts are for the 3.0.0 package trees. The fields of each file are in
+Counts are for the 3.2.0 package trees. The fields of each file are in
 [YAML_SCHEMA.md](YAML_SCHEMA.md).
 
 **Dataflows**
@@ -70,6 +70,7 @@ Counts are for the 3.0.0 package trees. The fields of each file are in
 | File | Holds |
 |------|-------|
 | `_indicator_dataflow_map.yaml` | the indicator-to-dataflow lookup the Stata resolver reads |
+| `_dataflow_indicators_list.txt` | the indicator codes found across all dataflows, one per line (776); an installation (`F`) entry in the package |
 | `_retired_dataflows.yaml` | dataflows the API no longer serves (retired, unpublished or delisted), so the refresh does not treat their absence as a failed fetch |
 | `_unicefdata_sync_history.yaml` | when each part was last synced, and the record counts |
 
@@ -158,6 +159,14 @@ unicefdata_sync, all verbose          // or pick parts: dataflows codelists coun
 unicefdata_refresh_all, verbose       // the full refresh in dependency order
 ```
 
+Without `path()`, `unicefdata_sync` writes to the folder of the first
+`_unicef_list_dataflows.ado` on the adopath, and `unicefdata_refresh_all`
+to the installed `PLUS/_` or, with no installed copy, the checkout's
+`stata/src/_`. With the lines above and no installed copy, both write the
+frozen `stata/src/_`, which changes only at a freeze (the `frozen` gate
+step then fails). Pass `path()`, a scratch folder, to refresh from a
+checkout.
+
 `unicefdata_sync` parses the dataflow list, codelists, countries and regions
 in Stata by default; `forcepython` and `forcestata` choose a parser. For those
 four files either parser only reads the XML, and one Stata writer builds the
@@ -168,7 +177,9 @@ fails and writes nothing. A step without the parser asked for stops the
 command with r(198): the dataflow index and the indicator steps (metadata,
 enrichment, fallback sequences) have no Stata parser, so `forcestata` needs
 named targets, e.g. `unicefdata_sync, codelists countries regions forcestata`.
-Every step has a Python path, so `forcepython` runs with any target. The table is under
+Every step that parses XML has a Python path, so `forcepython` runs with any
+of those targets; with `rdm` or `aggregates`, which download a shipped store
+and parse nothing, neither parser option is allowed (r(198)). The table is under
 "Parsers" in `help unicefdata_sync`. `suffix("_stataonly")` writes a second set of files beside the shipped
 ones, for comparing the two parsers. See `help unicefdata_sync`.
 
@@ -186,7 +197,7 @@ python spec/tools/compute_expectations.py --check      # the resolver cases
 ```
 
 The map is rebuilt from the API's series keys with
-`python stata/src/py/build_indicator_dataflow_map.py -o stata/src/_/_indicator_dataflow_map.yaml`
+`python stata/src/py/build_indicator_dataflow_map.py -o metadata/current/_indicator_dataflow_map.yaml`
 (live; without `-o` it writes to the current folder). Its sha256 is in
 the sequences file's header, so after a new map
 `python/tests/test_fallback_sequences.py` fails until the script is run again.
@@ -215,6 +226,13 @@ The result is checked before anything is committed:
   must stay within the map's first 40 lines;
 - the packages' trees: each must still equal its frozen vintage
   (`scripts/freeze_metadata.py check`).
+
+A dataflow the list gives at a version other than 1.0 is read at that
+version. If its data query answers 404 there, the generator reads version 1.0,
+the one the packages request, and records the dataflow at 1.0 with the list's
+version as `listed_version`. The header lists these dataflows in
+`version_fallback_dataflows`, and the pull request names them (#492). If 1.0
+returns no data either, the dataflow fails as before.
 
 If anything changed, it commits root `metadata/` to the `metadata-sync` branch
 and opens a pull request to `develop`; the pull request says whether the RDM

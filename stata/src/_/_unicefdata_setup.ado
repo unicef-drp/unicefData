@@ -1,4 +1,4 @@
-*! _unicefdata_setup v2.4.2  10Dec2026
+*! _unicefdata_setup v2.4.3  14Dec2026
 *! Install YAML metadata and dataflow schema files for unicefdata
 *! Internal subroutine — called automatically on first use
 *! Author: Joao Pedro Azevedo (jpazevedo@unicef.org)
@@ -14,7 +14,7 @@ program define _unicefdata_setup, rclass
     * is not behind stata.toc. Until 3.0.1 the default was the public repo's
     * `main', a moving branch, so a first use could install files of another
     * vintage than the package's own, undoing its frozen metadata (D1, #329).
-    local release_tag "v3.1.0"
+    local release_tag "v3.2.0"
 
     * status: report the vintages and install nothing. The package's vintage
     * is in _frozen.yaml, which net install ships; the installed metadata's is
